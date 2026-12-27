@@ -234,6 +234,11 @@ type K8sObjectListResult struct {
 // 在集群缓存表 kb_cluster_sync_data 上按 apiGroup/resource/namespaced/列过滤，
 // 分页返回 ClusterCacheItem 列表。
 func (s *Services) ListK8sObjectsCore(q K8sObjectQuery) (*K8sObjectListResult, error) {
+	// RPC callers have their own credential and target checks.
+	return s.listK8sObjects(q, nil)
+}
+
+func (s *Services) listK8sObjects(q K8sObjectQuery, access *cacheListAccess) (*K8sObjectListResult, error) {
 	pageNum, pageSize := q.PageNum, q.PageSize
 	if pageNum <= 0 {
 		pageNum = 1
@@ -261,6 +266,9 @@ func (s *Services) ListK8sObjectsCore(q K8sObjectQuery) (*K8sObjectListResult, e
 			Where("c.cache_health_status = ?", "ready").
 			Where("d.k8s_api_group = ?", q.ApiGroup).
 			Where("d.k8s_resource_name = ?", q.Resource)
+		if access != nil {
+			tx = access.apply(tx)
+		}
 		if q.Name != "" {
 			tx = tx.Where("d.k8s_name LIKE ?", "%"+q.Name+"%")
 		}

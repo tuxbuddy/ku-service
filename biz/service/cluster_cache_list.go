@@ -9,6 +9,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
 	"github.com/tuxbuddy/ku-service/pkg/db"
 	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
 	"github.com/tuxbuddy/ku-service/pkg/response"
@@ -34,7 +35,18 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 	}
 
 	// 业务核在 rpc_query.go（REST 与 RPC 面共用同一实现，避免两份逻辑漂移）。
-	res, err := s.ListK8sObjectsCore(K8sObjectQuery{
+	u := auth.FromContext(ctx)
+	if u == nil {
+		response.Fail(c, http.StatusUnauthorized, "未登录或登录已过期")
+		return
+	}
+	authority, err := auth.GetAuthority(s.DB, u.Source, u.ID)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, "读取授权失败")
+		return
+	}
+	access := listAccessFor(authority, r.ApiGroup, r.Resource)
+	res, err := s.listK8sObjects(K8sObjectQuery{
 		ApiGroup:              r.ApiGroup,
 		Resource:              r.Resource,
 		Name:                  r.Name,
@@ -57,7 +69,7 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 		ClusterIDNamespaces:   r.ClusterIdNamespaces,
 		PageNum:               int64(r.PageNum),
 		PageSize:              int64(r.PageSize),
-	})
+	}, &access)
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return

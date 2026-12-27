@@ -8,20 +8,22 @@
 
 在 Linux arm64 容器里建独立数据库、独立应用和仅回环可达的入口。每次验证前固定服务端 release 的 `build-manifest.json`、镜像引用、对应 Web ZIP 和校验文件。在临时目录展开 ZIP，去掉最外层目录，按相对路径和 SHA-256 比较镜像 `/app/public`，两边文件数必须相同。用禁用缓存的 HTTP 请求核对根页与 index.html。新实例按[安装模板](../deploy/k8s-home/README.md)选择配置项，实际演练使用 Docker，未验证生产集群内安装。
 
+表中的版本链接指向验收时使用的源码提交。镜像摘要仅用于核对当时的制品。当前安装包及适用范围见[版本说明](https://tuxbuddy.github.io/ku/guide/versions.html)。
+
 | 用途 | 服务端及来源 | 控制台与静态包 | Go 消费方 |
 | --- | --- | --- | --- |
-| 旧入口 | [0.5.5](https://github.com/tuxbuddy/ku-service/releases/tag/v0.5.5) · `d2a8f17`，发行二进制与旧 Web 在 Alpine 3.25.1 本地装配。原 OCI 摘要未测 | [0.5.3](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.5.3)，593/593 | 原路径 go/v0.9.0 |
-| 空库候选 | [0.6.0](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.0) · `7d433dc`，包含首次登录修复 | [0.6.0](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.0)，595/595 | 原组织路径 go/v0.10.0 |
-| 更名后空库候选 | [0.6.1](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.1) · `bff2fa1`，继承上述修复 | [0.6.1](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.1)，595/595 | ku-sdk/go v0.10.1 |
+| 旧入口 | [0.5.5](https://github.com/tuxbuddy/ku-service/commit/d2a8f178331be0d94b3f63ad3aacb6561c71c1b4) · `d2a8f17`，发行二进制与旧 Web 在 Alpine 3.25.1 本地装配。原 OCI 摘要未测 | [0.5.3](https://github.com/tuxbuddy/ku-frontend/commit/486726019f40ff143c547e31807beddb64cf1b28)，593/593 | 原路径 go/v0.9.0 |
+| 空库候选 | [0.6.0](https://github.com/tuxbuddy/ku-service/commit/7d433dcaae4d9e38ef5b6fb74024f7cfa4870b96) · `7d433dc`，包含首次登录修复 | [0.6.0](https://github.com/tuxbuddy/ku-frontend/commit/5512871d2a237b596102b2de529b1363c7bd40fc)，595/595 | 原组织路径 go/v0.10.0 |
+| 更名后空库候选 | [0.6.1](https://github.com/tuxbuddy/ku-service/commit/bff2fa10f3f9571ea06f5075d4b9657e3b13113e) · `bff2fa1`，继承上述修复 | [0.6.1](https://github.com/tuxbuddy/ku-frontend/commit/75eb58817b550ca8c102aac25b85adc54c26fa2d)，595/595 | ku-sdk/go v0.10.1 |
 | 复核授权边界 | [#152](https://github.com/tuxbuddy/ku-service/pull/152) · `f0ef47a` 在更名后的源码上本地编译，替换仅发生在测试容器 | [#122](https://github.com/tuxbuddy/ku-frontend/pull/122) 的测试构建 | ku-sdk/go v0.10.1 |
 
-| 输入 | 已核对的 SHA-256 或镜像引用 |
+| 输入 | 已核对的文件校验值或镜像摘要 |
 | --- | --- |
 | 0.5.5 kubuddy-linux-arm64 | `b4e6a7b056b0f81134e4d0811d6fa46e8326340ab1477e92111c37055643853a` |
 | 0.5.3 ZIP | `5d5d6a7b025ed25f4a9d535853eb7b0f67eea62159fdaa9ea1b45065f1649a8d` |
-| 0.6.0 镜像 | `ghcr.io/tuxbuddy/kubuddy-service@sha256:4d2fb6c359dfb194b61b4bee39b42008c55b1bd2496a400ac2e84027be992581` |
+| 0.6.0 镜像 | `sha256:4d2fb6c359dfb194b61b4bee39b42008c55b1bd2496a400ac2e84027be992581` |
 | 0.6.0 ZIP | `cedac031ee7d87e7d406bd38733462d7427979b745dae94ba148f77024b3efd8` |
-| 0.6.1 镜像 | `ghcr.io/tuxbuddy/ku-service@sha256:c172c3abaff2924bdfccda5d3cc13f68ccb61bece746c25bf010e5aad42a336e` |
+| 0.6.1 镜像 | `sha256:c172c3abaff2924bdfccda5d3cc13f68ccb61bece746c25bf010e5aad42a336e` |
 | 0.6.1 ZIP | `755c417f9033f125424dc4f445e94dd47cf39bd5e5d4809d7dcf22abbfac9e11` |
 
 ## 两次启动

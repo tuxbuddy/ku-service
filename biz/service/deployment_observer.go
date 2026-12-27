@@ -101,6 +101,7 @@ type observedDeployment struct {
 		AvailableReplicas   int32 `json:"availableReplicas"`
 		UpdatedReplicas     int32 `json:"updatedReplicas"`
 		UnavailableReplicas int32 `json:"unavailableReplicas"`
+		TerminatingReplicas int32 `json:"terminatingReplicas,omitempty"`
 	} `json:"status"`
 }
 
@@ -145,6 +146,34 @@ func (s *Services) ObserveDeployments(ctx context.Context, scope DeploymentScope
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
+	sample, err := s.readDeploymentCache(ctx, scope)
+	if err != nil {
+		return nil, err
+	}
+	if len(sample.views) == 0 {
+		return sample.views, nil
+	}
+	client, owners, views := sample.client, sample.owners, sample.views
+	if err := observeRuntime(ctx, client, scope.Namespace, owners); err != nil {
+		return nil, err
+	}
+	now := time.Now().Unix()
+	for _, view := range views {
+		view.Rollout.ObservedAt = now
+		sort.Slice(view.Rollout.Pods, func(i, j int) bool { return view.Rollout.Pods[i].Name < view.Rollout.Pods[j].Name })
+	}
+	return views, nil
+}
+
+type deploymentCache struct {
+	views  []*DeploymentObservation
+	owners map[string]*DeploymentObservation
+	client *cluster.Client
+}
+
+// readDeploymentCache performs no Kubernetes calls. The full snapshot and
+// single-workload tree use the same cluster checks and redaction rules.
+func (s *Services) readDeploymentCache(ctx context.Context, scope DeploymentScope) (*deploymentCache, error) {
 	database := s.DB.WithContext(ctx)
 	var row db.TableCluster
 	if err := database.Where("id = ?", scope.ClusterID).First(&row).Error; err != nil ||
@@ -195,13 +224,7 @@ func (s *Services) ObserveDeployments(ctx context.Context, scope DeploymentScope
 			meta.ResourceVersion != derefStr(item.K8sResourceVersion) || view.Data.APIVersion != "apps/v1" || view.Data.Kind != "Deployment" {
 			return nil, errObservation
 		}
-		filtered := make([]observerContainer, 0, 1)
-		for _, c := range view.Data.Spec.Template.Spec.Containers {
-			if c.Name == container {
-				filtered = append(filtered, c)
-			}
-		}
-		view.Data.Spec.Template.Spec.Containers = filtered
+		redactContainers(&view.Data, container)
 		view.Rollout.Schema = 1
 		view.Rollout.Container = container
 		view.Rollout.SyncedAt = synced.Unix()
@@ -211,19 +234,21 @@ func (s *Services) ObserveDeployments(ctx context.Context, scope DeploymentScope
 		seen[meta.Name] = true
 	}
 	if len(views) == 0 {
-		return views, nil
+		return &deploymentCache{views: views, owners: owners}, nil
 	}
 	client, err := cluster.BuildClient(&row)
 	if err != nil || client.TLSConfig == nil || client.TLSConfig.InsecureSkipVerify {
 		return nil, errObservation
 	}
-	if err := observeRuntime(ctx, client, scope.Namespace, owners); err != nil {
-		return nil, err
+	return &deploymentCache{views: views, owners: owners, client: client}, nil
+}
+
+func redactContainers(data *observedDeployment, container string) {
+	filtered := make([]observerContainer, 0, 1)
+	for _, c := range data.Spec.Template.Spec.Containers {
+		if c.Name == container {
+			filtered = append(filtered, c)
+		}
 	}
-	now := time.Now().Unix()
-	for _, view := range views {
-		view.Rollout.ObservedAt = now
-		sort.Slice(view.Rollout.Pods, func(i, j int) bool { return view.Rollout.Pods[i].Name < view.Rollout.Pods[j].Name })
-	}
-	return views, nil
+	data.Spec.Template.Spec.Containers = filtered
 }

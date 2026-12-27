@@ -101,6 +101,8 @@ func (s *Service) observeDeployments(ctx context.Context, req *rpc.ListK8sObject
 		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
 	}
 	switch req.GetResource() {
+	case "workloadtrees", "workloadevents":
+		return s.observeWorkloadView(ctx, req, *scope)
 	case "deployments":
 		return s.observeDeploymentList(ctx, req, *scope)
 	case "replicasets", "pods", "events", "services":
@@ -244,4 +246,48 @@ func loadObserverPolicy() []byte {
 		return nil
 	}
 	return raw
+}
+
+// The virtual resources require an exact target, an explicit resource grant
+// and one complete page. Tree and event grants are independent.
+func (s *Service) observeWorkloadView(ctx context.Context, req *rpc.ListK8sObjectsReq, scope service.DeploymentScope) (*rpc.ListK8sObjectsResp, error) {
+	name := req.GetName()
+	deny := NewBizError(CodeForbidden, "outside deployment observer scope")
+	if req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != "apps" || scope.Targets[name] == "" ||
+		req.GetAliveType() != "" || req.GetOrderBy() != "" || req.GetSortOrder() != "" || req.GetPageNum() != 1 || req.GetPageSize() != 1 {
+		return nil, deny
+	}
+	var data any
+	var item rpc.K8sCacheItem
+	switch req.GetResource() {
+	case "workloadtrees":
+		if !scope.AllowsTree(name) {
+			return nil, deny
+		}
+		tree, err := s.svc.ObserveWorkloadTree(ctx, scope, name)
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "workload tree unavailable")
+		}
+		root := tree.Root
+		item.Id, item.ClusterId, item.ClusterName, item.HealthValue = root.ID, root.ClusterID, root.ClusterName, root.HealthValue
+		data = tree
+	case "workloadevents":
+		if !scope.AllowsResource("events") {
+			return nil, deny
+		}
+		events, err := s.svc.ObserveWorkloadEvents(ctx, scope, name)
+		if err != nil {
+			return nil, NewBizError(CodeInternal, "workload events unavailable")
+		}
+		item.Id, item.ClusterId, item.ClusterName = events.DeploymentUID, events.ClusterID, events.ClusterName
+		data = events
+	default:
+		return nil, deny
+	}
+	raw, err := marshalPayload(data)
+	if err != nil || len(raw) > 2<<20 {
+		return nil, NewBizError(CodeInternal, "invalid workload response")
+	}
+	item.PayloadJson = raw
+	return &rpc.ListK8sObjectsResp{PageNum: 1, PageSize: 1, Total: 1, List: []*rpc.K8sCacheItem{&item}}, nil
 }

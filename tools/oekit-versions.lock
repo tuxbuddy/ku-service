@@ -9,15 +9,15 @@
 #
 # 改动纪律：本表与 go.mod 的 require 版本**必须在同一次提交里改齐**，否则门禁红。
 github.com/oekit/authx v0.24.0
-github.com/oekit/bootstrap v0.9.2
-github.com/oekit/concurrency v0.55.0
-github.com/oekit/core v0.25.0
+github.com/oekit/bootstrap v0.9.4
+github.com/oekit/concurrency v0.55.2
+github.com/oekit/core v0.25.2
 github.com/oekit/gormx v0.22.0
 github.com/oekit/hertz v0.22.3
 github.com/oekit/kitex v0.14.1
-github.com/oekit/logx v0.19.0
+github.com/oekit/logx v0.19.1
 github.com/oekit/nns v0.18.0
-github.com/oekit/pkg v0.90.0
+github.com/oekit/pkg v0.92.0
 github.com/oekit/registry v0.12.1
 github.com/oekit/timertask v0.6.6
 github.com/oekit/hertz/hertzotel v0.1.3

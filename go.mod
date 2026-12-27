@@ -17,19 +17,19 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
 	github.com/oekit/authx v0.24.0
-	github.com/oekit/bootstrap v0.9.2
+	github.com/oekit/bootstrap v0.9.4
 	github.com/oekit/bootstrap/nacos v0.3.29
-	github.com/oekit/concurrency v0.55.0
-	github.com/oekit/core v0.25.0
+	github.com/oekit/concurrency v0.55.2
+	github.com/oekit/core v0.25.2
 	github.com/oekit/gormx v0.22.0
 	github.com/oekit/hertz v0.22.3
 	github.com/oekit/hertz/hertzotel v0.1.3
 	github.com/oekit/kitex v0.14.1
 	github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel v0.7.20
-	github.com/oekit/logx v0.19.0
+	github.com/oekit/logx v0.19.1
 	github.com/oekit/metrics v0.8.0
 	github.com/oekit/nns v0.18.0
-	github.com/oekit/pkg v0.90.0
+	github.com/oekit/pkg v0.92.0
 	github.com/oekit/registry/nacos v0.4.2
 	github.com/oekit/timertask v0.6.6
 	github.com/oekit/tracing v0.11.0

@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
-	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/ku-service/pkg/mcp"
+	"github.com/tuxbuddy/ku-service/pkg/sysconf"
 )
 
 // setGateResolve 注入门的 resolve 接缝并在子测试结束还原。

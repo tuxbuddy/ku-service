@@ -18,14 +18,14 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/encoding"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/leader"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
-	"github.com/tuxbuddy/kubuddy-service/pkg/resources"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
-	"github.com/tuxbuddy/kubuddy-service/pkg/version"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/leader"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/resources"
+	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/version"
 )
 
 // init 注册健康诊断与反向代理探测路由。

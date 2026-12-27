@@ -14,7 +14,7 @@ GIT_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
 BUILD_TIME ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
-PKG_VERSION := github.com/tuxbuddy/kubuddy-service/pkg/version
+PKG_VERSION := github.com/tuxbuddy/ku-service/pkg/version
 # oekit/metrics 的 app_build_info 标签取自 oekit/core/version 的包变量（未注入时
 # 恒为 unknown）⇒ 与 pkg/version 同一套构建元信息一起注入（ISSUE-156）。
 OEX_VER_PKG := github.com/oekit/core/version

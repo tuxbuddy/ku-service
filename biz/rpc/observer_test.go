@@ -15,9 +15,9 @@ import (
 
 	"github.com/bytedance/gopkg/cloud/metainfo"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	gen "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
-	"github.com/tuxbuddy/kubuddy-service/rpcx"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	gen "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/ku-service/rpcx"
 )
 
 func TestObserverScopeAndCredential(t *testing.T) {

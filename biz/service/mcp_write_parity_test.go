@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestMcpApplyK8sParamYAMLValidations 钉住 apply_k8s 的本地拒绝判据。

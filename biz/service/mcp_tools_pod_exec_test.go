@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/mcp"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
 )
 
 // ---- 并发闸（podExecConcurrentGate）----

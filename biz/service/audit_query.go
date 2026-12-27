@@ -32,11 +32,11 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/middleware"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/middleware"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 const (

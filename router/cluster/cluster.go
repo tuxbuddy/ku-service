@@ -5,7 +5,7 @@ package cluster
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	cluster "github.com/tuxbuddy/kubuddy-service/biz/handler/cluster"
+	cluster "github.com/tuxbuddy/ku-service/biz/handler/cluster"
 )
 
 /*

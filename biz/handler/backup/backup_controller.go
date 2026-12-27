@@ -5,12 +5,12 @@ package backup
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	backup "github.com/tuxbuddy/kubuddy-service/model/backup"
+	backup "github.com/tuxbuddy/ku-service/model/backup"
 )
 
 // BackupControllerExportSnapshot .

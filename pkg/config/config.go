@@ -188,7 +188,7 @@ type Config struct {
 	NacosContextPath string `env:"NACOS_CONTEXT_PATH"`
 	NacosNamespaceID string `default:"dev" env:"NACOS_NAMESPACE_ID"`
 	NacosGroup       string `default:"DEFAULT_GROUP" env:"NACOS_GROUP"`
-	NacosServiceName string `default:"kubuddy-service" env:"NACOS_SERVICE_NAME"`
+	NacosServiceName string `default:"ku-service" env:"NACOS_SERVICE_NAME"`
 	// NacosDataId 是**配置中心**的 dataId（issue #16）。
 	//
 	// 空 = 按 namespace 推导（kubuddy.yaml / kubuddy-prod.yaml，见
@@ -202,7 +202,7 @@ type Config struct {
 	NacosPassword string `env:"NACOS_PASSWORD"`
 	// NacosRPCServiceName 是 RPC 端点在 NNS 的注册名（issue #14）。
 	//
-	// 与 HTTP 服务名（NacosServiceName，默认 kubuddy-service）**分名注册**：NNS 的
+	// 与 HTTP 服务名（NacosServiceName，默认 ku-service）**分名注册**：NNS 的
 	// Instance 是单端口模型，一个进程的 HTTP 端点与 RPC 端点各占一个名字 ⇒
 	// 平台按名发现时不会把两个端点混出（octopus 同款口径）。
 	NacosRPCServiceName string `default:"kubuddy-rpc" env:"NACOS_RPC_SERVICE_NAME"`
@@ -623,7 +623,7 @@ func (c *Config) normalize() {
 	// 仅在启用注册时兜底（未启用时这些字段无意义）。
 	if c.NacosAddr != "" {
 		if c.NacosServiceName == "" {
-			c.NacosServiceName = "kubuddy-service"
+			c.NacosServiceName = "ku-service"
 		}
 		if c.NacosNamespaceID == "" {
 			c.NacosNamespaceID = "dev"

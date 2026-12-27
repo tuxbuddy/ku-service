@@ -15,7 +15,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 func perfTestRawObj(uid, name, ns, phase string) (json.RawMessage, map[string]any) {

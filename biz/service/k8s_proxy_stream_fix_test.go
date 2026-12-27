@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/model/k8s"
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/model/k8s"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestK8sProxyIsStreaming 钉住流式判定口径。

@@ -212,8 +212,8 @@ CHANGELOG、构建全部具备）。
 ### 8.4 取证入口（本机 token 读不到 job 日志时的绕法）
 
 ```bash
-gh api repos/tuxbuddy/kubuddy-service/commits/<sha>/check-runs --jq '.check_runs[].id'
-gh api repos/tuxbuddy/kubuddy-service/check-runs/<id>/annotations --jq '.[].message'
+gh api repos/tuxbuddy/ku-service/commits/<sha>/check-runs --jq '.check_runs[].id'
+gh api repos/tuxbuddy/ku-service/check-runs/<id>/annotations --jq '.[].message'
 ```
 
 （`gh run view --log-failed` / `actions/jobs/<id>/logs` 在本仓一律返回 BlobNotFound

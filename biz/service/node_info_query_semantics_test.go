@@ -30,9 +30,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/model/k8s"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/model/k8s"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestListNodesQuerySemantics 表驱动钉住 list-nodes 的三段次序产出的状态码与文案。

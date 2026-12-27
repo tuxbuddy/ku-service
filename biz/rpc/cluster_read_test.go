@@ -8,11 +8,11 @@ import (
 	"github.com/bytedance/gopkg/cloud/metainfo"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	gen "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/rpcx"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	gen "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/rpcx"
 )
 
 // 普通机器凭据的 list/get 分开授权。只有获准读取详情的调用方才能区分集群不存在。

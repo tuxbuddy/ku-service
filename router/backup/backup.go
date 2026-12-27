@@ -5,7 +5,7 @@ package backup
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	backup "github.com/tuxbuddy/kubuddy-service/biz/handler/backup"
+	backup "github.com/tuxbuddy/ku-service/biz/handler/backup"
 )
 
 /*

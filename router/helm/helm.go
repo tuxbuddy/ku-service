@@ -5,7 +5,7 @@ package helm
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	helm "github.com/tuxbuddy/kubuddy-service/biz/handler/helm"
+	helm "github.com/tuxbuddy/ku-service/biz/handler/helm"
 )
 
 /*

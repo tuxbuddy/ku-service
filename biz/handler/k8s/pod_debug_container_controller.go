@@ -5,12 +5,12 @@ package k8s
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	k8s "github.com/tuxbuddy/kubuddy-service/model/k8s"
+	k8s "github.com/tuxbuddy/ku-service/model/k8s"
 )
 
 // PodDebugContainerControllerInjectDebugContainer .

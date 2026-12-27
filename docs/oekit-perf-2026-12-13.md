@@ -110,7 +110,7 @@ state 的「取并删」用同一把锁完成 ⇒ 一次性消费语义不变（
   - `TestPodExecGateLimitsConcurrency` / `TestPodExecGateReleasesKeyWhenIdle`（闸上限 + 归零删键）
   - `TestOidcStateConsumedOnce`（state 一次性消费）
 
-### 现网（home-k8s，`kubuddy-service` 已换装本版二进制，sha256 双向核对）
+### 现网（home-k8s，`ku-service` 已换装本版二进制，sha256 双向核对）
 
 - 受影响端点全部 200：`cluster-cache/search`、`cluster-cache`（列表）、
   `cluster-cache/resource-name-to-kind`、`cluster-cache/searchable-types`、`login-menu`

@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/model/cluster"
-	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/leader"
+	"github.com/tuxbuddy/ku-service/model/cluster"
+	pkgcluster "github.com/tuxbuddy/ku-service/pkg/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/leader"
 
 	"gorm.io/gorm"
 )

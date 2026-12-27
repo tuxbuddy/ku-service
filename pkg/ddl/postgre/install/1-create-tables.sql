@@ -1,4 +1,4 @@
--- KuBuddy 0.6.0, fresh installation only.
+-- KuBuddy schema 1, fresh installation only.
 CREATE TABLE kb_backup_record (
     id character varying(36) NOT NULL,
     export_time timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,

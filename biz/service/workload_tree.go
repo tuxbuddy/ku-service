@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/cluster"
 )
 
 // WorkloadTreeObservation is one bounded, redacted observation. Root is the

@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	pkgauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	pkgauth "github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/sysconf"
 )
 
 // TestOidcSilentRefreshZeusStyleRotatesSession：登录 → silent-refresh。

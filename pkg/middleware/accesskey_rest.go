@@ -26,7 +26,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
 )
 
 // accessKeyIDKey 是请求级暂存键：写入已解析出的 access key id。

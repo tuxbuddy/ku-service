@@ -28,7 +28,7 @@ package middleware
 import (
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 // permissionScopeKubuddyLabel 是 kubuddy 作用域的展示名（品牌口径：原版 Kubuddy，复刻 KuBuddy）。

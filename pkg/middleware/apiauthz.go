@@ -8,8 +8,8 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/authz"
 )
 
 // authorityErrorFamily 把 CheckAuthority 的错误归成一族名（只用于安全日志，

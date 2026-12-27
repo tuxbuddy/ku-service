@@ -87,7 +87,7 @@ nacos:
   context_path: ""
   namespace_id: dev
   group: DEFAULT_GROUP
-  service_name: kubuddy-service
+  service_name: ku-service
   rpc_service_name: kubuddy-rpc
   data_id: ""
   grpc_port: 0

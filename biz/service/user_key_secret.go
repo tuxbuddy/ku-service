@@ -40,12 +40,12 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/kubuddy-service/model/login"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/model/login"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 // init 注册访问密钥的 6 条路由。

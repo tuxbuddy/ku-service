@@ -38,11 +38,11 @@ import (
 	"github.com/oekit/logx"
 	"gorm.io/gorm"
 
-	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	model_cluster "github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 // init 注册导出路由。

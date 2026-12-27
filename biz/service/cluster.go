@@ -8,9 +8,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/kubuddy-service/model/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 // importCluster 实现 POST /api/cluster.kubuddy.cn/v4/cluster。

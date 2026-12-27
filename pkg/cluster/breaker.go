@@ -35,7 +35,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/obs"
+	"github.com/tuxbuddy/ku-service/pkg/obs"
 )
 
 const (

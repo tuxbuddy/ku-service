@@ -30,9 +30,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/protocol"
 
-	"github.com/tuxbuddy/kubuddy-service/model/mcp"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/model/mcp"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // changePlanSecHeaders 是原版 ChangePlanController 响应的安全 6 头。

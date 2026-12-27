@@ -29,13 +29,13 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/kubuddy-service/model/auth"
-	"github.com/tuxbuddy/kubuddy-service/model/cluster"
-	"github.com/tuxbuddy/kubuddy-service/model/helm"
-	"github.com/tuxbuddy/kubuddy-service/model/login"
-	"github.com/tuxbuddy/kubuddy-service/model/mcp"
-	"github.com/tuxbuddy/kubuddy-service/model/model"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/model/auth"
+	"github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/model/helm"
+	"github.com/tuxbuddy/ku-service/model/login"
+	"github.com/tuxbuddy/ku-service/model/mcp"
+	"github.com/tuxbuddy/ku-service/model/model"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // ---------- 实测 ground truth 常量（JDK27 对原版编译产物跑 toGenericString） ----------

@@ -2,7 +2,7 @@
 
 > 范围：把**发布过程本身**当被测对象，端到端压测 CI 触发 → 构建 → 制品产出 → 部署 → 验收 → 回滚。
 > 方法：读码 + 现网取证 + 沙箱复现 + 回归。**未推送远端、未建 PR/MR、未删任何现网制品。**
-> 复跑入口：[kubuddy-service/scripts/release-smoke.sh](scripts/release-smoke.sh)（沙箱回归，不碰现网）／`--live` 追加现网只读对账。
+> 复跑入口：[ku-service/scripts/release-smoke.sh](scripts/release-smoke.sh)（沙箱回归，不碰现网）／`--live` 追加现网只读对账。
 
 ## 0. 结论速览
 
@@ -15,7 +15,7 @@
 | 验收（自动判据可靠性） | **不通过** | 判据只看 `/ping`（**旧 Pod 也会 pong**）⇒ 「看起来成功其实没生效」 |
 | 跨系统口径 | **部分通过** | 引擎↔制品↔现网三方**无法互相对账**（平台记录缺 image_tag，线上缺版本凭据） |
 
-**修掉的真 bug：11 个**（P0×3、P1×5、P2×3），全部落在 kubuddy / kubuddy-service / kuboard-web-vben 三个仓的**本地分支**上，
+**修掉的真 bug：11 个**（P0×3、P1×5、P2×3），全部落在 kubuddy / ku-service / kuboard-web-vben 三个仓的**本地分支**上，
 每个都带「最小复现 + 回归证据」。引擎（fuxi_engine）侧的 6 个问题**未修**——边界要求不改 fuxi 服务代码，
 已在 §7 给出精确位置与建议补丁，等用户授权。
 
@@ -34,7 +34,7 @@
 | 镜像仓 | Harbor `http://10.10.10.253:50080`（HTTP，非 HTTPS；`/v2/` 匿名可读、`tags/list` 需认证） |
 | CI 面 | Forgejo/Gitea `http://10.10.10.22:30300`（v1.24.6）；Forgejo 侧无 runner，靠 `fuxi-git-sync` CronJob 每 10 分钟同步到 Gitea |
 | 引擎库 | MariaDB `fuxi_engine_dev`（`execution` 表 = 构建/部署记录真相源） |
-| 交付面 | kuboard namespace：`kubuddy-service` 用镜像 `alpine:3.20` + **静态二进制/前端 dist 经 PVC 交付**（不走镜像发布） |
+| 交付面 | kuboard namespace：`ku-service` 用镜像 `alpine:3.20` + **静态二进制/前端 dist 经 PVC 交付**（不走镜像发布） |
 
 取证手段：`kubectl get/exec（只读）`、Harbor Registry API、引擎 DB 只读 SELECT、`go tool nm` / `go version -m` 二进制内省、
 本地沙箱（假 kubectl 跑真实交付脚本，**不碰现网**）。
@@ -85,8 +85,8 @@
 * 这是本轮最隐蔽的一个 bug，**症状**：`-X .../pkg/version.commit=...` 明明写了，产物里却没有。
 * 最小复现（现成可跑）：
   `bash`
-  go build -ldflags "-X github.com/tuxbuddy/kubuddy-service/pkg/version.commit=probe-commit-001 \
-                   -X github.com/tuxbuddy/kubuddy-service/pkg/version.buildTime=2026-12-12T02:00:00Z" -o probe .
+  go build -ldflags "-X github.com/tuxbuddy/ku-service/pkg/version.commit=probe-commit-001 \
+                   -X github.com/tuxbuddy/ku-service/pkg/version.buildTime=2026-12-12T02:00:00Z" -o probe .
   go tool nm probe | grep 'pkg/version\.'      # ⇒ 只有 version 一个符号
   strings probe | grep probe-commit-001        # ⇒ 找不到
   ```
@@ -94,7 +94,7 @@
   （全仓只调用 `version.Version()`，从未调用 `version.Commit()` / `version.BuildTime()`）⇒
   链接器按死代码删除 ⇒ **-X 的目标符号根本不存在 ⇒ 注入静默失效**（Go 不报错）。
   对照实验：写个调用 `version.Get()` 的小程序 → 三个 -X 全部生效 ⇒ 机制没问题，是**没人引用**。
-* 影响：发布出去的所有二进制**无法回溯到构建提交**；现网那个 `/app/bin/kubuddy-service` 也是如此（sha256 `e3e30541…`，无任何版本凭据）。
+* 影响：发布出去的所有二进制**无法回溯到构建提交**；现网那个 `/app/bin/ku-service` 也是如此（sha256 `e3e30541…`，无任何版本凭据）。
 * 修法：`main.go`（**以及模板 `tools/templates/main.go.tmpl`**，否则重新生成就回退）启动日志引用一次
   `version.Commit()` / `version.BuildTime()` ⇒ 符号存活，注入值进二进制，且启动日志里直接可见。
 * 回归：重建探针二进制后 `go tool nm` 出现三个符号（`version/commit/buildTime`），三个注入串在二进制里 **FOUND**。
@@ -162,7 +162,7 @@
   **保护从来没生效过**（侥幸没出事，因为条件永假）。
   更危险的是：包里**确实有空的 `./bin/` 目录**（组包时 `mkdir -p "$STAGE"/{bin,conf,certs}`）⇒
   一旦有人把它改成 `-E`，`rm -rf bin conf certs` 必然命中 ⇒ **删掉现网后端二进制** ⇒ 重启后 not found ⇒ 现网下线（正是 2026-12-11 记录过的事故）。
-* 修法：判据改成「**包内存在 `./bin/kubuddy-service` 这个文件**」；且换装只在 staging 里**确实有对应目录**时才动对应目录（前端-only 包不会碰 bin/conf/certs）。
+* 修法：判据改成「**包内存在 `./bin/ku-service` 这个文件**」；且换装只在 staging 里**确实有对应目录**时才动对应目录（前端-only 包不会碰 bin/conf/certs）。
 * 回归：沙箱用例 + 冒烟脚本第 4 段「不得再出现 BRE 写法判据」。
 
 **B5（P1）验收只看 /ping ⇒「看起来成功其实没生效」**
@@ -218,8 +218,8 @@
 | U4 | P1 | 交付脚本 | 现网无回滚路径（后端二进制无备份、无一键回滚） | 本轮已留 `*.legacy.bak-<ts>` 备份；再补 `rollback.sh`（按 manifest 版本号回换） |
 | U5 | P1 | Harbor 制品面 | `enjoydream-dev/*` 的 `latest` 指向 **amd64** 镜像（集群全 arm64）⇒ 按 latest 回滚必炸 | 删除/重推 latest（或改指向 arm64 digest）；部署清单统一 digest 钉住 |
 | U6 | P2 | Harbor 制品面 | 12 个 `fuxi-deploy_*` + 每仓 9~17 个历史 tag 残留，无保留策略 | 保留策略：临时 tag 保留 N 天、每仓保留最近 M 个 tag；**清理脚本先出清单，等用户确认再执行** |
-| U7 | P2 | `kubuddy-service/deploy/k8s-home/00-mysql.yaml` 等（运行时副本） | 生产 DB 口令明文在清单里（非 Secret）+ 现网 `svc/mysql-np`（NodePort 31306）仍暴露 | 迁 Secret + 关 NodePort（**生产变更，需授权**） |
-| U8 | P2 | `kubuddy-service/deploy/k8s-home/10-kuboard.yaml` | 缺 `HELM_STATE_DIR` ⇒ 每次重启丢 Helm 仓库缓存（43 版有） | 补环境变量（低风险，本轮未做以免影响正在跑的交付） |
+| U7 | P2 | `ku-service/deploy/k8s-home/00-mysql.yaml` 等（运行时副本） | 生产 DB 口令明文在清单里（非 Secret）+ 现网 `svc/mysql-np`（NodePort 31306）仍暴露 | 迁 Secret + 关 NodePort（**生产变更，需授权**） |
+| U8 | P2 | `ku-service/deploy/k8s-home/10-kuboard.yaml` | 缺 `HELM_STATE_DIR` ⇒ 每次重启丢 Helm 仓库缓存（43 版有） | 补环境变量（低风险，本轮未做以免影响正在跑的交付） |
 
 ---
 
@@ -236,7 +236,7 @@
 ## 9. 回归方式
 
 `bash`
-cd <kubuddy-service 仓根>
+cd <ku-service 仓根>
 bash scripts/release-smoke.sh            # 静态契约 + 4 个沙箱行为用例（不碰现网、不需网络）
 bash scripts/release-smoke.sh --live     # 追加现网只读对账（kubectl prod-home）
 ```

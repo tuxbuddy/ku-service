@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // checkStreamSessionGate 在 19095 流面（exec / logstream / SSE / audit-events）上

@@ -62,7 +62,7 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮�
   | `kubuddy.visibility.capabilityFeatureKey` | capability 门判定键 | `mcp.CapabilityFeatureKey`（与运行时门同源） |
 
 - **官方 schema 形态**：`tools[]` + `inputSchema`（JSON Schema）⇒ 通用 MCP 客户端/网关可直接消费。
-- **按 tag 取**：`https://raw.githubusercontent.com/tuxbuddy/kubuddy-service/<tag>/docs/mcp-tools.json`
+- **按 tag 取**：`https://raw.githubusercontent.com/tuxbuddy/ku-service/<tag>/docs/mcp-tools.json`
 - **CI 门禁**：改了工具没重生成清单 ⇒ `pkg/mcp` 的 `TestManifestMatchesCommittedFile` 判红
   （入库文件与现算结果按**字节**比对；跑在 `make test` ⇒ CI 门禁）。
   重生成：`make mcp-manifest`（等价于 `go run ./tools/mcpmanifest -out docs/mcp-tools.json`）。
@@ -87,7 +87,7 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 本轮�
   |---|---|---|
   | `NACOS_ADDR` | 空（= 不启用） | Nacos 地址 host:port |
   | `NACOS_NAMESPACE_ID` | `dev` | namespace，**按环境隔离** |
-  | `NACOS_SERVICE_NAME` | `kubuddy-service` | 注册到 NNS 的服务名（平台按此名发现） |
+  | `NACOS_SERVICE_NAME` | `ku-service` | 注册到 NNS 的服务名（平台按此名发现） |
   | `NACOS_GROUP` | `DEFAULT_GROUP` | 注册分组 |
   | `NACOS_CONTEXT_PATH` | 空 | 反代 context path（如 `/nacos`） |
   | `NACOS_GRPC_PORT` | 空 | NodePort 形态下的 gRPC 端口覆写 |
@@ -117,7 +117,7 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
   缓存对象查询）或 `get`（集群详情）。权限不足返回 `40301`。变更计划只允许所属用户读取。
 - **部署观察身份**。只需核对指定 Deployment 和 Pod 时，使用[独立观察凭据](docs/deployment-observer.md)。
   授权范围由观察策略限定，无需授予集群级角色。
-- **发现**：NNS **分名注册** —— HTTP 端点 `kubuddy-service`、RPC 端点
+- **发现**：NNS **分名注册** —— HTTP 端点 `ku-service`、RPC 端点
   `kubuddy-rpc`（NNS 的 Instance 是单端口模型，两个端点各占一个名字）。
   **端口随实例元数据下发 ⇒ 消费方无须写死端口**。
 

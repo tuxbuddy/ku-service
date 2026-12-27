@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestSyncStatusPayloadFailureInfoWiring 钉住 failureInfo 只出现在失败任务上。

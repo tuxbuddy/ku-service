@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestAuditInsertGeneratesEventID 钉住「新建月表的事件带 UUID 事件标识」。

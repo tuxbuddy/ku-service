@@ -24,12 +24,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	modelauth "github.com/tuxbuddy/kubuddy-service/model/auth"
-	modellogin "github.com/tuxbuddy/kubuddy-service/model/login"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	modelauth "github.com/tuxbuddy/ku-service/model/auth"
+	modellogin "github.com/tuxbuddy/ku-service/model/login"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/sysconf"
 )
 
 // countDBStatements 用 GORM 回调统计 fn 期间执行的 SQL 语句数

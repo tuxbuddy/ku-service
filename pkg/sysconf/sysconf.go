@@ -27,7 +27,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // 读缓存默认参数 = ConfigCache.systemConfig（上游 @Cacheable("SystemConfig")

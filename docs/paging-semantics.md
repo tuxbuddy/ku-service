@@ -1,7 +1,7 @@
 # 列表排序与增量拉取语义（ISSUE-25）
 
 > 面向**平台侧**（fuxi 平台接入第四批）的契约说明。
-> 来源 issue：`tuxbuddy/kubuddy-service#25`（P1 · fix(paging)）。
+> 来源 issue：`tuxbuddy/ku-service#25`（P1 · fix(paging)）。
 > 落定时间：2026-12-14。
 
 ## 1. 背景

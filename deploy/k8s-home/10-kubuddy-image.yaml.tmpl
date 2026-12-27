@@ -2,19 +2,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kubuddy-service
+  name: ku-service
   namespace: kubuddy
   labels:
-    app: kubuddy-service
+    app: ku-service
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: kubuddy-service
+      app: ku-service
   template:
     metadata:
       labels:
-        app: kubuddy-service
+        app: ku-service
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -25,7 +25,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: kubuddy-service
+        - name: ku-service
           image: __KUBUDDY_IMAGE__
           imagePullPolicy: IfNotPresent
           securityContext:
@@ -99,7 +99,7 @@ metadata:
   namespace: kubuddy
 spec:
   selector:
-    app: kubuddy-service
+    app: ku-service
   ports:
     - name: http
       port: 80
@@ -115,7 +115,7 @@ metadata:
   namespace: kubuddy
 spec:
   selector:
-    app: kubuddy-service
+    app: ku-service
   ports:
     - name: rpc
       port: 9091

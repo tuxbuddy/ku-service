@@ -36,9 +36,9 @@ import (
 	"github.com/oekit/logx"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/tuxbuddy/kubuddy-service/model/mcp"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/model/mcp"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 func init() {

@@ -42,7 +42,7 @@ allocation-size-overflow 2、index-out-of-bounds 2、disabled-certificate-check 
 ```bash
 # 1. 跑一次 CodeQL —— artifact 名：codeql-sarif
 # 2. 下载并统计本次命中
-gh run download <run-id> --repo tuxbuddy/kubuddy-service --name codeql-sarif
+gh run download <run-id> --repo tuxbuddy/ku-service --name codeql-sarif
 python3 - <<'PY'
 import json, collections
 d = json.load(open('go.sarif'))

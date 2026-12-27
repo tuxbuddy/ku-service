@@ -18,6 +18,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"github.com/yi-nology/kubuddy-service/pkg/auth"
 	"github.com/yi-nology/kubuddy-service/pkg/db"
@@ -303,6 +304,37 @@ func mcpCreatePlan(c *app.RequestContext, user *auth.User, args map[string]any) 
 
 // ---------- append_step_to_plan ----------
 
+// Lock the draft after the dry-run. Another worker may have appended a step
+// or submitted the plan for review in the meantime. MySQL reports no changed
+// rows when consecutive steps have the same risk, so an UPDATE count alone
+// cannot distinguish an unchanged risk from a plan that is no longer a draft.
+func (s *Services) appendPreflightedStep(owner string, step *db.TableMCPChangePlanStep) error {
+	return s.DB.Transaction(func(tx *gorm.DB) error {
+		var draft db.TableMCPChangePlan
+		q := tx.Select("id").Where("id = ? AND user_id = ? AND status = ?", step.PlanID, owner, "CREATED")
+		if tx.Name() != "sqlite" {
+			q = q.Clauses(clause.Locking{Strength: "UPDATE"})
+		}
+		if err := q.Take(&draft).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return fmt.Errorf("plan %s concurrent state change; step rollback", step.PlanID)
+			}
+			return err
+		}
+		steps, err := mcpPlanStepsRowsTx(tx, step.PlanID)
+		if err != nil {
+			return err
+		}
+		step.Seq = len(steps) + 1
+		// Both SQL schemas give a new step integer defaults (1, 0). Passing
+		// Go booleans to PostgreSQL SMALLINT columns fails in pgx.
+		if err := tx.Omit("Approved", "DryRunUnsupported").Create(step).Error; err != nil {
+			return err
+		}
+		return tx.Model(&draft).Update("danger_level", mcpPlanMaxDangerLevel(append(steps, *step))).Error
+	})
+}
+
 // mcpAppendStepToPlan 实现 append_step_to_plan：先 dry-run 预检，通过才入库。
 func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	planID := mcpArg(args, "planId")
@@ -361,7 +393,6 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 
 	// 入库 step（L3：step.danger_level 此前不写 ⇒ 审批 UI 的危险等级恒空；
 	// 对齐原 appendStepToPlan :84——缺省 MEDIUM）
-	steps, _ := Current().mcpPlanStepsRows(planID)
 	stepID := mcpShortUID()
 	argsJSON, _ := json.Marshal(stepArgs)
 	// 两个状态码建步即写 0：对齐原 toStepEntity（McpChangePlanRegistry.java:482/485）
@@ -371,7 +402,6 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 	step := db.TableMCPChangePlanStep{
 		ID:               stepID,
 		PlanID:           planID,
-		Seq:              len(steps) + 1,
 		ToolName:         toolName,
 		Description:      description,
 		Approved:         true,
@@ -390,27 +420,7 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 	if v, ok := stepArgs["resource"].(string); ok {
 		step.Resource = new(v)
 	}
-	// step 入库 + plan.danger_level 回写同一事务（原方法 @Transactional +
-	// :91-93 maxDangerLevel → updateDangerLevelIfCreated 的状态门）。
-	if err := Current().DB.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Create(&step).Error; err != nil {
-			return err
-		}
-		all, err := mcpPlanStepsRowsTx(tx, planID)
-		if err != nil {
-			return err
-		}
-		res := tx.Model(&db.TableMCPChangePlan{}).
-			Where("id = ? AND status = ?", planID, "CREATED").
-			Updates(map[string]any{"danger_level": mcpPlanMaxDangerLevel(all)})
-		if res.Error != nil {
-			return res.Error
-		}
-		if res.RowsAffected == 0 {
-			return errors.New("plan " + planID + " concurrent state change; step rollback")
-		}
-		return nil
-	}); err != nil {
+	if err := Current().appendPreflightedStep(user.ID, &step); err != nil {
 		return mcpPlanErrorText("append_step_to_plan failed: " + err.Error()), nil
 	}
 	if fresh, err := Current().loadPlan(planID); err == nil {
@@ -445,7 +455,7 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 	out.Put("dryRunStatusCode", 200)
 	out.Put("dryRunUnsupported", false)
 	out.Put("dryRunSummary", dryText)
-	out.Put("stepCount", len(steps)+1)
+	out.Put("stepCount", step.Seq)
 	return mcpPlanText(mcpPlanJSON(out)), nil
 }
 

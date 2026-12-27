@@ -109,9 +109,15 @@ has "$WF" 'go version -m .*vcs\.modified=false' "逐个检查二进制的 Git �
 
 sec "2b) 镜像流水线契约（release-image.yml）"
 WFF=.github/workflows/release-image.yml
-has "$WFF" 'inputs\.tag \|\| github\.ref' "镜像流水线按 inputs.tag 检出（dispatch 历史 tag 不再在 tag/HEAD 守卫处必红）"
+has "$WFF" 'ref: refs/tags/.*steps\.version\.outputs\.tag' "镜像流水线检出目标版本标签"
+has "$WFF" 'ref: .*needs\.resolve\.outputs\.commit' "按目标标签的提交构建镜像"
 has "$WFF" 'build-args:' "镜像构建传 build-args（VERSION/GIT_COMMIT/BUILD_TIME）"
-has "$WFF" 'VERSION=.*steps\.version\.outputs\.tag' "镜像 build-args 的 VERSION 取已校验的版本 tag"
+has "$WFF" 'VERSION=.*needs\.resolve\.outputs\.tag' "镜像 build-args 的 VERSION 取已校验的版本 tag"
+for field in 'GIT_COMMIT=' 'org\.opencontainers\.image\.revision=' 'COMMIT: '; do
+  has "$WFF" "${field}.*needs\\.resolve\\.outputs\\.commit" "镜像元数据 $field 使用同一提交"
+done
+hasnt "$WFF" 'github\.sha' "镜像版本信息不取手动触发时的分支提交"
+has "$WFF" 'dist/deploy/kuboard-%s\.yaml' "摘要中给出制品里的实际清单路径"
 hasnt "$WFF" 'created = os\.environ\.get\("BUILD_TIME"' "不再保留未注入的 BUILD_TIME 死读取"
 
 sec "3) 产物元数据保命（链接器会删掉没被引用的包级变量）"

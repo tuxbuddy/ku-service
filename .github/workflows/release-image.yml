@@ -30,7 +30,59 @@ permissions:
   packages: write
 
 jobs:
+  # 手动发布时触发分支的提交可能与目标 tag 不同。两个架构和清单共用同一份源码。
+  resolve:
+    name: Resolve image revision
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.revision.outputs.commit }}
+    steps:
+      - name: Resolve tag
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          raw_tag="$INPUT_TAG"
+          if [ -z "$raw_tag" ] && [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            raw_tag="$GITHUB_REF_NAME"
+          fi
+          [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
+          if [[ ! "$raw_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::无效的镜像版本"
+            exit 1
+          fi
+          echo "tag=$raw_tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify tag exists and matches HEAD
+        id: revision
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          commit=$(git rev-parse --verify "refs/tags/${TAG}^{commit}")
+          if [ "$commit" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::镜像版本与检出的提交不一致"
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$commit" != "$(git rev-parse --verify "${GITHUB_SHA}^{commit}")" ]; then
+            echo "::error::镜像版本与推送时的提交不一致"
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: resolve
     name: Build (${{ matrix.platform }})
     # 原生 runner 各架构各编一次：Go 交叉编译在 QEMU 模拟下极慢，
     # 原生编译更快也更稳（现网节点是 rpi5 ⇒ arm64 是刚需，amd64 兼顾）。
@@ -49,39 +101,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          # workflow_dispatch 按 inputs.tag 检出（否则检出的默认分支 HEAD 与 tag 指向不一致 ⇒ 守卫必红）；
-          # tag push 时 inputs.tag 为空 ⇒ 回落 github.ref（refs/tags/vX.Y.Z）。与 release.yml 同款修复（issue #100）。
-          ref: ${{ inputs.tag || github.ref }}
-
-      - name: Resolve tag
-        id: version
-        run: |
-          set -euo pipefail
-          raw_tag="${{ inputs.tag }}"
-          if [ -z "$raw_tag" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            raw_tag="${GITHUB_REF_NAME}"
-          fi
-          [ -n "$raw_tag" ] || { echo "::error::必须指定要发布的 tag"; exit 1; }
-          [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
-          echo "tag=${raw_tag}" >> "$GITHUB_OUTPUT"
-
-      # 与 release.yml 同款守卫：发布的 tag 必须真实存在且指向本次构建的提交。
-      - name: Verify tag exists and matches HEAD
-        env:
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          if ! git rev-parse --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
-            echo "::error::tag ${TAG} 在仓库里不存在 —— 镜像版本必须是已存在的 tag"
-            exit 1
-          fi
-          TAG_SHA=$(git rev-list -n1 "${TAG}")
-          HEAD_SHA=$(git rev-parse HEAD)
-          if [ "$TAG_SHA" != "$HEAD_SHA" ]; then
-            echo "::error::tag ${TAG} 指向 ${TAG_SHA}，与本次构建提交 ${HEAD_SHA} 不一致"
-            exit 1
-          fi
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
 
       - name: Resolve build time
         id: buildtime
@@ -105,42 +126,28 @@ jobs:
           push: true
           platforms: ${{ matrix.platform }}
           build-args: |
-            VERSION=${{ steps.version.outputs.tag }}
-            GIT_COMMIT=${{ github.sha }}
+            VERSION=${{ needs.resolve.outputs.tag }}
+            GIT_COMMIT=${{ needs.resolve.outputs.commit }}
             BUILD_TIME=${{ steps.buildtime.outputs.value }}
           # 临时 tag 带架构后缀 ⇒ 合并成单一版本 tag（一一对应的那个）。
-          tags: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.tag }}-${{ matrix.suffix }}
+          tags: ghcr.io/${{ github.repository }}:${{ needs.resolve.outputs.tag }}-${{ matrix.suffix }}
           labels: |
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.version.outputs.tag }}
+            org.opencontainers.image.revision=${{ needs.resolve.outputs.commit }}
+            org.opencontainers.image.version=${{ needs.resolve.outputs.tag }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.title=KuBuddy Server
             org.opencontainers.image.created=${{ steps.buildtime.outputs.value }}
 
   merge:
     name: Merge manifest list
-    needs: build
+    needs: [resolve, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          # workflow_dispatch 按 inputs.tag 检出（否则检出的默认分支 HEAD 与 tag 指向不一致 ⇒ 守卫必红）；
-          # tag push 时 inputs.tag 为空 ⇒ 回落 github.ref（refs/tags/vX.Y.Z）。与 release.yml 同款修复（issue #100）。
-          ref: ${{ inputs.tag || github.ref }}
-
-      - name: Resolve tag
-        id: version
-        run: |
-          set -euo pipefail
-          raw_tag="${{ inputs.tag }}"
-          if [ -z "$raw_tag" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            raw_tag="${GITHUB_REF_NAME}"
-          fi
-          [ -n "$raw_tag" ] || { echo "::error::必须指定要发布的 tag"; exit 1; }
-          [ "${raw_tag:0:1}" = "v" ] || raw_tag="v${raw_tag}"
-          echo "tag=${raw_tag}" >> "$GITHUB_OUTPUT"
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -154,10 +161,11 @@ jobs:
 
       # 合并成**单一**版本 tag（平台按这一个 tag 钉）⇒ 平台侧不需要挑架构。
       - name: Create manifest list
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+          REPO: ghcr.io/${{ github.repository }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.version.outputs.tag }}"
-          REPO="ghcr.io/${{ github.repository }}"
           docker buildx imagetools create \
             -t "${REPO}:${TAG}" \
             "${REPO}:${TAG}-amd64" \
@@ -167,8 +175,8 @@ jobs:
       - name: Generate image manifest
         id: manifest
         env:
-          TAG: ${{ steps.version.outputs.tag }}
-          COMMIT: ${{ github.sha }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          COMMIT: ${{ needs.resolve.outputs.commit }}
           REPOSITORY: ghcr.io/${{ github.repository }}
           SOURCE: ${{ github.server_url }}/${{ github.repository }}
         run: |
@@ -208,7 +216,7 @@ jobs:
       # 清单锚点由发布时生成（tag + digest 双锚定）⇒ 仓内不手写镜像 tag。
       - name: Render deploy manifest
         env:
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.resolve.outputs.tag }}
           DIGEST: ${{ steps.manifest.outputs.digest }}
         run: |
           set -euo pipefail
@@ -228,11 +236,14 @@ jobs:
 
       - name: Summary
         env:
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.resolve.outputs.tag }}
           DIGEST: ${{ steps.manifest.outputs.digest }}
+          REPOSITORY: ghcr.io/${{ github.repository }}
         run: |
-          echo "### 镜像已发布" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 镜像：`ghcr.io/${{ github.repository }}:${TAG}`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- digest：`${DIGEST}`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 部署清单：artifact `kubuddy-image` 里的 `deploy/kuboard-${TAG}.yaml`（tag+digest 双锚定）" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          {
+            printf '%s\n' '### 镜像已发布' ''
+            printf -- "- 镜像 \`%s:%s\`\n" "$REPOSITORY" "$TAG"
+            printf -- "- 摘要 \`%s\`\n" "$DIGEST"
+            printf -- "- 部署清单位于 \`kubuddy-image\` 的 \`dist/deploy/kuboard-%s.yaml\`\n" "$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"

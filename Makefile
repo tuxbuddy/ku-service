@@ -62,7 +62,7 @@ test:
 	go test ./pkg/... ./biz/... ./router/... ./rpcx/... -count=1 -timeout 300s
 
 # 真库 e2e：唯一在真实 MySQL/PostgreSQL 上跑 ddl.Run 并用 db.AllTables() 对账
-# 「DDL 脚本 ⇄ 实体」一致性的用例。默认**不进** make test（CI 无数据库），
+# 「DDL 脚本 ⇄ 实体」一致性的用例。单独运行，CI 使用隔离容器，
 # 单独一个目标便于本地与带库的流水线显式跑。
 # 必须显式提供 KB_TEST_DB 或分别提供 KB_TEST_MYSQL_DB 与 KB_TEST_PG_DB。
 test-db:

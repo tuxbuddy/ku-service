@@ -35,7 +35,7 @@ func TestLoadDefaultsWithoutFile(t *testing.T) {
 }
 
 func TestLoadFileProvidesServerAndSwagger(t *testing.T) {
-	p := writeConf(t, "server:\n  port: 18080\nkuboard:\n  docs:\n    enable_swagger: true\n")
+	p := writeConf(t, "server:\n  port: 18080\nkubuddy:\n  docs:\n    enable_swagger: true\n")
 	c, err := Load(p)
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
@@ -58,17 +58,17 @@ func TestEnvOverridesFile(t *testing.T) {
 }
 
 func TestEnvBoolFalseOverridesDefaultTrue(t *testing.T) {
-	// 现网部署靠 KUBOARD_MCP_ENABLED=false 关 MCP。历史 Batch A 曾判定 core/config
+	// 现网部署靠 KUBUDDY_MCP_ENABLED=false 关 MCP。历史 Batch A 曾判定 core/config
 	// 做不到（ApplyEnv 只填零值 ⇒ false 压不过 default true）；core#50 的
 	// ApplyEnvOverlay 改为「env 命中即覆盖（含显式零值）」后该阻断项解除，
 	// 本用例钉死迁移后仍保持这条语义。
-	t.Setenv("KUBOARD_MCP_ENABLED", "false")
+	t.Setenv("KUBUDDY_MCP_ENABLED", "false")
 	c, err := Load("")
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
 	if c.MCPEnabled {
-		t.Fatal("KUBOARD_MCP_ENABLED=false must override default true")
+		t.Fatal("KUBUDDY_MCP_ENABLED=false must override default true")
 	}
 }
 
@@ -145,7 +145,7 @@ func TestGormDSNMySQLIsolationLevel(t *testing.T) {
 // 否则**用仓内默认配置连 MySQL 8 必然启动失败**（Error 1193）。
 func TestGormDSNMySQLDropsJDBCOnlyParams(t *testing.T) {
 	c := &Config{SQLMode: SQLModeMySQL, DBUser: "u", DBPassword: "p",
-		DBURL: "jdbc:mysql://localhost:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8&useUnicode=true"}
+		DBURL: "jdbc:mysql://localhost:3306/kubuddy?serverTimezone=GMT%2B8&characterEncoding=UTF-8&useUnicode=true"}
 	dsn := c.GormDSN()
 	for _, bad := range []string{"characterEncoding", "serverTimezone", "useUnicode"} {
 		if strings.Contains(dsn, bad) {
@@ -286,7 +286,7 @@ func TestFileStrictScalarTypes(t *testing.T) {
 		}
 	})
 	t.Run("带引号布尔被拒", func(t *testing.T) {
-		p := writeConf(t, "kuboard:\n  docs:\n    enable_swagger: \"true\"\n")
+		p := writeConf(t, "kubuddy:\n  docs:\n    enable_swagger: \"true\"\n")
 		if _, err := Load(p); err == nil {
 			t.Fatal("带引号布尔不再兼容，应绑定失败")
 		}
@@ -313,8 +313,8 @@ func TestFileStrictScalarTypes(t *testing.T) {
 	t.Run("旧键名不再兼容（严格拒载）", func(t *testing.T) {
 		for _, body := range []string{
 			"server:\n  max-http-request-header-size: 32KB\n",
-			"kuboard:\n  docs:\n    enable-swagger: true\n",
-			"kuboard:\n  sync:\n    deleted-data-ttl-days: 7\n",
+			"kubuddy:\n  docs:\n    enable-swagger: true\n",
+			"kubuddy:\n  sync:\n    deleted-data-ttl-days: 7\n",
 		} {
 			p := writeConf(t, body)
 			if _, err := Load(p); err == nil {
@@ -327,7 +327,7 @@ func TestFileStrictScalarTypes(t *testing.T) {
 // TestFileExplicitZeroPreserved 钉住「键缺失 ≠ 显式零值」：文件显式写 0 必须压过
 // default tag（30），与旧实现的指针/存在性判定一致。
 func TestFileExplicitZeroPreserved(t *testing.T) {
-	p := writeConf(t, "kuboard:\n  sync:\n    deleted_data_ttl_days: 0\n")
+	p := writeConf(t, "kubuddy:\n  sync:\n    deleted_data_ttl_days: 0\n")
 	c, err := Load(p)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -342,7 +342,7 @@ func TestFileExplicitZeroPreserved(t *testing.T) {
 func TestEnvEmptyDoesNotOverride(t *testing.T) {
 	p := writeConf(t, "server:\n  port: 18083\n")
 	t.Setenv("SERVER_PORT", "")
-	t.Setenv("KUBOARD_MCP_ENABLED", "")
+	t.Setenv("KUBUDDY_MCP_ENABLED", "")
 	c, err := Load(p)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -362,7 +362,7 @@ func TestRedisNodesEnvAndDefault(t *testing.T) {
 	if len(c.RedisNodes) != 1 || c.RedisNodes[0] != "localhost:6379" {
 		t.Fatalf("默认 RedisNodes = %v", c.RedisNodes)
 	}
-	t.Setenv("KUBOARD_CACHE_REDIS_NODES", " a:1 , ,b:2 ")
+	t.Setenv("KUBUDDY_CACHE_REDIS_NODES", " a:1 , ,b:2 ")
 	c, err = Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)

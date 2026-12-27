@@ -17,17 +17,17 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册变更计划（change-plans）路由。
 //
-// 对应原 cn.kuboard.mcp.plan.ChangePlanController。
-// ⚠️ 这些接口**不套 KuboardResponse 信封**，直接返回 Map（原实现返回 Map<String,Object>）。
+// 对应原 cn.kubuddy.mcp.plan.ChangePlanController。
+// ⚠️ 这些接口**不套 KubuddyResponse 信封**，直接返回 Map（原实现返回 Map<String,Object>）。
 func init() {
 	Register("ChangePlanController.listPlans", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().listPlans(ctx, c, req)
@@ -56,7 +56,7 @@ func planError(message string) *orderedmap.Map {
 		Put("message", message)
 }
 
-// emitPlanJSON 输出 change-plan 端点的 JSON 响应（**不走 KuboardResponse 信封**，
+// emitPlanJSON 输出 change-plan 端点的 JSON 响应（**不走 KubuddyResponse 信封**，
 // 原实现直接返回 Map）。
 //
 // ⚠️ 为什么不用 Hertz 的 c.JSON（2026-11-24 真原版实测校准）：
@@ -93,7 +93,7 @@ func emitPlanJSON(c *app.RequestContext, status int, payload any) {
 	})
 }
 
-// listPlans 实现 GET /api/mcp.kuboard.cn/v4/change-plans。
+// listPlans 实现 GET /api/mcp.kubuddy.cn/v4/change-plans。
 // changePlanUnauthenticated 渲染原版 McpChangePlanUnauthenticatedException ⇒
 // McpChangePlanForbiddenHandler:29-35 的**无信封** 401。五个方法同款——
 // listPlans/approve/reject/delete/rollback 全部 resolveUserId 在前
@@ -142,7 +142,7 @@ func (s *Services) listPlans(ctx context.Context, c *app.RequestContext, req any
 		Put("total", res.Total))
 }
 
-// getPlan 实现 GET /api/mcp.kuboard.cn/v4/change-plans/{planId}。
+// getPlan 实现 GET /api/mcp.kubuddy.cn/v4/change-plans/{planId}。
 func (s *Services) getPlan(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*mcp.ChangePlanControllerGetPlanReq)
 	if !ok {
@@ -180,7 +180,7 @@ func (s *Services) getPlan(ctx context.Context, c *app.RequestContext, req any) 
 		Put("plan", item.Payload))
 }
 
-// approvePlan 实现 POST /api/mcp.kuboard.cn/v4/change-plans/{planId}/approve。
+// approvePlan 实现 POST /api/mcp.kubuddy.cn/v4/change-plans/{planId}/approve。
 func (s *Services) approvePlan(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*mcp.ChangePlanControllerApprovePlanReq)
 	if !ok {
@@ -354,12 +354,12 @@ func mcpTokenPrefix(token string) string {
 	return token
 }
 
-// rejectPlan 实现 POST /api/mcp.kuboard.cn/v4/change-plans/{planId}/reject。
+// rejectPlan 实现 POST /api/mcp.kubuddy.cn/v4/change-plans/{planId}/reject。
 //
 // ⚠️ 原版签名是 `rejectPlan(planId, @Valid @RequestBody RejectRequest body)`，
 // 且 RejectRequest.reason 带 `@NotBlank`（RejectRequest.java:260）⇒ **reason 缺失/空白时
-// 在参数绑定阶段就失败**，由 KuboardExceptionHandler.handleMethodArgumentNotValid 覆写
-// 渲染成 **400 + KuboardResponse 信封 + Spring 校验 message**（不是 RFC 7807），
+// 在参数绑定阶段就失败**，由 KubuddyExceptionHandler.handleMethodArgumentNotValid 覆写
+// 渲染成 **400 + KubuddyResponse 信封 + Spring 校验 message**（不是 RFC 7807），
 // **不会进 Controller 主体**。
 //
 // 因此该校验必须排在认证与业务查库**之前**。
@@ -450,7 +450,7 @@ func (s *Services) rejectPlan(ctx context.Context, c *app.RequestContext, req an
 		Put("status", "REJECTED"))
 }
 
-// deletePlan 实现 DELETE /api/mcp.kuboard.cn/v4/change-plans/{planId}。
+// deletePlan 实现 DELETE /api/mcp.kubuddy.cn/v4/change-plans/{planId}。
 func (s *Services) deletePlan(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*mcp.ChangePlanControllerDeletePlanReq)
 	if !ok {
@@ -510,7 +510,7 @@ func (s *Services) deletePlan(ctx context.Context, c *app.RequestContext, req an
 		Put("status", "DELETED"))
 }
 
-// rollbackPlan 实现 POST /api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback。
+// rollbackPlan 实现 POST /api/mcp.kubuddy.cn/v4/change-plans/{planId}/rollback。
 //
 // ISSUE-010 真回滚（对齐原 McpChangePlanService.rollbackPlan）：
 //   - 仅 plan owner 可操作（非 owner ⇒ 403 forbidden Map，原
@@ -732,8 +732,8 @@ type mcpPlanAuditSpec struct {
 // 字段口径逐条对齐原 McpAuditAppender.newBasePlanEntry(:1036-1073) +
 // writePlanEnvelope(:1121)：
 //
-//   - app_name=kuboard-server、client_kind='mcp'、scope_type=kuboard、
-//     api_group=mcp.kuboard.cn、resource=plans、plan_id/instance=planId
+//   - app_name=kubuddy-server、client_kind='mcp'、scope_type=kubuddy、
+//     api_group=mcp.kubuddy.cn、resource=plans、plan_id/instance=planId
 //   - request_id=planId、duration=0、user_agent=<clientName>/<clientVersion>
 //   - session_id=agent_session_id 或 "mcp-<uid>"；origin 仅 agent_session_id
 //     非空时写（mcp-fb- 前缀 ⇒ fallback，否则 header）
@@ -776,10 +776,10 @@ func (s *Services) mcpPlanAudit(a *mcpPlanAuditSpec) {
 	entry := &db.TableAuditEvent{
 		ID:            authNextUid(),
 		RequestID:     plan.ID,
-		AppName:       "kuboard-server",
+		AppName:       "kubuddy-server",
 		HostName:      strPtr(auditHostName),
-		ScopeType:     strPtr("kuboard"),
-		APIGroup:      strPtr("mcp.kuboard.cn"),
+		ScopeType:     strPtr("kubuddy"),
+		APIGroup:      strPtr("mcp.kubuddy.cn"),
 		Resource:      strPtr("plans"),
 		Verb:          strPtr(a.verb),
 		Method:        strPtr(a.method),
@@ -931,10 +931,10 @@ func planStepsFromRows(rows []db.TableMCPChangePlanStep) ([]*orderedmap.Map, err
 		// 求值次序与原版 builder 链一致：先 dryRunStatusCode 后 applyStatusCode；
 		// 非空路径完全不受影响（正常数据仍 200）。
 		if r.DryRunStatusCode == nil {
-			return nil, errors.New(`Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kuboard.mcp.plan.entity.McpChangePlanStepEntity.getDryRunStatusCode()" is null`)
+			return nil, errors.New(`Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kubuddy.mcp.plan.entity.McpChangePlanStepEntity.getDryRunStatusCode()" is null`)
 		}
 		if r.ApplyStatusCode == nil {
-			return nil, errors.New(`Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kuboard.mcp.plan.entity.McpChangePlanStepEntity.getApplyStatusCode()" is null`)
+			return nil, errors.New(`Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kubuddy.mcp.plan.entity.McpChangePlanStepEntity.getApplyStatusCode()" is null`)
 		}
 		args := map[string]any{}
 		if r.ArgsJSON != nil && *r.ArgsJSON != "" {

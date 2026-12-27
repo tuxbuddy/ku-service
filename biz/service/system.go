@@ -19,14 +19,14 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gopkg.in/yaml.v3"
 
-	"github.com/yi-nology/kubuddy-service/model/systemconfig"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/resources"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/resources"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册系统配置与 K8s 资源禁用相关路由。
@@ -119,7 +119,7 @@ func (s *Services) HealSecurityConfig() error {
 	return nil
 }
 
-// systemConfigMetadataOut 是 KuboardMetadata 的输出形态。
+// systemConfigMetadataOut 是 KubuddyMetadata 的输出形态。
 type systemConfigMetadataOut struct {
 	Name       string `json:"name"`
 	UID        string `json:"uid"`
@@ -127,7 +127,7 @@ type systemConfigMetadataOut struct {
 	UpdateTime string `json:"updateTime"`
 }
 
-// systemConfigSpecOut 是 KuboardSystemConfigSpec 的输出形态。
+// systemConfigSpecOut 是 KubuddySystemConfigSpec 的输出形态。
 type systemConfigSpecOut struct {
 	Data          json.RawMessage `json:"data,omitempty"`
 	TargetService string          `json:"targetService"`
@@ -135,12 +135,12 @@ type systemConfigSpecOut struct {
 	Inject        bool            `json:"inject"`
 }
 
-// systemConfigStatusOut 是 KuboardSystemConfigStatus 的输出形态。
+// systemConfigStatusOut 是 KubuddySystemConfigStatus 的输出形态。
 type systemConfigStatusOut struct {
 	Status string `json:"status"`
 }
 
-// systemConfigOut 是 KuboardSystemConfig 的输出形态。
+// systemConfigOut 是 KubuddySystemConfig 的输出形态。
 type systemConfigOut struct {
 	Metadata   systemConfigMetadataOut `json:"metadata"`
 	Spec       systemConfigSpecOut     `json:"spec"`
@@ -149,7 +149,7 @@ type systemConfigOut struct {
 	ApiVersion string                  `json:"apiVersion"`
 }
 
-// listSystemConfigs 实现 GET /api/config.kuboard.cn/v4/system-config。
+// listSystemConfigs 实现 GET /api/config.kubuddy.cn/v4/system-config。
 //
 // 对应原 SystemConfigController.listSystemConfigs：
 // 原 mapper 的 selectConfigList **不取 value 列** ⇒ 响应里没有 spec.data。
@@ -183,7 +183,7 @@ func (s *Services) listSystemConfigs(ctx context.Context, c *app.RequestContext)
 			},
 			Status:     systemConfigStatusOut{Status: statusOfCurrent(row.IsCurrent)},
 			Kind:       "SystemConfig",
-			ApiVersion: "config.kuboard.cn/v4",
+			ApiVersion: "config.kubuddy.cn/v4",
 		})
 	}
 	response.OK(c, out)
@@ -197,7 +197,7 @@ func statusOfCurrent(current bool) string {
 	return "history"
 }
 
-// getSystemConfigsById 实现 GET /api/config.kuboard.cn/v4/system-config/{uid}。
+// getSystemConfigsById 实现 GET /api/config.kubuddy.cn/v4/system-config/{uid}。
 //
 // 对应原 SystemConfigController.getSystemConfigsById：
 // 这里**会**返回 spec.data（按 targetType 反序列化成对象），
@@ -213,7 +213,7 @@ func (s *Services) getSystemConfigsById(ctx context.Context, c *app.RequestConte
 
 	var row db.TableSystemConfig
 	if err := s.DB.Where("id = ?", r.UID).First(&row).Error; err != nil {
-		response.Fail(c, http.StatusNotFound, "config.kuboard.cn/v4/SystemConfig/"+r.UID+" is not found.")
+		response.Fail(c, http.StatusNotFound, "config.kubuddy.cn/v4/SystemConfig/"+r.UID+" is not found.")
 		return
 	}
 
@@ -231,7 +231,7 @@ func (s *Services) getSystemConfigsById(ctx context.Context, c *app.RequestConte
 		},
 		Status:     systemConfigStatusOut{Status: statusOfCurrent(row.IsCurrent)},
 		Kind:       "SystemConfig",
-		ApiVersion: "config.kuboard.cn/v4",
+		ApiVersion: "config.kubuddy.cn/v4",
 	}
 	if row.Value != "" {
 		// 先按目标类型补齐默认值（对齐原 SystemConfigService.populate：
@@ -309,7 +309,7 @@ type systemConfigUpdateBody struct {
 	} `json:"spec"`
 }
 
-// updateSystemConfigById 实现 PUT /api/config.kuboard.cn/v4/system-config/{uid}。
+// updateSystemConfigById 实现 PUT /api/config.kubuddy.cn/v4/system-config/{uid}。
 //
 // 对应原 SystemConfigController.updateSystemConfigById：
 //
@@ -341,7 +341,7 @@ func (s *Services) updateSystemConfigById(ctx context.Context, c *app.RequestCon
 
 	var row db.TableSystemConfig
 	if err := s.DB.Where("id = ?", r.UID).First(&row).Error; err != nil {
-		response.Fail(c, http.StatusNotFound, "config.kuboard.cn/v4/SystemConfig/"+r.UID+" is not found.")
+		response.Fail(c, http.StatusNotFound, "config.kubuddy.cn/v4/SystemConfig/"+r.UID+" is not found.")
 		return
 	}
 
@@ -575,7 +575,7 @@ func (s *Services) disableableResourceKeys() (disableable map[string]bool, core 
 	return disableable, core, nil
 }
 
-// getDisableable 实现 GET /api/system-config.kuboard.cn/v4/k8s-resources/disableable。
+// getDisableable 实现 GET /api/system-config.kubuddy.cn/v4/k8s-resources/disableable。
 //
 // 对应原 K8sResourceController.getDisableable → ConfigMenuService.getDisableableResources。
 func (s *Services) getDisableable(ctx context.Context, c *app.RequestContext) {
@@ -643,7 +643,7 @@ type menuTreeNodeOut struct {
 	Children     []*menuTreeNodeOut `json:"children,omitempty"`
 }
 
-// getMenuTree 实现 GET /api/system-config.kuboard.cn/v4/k8s-resources/menu-tree。
+// getMenuTree 实现 GET /api/system-config.kubuddy.cn/v4/k8s-resources/menu-tree。
 //
 // 对应原 K8sResourceController.getMenuTree →
 // LoginServiceMenuLoader.buildMenuTreeWithDisableInfo。
@@ -750,7 +750,7 @@ func toMenuTreeNode(item *menuNodeOut, disabled, coreKeys map[string]bool) *menu
 	return node
 }
 
-// updateDisabled 实现 PUT /api/system-config.kuboard.cn/v4/k8s-resources/disabled。
+// updateDisabled 实现 PUT /api/system-config.kubuddy.cn/v4/k8s-resources/disabled。
 //
 // 对应原 K8sResourceController.updateDisabled → ConfigMenuService.updateDisabledResources。
 func (s *Services) updateDisabled(ctx context.Context, c *app.RequestContext) {
@@ -823,7 +823,7 @@ func (s *Services) updateDisabled(ctx context.Context, c *app.RequestContext) {
 		response.Fail(c, http.StatusInternalServerError, "序列化菜单配置失败: "+err.Error())
 		return
 	}
-	if err := s.Conf.Set("ConfigMenu", "cn.kuboard.systemconfig.config.ConfigMenu", "kuboard-server", json.RawMessage(value)); err != nil {
+	if err := s.Conf.Set("ConfigMenu", "cn.kubuddy.systemconfig.config.ConfigMenu", "kubuddy-server", json.RawMessage(value)); err != nil {
 		response.Fail(c, http.StatusInternalServerError, "更新菜单配置失败: "+err.Error())
 		return
 	}

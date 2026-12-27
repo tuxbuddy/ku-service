@@ -4,12 +4,12 @@ package leader
 //
 // 对齐原实现（三处）：
 //
-//   - cn.kuboard.config.MultiInstanceDetector：kb_instance_runtime 单槽位抢占
+//   - cn.kubuddy.config.MultiInstanceDetector：kb_instance_runtime 单槽位抢占
 //     （SLOT_ID="default"，HEARTBEAT_TTL=90s，HEARTBEAT_INTERVAL=30s，
 //     抢占 SQL 见 KbInstanceRuntimeMapper.claimSingletonSlot）；
-//   - cn.kuboard.config.SingleInstanceSchedulerLeader：单实例（caffeine）模式下
+//   - cn.kubuddy.config.SingleInstanceSchedulerLeader：单实例（caffeine）模式下
 //     isLeader() 恒真；
-//   - cn.kuboard.config.SchedulerLeaderLease：Redis 模式下的 leader 租约
+//   - cn.kubuddy.config.SchedulerLeaderLease：Redis 模式下的 leader 租约
 //     （键 kbd:scheduler:leader，TTL 120s，续租 10s，Redis 异常 ⇒ fail-open）。
 //
 // 单副本和多副本都使用数据库中的同一槽位，调度资格与缓存提供方无关。
@@ -36,7 +36,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const (

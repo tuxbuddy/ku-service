@@ -40,7 +40,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import brandname  # noqa: E402  命名规则的单一真相源（与 gen_thrift_idl.py 共用）
 import dommap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,7 +88,7 @@ CD_BODY = (
 LIST_BODY = (
     TAB + "// 原版 @RequestBody List<DTO> ⇒ body 是**顶层 JSON 数组**。" + NL +
     TAB + "// hz 的结构体绑定会把顶层数组当对象解 ⇒ 恒失败 ⇒ 这里不绑结构体；" + NL +
-    TAB + "// 解析与 @Valid 语义（400 + KuboardResponse 信封）全交给 service 层。" + NL +
+    TAB + "// 解析与 @Valid 语义（400 + KubuddyResponse 信封）全交给 service 层。" + NL +
     TAB + "service.Invoke(ctx, c, KEY, &REQ{})" + NL
 )
 
@@ -120,11 +119,7 @@ def build_key_map(meta_path):
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     out = {}
     for r in meta["routes"]:
-        # ⚠️ routes.meta.json 里记的是**上游**控制器名，而生成出来的函数名是
-        #    **本地**名（IDL 的 service 名已品牌化）⇒ 两边都要过同一条规则，
-        #    否则 keymap 匹配不上生成函数 ⇒ 整段改写被静默跳过
-        #    （handler 退回 hz 原始形态：绑定与错误语义全变）。
-        ctrl = brandname.local_type_name(r["controller"])
+        ctrl = r["controller"]
         name = go_name(ctrl, r["java_method"])
         out[name] = {
             "key": ctrl + "." + r["java_method"],
@@ -167,6 +162,14 @@ def missing_block(required, key):
 
 
 def canonical_func(name, req_type, key, required):
+    if key == "LoginController.login":
+        return (
+            f"func {name}(ctx context.Context, c *app.RequestContext) {{\n"
+            f"\tvar req {req_type}\n"
+            "\tif !service.BindLoginBody(c, &req) {\n\t\treturn\n\t}\n"
+            f'\tservice.Invoke(ctx, c, "{key}", &req)\n'
+            "}\n"
+        )
     return (
         "func " + name + "(ctx context.Context, c *app.RequestContext) {" + NL +
         TAB + "var err error" + NL +
@@ -217,6 +220,15 @@ def patch_file(path, keymap, tds, pkgs):
         patched += 1
     out.append(text[pos:])
     new_text = "".join(out)
+    if patched:
+        # goimports runs in an isolated directory without the service packages.
+        imports = []
+        for alias, module in (("service", "biz/service"), ("problem", "pkg/problem")):
+            full = "github.com/tuxbuddy/kubuddy-service/" + module
+            if alias + "." in new_text and full not in new_text:
+                imports.append(f'\t"{full}"\n')
+        if imports:
+            new_text = new_text.replace("import (\n", "import (\n" + "".join(imports), 1)
     if new_text != text:
         path.write_text(new_text, encoding="utf-8")
     return patched

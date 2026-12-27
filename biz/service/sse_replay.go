@@ -243,12 +243,12 @@ func sseReplayGap(status *SseReplayStatus, sinceSeq, latestSeq, oldest int64) {
 
 // redisSseSeqKey 是 topic 的序号计数器 key（Redis INCR ⇒ 跨实例全局单调）。
 func redisSseSeqKey(topic string) string {
-	return "kuboard:sse:seq:" + topic
+	return "kubuddy:sse:seq:" + topic
 }
 
 // redisSseHistoryKey 是 topic 的历史 List key（RPUSH + LTRIM ⇒ 有界）。
 func redisSseHistoryKey(topic string) string {
-	return "kuboard:sse:history:" + topic
+	return "kubuddy:sse:history:" + topic
 }
 
 // redisSseHistory 是 Redis 模式的历史实现（跨实例共享）。

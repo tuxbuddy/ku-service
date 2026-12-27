@@ -15,9 +15,9 @@ import (
 
 	"github.com/bytedance/gopkg/cloud/metainfo"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	gen "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
-	"github.com/yi-nology/kubuddy-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	gen "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 func TestObserverScopeAndCredential(t *testing.T) {
@@ -25,8 +25,8 @@ func TestObserverScopeAndCredential(t *testing.T) {
 	token := "obs-" + strings.Repeat("a", 16) + "." + strings.Repeat("b", 64)
 	sum := sha256.Sum256([]byte(token))
 	grant := observerGrant{TokenSHA256: hex.EncodeToString(sum[:]), Expires: now.Add(time.Hour).Unix(),
-		Scope: service.DeploymentScope{ClusterID: "c1", APIServer: "https://cluster.test", Namespace: "ns", Targets: map[string]string{"api": "app"}}}
-	raw, err := json.Marshal(grant)
+		Scope: service.DeploymentScope{ClusterID: "c1", APIServer: "https://cluster.test", Namespace: "ns", Targets: map[string]string{"api": "app"}, Resources: []string{"deployments"}}}
+	raw, err := json.Marshal([]observerGrant{grant})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestObserverScopeAndCredential(t *testing.T) {
 		data       []byte
 		at         time.Time
 	}{
-		{token, nil, now}, {token, raw, now.Add(time.Hour)}, {token + "x", raw, now},
+		{token, raw[1 : len(raw)-1], now}, {token, nil, now}, {token, raw, now.Add(time.Hour)}, {token + "x", raw, now},
 		{strings.Replace(token, "b", "c", 1), raw, now}, {token, append(raw, '{'), now},
 		{token, []byte(strings.Replace(string(raw), "https://", "http://", 1)), now},
 		{token, []byte(strings.Replace(string(raw), `"api"`, `"*"`, 1)), now},
@@ -84,7 +84,7 @@ func TestObserverGrantsAreIsolatedAndRotatable(t *testing.T) {
 			TokenSHA256: hex.EncodeToString(digest[:]), Expires: now.Add(time.Hour).Unix(),
 			Scope: service.DeploymentScope{
 				ClusterID: cluster, APIServer: "https://cluster.test", Namespace: namespace,
-				Targets: map[string]string{name: "app"},
+				Targets: map[string]string{name: "app"}, Resources: []string{"deployments"},
 			},
 		}
 	}
@@ -167,9 +167,9 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 	token := "obs-" + strings.Repeat("d", 16) + "." + strings.Repeat("e", 64)
 	digest := sha256.Sum256([]byte(token))
 	makePolicy := func(resources []string) []byte {
-		raw, err := json.Marshal(observerGrant{TokenSHA256: hex.EncodeToString(digest[:]), Expires: now.Add(time.Hour).Unix(),
+		raw, err := json.Marshal([]observerGrant{{TokenSHA256: hex.EncodeToString(digest[:]), Expires: now.Add(time.Hour).Unix(),
 			Scope: service.DeploymentScope{ClusterID: "c1", APIServer: "https://cluster.test", Namespace: "ns",
-				Targets: map[string]string{"api": "app"}, Resources: resources}})
+				Targets: map[string]string{"api": "app"}, Resources: resources}}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -191,34 +191,34 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 		data []byte
 		req  *gen.ListK8sObjectsReq
 	}{
-		{"events require grant", makePolicy([]string{"pods", "services", "replicasets"}), request("workloadevents", "apps", "api", 1)},
-		{"events exact target", makePolicy([]string{"events"}), request("workloadevents", "apps", "ap", 1)},
-		{"events one page", makePolicy([]string{"events"}), request("workloadevents", "apps", "api", 2)},
-		{"tree needs all scopes", makePolicy([]string{"pods", "services"}), request("workloadtrees", "apps", "api", 1)},
-		{"tree exact name", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "apps", "ap", 1)},
-		{"tree nonblank name", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "apps", "", 1)},
-		{"tree group", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "", "api", 1)},
-		{"tree single page", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "apps", "api", 2)},
-		{"legacy policy rejects pods", makePolicy(nil), request("pods", "", "", 10)},
-		{"legacy policy rejects services", makePolicy(nil), request("services", "", "", 10)},
-		{"policy without events rejects events", makePolicy([]string{"pods"}), request("events", "", "", 10)},
-		{"pods require core group", makePolicy([]string{"pods"}), request("pods", "apps", "", 10)},
-		{"replicasets require apps group", makePolicy([]string{"replicasets"}), request("replicasets", "", "", 10)},
-		{"services require core group", makePolicy([]string{"services"}), request("services", "apps", "", 10)},
-		{"page size above cap", makePolicy([]string{"pods"}), request("pods", "", "", service.MaxObserverRelatedItems+1)},
-		{"zero page", makePolicy([]string{"pods"}), func() *gen.ListK8sObjectsReq {
+		{"events require grant", makePolicy([]string{"deployments", "pods", "services", "replicasets"}), request("workloadevents", "apps", "api", 1)},
+		{"events exact target", makePolicy([]string{"deployments", "events"}), request("workloadevents", "apps", "ap", 1)},
+		{"events one page", makePolicy([]string{"deployments", "events"}), request("workloadevents", "apps", "api", 2)},
+		{"tree needs all scopes", makePolicy([]string{"deployments", "pods", "services"}), request("workloadtrees", "apps", "api", 1)},
+		{"tree exact name", makePolicy([]string{"deployments", "replicasets", "pods", "services"}), request("workloadtrees", "apps", "ap", 1)},
+		{"tree nonblank name", makePolicy([]string{"deployments", "replicasets", "pods", "services"}), request("workloadtrees", "apps", "", 1)},
+		{"tree group", makePolicy([]string{"deployments", "replicasets", "pods", "services"}), request("workloadtrees", "", "api", 1)},
+		{"tree single page", makePolicy([]string{"deployments", "replicasets", "pods", "services"}), request("workloadtrees", "apps", "api", 2)},
+		{"deployment-only policy rejects pods", makePolicy([]string{"deployments"}), request("pods", "", "", 10)},
+		{"deployment-only policy rejects services", makePolicy([]string{"deployments"}), request("services", "", "", 10)},
+		{"policy without events rejects events", makePolicy([]string{"deployments", "pods"}), request("events", "", "", 10)},
+		{"pods require core group", makePolicy([]string{"deployments", "pods"}), request("pods", "apps", "", 10)},
+		{"replicasets require apps group", makePolicy([]string{"deployments", "replicasets"}), request("replicasets", "", "", 10)},
+		{"services require core group", makePolicy([]string{"deployments", "services"}), request("services", "apps", "", 10)},
+		{"page size above cap", makePolicy([]string{"deployments", "pods"}), request("pods", "", "", service.MaxObserverRelatedItems+1)},
+		{"zero page", makePolicy([]string{"deployments", "pods"}), func() *gen.ListK8sObjectsReq {
 			req := request("pods", "", "", 10)
 			zero := int64(0)
 			req.PageNum = &zero
 			return req
 		}()},
-		{"fuzzy filters rejected", makePolicy([]string{"pods"}), func() *gen.ListK8sObjectsReq {
+		{"fuzzy filters rejected", makePolicy([]string{"deployments", "pods"}), func() *gen.ListK8sObjectsReq {
 			req := request("pods", "", "", 10)
 			order := "name"
 			req.OrderBy = &order
 			return req
 		}()},
-		{"oversized name rejected", makePolicy([]string{"pods"}), request("pods", "", strings.Repeat("a", 254), 10)},
+		{"oversized name rejected", makePolicy([]string{"deployments", "pods"}), request("pods", "", strings.Repeat("a", 254), 10)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := svc.observeDeployments(ctx, tc.req, tc.data)
@@ -226,7 +226,12 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 		})
 	}
 
-	scope, err := observerScope(token, makePolicy([]string{"replicasets", "pods", "events", "services"}), now)
+	for _, invalid := range [][]string{nil, {}, {"pods"}} {
+		if _, err := observerScope(token, makePolicy(invalid), now); err == nil {
+			t.Fatal("policy without explicit deployment grant was accepted")
+		}
+	}
+	scope, err := observerScope(token, makePolicy([]string{"deployments", "replicasets", "pods", "events", "services"}), now)
 	if err != nil || !scope.AllowsResource("pods") || !scope.AllowsResource("events") ||
 		!scope.AllowsResource("services") || scope.AllowsResource("secrets") {
 		t.Fatalf("unexpected resource scope: %+v err=%v", scope, err)
@@ -234,7 +239,7 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 	if _, err = observerScope(token, makePolicy([]string{"deployments", "pods"}), now); err != nil {
 		t.Fatal("explicit deployments entry rejected", err)
 	}
-	if _, err = observerScope(token, makePolicy([]string{"pods", "pods"}), now); err == nil {
+	if _, err = observerScope(token, makePolicy([]string{"deployments", "pods", "pods"}), now); err == nil {
 		t.Fatal("duplicate resources accepted")
 	}
 }

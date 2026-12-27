@@ -1,12 +1,12 @@
 package service
 
-// 请求长度预算探测（对齐上游 Kuboard v4.3.7.1 新增的两条端点）。
+// 请求长度预算探测（对齐上游 Kubuddy v4.3.7.1 新增的两条端点）。
 //
 //	GET  /k8s-ws/request-size                      —— ProxyProbeController.probeRequestSize
-//	POST /api/health.kuboard.cn/v4/diagnostics/request-size-probe
+//	POST /api/health.kubuddy.cn/v4/diagnostics/request-size-probe
 //	                                              —— DiagnosticsController.reportRequestSizeProbe
 //
-// 上游语义（cn.kuboard.diagnostics.ProxyProbeController + RequestSizeProbeStore
+// 上游语义（cn.kubuddy.diagnostics.ProxyProbeController + RequestSizeProbeStore
 // 反编译取证）：
 //
 //	· GET /k8s-ws/request-size 是**免鉴权**探针（上游 security/ConfigSecurity.java
@@ -31,9 +31,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/diagnostics"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/diagnostics"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // requestSizeProbeStore 存最近一次上报（对齐上游 InMemoryProbeResultStore 的单槽位语义）。
@@ -42,7 +42,7 @@ var requestSizeProbeStore = struct {
 	latest *diagnosticsRequestSizeProbe
 }{}
 
-// diagnosticsRequestSizeProbe 对齐上游 cn.kuboard.diagnostics.model.KuboardDiagnosticsRequestSizeProbe。
+// diagnosticsRequestSizeProbe 对齐上游 cn.kubuddy.diagnostics.model.KubuddyDiagnosticsRequestSizeProbe。
 //
 // 上游字段全是**可空**（Integer / Boolean / Date）⇒ Jackson NON_NULL 下 null 字段
 // 不出现在 JSON 里；这里用指针表达同一语义。
@@ -89,9 +89,9 @@ func (p *diagnosticsRequestSizeProbe) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON 输出上游 KuboardDiagnosticsRequestSizeProbe 的 JSON 形态。
+// MarshalJSON 输出上游 KubuddyDiagnosticsRequestSizeProbe 的 JSON 形态。
 //
-// 上游字段序（cn/kuboard/diagnostics/model/KuboardDiagnosticsRequestSizeProbe.java:7-14）：
+// 上游字段序（cn/kubuddy/diagnostics/model/KubuddyDiagnosticsRequestSizeProbe.java:7-14）：
 //
 //	status / acceptedBytes / rejectedBytes / authIncluded / path / browserHost / timestamp / message
 //
@@ -135,7 +135,7 @@ func (s *Services) probeRequestSize(ctx context.Context, c *app.RequestContext) 
 	response.OK(c, map[string]any{"accepted": true})
 }
 
-// reportRequestSizeProbe 实现 POST /api/health.kuboard.cn/v4/diagnostics/request-size-probe。
+// reportRequestSizeProbe 实现 POST /api/health.kubuddy.cn/v4/diagnostics/request-size-probe。
 func (s *Services) reportRequestSizeProbe(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*diagnostics.DiagnosticsControllerReportRequestSizeProbeReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "缺少请求体")

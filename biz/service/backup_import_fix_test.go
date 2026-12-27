@@ -1,6 +1,6 @@
 package service
 
-// 备份导入面的行为固化（对齐原 cn.kuboard.backup.BackupService）：
+// 备份导入面的行为固化（对齐原 cn.kubuddy.backup.BackupService）：
 //
 //   · 掩码占位符 "<excluded>" 必须还原成本地真值（不能当密钥落库）
 //   · 系统配置有白名单 / 排除集，本地不存在的 uid 一律 skipped（不建行）
@@ -16,9 +16,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newBackupImportServices 起一套内存库上的服务集合。
@@ -46,8 +46,8 @@ func insertSystemConfig(t *testing.T, s *Services, id, name, value string) {
 		Name:          name,
 		Value:         value,
 		IsCurrent:     true,
-		TargetType:    "cn.kuboard.systemconfig.config." + name,
-		TargetService: "kuboard-server",
+		TargetType:    "cn.kubuddy.systemconfig.config." + name,
+		TargetService: "kubuddy-server",
 		CreateTime:    now,
 		UpdateTime:    now,
 	}).Error; err != nil {
@@ -85,13 +85,13 @@ func TestBackupImportRestoresMaskedFields(t *testing.T) {
 	insertSystemConfig(t, s, "00000000500", "ConfigLogin", localValue)
 
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"systemConfigs"}},
 		Spec: &snapshotSpecOut{SystemConfigs: []*snapshotSystemConfigOut{{
 			UID:        "00000000500",
 			Name:       "ConfigLogin",
-			TargetType: "cn.kuboard.systemconfig.config.ConfigLogin",
+			TargetType: "cn.kubuddy.systemconfig.config.ConfigLogin",
 			Data:       json.RawMessage(`{"enableOidc":true,"oidcClientSecret":"<excluded>","webhookSharedSecret":"<excluded>","initPasswordValidDays":9,"sessionTimeoutInMinutes":30}`),
 		}}},
 	}
@@ -142,8 +142,8 @@ func TestBackupImportSkipsNonImportableSystemConfigs(t *testing.T) {
 	insertSystemConfig(t, s, "00000001100", "ConfigOidc", `{"cipherKey":"local-cipher-key"}`)
 
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"systemConfigs"}},
 		Spec: &snapshotSpecOut{SystemConfigs: []*snapshotSystemConfigOut{
 			{UID: "00000000100", Name: "ConfigAuthToken", Data: json.RawMessage(`{"jwtTokenPrivateKey":"evil"}`)},
@@ -195,7 +195,7 @@ func TestBackupImportDetectsRoleVersionConflict(t *testing.T) {
 	s := newBackupImportServices(t)
 	now := time.Now()
 	if err := s.DB.Create(&db.TableRole{
-		ID: "role-local", Name: "viewer", Description: "本地描述", ScopeType: "kuboard",
+		ID: "role-local", Name: "viewer", Description: "本地描述", ScopeType: "kubuddy",
 		Rules:      `{"rules":[{"apiGroup":"","resource":"pods","verbs":["get"]}]}`,
 		CreateTime: now, UpdateTime: now, ResourceVer: 9,
 	}).Error; err != nil {
@@ -203,13 +203,13 @@ func TestBackupImportDetectsRoleVersionConflict(t *testing.T) {
 	}
 
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"roles"}},
 		Spec: &snapshotSpecOut{Roles: []*snapshotRoleOut{{
 			Name:            "viewer",
 			Description:     new("快照描述"),
-			ScopeType:       new("kuboard"),
+			ScopeType:       new("kubuddy"),
 			Rules:           []snapshotRuleOut{{APIGroup: "", Resource: "pods", Verbs: []string{"list"}}},
 			ResourceVersion: 3,
 		}}},
@@ -248,20 +248,20 @@ func TestBackupImportOverwriteBeatsConflict(t *testing.T) {
 	s := newBackupImportServices(t)
 	now := time.Now()
 	if err := s.DB.Create(&db.TableRole{
-		ID: "role-local", Name: "viewer", Description: "本地描述", ScopeType: "kuboard",
+		ID: "role-local", Name: "viewer", Description: "本地描述", ScopeType: "kubuddy",
 		Rules:      `{"rules":[{"apiGroup":"","resource":"pods","verbs":["get"]}]}`,
 		CreateTime: now, UpdateTime: now, ResourceVer: 9,
 	}).Error; err != nil {
 		t.Fatalf("写入本地角色失败: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"roles"}},
 		Spec: &snapshotSpecOut{Roles: []*snapshotRoleOut{{
 			Name:            "viewer",
 			Description:     new("快照描述"),
-			ScopeType:       new("kuboard"),
+			ScopeType:       new("kubuddy"),
 			Rules:           []snapshotRuleOut{{APIGroup: "", Resource: "pods", Verbs: []string{"list"}}},
 			ResourceVersion: 3,
 		}}},
@@ -291,20 +291,20 @@ func TestBackupImportReportsUnchanged(t *testing.T) {
 	s := newBackupImportServices(t)
 	now := time.Now()
 	if err := s.DB.Create(&db.TableRole{
-		ID: "role-local", Name: "viewer", Description: "同一份描述", ScopeType: "kuboard",
+		ID: "role-local", Name: "viewer", Description: "同一份描述", ScopeType: "kubuddy",
 		Rules:      `{"rules":[{"apiGroup":"","resource":"pods","verbs":["get"]}]}`,
 		CreateTime: now, UpdateTime: now, ResourceVer: 3,
 	}).Error; err != nil {
 		t.Fatalf("写入本地角色失败: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"roles"}},
 		Spec: &snapshotSpecOut{Roles: []*snapshotRoleOut{{
 			Name:            "viewer",
 			Description:     new("同一份描述"),
-			ScopeType:       new("kuboard"),
+			ScopeType:       new("kubuddy"),
 			Rules:           []snapshotRuleOut{{APIGroup: "", Resource: "pods", Verbs: []string{"get"}}},
 			ResourceVersion: 3,
 		}}},
@@ -338,8 +338,8 @@ func TestBackupImportDetectsUserVersionConflict(t *testing.T) {
 		t.Fatalf("写入本地用户失败: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"users"}},
 		Spec: &snapshotSpecOut{Users: []*snapshotUserOut{{
 			Source:          "dao",
@@ -374,12 +374,12 @@ func TestBackupImportDetectsUserVersionConflict(t *testing.T) {
 func TestBackupImportHonorsMetadataSections(t *testing.T) {
 	s := newBackupImportServices(t)
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"roles"}},
 		Spec: &snapshotSpecOut{
 			Roles: []*snapshotRoleOut{{
-				Name: "viewer", ScopeType: new("kuboard"),
+				Name: "viewer", ScopeType: new("kubuddy"),
 				Rules: []snapshotRuleOut{{APIGroup: "", Resource: "pods", Verbs: []string{"get"}}},
 			}},
 			Groups: []*snapshotGroupOut{{Name: "dev"}},
@@ -416,12 +416,12 @@ func TestBackupImportHonorsMetadataSections(t *testing.T) {
 func TestBackupImportWithoutSectionsImportsAll(t *testing.T) {
 	s := newBackupImportServices(t)
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{},
 		Spec: &snapshotSpecOut{
 			Roles: []*snapshotRoleOut{{
-				Name: "viewer", ScopeType: new("kuboard"),
+				Name: "viewer", ScopeType: new("kubuddy"),
 				Rules: []snapshotRuleOut{{APIGroup: "", Resource: "pods", Verbs: []string{"get"}}},
 			}},
 			Groups: []*snapshotGroupOut{{Name: "dev"}},
@@ -446,8 +446,8 @@ func TestBackupImportRejectsOutOfRangePasswordDays(t *testing.T) {
 	insertSystemConfig(t, s, "00000000500", "ConfigLogin",
 		`{"enableOidc":false,"initPasswordValidDays":3,"modifyPasswordValidDays":90}`)
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"systemConfigs"}},
 		Spec: &snapshotSpecOut{
 			SystemConfigs: []*snapshotSystemConfigOut{{
@@ -455,7 +455,7 @@ func TestBackupImportRejectsOutOfRangePasswordDays(t *testing.T) {
 				Data: json.RawMessage(`{"enableOidc":false,"initPasswordValidDays":0,"modifyPasswordValidDays":90}`),
 			}},
 			Roles: []*snapshotRoleOut{{
-				Name: "viewer", ScopeType: new("kuboard"),
+				Name: "viewer", ScopeType: new("kubuddy"),
 				Rules: []snapshotRuleOut{{APIGroup: "", Resource: "pods", Verbs: []string{"get"}}},
 			}},
 		},
@@ -525,8 +525,8 @@ func TestBackupImportSameSnapshotTwiceIsUnchanged(t *testing.T) {
 		"{\"enableOidc\":false,\"oidcClientSecret\":\"ENC:cipher\",\"webhookSharedSecret\":\"hook\",\"initPasswordValidDays\":3}")
 
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"systemConfigs"}},
 		Spec: &snapshotSpecOut{SystemConfigs: []*snapshotSystemConfigOut{{
 			UID: "00000000500", Name: "ConfigLogin",
@@ -576,8 +576,8 @@ func TestBackupImportKeepsSectionItemOrder(t *testing.T) {
 		t.Fatalf("写入用户 bob 失败: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"users"}},
 		Spec: &snapshotSpecOut{Users: []*snapshotUserOut{
 			// bob 内容一致 ⇒ unchanged（预判条目）
@@ -611,14 +611,14 @@ func TestBackupImportReplaceDeleteIsSectionGated(t *testing.T) {
 	s := newBackupImportServices(t)
 	now := time.Now()
 	if err := s.DB.Create(&db.TableRole{
-		ID: "role-local", Name: "local-only", Description: "", ScopeType: "kuboard",
+		ID: "role-local", Name: "local-only", Description: "", ScopeType: "kubuddy",
 		Rules: "{}", CreateTime: now, UpdateTime: now,
 	}).Error; err != nil {
 		t.Fatalf("写入本地角色失败: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"groups"}},
 		Spec:       &snapshotSpecOut{},
 	}
@@ -661,8 +661,8 @@ func TestBackupApplyKeySecretsResolvesOwnerAndExpiry(t *testing.T) {
 		t.Fatalf("写入已有 key 失败: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: []string{"keySecrets"}},
 		Spec: &snapshotSpecOut{KeySecrets: []*snapshotKeySecretOut{
 			{ID: "key-new", Username: new("alice"), Source: new("dao"), Secret: "s1",
@@ -718,7 +718,7 @@ func TestBackupImportReplaceDeletesAllNineSections(t *testing.T) {
 		CreateTime: now, UpdateTime: now}).Error; err != nil {
 		t.Fatalf("user: %v", err)
 	}
-	if err := s.DB.Create(&db.TableRole{ID: "r1", Name: "role1", Description: "", ScopeType: "kuboard",
+	if err := s.DB.Create(&db.TableRole{ID: "r1", Name: "role1", Description: "", ScopeType: "kubuddy",
 		Rules: "{}", CreateTime: now, UpdateTime: now}).Error; err != nil {
 		t.Fatalf("role: %v", err)
 	}
@@ -750,8 +750,8 @@ func TestBackupImportReplaceDeletesAllNineSections(t *testing.T) {
 		t.Fatalf("cluster: %v", err)
 	}
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata:   &snapshotMetadataOut{Sections: sections},
 		Spec:       &snapshotSpecOut{},
 	}

@@ -5,15 +5,16 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // RoleControllerCreateRole .
-// @router /api/auth.kuboard.cn/v4/role [POST]
+// @router /api/auth.kubuddy.cn/v4/role [POST]
 func RoleControllerCreateRole(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.RoleControllerCreateRoleReq
@@ -35,7 +36,7 @@ func RoleControllerCreateRole(ctx context.Context, c *app.RequestContext) {
 }
 
 // RoleControllerListRole .
-// @router /api/auth.kuboard.cn/v4/role [GET]
+// @router /api/auth.kubuddy.cn/v4/role [GET]
 func RoleControllerListRole(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.RoleControllerListRoleReq
@@ -57,7 +58,7 @@ func RoleControllerListRole(ctx context.Context, c *app.RequestContext) {
 }
 
 // RoleControllerGetRoleByUid .
-// @router /api/auth.kuboard.cn/v4/role/:uid [GET]
+// @router /api/auth.kubuddy.cn/v4/role/:uid [GET]
 func RoleControllerGetRoleByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.RoleControllerGetRoleByUidReq
@@ -79,7 +80,7 @@ func RoleControllerGetRoleByUid(ctx context.Context, c *app.RequestContext) {
 }
 
 // RoleControllerDeleteRoleByUid .
-// @router /api/auth.kuboard.cn/v4/role [DELETE]
+// @router /api/auth.kubuddy.cn/v4/role [DELETE]
 func RoleControllerDeleteRoleByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.RoleControllerDeleteRoleByUidReq
@@ -111,7 +112,7 @@ func RoleControllerDeleteRoleByUid(ctx context.Context, c *app.RequestContext) {
 }
 
 // RoleControllerUpdateRole .
-// @router /api/auth.kuboard.cn/v4/role/:uid [PUT]
+// @router /api/auth.kubuddy.cn/v4/role/:uid [PUT]
 func RoleControllerUpdateRole(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.RoleControllerUpdateRoleReq

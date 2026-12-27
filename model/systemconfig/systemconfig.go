@@ -7,10 +7,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
 )
 
-// cn.kuboard.systemconfig.MenuTreeNode
+// cn.kubuddy.systemconfig.MenuTreeNode
 type MenuTreeNode struct {
 	Path         string          `thrift:"path,1" form:"path" json:"path" query:"path"`
 	Name         string          `thrift:"name,2" form:"name" json:"name" query:"name"`
@@ -98,15 +98,268 @@ func (p *MenuTreeNode) String() string {
 	return fmt.Sprintf("MenuTreeNode(%+v)", *p)
 }
 
-// cn.kuboard.systemconfig.config.ConfigBranding
+// cn.kubuddy.systemconfig.config.ConfigAudit
+type ConfigAudit struct {
+	NamespaceRules       []*ConfigAuditRuleNamespace `thrift:"namespaceRules,1,required,list<ConfigAuditRuleNamespace>" form:"namespaceRules,required" json:"namespaceRules,required" query:"namespaceRules,required"`
+	ClusterRules         []*ConfigAuditRuleCluster   `thrift:"clusterRules,2,required,list<ConfigAuditRuleCluster>" form:"clusterRules,required" json:"clusterRules,required" query:"clusterRules,required"`
+	KubuddyRules         []*ConfigAuditRuleKubuddy   `thrift:"kubuddyRules,3,required,list<ConfigAuditRuleKubuddy>" form:"kubuddyRules,required" json:"kubuddyRules,required" query:"kubuddyRules,required"`
+	EnableDatabaseLogger bool                        `thrift:"enableDatabaseLogger,4" form:"enableDatabaseLogger" json:"enableDatabaseLogger" query:"enableDatabaseLogger"`
+	EnableFileLogger     bool                        `thrift:"enableFileLogger,5" form:"enableFileLogger" json:"enableFileLogger" query:"enableFileLogger"`
+	MonthsToReserve      int32                       `thrift:"monthsToReserve,6" form:"monthsToReserve" json:"monthsToReserve" query:"monthsToReserve"`
+	MaxReqBodyLength     int32                       `thrift:"maxReqBodyLength,7" form:"maxReqBodyLength" json:"maxReqBodyLength" query:"maxReqBodyLength"`
+	MaxRespBodyLength    int32                       `thrift:"maxRespBodyLength,8" form:"maxRespBodyLength" json:"maxRespBodyLength" query:"maxRespBodyLength"`
+}
+
+func NewConfigAudit() *ConfigAudit {
+	return &ConfigAudit{}
+}
+
+func (p *ConfigAudit) InitDefault() {
+}
+
+func (p *ConfigAudit) GetNamespaceRules() (v []*ConfigAuditRuleNamespace) {
+	return p.NamespaceRules
+}
+
+func (p *ConfigAudit) GetClusterRules() (v []*ConfigAuditRuleCluster) {
+	return p.ClusterRules
+}
+
+func (p *ConfigAudit) GetKubuddyRules() (v []*ConfigAuditRuleKubuddy) {
+	return p.KubuddyRules
+}
+
+func (p *ConfigAudit) GetEnableDatabaseLogger() (v bool) {
+	return p.EnableDatabaseLogger
+}
+
+func (p *ConfigAudit) GetEnableFileLogger() (v bool) {
+	return p.EnableFileLogger
+}
+
+func (p *ConfigAudit) GetMonthsToReserve() (v int32) {
+	return p.MonthsToReserve
+}
+
+func (p *ConfigAudit) GetMaxReqBodyLength() (v int32) {
+	return p.MaxReqBodyLength
+}
+
+func (p *ConfigAudit) GetMaxRespBodyLength() (v int32) {
+	return p.MaxRespBodyLength
+}
+
+func (p *ConfigAudit) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigAudit(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigAuditRuleCluster
+type ConfigAuditRuleCluster struct {
+	Action    string   `thrift:"action,1,required" form:"action,required" json:"action,required" query:"action,required"`
+	Verbs     []string `thrift:"verbs,2,required,list<string>" form:"verbs,required" json:"verbs,required" query:"verbs,required"`
+	ApiGroup  string   `thrift:"apiGroup,3,required" form:"apiGroup,required" json:"apiGroup,required" query:"apiGroup,required"`
+	Resources []string `thrift:"resources,4,default,list<string>" form:"resources" json:"resources" query:"resources"`
+	Clusters  []string `thrift:"clusters,5,required,list<string>" form:"clusters,required" json:"clusters,required" query:"clusters,required"`
+}
+
+func NewConfigAuditRuleCluster() *ConfigAuditRuleCluster {
+	return &ConfigAuditRuleCluster{}
+}
+
+func (p *ConfigAuditRuleCluster) InitDefault() {
+}
+
+func (p *ConfigAuditRuleCluster) GetAction() (v string) {
+	return p.Action
+}
+
+func (p *ConfigAuditRuleCluster) GetVerbs() (v []string) {
+	return p.Verbs
+}
+
+func (p *ConfigAuditRuleCluster) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *ConfigAuditRuleCluster) GetResources() (v []string) {
+	return p.Resources
+}
+
+func (p *ConfigAuditRuleCluster) GetClusters() (v []string) {
+	return p.Clusters
+}
+
+func (p *ConfigAuditRuleCluster) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigAuditRuleCluster(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigAuditRuleKubuddy
+type ConfigAuditRuleKubuddy struct {
+	Action    string   `thrift:"action,1,required" form:"action,required" json:"action,required" query:"action,required"`
+	Verbs     []string `thrift:"verbs,2,required,list<string>" form:"verbs,required" json:"verbs,required" query:"verbs,required"`
+	ApiGroup  string   `thrift:"apiGroup,3,required" form:"apiGroup,required" json:"apiGroup,required" query:"apiGroup,required"`
+	Resources []string `thrift:"resources,4,default,list<string>" form:"resources" json:"resources" query:"resources"`
+}
+
+func NewConfigAuditRuleKubuddy() *ConfigAuditRuleKubuddy {
+	return &ConfigAuditRuleKubuddy{}
+}
+
+func (p *ConfigAuditRuleKubuddy) InitDefault() {
+}
+
+func (p *ConfigAuditRuleKubuddy) GetAction() (v string) {
+	return p.Action
+}
+
+func (p *ConfigAuditRuleKubuddy) GetVerbs() (v []string) {
+	return p.Verbs
+}
+
+func (p *ConfigAuditRuleKubuddy) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *ConfigAuditRuleKubuddy) GetResources() (v []string) {
+	return p.Resources
+}
+
+func (p *ConfigAuditRuleKubuddy) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigAuditRuleKubuddy(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigAuditRuleNamespace
+type ConfigAuditRuleNamespace struct {
+	Action     string   `thrift:"action,1,required" form:"action,required" json:"action,required" query:"action,required"`
+	Verbs      []string `thrift:"verbs,2,required,list<string>" form:"verbs,required" json:"verbs,required" query:"verbs,required"`
+	ApiGroup   string   `thrift:"apiGroup,3,required" form:"apiGroup,required" json:"apiGroup,required" query:"apiGroup,required"`
+	Resources  []string `thrift:"resources,4,default,list<string>" form:"resources" json:"resources" query:"resources"`
+	Cluster    string   `thrift:"cluster,5,required" form:"cluster,required" json:"cluster,required" query:"cluster,required"`
+	Namespaces []string `thrift:"namespaces,6,default,list<string>" form:"namespaces" json:"namespaces" query:"namespaces"`
+}
+
+func NewConfigAuditRuleNamespace() *ConfigAuditRuleNamespace {
+	return &ConfigAuditRuleNamespace{}
+}
+
+func (p *ConfigAuditRuleNamespace) InitDefault() {
+}
+
+func (p *ConfigAuditRuleNamespace) GetAction() (v string) {
+	return p.Action
+}
+
+func (p *ConfigAuditRuleNamespace) GetVerbs() (v []string) {
+	return p.Verbs
+}
+
+func (p *ConfigAuditRuleNamespace) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *ConfigAuditRuleNamespace) GetResources() (v []string) {
+	return p.Resources
+}
+
+func (p *ConfigAuditRuleNamespace) GetCluster() (v string) {
+	return p.Cluster
+}
+
+func (p *ConfigAuditRuleNamespace) GetNamespaces() (v []string) {
+	return p.Namespaces
+}
+
+func (p *ConfigAuditRuleNamespace) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigAuditRuleNamespace(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigAuthToken
+type ConfigAuthToken struct {
+	AuthTimeSalt       string `thrift:"authTimeSalt,1" form:"authTimeSalt" json:"authTimeSalt" query:"authTimeSalt"`
+	JwtTokenPrivateKey string `thrift:"jwtTokenPrivateKey,2" form:"jwtTokenPrivateKey" json:"jwtTokenPrivateKey" query:"jwtTokenPrivateKey"`
+	JwtTokenPublicKey  string `thrift:"jwtTokenPublicKey,3" form:"jwtTokenPublicKey" json:"jwtTokenPublicKey" query:"jwtTokenPublicKey"`
+}
+
+func NewConfigAuthToken() *ConfigAuthToken {
+	return &ConfigAuthToken{}
+}
+
+func (p *ConfigAuthToken) InitDefault() {
+}
+
+func (p *ConfigAuthToken) GetAuthTimeSalt() (v string) {
+	return p.AuthTimeSalt
+}
+
+func (p *ConfigAuthToken) GetJwtTokenPrivateKey() (v string) {
+	return p.JwtTokenPrivateKey
+}
+
+func (p *ConfigAuthToken) GetJwtTokenPublicKey() (v string) {
+	return p.JwtTokenPublicKey
+}
+
+func (p *ConfigAuthToken) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigAuthToken(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigBackup
+type ConfigBackup struct {
+	Enabled               bool  `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
+	ReminderIntervalDays  int32 `thrift:"reminderIntervalDays,2" form:"reminderIntervalDays" json:"reminderIntervalDays" query:"reminderIntervalDays"`
+	CriticalThresholdDays int32 `thrift:"criticalThresholdDays,3" form:"criticalThresholdDays" json:"criticalThresholdDays" query:"criticalThresholdDays"`
+}
+
+func NewConfigBackup() *ConfigBackup {
+	return &ConfigBackup{}
+}
+
+func (p *ConfigBackup) InitDefault() {
+}
+
+func (p *ConfigBackup) GetEnabled() (v bool) {
+	return p.Enabled
+}
+
+func (p *ConfigBackup) GetReminderIntervalDays() (v int32) {
+	return p.ReminderIntervalDays
+}
+
+func (p *ConfigBackup) GetCriticalThresholdDays() (v int32) {
+	return p.CriticalThresholdDays
+}
+
+func (p *ConfigBackup) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigBackup(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigBranding
 type ConfigBranding struct {
 	Title         string         `thrift:"title,1" form:"title" json:"title" query:"title"`
 	PaletteId     string         `thrift:"paletteId,2" form:"paletteId" json:"paletteId" query:"paletteId"`
 	ProductName   string         `thrift:"productName,3" form:"productName" json:"productName" query:"productName"`
 	Foot          string         `thrift:"foot,4" form:"foot" json:"foot" query:"foot"`
 	Favicon       string         `thrift:"favicon,5" form:"favicon" json:"favicon" query:"favicon"`
-	GaEnabled     bool           `thrift:"gaEnabled,6" form:"gaEnabled" json:"gaEnabled" query:"gaEnabled"`
-	TerminalTheme *TerminalTheme `thrift:"terminalTheme,7" form:"terminalTheme" json:"terminalTheme" query:"terminalTheme"`
+	TerminalTheme *TerminalTheme `thrift:"terminalTheme,6" form:"terminalTheme" json:"terminalTheme" query:"terminalTheme"`
+	GaEnabled     bool           `thrift:"gaEnabled,7" form:"gaEnabled" json:"gaEnabled" query:"gaEnabled"`
 }
 
 func NewConfigBranding() *ConfigBranding {
@@ -136,10 +389,6 @@ func (p *ConfigBranding) GetFavicon() (v string) {
 	return p.Favicon
 }
 
-func (p *ConfigBranding) GetGaEnabled() (v bool) {
-	return p.GaEnabled
-}
-
 var ConfigBranding_TerminalTheme_DEFAULT *TerminalTheme
 
 func (p *ConfigBranding) GetTerminalTheme() (v *TerminalTheme) {
@@ -147,6 +396,10 @@ func (p *ConfigBranding) GetTerminalTheme() (v *TerminalTheme) {
 		return ConfigBranding_TerminalTheme_DEFAULT
 	}
 	return p.TerminalTheme
+}
+
+func (p *ConfigBranding) GetGaEnabled() (v bool) {
+	return p.GaEnabled
 }
 
 func (p *ConfigBranding) IsSetTerminalTheme() bool {
@@ -160,7 +413,706 @@ func (p *ConfigBranding) String() string {
 	return fmt.Sprintf("ConfigBranding(%+v)", *p)
 }
 
-// cn.kuboard.systemconfig.config.ConfigLoginPasswordPolicy
+// cn.kubuddy.systemconfig.config.ConfigCache
+type ConfigCache struct {
+	KubuddyUserAuthority        *ConfigCacheItem `thrift:"kubuddyUserAuthority,1" form:"kubuddyUserAuthority" json:"kubuddyUserAuthority" query:"kubuddyUserAuthority"`
+	ClusterClientBuilder        *ConfigCacheItem `thrift:"clusterClientBuilder,2" form:"clusterClientBuilder" json:"clusterClientBuilder" query:"clusterClientBuilder"`
+	ClusterClientBuilderPerUser *ConfigCacheItem `thrift:"clusterClientBuilderPerUser,3" form:"clusterClientBuilderPerUser" json:"clusterClientBuilderPerUser" query:"clusterClientBuilderPerUser"`
+	SystemConfig                *ConfigCacheItem `thrift:"systemConfig,4" form:"systemConfig" json:"systemConfig" query:"systemConfig"`
+	ClusterNameCache            *ConfigCacheItem `thrift:"clusterNameCache,5" form:"clusterNameCache" json:"clusterNameCache" query:"clusterNameCache"`
+	ClusterIdCache              *ConfigCacheItem `thrift:"clusterIdCache,6" form:"clusterIdCache" json:"clusterIdCache" query:"clusterIdCache"`
+	KubuddyMenu                 *ConfigCacheItem `thrift:"kubuddyMenu,7" form:"kubuddyMenu" json:"kubuddyMenu" query:"kubuddyMenu"`
+	GroupsForUser               *ConfigCacheItem `thrift:"groupsForUser,8" form:"groupsForUser" json:"groupsForUser" query:"groupsForUser"`
+}
+
+func NewConfigCache() *ConfigCache {
+	return &ConfigCache{}
+}
+
+func (p *ConfigCache) InitDefault() {
+}
+
+var ConfigCache_KubuddyUserAuthority_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetKubuddyUserAuthority() (v *ConfigCacheItem) {
+	if !p.IsSetKubuddyUserAuthority() {
+		return ConfigCache_KubuddyUserAuthority_DEFAULT
+	}
+	return p.KubuddyUserAuthority
+}
+
+var ConfigCache_ClusterClientBuilder_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetClusterClientBuilder() (v *ConfigCacheItem) {
+	if !p.IsSetClusterClientBuilder() {
+		return ConfigCache_ClusterClientBuilder_DEFAULT
+	}
+	return p.ClusterClientBuilder
+}
+
+var ConfigCache_ClusterClientBuilderPerUser_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetClusterClientBuilderPerUser() (v *ConfigCacheItem) {
+	if !p.IsSetClusterClientBuilderPerUser() {
+		return ConfigCache_ClusterClientBuilderPerUser_DEFAULT
+	}
+	return p.ClusterClientBuilderPerUser
+}
+
+var ConfigCache_SystemConfig_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetSystemConfig() (v *ConfigCacheItem) {
+	if !p.IsSetSystemConfig() {
+		return ConfigCache_SystemConfig_DEFAULT
+	}
+	return p.SystemConfig
+}
+
+var ConfigCache_ClusterNameCache_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetClusterNameCache() (v *ConfigCacheItem) {
+	if !p.IsSetClusterNameCache() {
+		return ConfigCache_ClusterNameCache_DEFAULT
+	}
+	return p.ClusterNameCache
+}
+
+var ConfigCache_ClusterIdCache_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetClusterIdCache() (v *ConfigCacheItem) {
+	if !p.IsSetClusterIdCache() {
+		return ConfigCache_ClusterIdCache_DEFAULT
+	}
+	return p.ClusterIdCache
+}
+
+var ConfigCache_KubuddyMenu_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetKubuddyMenu() (v *ConfigCacheItem) {
+	if !p.IsSetKubuddyMenu() {
+		return ConfigCache_KubuddyMenu_DEFAULT
+	}
+	return p.KubuddyMenu
+}
+
+var ConfigCache_GroupsForUser_DEFAULT *ConfigCacheItem
+
+func (p *ConfigCache) GetGroupsForUser() (v *ConfigCacheItem) {
+	if !p.IsSetGroupsForUser() {
+		return ConfigCache_GroupsForUser_DEFAULT
+	}
+	return p.GroupsForUser
+}
+
+func (p *ConfigCache) IsSetKubuddyUserAuthority() bool {
+	return p.KubuddyUserAuthority != nil
+}
+
+func (p *ConfigCache) IsSetClusterClientBuilder() bool {
+	return p.ClusterClientBuilder != nil
+}
+
+func (p *ConfigCache) IsSetClusterClientBuilderPerUser() bool {
+	return p.ClusterClientBuilderPerUser != nil
+}
+
+func (p *ConfigCache) IsSetSystemConfig() bool {
+	return p.SystemConfig != nil
+}
+
+func (p *ConfigCache) IsSetClusterNameCache() bool {
+	return p.ClusterNameCache != nil
+}
+
+func (p *ConfigCache) IsSetClusterIdCache() bool {
+	return p.ClusterIdCache != nil
+}
+
+func (p *ConfigCache) IsSetKubuddyMenu() bool {
+	return p.KubuddyMenu != nil
+}
+
+func (p *ConfigCache) IsSetGroupsForUser() bool {
+	return p.GroupsForUser != nil
+}
+
+func (p *ConfigCache) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigCache(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigCache.ConfigCacheItem
+type ConfigCacheItem struct {
+	InitialCapacity  int32 `thrift:"initialCapacity,1" form:"initialCapacity" json:"initialCapacity" query:"initialCapacity"`
+	MaximumSize      int32 `thrift:"maximumSize,2" form:"maximumSize" json:"maximumSize" query:"maximumSize"`
+	ExpireAfterWrite int32 `thrift:"expireAfterWrite,3" form:"expireAfterWrite" json:"expireAfterWrite" query:"expireAfterWrite"`
+}
+
+func NewConfigCacheItem() *ConfigCacheItem {
+	return &ConfigCacheItem{}
+}
+
+func (p *ConfigCacheItem) InitDefault() {
+}
+
+func (p *ConfigCacheItem) GetInitialCapacity() (v int32) {
+	return p.InitialCapacity
+}
+
+func (p *ConfigCacheItem) GetMaximumSize() (v int32) {
+	return p.MaximumSize
+}
+
+func (p *ConfigCacheItem) GetExpireAfterWrite() (v int32) {
+	return p.ExpireAfterWrite
+}
+
+func (p *ConfigCacheItem) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigCacheItem(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigClusterSync
+type ConfigClusterSync struct {
+	ThreadCorePoolSize                                             int32                             `thrift:"threadCorePoolSize,1" form:"threadCorePoolSize" json:"threadCorePoolSize" query:"threadCorePoolSize"`
+	ThreadMaxPoolSize                                              int32                             `thrift:"threadMaxPoolSize,2" form:"threadMaxPoolSize" json:"threadMaxPoolSize" query:"threadMaxPoolSize"`
+	FsyncRestartProcessingTaskNotFinishedInMinutes                 int32                             `thrift:"fsyncRestartProcessingTaskNotFinishedInMinutes,3" form:"fsyncRestartProcessingTaskNotFinishedInMinutes" json:"fsyncRestartProcessingTaskNotFinishedInMinutes" query:"fsyncRestartProcessingTaskNotFinishedInMinutes"`
+	FsyncDelayFailedTaskInMinutes                                  int32                             `thrift:"fsyncDelayFailedTaskInMinutes,4" form:"fsyncDelayFailedTaskInMinutes" json:"fsyncDelayFailedTaskInMinutes" query:"fsyncDelayFailedTaskInMinutes"`
+	FsyncMaxDelayFailedTaskInMinutes                               int32                             `thrift:"fsyncMaxDelayFailedTaskInMinutes,5" form:"fsyncMaxDelayFailedTaskInMinutes" json:"fsyncMaxDelayFailedTaskInMinutes" query:"fsyncMaxDelayFailedTaskInMinutes"`
+	IsyncWatchTimeoutInSeconds                                     int32                             `thrift:"isyncWatchTimeoutInSeconds,6" form:"isyncWatchTimeoutInSeconds" json:"isyncWatchTimeoutInSeconds" query:"isyncWatchTimeoutInSeconds"`
+	FsyncMaxPages                                                  int32                             `thrift:"fsyncMaxPages,7" form:"fsyncMaxPages" json:"fsyncMaxPages" query:"fsyncMaxPages"`
+	FsyncNoProgressPageThreshold                                   int32                             `thrift:"fsyncNoProgressPageThreshold,8" form:"fsyncNoProgressPageThreshold" json:"fsyncNoProgressPageThreshold" query:"fsyncNoProgressPageThreshold"`
+	FsyncRestartOnNoProgressInMinutes                              int32                             `thrift:"fsyncRestartOnNoProgressInMinutes,9" form:"fsyncRestartOnNoProgressInMinutes" json:"fsyncRestartOnNoProgressInMinutes" query:"fsyncRestartOnNoProgressInMinutes"`
+	IsyncWatchClientTimeoutInSeconds                               int32                             `thrift:"isyncWatchClientTimeoutInSeconds,10" form:"isyncWatchClientTimeoutInSeconds" json:"isyncWatchClientTimeoutInSeconds" query:"isyncWatchClientTimeoutInSeconds"`
+	FsyncWatchResyncTimeoutSeconds                                 int32                             `thrift:"fsyncWatchResyncTimeoutSeconds,11" form:"fsyncWatchResyncTimeoutSeconds" json:"fsyncWatchResyncTimeoutSeconds" query:"fsyncWatchResyncTimeoutSeconds"`
+	FsyncWatchResyncGraceSeconds                                   int32                             `thrift:"fsyncWatchResyncGraceSeconds,12" form:"fsyncWatchResyncGraceSeconds" json:"fsyncWatchResyncGraceSeconds" query:"fsyncWatchResyncGraceSeconds"`
+	FsyncWatchResyncPhaseMaxSeconds                                int32                             `thrift:"fsyncWatchResyncPhaseMaxSeconds,13" form:"fsyncWatchResyncPhaseMaxSeconds" json:"fsyncWatchResyncPhaseMaxSeconds" query:"fsyncWatchResyncPhaseMaxSeconds"`
+	FsyncWatchResyncIdleSeconds                                    int32                             `thrift:"fsyncWatchResyncIdleSeconds,14" form:"fsyncWatchResyncIdleSeconds" json:"fsyncWatchResyncIdleSeconds" query:"fsyncWatchResyncIdleSeconds"`
+	IsyncResyncWatchTimeoutSeconds                                 int32                             `thrift:"isyncResyncWatchTimeoutSeconds,15" form:"isyncResyncWatchTimeoutSeconds" json:"isyncResyncWatchTimeoutSeconds" query:"isyncResyncWatchTimeoutSeconds"`
+	IsyncReplayInitialPhaseMaxSeconds                              int32                             `thrift:"isyncReplayInitialPhaseMaxSeconds,16" form:"isyncReplayInitialPhaseMaxSeconds" json:"isyncReplayInitialPhaseMaxSeconds" query:"isyncReplayInitialPhaseMaxSeconds"`
+	IsyncReconcileEtaThresholdSeconds                              int32                             `thrift:"isyncReconcileEtaThresholdSeconds,17" form:"isyncReconcileEtaThresholdSeconds" json:"isyncReconcileEtaThresholdSeconds" query:"isyncReconcileEtaThresholdSeconds"`
+	FsyncPeriodicHealHours                                         int32                             `thrift:"fsyncPeriodicHealHours,18" form:"fsyncPeriodicHealHours" json:"fsyncPeriodicHealHours" query:"fsyncPeriodicHealHours"`
+	IsyncReconcileEnabled                                          bool                              `thrift:"isyncReconcileEnabled,19" form:"isyncReconcileEnabled" json:"isyncReconcileEnabled" query:"isyncReconcileEnabled"`
+	FsyncSnapshotEtaThresholdSeconds                               int32                             `thrift:"fsyncSnapshotEtaThresholdSeconds,20" form:"fsyncSnapshotEtaThresholdSeconds" json:"fsyncSnapshotEtaThresholdSeconds" query:"fsyncSnapshotEtaThresholdSeconds"`
+	FsyncStripManagedFields                                        bool                              `thrift:"fsyncStripManagedFields,21" form:"fsyncStripManagedFields" json:"fsyncStripManagedFields" query:"fsyncStripManagedFields"`
+	IsyncBookkeepMinIntervalMillis                                 int64                             `thrift:"isyncBookkeepMinIntervalMillis,22" form:"isyncBookkeepMinIntervalMillis" json:"isyncBookkeepMinIntervalMillis" query:"isyncBookkeepMinIntervalMillis"`
+	IsyncBufferFlushIntervalMillis                                 int64                             `thrift:"isyncBufferFlushIntervalMillis,23" form:"isyncBufferFlushIntervalMillis" json:"isyncBufferFlushIntervalMillis" query:"isyncBufferFlushIntervalMillis"`
+	FsyncStaleCleanupMaxRowsPerRound                               int64                             `thrift:"fsyncStaleCleanupMaxRowsPerRound,24" form:"fsyncStaleCleanupMaxRowsPerRound" json:"fsyncStaleCleanupMaxRowsPerRound" query:"fsyncStaleCleanupMaxRowsPerRound"`
+	IsyncWatchReconnectJitterSeconds                               int32                             `thrift:"isyncWatchReconnectJitterSeconds,25" form:"isyncWatchReconnectJitterSeconds" json:"isyncWatchReconnectJitterSeconds" query:"isyncWatchReconnectJitterSeconds"`
+	IsyncResumeBeforeFullSyncEnabled                               bool                              `thrift:"isyncResumeBeforeFullSyncEnabled,26" form:"isyncResumeBeforeFullSyncEnabled" json:"isyncResumeBeforeFullSyncEnabled" query:"isyncResumeBeforeFullSyncEnabled"`
+	IsyncResumeAttemptsBeforeFullSync                              int32                             `thrift:"isyncResumeAttemptsBeforeFullSync,27" form:"isyncResumeAttemptsBeforeFullSync" json:"isyncResumeAttemptsBeforeFullSync" query:"isyncResumeAttemptsBeforeFullSync"`
+	IsyncWathIntervalInSeconds                                     int32                             `thrift:"isyncWathIntervalInSeconds,28" form:"isyncWathIntervalInSeconds" json:"isyncWathIntervalInSeconds" query:"isyncWathIntervalInSeconds"`
+	IsyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes int32                             `thrift:"isyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes,29" form:"isyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes" json:"isyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes" query:"isyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes"`
+	IsyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes      int32                             `thrift:"isyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes,30" form:"isyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes" json:"isyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes" query:"isyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes"`
+	IsyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes     int32                             `thrift:"isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes,31" form:"isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes" json:"isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes" query:"isyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes"`
+	CacheResources                                                 []*ConfigClusterSyncCacheResource `thrift:"cacheResources,32,default,list<ConfigClusterSyncCacheResource>" form:"cacheResources" json:"cacheResources" query:"cacheResources"`
+	DegradeEnabled                                                 bool                              `thrift:"degradeEnabled,33" form:"degradeEnabled" json:"degradeEnabled" query:"degradeEnabled"`
+	DegradeWindowMinutes                                           int32                             `thrift:"degradeWindowMinutes,34" form:"degradeWindowMinutes" json:"degradeWindowMinutes" query:"degradeWindowMinutes"`
+	DegradeStableMinutes                                           int32                             `thrift:"degradeStableMinutes,35" form:"degradeStableMinutes" json:"degradeStableMinutes" query:"degradeStableMinutes"`
+	FsyncWatchCacheWindowSeconds                                   int32                             `thrift:"fsyncWatchCacheWindowSeconds,36" form:"fsyncWatchCacheWindowSeconds" json:"fsyncWatchCacheWindowSeconds" query:"fsyncWatchCacheWindowSeconds"`
+	DegradeEtaRatio                                                int32                             `thrift:"degradeEtaRatio,37" form:"degradeEtaRatio" json:"degradeEtaRatio" query:"degradeEtaRatio"`
+	DegradeRetryBackoffSeconds                                     int32                             `thrift:"degradeRetryBackoffSeconds,38" form:"degradeRetryBackoffSeconds" json:"degradeRetryBackoffSeconds" query:"degradeRetryBackoffSeconds"`
+	DegradeTodoEnabled                                             bool                              `thrift:"degradeTodoEnabled,39" form:"degradeTodoEnabled" json:"degradeTodoEnabled" query:"degradeTodoEnabled"`
+	DegradeTodoMuteDays                                            int32                             `thrift:"degradeTodoMuteDays,40" form:"degradeTodoMuteDays" json:"degradeTodoMuteDays" query:"degradeTodoMuteDays"`
+	SyncFailedTodoEnabled                                          bool                              `thrift:"syncFailedTodoEnabled,41" form:"syncFailedTodoEnabled" json:"syncFailedTodoEnabled" query:"syncFailedTodoEnabled"`
+	SyncFailedTodoMuteDays                                         int32                             `thrift:"syncFailedTodoMuteDays,42" form:"syncFailedTodoMuteDays" json:"syncFailedTodoMuteDays" query:"syncFailedTodoMuteDays"`
+	DegradeCooldownMinutes                                         int32                             `thrift:"degradeCooldownMinutes,43" form:"degradeCooldownMinutes" json:"degradeCooldownMinutes" query:"degradeCooldownMinutes"`
+	StaleThresholdMinutes                                          int32                             `thrift:"staleThresholdMinutes,44" form:"staleThresholdMinutes" json:"staleThresholdMinutes" query:"staleThresholdMinutes"`
+}
+
+func NewConfigClusterSync() *ConfigClusterSync {
+	return &ConfigClusterSync{}
+}
+
+func (p *ConfigClusterSync) InitDefault() {
+}
+
+func (p *ConfigClusterSync) GetThreadCorePoolSize() (v int32) {
+	return p.ThreadCorePoolSize
+}
+
+func (p *ConfigClusterSync) GetThreadMaxPoolSize() (v int32) {
+	return p.ThreadMaxPoolSize
+}
+
+func (p *ConfigClusterSync) GetFsyncRestartProcessingTaskNotFinishedInMinutes() (v int32) {
+	return p.FsyncRestartProcessingTaskNotFinishedInMinutes
+}
+
+func (p *ConfigClusterSync) GetFsyncDelayFailedTaskInMinutes() (v int32) {
+	return p.FsyncDelayFailedTaskInMinutes
+}
+
+func (p *ConfigClusterSync) GetFsyncMaxDelayFailedTaskInMinutes() (v int32) {
+	return p.FsyncMaxDelayFailedTaskInMinutes
+}
+
+func (p *ConfigClusterSync) GetIsyncWatchTimeoutInSeconds() (v int32) {
+	return p.IsyncWatchTimeoutInSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncMaxPages() (v int32) {
+	return p.FsyncMaxPages
+}
+
+func (p *ConfigClusterSync) GetFsyncNoProgressPageThreshold() (v int32) {
+	return p.FsyncNoProgressPageThreshold
+}
+
+func (p *ConfigClusterSync) GetFsyncRestartOnNoProgressInMinutes() (v int32) {
+	return p.FsyncRestartOnNoProgressInMinutes
+}
+
+func (p *ConfigClusterSync) GetIsyncWatchClientTimeoutInSeconds() (v int32) {
+	return p.IsyncWatchClientTimeoutInSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncWatchResyncTimeoutSeconds() (v int32) {
+	return p.FsyncWatchResyncTimeoutSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncWatchResyncGraceSeconds() (v int32) {
+	return p.FsyncWatchResyncGraceSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncWatchResyncPhaseMaxSeconds() (v int32) {
+	return p.FsyncWatchResyncPhaseMaxSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncWatchResyncIdleSeconds() (v int32) {
+	return p.FsyncWatchResyncIdleSeconds
+}
+
+func (p *ConfigClusterSync) GetIsyncResyncWatchTimeoutSeconds() (v int32) {
+	return p.IsyncResyncWatchTimeoutSeconds
+}
+
+func (p *ConfigClusterSync) GetIsyncReplayInitialPhaseMaxSeconds() (v int32) {
+	return p.IsyncReplayInitialPhaseMaxSeconds
+}
+
+func (p *ConfigClusterSync) GetIsyncReconcileEtaThresholdSeconds() (v int32) {
+	return p.IsyncReconcileEtaThresholdSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncPeriodicHealHours() (v int32) {
+	return p.FsyncPeriodicHealHours
+}
+
+func (p *ConfigClusterSync) GetIsyncReconcileEnabled() (v bool) {
+	return p.IsyncReconcileEnabled
+}
+
+func (p *ConfigClusterSync) GetFsyncSnapshotEtaThresholdSeconds() (v int32) {
+	return p.FsyncSnapshotEtaThresholdSeconds
+}
+
+func (p *ConfigClusterSync) GetFsyncStripManagedFields() (v bool) {
+	return p.FsyncStripManagedFields
+}
+
+func (p *ConfigClusterSync) GetIsyncBookkeepMinIntervalMillis() (v int64) {
+	return p.IsyncBookkeepMinIntervalMillis
+}
+
+func (p *ConfigClusterSync) GetIsyncBufferFlushIntervalMillis() (v int64) {
+	return p.IsyncBufferFlushIntervalMillis
+}
+
+func (p *ConfigClusterSync) GetFsyncStaleCleanupMaxRowsPerRound() (v int64) {
+	return p.FsyncStaleCleanupMaxRowsPerRound
+}
+
+func (p *ConfigClusterSync) GetIsyncWatchReconnectJitterSeconds() (v int32) {
+	return p.IsyncWatchReconnectJitterSeconds
+}
+
+func (p *ConfigClusterSync) GetIsyncResumeBeforeFullSyncEnabled() (v bool) {
+	return p.IsyncResumeBeforeFullSyncEnabled
+}
+
+func (p *ConfigClusterSync) GetIsyncResumeAttemptsBeforeFullSync() (v int32) {
+	return p.IsyncResumeAttemptsBeforeFullSync
+}
+
+func (p *ConfigClusterSync) GetIsyncWathIntervalInSeconds() (v int32) {
+	return p.IsyncWathIntervalInSeconds
+}
+
+func (p *ConfigClusterSync) GetIsyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes() (v int32) {
+	return p.IsyncRestartFullSyncForNotfinishedIncrementalSyncTaskInMinutes
+}
+
+func (p *ConfigClusterSync) GetIsyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes() (v int32) {
+	return p.IsyncRestartFullSyncForFailedIncrementalSyncTaskInMinutes
+}
+
+func (p *ConfigClusterSync) GetIsyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes() (v int32) {
+	return p.IsyncRestartFullSyncForSuccessIncrementalSyncTaskInMinutes
+}
+
+func (p *ConfigClusterSync) GetCacheResources() (v []*ConfigClusterSyncCacheResource) {
+	return p.CacheResources
+}
+
+func (p *ConfigClusterSync) GetDegradeEnabled() (v bool) {
+	return p.DegradeEnabled
+}
+
+func (p *ConfigClusterSync) GetDegradeWindowMinutes() (v int32) {
+	return p.DegradeWindowMinutes
+}
+
+func (p *ConfigClusterSync) GetDegradeStableMinutes() (v int32) {
+	return p.DegradeStableMinutes
+}
+
+func (p *ConfigClusterSync) GetFsyncWatchCacheWindowSeconds() (v int32) {
+	return p.FsyncWatchCacheWindowSeconds
+}
+
+func (p *ConfigClusterSync) GetDegradeEtaRatio() (v int32) {
+	return p.DegradeEtaRatio
+}
+
+func (p *ConfigClusterSync) GetDegradeRetryBackoffSeconds() (v int32) {
+	return p.DegradeRetryBackoffSeconds
+}
+
+func (p *ConfigClusterSync) GetDegradeTodoEnabled() (v bool) {
+	return p.DegradeTodoEnabled
+}
+
+func (p *ConfigClusterSync) GetDegradeTodoMuteDays() (v int32) {
+	return p.DegradeTodoMuteDays
+}
+
+func (p *ConfigClusterSync) GetSyncFailedTodoEnabled() (v bool) {
+	return p.SyncFailedTodoEnabled
+}
+
+func (p *ConfigClusterSync) GetSyncFailedTodoMuteDays() (v int32) {
+	return p.SyncFailedTodoMuteDays
+}
+
+func (p *ConfigClusterSync) GetDegradeCooldownMinutes() (v int32) {
+	return p.DegradeCooldownMinutes
+}
+
+func (p *ConfigClusterSync) GetStaleThresholdMinutes() (v int32) {
+	return p.StaleThresholdMinutes
+}
+
+func (p *ConfigClusterSync) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigClusterSync(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigClusterSyncCacheResource
+type ConfigClusterSyncCacheResource struct {
+	ApiGroup                      string `thrift:"apiGroup,1" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
+	Resource                      string `thrift:"resource,2" form:"resource" json:"resource" query:"resource"`
+	SyncType                      string `thrift:"syncType,3" form:"syncType" json:"syncType" query:"syncType"`
+	PoolingIntervalInMinutes      int32  `thrift:"poolingIntervalInMinutes,4" form:"poolingIntervalInMinutes" json:"poolingIntervalInMinutes" query:"poolingIntervalInMinutes"`
+	KeepForHoursAfterDeletedInK8s int32  `thrift:"keepForHoursAfterDeletedInK8s,5" form:"keepForHoursAfterDeletedInK8s" json:"keepForHoursAfterDeletedInK8s" query:"keepForHoursAfterDeletedInK8s"`
+}
+
+func NewConfigClusterSyncCacheResource() *ConfigClusterSyncCacheResource {
+	return &ConfigClusterSyncCacheResource{}
+}
+
+func (p *ConfigClusterSyncCacheResource) InitDefault() {
+}
+
+func (p *ConfigClusterSyncCacheResource) GetApiGroup() (v string) {
+	return p.ApiGroup
+}
+
+func (p *ConfigClusterSyncCacheResource) GetResource() (v string) {
+	return p.Resource
+}
+
+func (p *ConfigClusterSyncCacheResource) GetSyncType() (v string) {
+	return p.SyncType
+}
+
+func (p *ConfigClusterSyncCacheResource) GetPoolingIntervalInMinutes() (v int32) {
+	return p.PoolingIntervalInMinutes
+}
+
+func (p *ConfigClusterSyncCacheResource) GetKeepForHoursAfterDeletedInK8s() (v int32) {
+	return p.KeepForHoursAfterDeletedInK8s
+}
+
+func (p *ConfigClusterSyncCacheResource) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigClusterSyncCacheResource(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigLogLevel
+type ConfigLogLevel struct {
+	NormalLevel            string `thrift:"normalLevel,1" form:"normalLevel" json:"normalLevel" query:"normalLevel"`
+	AllowedLowestLevel     string `thrift:"allowedLowestLevel,2" form:"allowedLowestLevel" json:"allowedLowestLevel" query:"allowedLowestLevel"`
+	SyncTaskLogLevel       string `thrift:"syncTaskLogLevel,3" form:"syncTaskLogLevel" json:"syncTaskLogLevel" query:"syncTaskLogLevel"`
+	LogExceptionInStdout   bool   `thrift:"logExceptionInStdout,4" form:"logExceptionInStdout" json:"logExceptionInStdout" query:"logExceptionInStdout"`
+	LogExceptionInResponse bool   `thrift:"logExceptionInResponse,5" form:"logExceptionInResponse" json:"logExceptionInResponse" query:"logExceptionInResponse"`
+}
+
+func NewConfigLogLevel() *ConfigLogLevel {
+	return &ConfigLogLevel{}
+}
+
+func (p *ConfigLogLevel) InitDefault() {
+}
+
+func (p *ConfigLogLevel) GetNormalLevel() (v string) {
+	return p.NormalLevel
+}
+
+func (p *ConfigLogLevel) GetAllowedLowestLevel() (v string) {
+	return p.AllowedLowestLevel
+}
+
+func (p *ConfigLogLevel) GetSyncTaskLogLevel() (v string) {
+	return p.SyncTaskLogLevel
+}
+
+func (p *ConfigLogLevel) GetLogExceptionInStdout() (v bool) {
+	return p.LogExceptionInStdout
+}
+
+func (p *ConfigLogLevel) GetLogExceptionInResponse() (v bool) {
+	return p.LogExceptionInResponse
+}
+
+func (p *ConfigLogLevel) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigLogLevel(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigLogin
+type ConfigLogin struct {
+	EnableUserRepositoryWebhook             bool                       `thrift:"enableUserRepositoryWebhook,1" form:"enableUserRepositoryWebhook" json:"enableUserRepositoryWebhook" query:"enableUserRepositoryWebhook"`
+	UserRespositoryWebhookUrl               string                     `thrift:"userRespositoryWebhookUrl,2" form:"userRespositoryWebhookUrl" json:"userRespositoryWebhookUrl" query:"userRespositoryWebhookUrl"`
+	HideUserNotFoundExceptions              bool                       `thrift:"hideUserNotFoundExceptions,3" form:"hideUserNotFoundExceptions" json:"hideUserNotFoundExceptions" query:"hideUserNotFoundExceptions"`
+	WebhookSharedSecret                     string                     `thrift:"webhookSharedSecret,4" form:"webhookSharedSecret" json:"webhookSharedSecret" query:"webhookSharedSecret"`
+	InitPasswordValidDays                   int32                      `thrift:"initPasswordValidDays,5" form:"initPasswordValidDays" json:"initPasswordValidDays" query:"initPasswordValidDays"`
+	ModifyPasswordValidDays                 int32                      `thrift:"modifyPasswordValidDays,6" form:"modifyPasswordValidDays" json:"modifyPasswordValidDays" query:"modifyPasswordValidDays"`
+	SessionTimeoutInMinutes                 int32                      `thrift:"sessionTimeoutInMinutes,7" form:"sessionTimeoutInMinutes" json:"sessionTimeoutInMinutes" query:"sessionTimeoutInMinutes"`
+	AllowMultipleLogins                     bool                       `thrift:"allowMultipleLogins,8" form:"allowMultipleLogins" json:"allowMultipleLogins" query:"allowMultipleLogins"`
+	LoginRateLimitPerIpPerMinute            int32                      `thrift:"loginRateLimitPerIpPerMinute,9" form:"loginRateLimitPerIpPerMinute" json:"loginRateLimitPerIpPerMinute" query:"loginRateLimitPerIpPerMinute"`
+	EnableMfa                               bool                       `thrift:"enableMfa,10" form:"enableMfa" json:"enableMfa" query:"enableMfa"`
+	MfaBindRequired                         bool                       `thrift:"mfaBindRequired,11" form:"mfaBindRequired" json:"mfaBindRequired" query:"mfaBindRequired"`
+	MfaRecoveryCodesEnabled                 bool                       `thrift:"mfaRecoveryCodesEnabled,12" form:"mfaRecoveryCodesEnabled" json:"mfaRecoveryCodesEnabled" query:"mfaRecoveryCodesEnabled"`
+	DetailedLoginFailureMessages            bool                       `thrift:"detailedLoginFailureMessages,13" form:"detailedLoginFailureMessages" json:"detailedLoginFailureMessages" query:"detailedLoginFailureMessages"`
+	EnableOidc                              bool                       `thrift:"enableOidc,14" form:"enableOidc" json:"enableOidc" query:"enableOidc"`
+	OidcIssuerUri                           string                     `thrift:"oidcIssuerUri,15" form:"oidcIssuerUri" json:"oidcIssuerUri" query:"oidcIssuerUri"`
+	OidcIssuerExternalUri                   string                     `thrift:"oidcIssuerExternalUri,16" form:"oidcIssuerExternalUri" json:"oidcIssuerExternalUri" query:"oidcIssuerExternalUri"`
+	OidcClientId                            string                     `thrift:"oidcClientId,17" form:"oidcClientId" json:"oidcClientId" query:"oidcClientId"`
+	OidcClientSecret                        string                     `thrift:"oidcClientSecret,18" form:"oidcClientSecret" json:"oidcClientSecret" query:"oidcClientSecret"`
+	OidcScopes                              string                     `thrift:"oidcScopes,19" form:"oidcScopes" json:"oidcScopes" query:"oidcScopes"`
+	OidcUsernameClaim                       string                     `thrift:"oidcUsernameClaim,20" form:"oidcUsernameClaim" json:"oidcUsernameClaim" query:"oidcUsernameClaim"`
+	OidcEmailClaim                          string                     `thrift:"oidcEmailClaim,21" form:"oidcEmailClaim" json:"oidcEmailClaim" query:"oidcEmailClaim"`
+	OidcFullNameClaim                       string                     `thrift:"oidcFullNameClaim,22" form:"oidcFullNameClaim" json:"oidcFullNameClaim" query:"oidcFullNameClaim"`
+	OidcTrustEmail                          bool                       `thrift:"oidcTrustEmail,23" form:"oidcTrustEmail" json:"oidcTrustEmail" query:"oidcTrustEmail"`
+	OidcDisplayName                         string                     `thrift:"oidcDisplayName,24" form:"oidcDisplayName" json:"oidcDisplayName" query:"oidcDisplayName"`
+	OidcTrustIdpMfa                         bool                       `thrift:"oidcTrustIdpMfa,25" form:"oidcTrustIdpMfa" json:"oidcTrustIdpMfa" query:"oidcTrustIdpMfa"`
+	OidcRequireMfa                          bool                       `thrift:"oidcRequireMfa,26" form:"oidcRequireMfa" json:"oidcRequireMfa" query:"oidcRequireMfa"`
+	OidcAcrValuesForMfa                     string                     `thrift:"oidcAcrValuesForMfa,27" form:"oidcAcrValuesForMfa" json:"oidcAcrValuesForMfa" query:"oidcAcrValuesForMfa"`
+	OidcAuthTimeMaxAgeSeconds               int64                      `thrift:"oidcAuthTimeMaxAgeSeconds,28" form:"oidcAuthTimeMaxAgeSeconds" json:"oidcAuthTimeMaxAgeSeconds" query:"oidcAuthTimeMaxAgeSeconds"`
+	OidcAllowedOrigins                      []string                   `thrift:"oidcAllowedOrigins,29,default,list<string>" form:"oidcAllowedOrigins" json:"oidcAllowedOrigins" query:"oidcAllowedOrigins"`
+	OidcRateLimitLoginStartPerMinute        int32                      `thrift:"oidcRateLimitLoginStartPerMinute,30" form:"oidcRateLimitLoginStartPerMinute" json:"oidcRateLimitLoginStartPerMinute" query:"oidcRateLimitLoginStartPerMinute"`
+	OidcRateLimitCallbackPerMinute          int32                      `thrift:"oidcRateLimitCallbackPerMinute,31" form:"oidcRateLimitCallbackPerMinute" json:"oidcRateLimitCallbackPerMinute" query:"oidcRateLimitCallbackPerMinute"`
+	OidcRateLimitLogoutPerMinute            int32                      `thrift:"oidcRateLimitLogoutPerMinute,32" form:"oidcRateLimitLogoutPerMinute" json:"oidcRateLimitLogoutPerMinute" query:"oidcRateLimitLogoutPerMinute"`
+	OidcBackchannelLogoutEnabled            bool                       `thrift:"oidcBackchannelLogoutEnabled,33" form:"oidcBackchannelLogoutEnabled" json:"oidcBackchannelLogoutEnabled" query:"oidcBackchannelLogoutEnabled"`
+	OidcRateLimitBackchannelLogoutPerMinute int32                      `thrift:"oidcRateLimitBackchannelLogoutPerMinute,34" form:"oidcRateLimitBackchannelLogoutPerMinute" json:"oidcRateLimitBackchannelLogoutPerMinute" query:"oidcRateLimitBackchannelLogoutPerMinute"`
+	OidcSilentRefreshEnabled                bool                       `thrift:"oidcSilentRefreshEnabled,35" form:"oidcSilentRefreshEnabled" json:"oidcSilentRefreshEnabled" query:"oidcSilentRefreshEnabled"`
+	OidcSilentRefreshThresholdSeconds       int32                      `thrift:"oidcSilentRefreshThresholdSeconds,36" form:"oidcSilentRefreshThresholdSeconds" json:"oidcSilentRefreshThresholdSeconds" query:"oidcSilentRefreshThresholdSeconds"`
+	PasswordPolicy                          *ConfigLoginPasswordPolicy `thrift:"passwordPolicy,37" form:"passwordPolicy" json:"passwordPolicy" query:"passwordPolicy"`
+}
+
+func NewConfigLogin() *ConfigLogin {
+	return &ConfigLogin{}
+}
+
+func (p *ConfigLogin) InitDefault() {
+}
+
+func (p *ConfigLogin) GetEnableUserRepositoryWebhook() (v bool) {
+	return p.EnableUserRepositoryWebhook
+}
+
+func (p *ConfigLogin) GetUserRespositoryWebhookUrl() (v string) {
+	return p.UserRespositoryWebhookUrl
+}
+
+func (p *ConfigLogin) GetHideUserNotFoundExceptions() (v bool) {
+	return p.HideUserNotFoundExceptions
+}
+
+func (p *ConfigLogin) GetWebhookSharedSecret() (v string) {
+	return p.WebhookSharedSecret
+}
+
+func (p *ConfigLogin) GetInitPasswordValidDays() (v int32) {
+	return p.InitPasswordValidDays
+}
+
+func (p *ConfigLogin) GetModifyPasswordValidDays() (v int32) {
+	return p.ModifyPasswordValidDays
+}
+
+func (p *ConfigLogin) GetSessionTimeoutInMinutes() (v int32) {
+	return p.SessionTimeoutInMinutes
+}
+
+func (p *ConfigLogin) GetAllowMultipleLogins() (v bool) {
+	return p.AllowMultipleLogins
+}
+
+func (p *ConfigLogin) GetLoginRateLimitPerIpPerMinute() (v int32) {
+	return p.LoginRateLimitPerIpPerMinute
+}
+
+func (p *ConfigLogin) GetEnableMfa() (v bool) {
+	return p.EnableMfa
+}
+
+func (p *ConfigLogin) GetMfaBindRequired() (v bool) {
+	return p.MfaBindRequired
+}
+
+func (p *ConfigLogin) GetMfaRecoveryCodesEnabled() (v bool) {
+	return p.MfaRecoveryCodesEnabled
+}
+
+func (p *ConfigLogin) GetDetailedLoginFailureMessages() (v bool) {
+	return p.DetailedLoginFailureMessages
+}
+
+func (p *ConfigLogin) GetEnableOidc() (v bool) {
+	return p.EnableOidc
+}
+
+func (p *ConfigLogin) GetOidcIssuerUri() (v string) {
+	return p.OidcIssuerUri
+}
+
+func (p *ConfigLogin) GetOidcIssuerExternalUri() (v string) {
+	return p.OidcIssuerExternalUri
+}
+
+func (p *ConfigLogin) GetOidcClientId() (v string) {
+	return p.OidcClientId
+}
+
+func (p *ConfigLogin) GetOidcClientSecret() (v string) {
+	return p.OidcClientSecret
+}
+
+func (p *ConfigLogin) GetOidcScopes() (v string) {
+	return p.OidcScopes
+}
+
+func (p *ConfigLogin) GetOidcUsernameClaim() (v string) {
+	return p.OidcUsernameClaim
+}
+
+func (p *ConfigLogin) GetOidcEmailClaim() (v string) {
+	return p.OidcEmailClaim
+}
+
+func (p *ConfigLogin) GetOidcFullNameClaim() (v string) {
+	return p.OidcFullNameClaim
+}
+
+func (p *ConfigLogin) GetOidcTrustEmail() (v bool) {
+	return p.OidcTrustEmail
+}
+
+func (p *ConfigLogin) GetOidcDisplayName() (v string) {
+	return p.OidcDisplayName
+}
+
+func (p *ConfigLogin) GetOidcTrustIdpMfa() (v bool) {
+	return p.OidcTrustIdpMfa
+}
+
+func (p *ConfigLogin) GetOidcRequireMfa() (v bool) {
+	return p.OidcRequireMfa
+}
+
+func (p *ConfigLogin) GetOidcAcrValuesForMfa() (v string) {
+	return p.OidcAcrValuesForMfa
+}
+
+func (p *ConfigLogin) GetOidcAuthTimeMaxAgeSeconds() (v int64) {
+	return p.OidcAuthTimeMaxAgeSeconds
+}
+
+func (p *ConfigLogin) GetOidcAllowedOrigins() (v []string) {
+	return p.OidcAllowedOrigins
+}
+
+func (p *ConfigLogin) GetOidcRateLimitLoginStartPerMinute() (v int32) {
+	return p.OidcRateLimitLoginStartPerMinute
+}
+
+func (p *ConfigLogin) GetOidcRateLimitCallbackPerMinute() (v int32) {
+	return p.OidcRateLimitCallbackPerMinute
+}
+
+func (p *ConfigLogin) GetOidcRateLimitLogoutPerMinute() (v int32) {
+	return p.OidcRateLimitLogoutPerMinute
+}
+
+func (p *ConfigLogin) GetOidcBackchannelLogoutEnabled() (v bool) {
+	return p.OidcBackchannelLogoutEnabled
+}
+
+func (p *ConfigLogin) GetOidcRateLimitBackchannelLogoutPerMinute() (v int32) {
+	return p.OidcRateLimitBackchannelLogoutPerMinute
+}
+
+func (p *ConfigLogin) GetOidcSilentRefreshEnabled() (v bool) {
+	return p.OidcSilentRefreshEnabled
+}
+
+func (p *ConfigLogin) GetOidcSilentRefreshThresholdSeconds() (v int32) {
+	return p.OidcSilentRefreshThresholdSeconds
+}
+
+var ConfigLogin_PasswordPolicy_DEFAULT *ConfigLoginPasswordPolicy
+
+func (p *ConfigLogin) GetPasswordPolicy() (v *ConfigLoginPasswordPolicy) {
+	if !p.IsSetPasswordPolicy() {
+		return ConfigLogin_PasswordPolicy_DEFAULT
+	}
+	return p.PasswordPolicy
+}
+
+func (p *ConfigLogin) IsSetPasswordPolicy() bool {
+	return p.PasswordPolicy != nil
+}
+
+func (p *ConfigLogin) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigLogin(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigLoginPasswordPolicy
 type ConfigLoginPasswordPolicy struct {
 	MinLength                            int32 `thrift:"minLength,1" form:"minLength" json:"minLength" query:"minLength"`
 	MaxLength                            int32 `thrift:"maxLength,2" form:"maxLength" json:"maxLength" query:"maxLength"`
@@ -223,7 +1175,413 @@ func (p *ConfigLoginPasswordPolicy) String() string {
 	return fmt.Sprintf("ConfigLoginPasswordPolicy(%+v)", *p)
 }
 
-// cn.kuboard.systemconfig.config.TerminalTheme
+// cn.kubuddy.systemconfig.config.ConfigMcp
+type ConfigMcp struct {
+	Enabled                       bool              `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
+	ToolsWhiteList                []string          `thrift:"toolsWhiteList,2,default,list<string>" form:"toolsWhiteList" json:"toolsWhiteList" query:"toolsWhiteList"`
+	CorsAllowedOrigins            []string          `thrift:"corsAllowedOrigins,3,default,list<string>" form:"corsAllowedOrigins" json:"corsAllowedOrigins" query:"corsAllowedOrigins"`
+	MaxRequestBodyBytes           int64             `thrift:"maxRequestBodyBytes,4" form:"maxRequestBodyBytes" json:"maxRequestBodyBytes" query:"maxRequestBodyBytes"`
+	RateLimitPerUser              int32             `thrift:"rateLimitPerUser,5" form:"rateLimitPerUser" json:"rateLimitPerUser" query:"rateLimitPerUser"`
+	RateLimitWindowSeconds        int32             `thrift:"rateLimitWindowSeconds,6" form:"rateLimitWindowSeconds" json:"rateLimitWindowSeconds" query:"rateLimitWindowSeconds"`
+	MaxSubscriptionsPerUser       int32             `thrift:"maxSubscriptionsPerUser,7" form:"maxSubscriptionsPerUser" json:"maxSubscriptionsPerUser" query:"maxSubscriptionsPerUser"`
+	RequireApprovalForAgentWrites bool              `thrift:"requireApprovalForAgentWrites,8" form:"requireApprovalForAgentWrites" json:"requireApprovalForAgentWrites" query:"requireApprovalForAgentWrites"`
+	AutoContinueAfterApproval     bool              `thrift:"autoContinueAfterApproval,9" form:"autoContinueAfterApproval" json:"autoContinueAfterApproval" query:"autoContinueAfterApproval"`
+	PlanBatchWaitMaxPlans         int32             `thrift:"planBatchWaitMaxPlans,10" form:"planBatchWaitMaxPlans" json:"planBatchWaitMaxPlans" query:"planBatchWaitMaxPlans"`
+	PlanBatchWaitMaxSeconds       int32             `thrift:"planBatchWaitMaxSeconds,11" form:"planBatchWaitMaxSeconds" json:"planBatchWaitMaxSeconds" query:"planBatchWaitMaxSeconds"`
+	PlanEventStreamEnabled        bool              `thrift:"planEventStreamEnabled,12" form:"planEventStreamEnabled" json:"planEventStreamEnabled" query:"planEventStreamEnabled"`
+	PlanEventStreamDefaultScope   string            `thrift:"planEventStreamDefaultScope,13" form:"planEventStreamDefaultScope" json:"planEventStreamDefaultScope" query:"planEventStreamDefaultScope"`
+	PlanEventRetentionDays        int32             `thrift:"planEventRetentionDays,14" form:"planEventRetentionDays" json:"planEventRetentionDays" query:"planEventRetentionDays"`
+	PlanEventMaxPayloadBytes      int32             `thrift:"planEventMaxPayloadBytes,15" form:"planEventMaxPayloadBytes" json:"planEventMaxPayloadBytes" query:"planEventMaxPayloadBytes"`
+	PlanEventIncludeApplyProgress bool              `thrift:"planEventIncludeApplyProgress,16" form:"planEventIncludeApplyProgress" json:"planEventIncludeApplyProgress" query:"planEventIncludeApplyProgress"`
+	PlanTaskAffinityEnabled       bool              `thrift:"planTaskAffinityEnabled,17" form:"planTaskAffinityEnabled" json:"planTaskAffinityEnabled" query:"planTaskAffinityEnabled"`
+	Prometheus                    *PrometheusConfig `thrift:"prometheus,18" form:"prometheus" json:"prometheus" query:"prometheus"`
+	PodExec                       *PodExecConfig    `thrift:"podExec,19" form:"podExec" json:"podExec" query:"podExec"`
+}
+
+func NewConfigMcp() *ConfigMcp {
+	return &ConfigMcp{}
+}
+
+func (p *ConfigMcp) InitDefault() {
+}
+
+func (p *ConfigMcp) GetEnabled() (v bool) {
+	return p.Enabled
+}
+
+func (p *ConfigMcp) GetToolsWhiteList() (v []string) {
+	return p.ToolsWhiteList
+}
+
+func (p *ConfigMcp) GetCorsAllowedOrigins() (v []string) {
+	return p.CorsAllowedOrigins
+}
+
+func (p *ConfigMcp) GetMaxRequestBodyBytes() (v int64) {
+	return p.MaxRequestBodyBytes
+}
+
+func (p *ConfigMcp) GetRateLimitPerUser() (v int32) {
+	return p.RateLimitPerUser
+}
+
+func (p *ConfigMcp) GetRateLimitWindowSeconds() (v int32) {
+	return p.RateLimitWindowSeconds
+}
+
+func (p *ConfigMcp) GetMaxSubscriptionsPerUser() (v int32) {
+	return p.MaxSubscriptionsPerUser
+}
+
+func (p *ConfigMcp) GetRequireApprovalForAgentWrites() (v bool) {
+	return p.RequireApprovalForAgentWrites
+}
+
+func (p *ConfigMcp) GetAutoContinueAfterApproval() (v bool) {
+	return p.AutoContinueAfterApproval
+}
+
+func (p *ConfigMcp) GetPlanBatchWaitMaxPlans() (v int32) {
+	return p.PlanBatchWaitMaxPlans
+}
+
+func (p *ConfigMcp) GetPlanBatchWaitMaxSeconds() (v int32) {
+	return p.PlanBatchWaitMaxSeconds
+}
+
+func (p *ConfigMcp) GetPlanEventStreamEnabled() (v bool) {
+	return p.PlanEventStreamEnabled
+}
+
+func (p *ConfigMcp) GetPlanEventStreamDefaultScope() (v string) {
+	return p.PlanEventStreamDefaultScope
+}
+
+func (p *ConfigMcp) GetPlanEventRetentionDays() (v int32) {
+	return p.PlanEventRetentionDays
+}
+
+func (p *ConfigMcp) GetPlanEventMaxPayloadBytes() (v int32) {
+	return p.PlanEventMaxPayloadBytes
+}
+
+func (p *ConfigMcp) GetPlanEventIncludeApplyProgress() (v bool) {
+	return p.PlanEventIncludeApplyProgress
+}
+
+func (p *ConfigMcp) GetPlanTaskAffinityEnabled() (v bool) {
+	return p.PlanTaskAffinityEnabled
+}
+
+var ConfigMcp_Prometheus_DEFAULT *PrometheusConfig
+
+func (p *ConfigMcp) GetPrometheus() (v *PrometheusConfig) {
+	if !p.IsSetPrometheus() {
+		return ConfigMcp_Prometheus_DEFAULT
+	}
+	return p.Prometheus
+}
+
+var ConfigMcp_PodExec_DEFAULT *PodExecConfig
+
+func (p *ConfigMcp) GetPodExec() (v *PodExecConfig) {
+	if !p.IsSetPodExec() {
+		return ConfigMcp_PodExec_DEFAULT
+	}
+	return p.PodExec
+}
+
+func (p *ConfigMcp) IsSetPrometheus() bool {
+	return p.Prometheus != nil
+}
+
+func (p *ConfigMcp) IsSetPodExec() bool {
+	return p.PodExec != nil
+}
+
+func (p *ConfigMcp) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigMcp(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigMcp.PerClusterDiscovery
+type PerClusterDiscovery struct {
+	LabelSelector string `thrift:"labelSelector,1" form:"labelSelector" json:"labelSelector" query:"labelSelector"`
+	ServiceName   string `thrift:"serviceName,2" form:"serviceName" json:"serviceName" query:"serviceName"`
+	Namespace     string `thrift:"namespace,3" form:"namespace" json:"namespace" query:"namespace"`
+	Port          int32  `thrift:"port,4" form:"port" json:"port" query:"port"`
+}
+
+func NewPerClusterDiscovery() *PerClusterDiscovery {
+	return &PerClusterDiscovery{}
+}
+
+func (p *PerClusterDiscovery) InitDefault() {
+}
+
+func (p *PerClusterDiscovery) GetLabelSelector() (v string) {
+	return p.LabelSelector
+}
+
+func (p *PerClusterDiscovery) GetServiceName() (v string) {
+	return p.ServiceName
+}
+
+func (p *PerClusterDiscovery) GetNamespace() (v string) {
+	return p.Namespace
+}
+
+func (p *PerClusterDiscovery) GetPort() (v int32) {
+	return p.Port
+}
+
+func (p *PerClusterDiscovery) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PerClusterDiscovery(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigMcp.PodExecConfig
+type PodExecConfig struct {
+	Enabled              bool     `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
+	Policy               string   `thrift:"policy,2" form:"policy" json:"policy" query:"policy"`
+	ReadOnlyCommands     []string `thrift:"readOnlyCommands,3,default,list<string>" form:"readOnlyCommands" json:"readOnlyCommands" query:"readOnlyCommands"`
+	MaxTimeoutSeconds    int32    `thrift:"maxTimeoutSeconds,4" form:"maxTimeoutSeconds" json:"maxTimeoutSeconds" query:"maxTimeoutSeconds"`
+	MaxOutputBytes       int32    `thrift:"maxOutputBytes,5" form:"maxOutputBytes" json:"maxOutputBytes" query:"maxOutputBytes"`
+	MaxConcurrentPerUser int32    `thrift:"maxConcurrentPerUser,6" form:"maxConcurrentPerUser" json:"maxConcurrentPerUser" query:"maxConcurrentPerUser"`
+}
+
+func NewPodExecConfig() *PodExecConfig {
+	return &PodExecConfig{}
+}
+
+func (p *PodExecConfig) InitDefault() {
+}
+
+func (p *PodExecConfig) GetEnabled() (v bool) {
+	return p.Enabled
+}
+
+func (p *PodExecConfig) GetPolicy() (v string) {
+	return p.Policy
+}
+
+func (p *PodExecConfig) GetReadOnlyCommands() (v []string) {
+	return p.ReadOnlyCommands
+}
+
+func (p *PodExecConfig) GetMaxTimeoutSeconds() (v int32) {
+	return p.MaxTimeoutSeconds
+}
+
+func (p *PodExecConfig) GetMaxOutputBytes() (v int32) {
+	return p.MaxOutputBytes
+}
+
+func (p *PodExecConfig) GetMaxConcurrentPerUser() (v int32) {
+	return p.MaxConcurrentPerUser
+}
+
+func (p *PodExecConfig) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PodExecConfig(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigMcp.PrometheusConfig
+type PrometheusConfig struct {
+	Enabled                       bool                       `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
+	MaxSeriesPerQuery             int32                      `thrift:"maxSeriesPerQuery,2" form:"maxSeriesPerQuery" json:"maxSeriesPerQuery" query:"maxSeriesPerQuery"`
+	MaxPointsPerRangeQuery        int32                      `thrift:"maxPointsPerRangeQuery,3" form:"maxPointsPerRangeQuery" json:"maxPointsPerRangeQuery" query:"maxPointsPerRangeQuery"`
+	QueryTimeoutSeconds           int32                      `thrift:"queryTimeoutSeconds,4" form:"queryTimeoutSeconds" json:"queryTimeoutSeconds" query:"queryTimeoutSeconds"`
+	RbacPerQuery                  bool                       `thrift:"rbacPerQuery,5" form:"rbacPerQuery" json:"rbacPerQuery" query:"rbacPerQuery"`
+	ComplexQueryPolicy            string                     `thrift:"complexQueryPolicy,6" form:"complexQueryPolicy" json:"complexQueryPolicy" query:"complexQueryPolicy"`
+	ComplexQueryMaxScopeExpansion int32                      `thrift:"complexQueryMaxScopeExpansion,7" form:"complexQueryMaxScopeExpansion" json:"complexQueryMaxScopeExpansion" query:"complexQueryMaxScopeExpansion"`
+	ComplexQueryRateMultiplier    int32                      `thrift:"complexQueryRateMultiplier,8" form:"complexQueryRateMultiplier" json:"complexQueryRateMultiplier" query:"complexQueryRateMultiplier"`
+	Discovery                     *PrometheusDiscoveryConfig `thrift:"discovery,9" form:"discovery" json:"discovery" query:"discovery"`
+}
+
+func NewPrometheusConfig() *PrometheusConfig {
+	return &PrometheusConfig{}
+}
+
+func (p *PrometheusConfig) InitDefault() {
+}
+
+func (p *PrometheusConfig) GetEnabled() (v bool) {
+	return p.Enabled
+}
+
+func (p *PrometheusConfig) GetMaxSeriesPerQuery() (v int32) {
+	return p.MaxSeriesPerQuery
+}
+
+func (p *PrometheusConfig) GetMaxPointsPerRangeQuery() (v int32) {
+	return p.MaxPointsPerRangeQuery
+}
+
+func (p *PrometheusConfig) GetQueryTimeoutSeconds() (v int32) {
+	return p.QueryTimeoutSeconds
+}
+
+func (p *PrometheusConfig) GetRbacPerQuery() (v bool) {
+	return p.RbacPerQuery
+}
+
+func (p *PrometheusConfig) GetComplexQueryPolicy() (v string) {
+	return p.ComplexQueryPolicy
+}
+
+func (p *PrometheusConfig) GetComplexQueryMaxScopeExpansion() (v int32) {
+	return p.ComplexQueryMaxScopeExpansion
+}
+
+func (p *PrometheusConfig) GetComplexQueryRateMultiplier() (v int32) {
+	return p.ComplexQueryRateMultiplier
+}
+
+var PrometheusConfig_Discovery_DEFAULT *PrometheusDiscoveryConfig
+
+func (p *PrometheusConfig) GetDiscovery() (v *PrometheusDiscoveryConfig) {
+	if !p.IsSetDiscovery() {
+		return PrometheusConfig_Discovery_DEFAULT
+	}
+	return p.Discovery
+}
+
+func (p *PrometheusConfig) IsSetDiscovery() bool {
+	return p.Discovery != nil
+}
+
+func (p *PrometheusConfig) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PrometheusConfig(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigMcp.PrometheusDiscoveryConfig
+type PrometheusDiscoveryConfig struct {
+	PerCluster map[string]*PerClusterDiscovery `thrift:"perCluster,1" form:"perCluster" json:"perCluster" query:"perCluster"`
+}
+
+func NewPrometheusDiscoveryConfig() *PrometheusDiscoveryConfig {
+	return &PrometheusDiscoveryConfig{}
+}
+
+func (p *PrometheusDiscoveryConfig) InitDefault() {
+}
+
+func (p *PrometheusDiscoveryConfig) GetPerCluster() (v map[string]*PerClusterDiscovery) {
+	return p.PerCluster
+}
+
+func (p *PrometheusDiscoveryConfig) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("PrometheusDiscoveryConfig(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigNodePools
+type ConfigNodePools struct {
+	Groups []*NodePoolGroup `thrift:"groups,1,default,list<NodePoolGroup>" form:"groups" json:"groups" query:"groups"`
+}
+
+func NewConfigNodePools() *ConfigNodePools {
+	return &ConfigNodePools{}
+}
+
+func (p *ConfigNodePools) InitDefault() {
+}
+
+func (p *ConfigNodePools) GetGroups() (v []*NodePoolGroup) {
+	return p.Groups
+}
+
+func (p *ConfigNodePools) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("ConfigNodePools(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigNodePools.NodePoolGroup
+type NodePoolGroup struct {
+	ID         string          `thrift:"id,1" form:"id" json:"id" query:"id"`
+	Name       string          `thrift:"name,2" form:"name" json:"name" query:"name"`
+	ClusterIds []string        `thrift:"clusterIds,3,default,list<string>" form:"clusterIds" json:"clusterIds" query:"clusterIds"`
+	Rules      []*NodePoolRule `thrift:"rules,4,default,list<NodePoolRule>" form:"rules" json:"rules" query:"rules"`
+}
+
+func NewNodePoolGroup() *NodePoolGroup {
+	return &NodePoolGroup{}
+}
+
+func (p *NodePoolGroup) InitDefault() {
+}
+
+func (p *NodePoolGroup) GetID() (v string) {
+	return p.ID
+}
+
+func (p *NodePoolGroup) GetName() (v string) {
+	return p.Name
+}
+
+func (p *NodePoolGroup) GetClusterIds() (v []string) {
+	return p.ClusterIds
+}
+
+func (p *NodePoolGroup) GetRules() (v []*NodePoolRule) {
+	return p.Rules
+}
+
+func (p *NodePoolGroup) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("NodePoolGroup(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.ConfigNodePools.NodePoolRule
+type NodePoolRule struct {
+	ID       string `thrift:"id,1" form:"id" json:"id" query:"id"`
+	Name     string `thrift:"name,2" form:"name" json:"name" query:"name"`
+	Selector string `thrift:"selector,3" form:"selector" json:"selector" query:"selector"`
+}
+
+func NewNodePoolRule() *NodePoolRule {
+	return &NodePoolRule{}
+}
+
+func (p *NodePoolRule) InitDefault() {
+}
+
+func (p *NodePoolRule) GetID() (v string) {
+	return p.ID
+}
+
+func (p *NodePoolRule) GetName() (v string) {
+	return p.Name
+}
+
+func (p *NodePoolRule) GetSelector() (v string) {
+	return p.Selector
+}
+
+func (p *NodePoolRule) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("NodePoolRule(%+v)", *p)
+}
+
+// cn.kubuddy.systemconfig.config.TerminalTheme
 type TerminalTheme struct {
 	FontSize          int32   `thrift:"fontSize,1" form:"fontSize" json:"fontSize" query:"fontSize"`
 	FontColor         string  `thrift:"fontColor,2" form:"fontColor" json:"fontColor" query:"fontColor"`
@@ -271,13 +1629,13 @@ func (p *TerminalTheme) String() string {
 	return fmt.Sprintf("TerminalTheme(%+v)", *p)
 }
 
-// cn.kuboard.systemconfig.model.KuboardSystemConfig
+// cn.kubuddy.systemconfig.model.KubuddySystemConfig
 type KubuddySystemConfig struct {
-	Spec       *KubuddySystemConfigSpec   `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KubuddySystemConfigStatus `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KubuddyMetadata     `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
-	ApiVersion string                     `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
-	Kind       string                     `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
+	Spec       *KubuddySystemConfigSpec   `thrift:"spec,1,required" form:"spec,required" json:"spec,required" query:"spec,required"`
+	Status     *KubuddySystemConfigStatus `thrift:"status,2,required" form:"status,required" json:"status,required" query:"status,required"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,3,required" form:"metadata,required" json:"metadata,required" query:"metadata,required"`
+	ApiVersion string                     `thrift:"apiVersion,4,required" form:"apiVersion,required" json:"apiVersion,required" query:"apiVersion,required"`
+	Kind       string                     `thrift:"kind,5,required" form:"kind,required" json:"kind,required" query:"kind,required"`
 }
 
 func NewKubuddySystemConfig() *KubuddySystemConfig {
@@ -341,13 +1699,12 @@ func (p *KubuddySystemConfig) String() string {
 	return fmt.Sprintf("KubuddySystemConfig(%+v)", *p)
 }
 
-// cn.kuboard.systemconfig.model.KuboardSystemConfigSpec
+// cn.kubuddy.systemconfig.model.KubuddySystemConfigSpec
 type KubuddySystemConfigSpec struct {
 	Data          json.RawMessage `thrift:"data,1" form:"data" json:"data" query:"data"`
 	TargetService string          `thrift:"targetService,2" form:"targetService" json:"targetService" query:"targetService"`
 	TargetType    string          `thrift:"targetType,3" form:"targetType" json:"targetType" query:"targetType"`
-	IsInject      bool            `thrift:"isInject,4" form:"isInject" json:"isInject" query:"isInject"`
-	Inject        bool            `thrift:"inject,5" form:"inject" json:"inject" query:"inject"`
+	Inject        bool            `thrift:"inject,4" form:"inject" json:"inject" query:"inject"`
 }
 
 func NewKubuddySystemConfigSpec() *KubuddySystemConfigSpec {
@@ -369,10 +1726,6 @@ func (p *KubuddySystemConfigSpec) GetTargetType() (v string) {
 	return p.TargetType
 }
 
-func (p *KubuddySystemConfigSpec) GetIsInject() (v bool) {
-	return p.IsInject
-}
-
 func (p *KubuddySystemConfigSpec) GetInject() (v bool) {
 	return p.Inject
 }
@@ -384,9 +1737,9 @@ func (p *KubuddySystemConfigSpec) String() string {
 	return fmt.Sprintf("KubuddySystemConfigSpec(%+v)", *p)
 }
 
-// cn.kuboard.systemconfig.model.KuboardSystemConfigStatus
+// cn.kubuddy.systemconfig.model.KubuddySystemConfigStatus
 type KubuddySystemConfigStatus struct {
-	Status  string                     `thrift:"status,1" form:"status" json:"status" query:"status"`
+	Status  string                     `thrift:"status,1,required" form:"status,required" json:"status,required" query:"status,required"`
 	History []*KubuddySystemConfigSpec `thrift:"history,2,default,list<KubuddySystemConfigSpec>" form:"history" json:"history" query:"history"`
 }
 
@@ -412,7 +1765,7 @@ func (p *KubuddySystemConfigStatus) String() string {
 	return fmt.Sprintf("KubuddySystemConfigStatus(%+v)", *p)
 }
 
-// cn/kuboard/systemconfig/K8sResourceController.java :: K8sResourceController.getDisableable
+// K8sResourceController.getDisableable
 type K8sResourceControllerGetDisableableReq struct {
 }
 
@@ -430,7 +1783,7 @@ func (p *K8sResourceControllerGetDisableableReq) String() string {
 	return fmt.Sprintf("K8sResourceControllerGetDisableableReq(%+v)", *p)
 }
 
-// cn/kuboard/systemconfig/K8sResourceController.java :: K8sResourceController.getMenuTree
+// K8sResourceController.getMenuTree
 type K8sResourceControllerGetMenuTreeReq struct {
 }
 
@@ -448,7 +1801,7 @@ func (p *K8sResourceControllerGetMenuTreeReq) String() string {
 	return fmt.Sprintf("K8sResourceControllerGetMenuTreeReq(%+v)", *p)
 }
 
-// cn/kuboard/systemconfig/K8sResourceController.java :: K8sResourceController.updateDisabled
+// K8sResourceController.updateDisabled
 type K8sResourceControllerUpdateDisabledReq struct {
 	Body map[string][]string `thrift:"body,1,default,map<string:list<string>>" form:"body" json:"body"`
 }
@@ -471,7 +1824,7 @@ func (p *K8sResourceControllerUpdateDisabledReq) String() string {
 	return fmt.Sprintf("K8sResourceControllerUpdateDisabledReq(%+v)", *p)
 }
 
-// cn/kuboard/systemconfig/SystemConfigController.java :: SystemConfigController.listSystemConfigs
+// SystemConfigController.listSystemConfigs
 type SystemConfigControllerListSystemConfigsReq struct {
 }
 
@@ -489,7 +1842,7 @@ func (p *SystemConfigControllerListSystemConfigsReq) String() string {
 	return fmt.Sprintf("SystemConfigControllerListSystemConfigsReq(%+v)", *p)
 }
 
-// cn/kuboard/systemconfig/SystemConfigController.java :: SystemConfigController.getSystemConfigsById
+// SystemConfigController.getSystemConfigsById
 type SystemConfigControllerGetSystemConfigsByIdReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }
@@ -512,12 +1865,12 @@ func (p *SystemConfigControllerGetSystemConfigsByIdReq) String() string {
 	return fmt.Sprintf("SystemConfigControllerGetSystemConfigsByIdReq(%+v)", *p)
 }
 
-// cn/kuboard/systemconfig/SystemConfigController.java :: SystemConfigController.updateSystemConfigById
+// SystemConfigController.updateSystemConfigById
 type SystemConfigControllerUpdateSystemConfigByIdReq struct {
 	UID        string                     `thrift:"uid,1" json:"uid" path:"uid"`
-	Spec       *KubuddySystemConfigSpec   `thrift:"spec,2" form:"spec" json:"spec"`
-	Status     *KubuddySystemConfigStatus `thrift:"status,3" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata     `thrift:"metadata,4" form:"metadata" json:"metadata"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,2" form:"metadata" json:"metadata"`
+	Spec       *KubuddySystemConfigSpec   `thrift:"spec,3" form:"spec" json:"spec"`
+	Status     *KubuddySystemConfigStatus `thrift:"status,4" form:"status" json:"status"`
 	ApiVersion string                     `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
 	Kind       string                     `thrift:"kind,6" form:"kind" json:"kind"`
 }
@@ -531,6 +1884,15 @@ func (p *SystemConfigControllerUpdateSystemConfigByIdReq) InitDefault() {
 
 func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetUID() (v string) {
 	return p.UID
+}
+
+var SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT
+	}
+	return p.Metadata
 }
 
 var SystemConfigControllerUpdateSystemConfigByIdReq_Spec_DEFAULT *KubuddySystemConfigSpec
@@ -551,15 +1913,6 @@ func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetStatus() (v *Kubudd
 	return p.Status
 }
 
-var SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return SystemConfigControllerUpdateSystemConfigByIdReq_Metadata_DEFAULT
-	}
-	return p.Metadata
-}
-
 func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
@@ -568,16 +1921,16 @@ func (p *SystemConfigControllerUpdateSystemConfigByIdReq) GetKind() (v string) {
 	return p.Kind
 }
 
+func (p *SystemConfigControllerUpdateSystemConfigByIdReq) IsSetMetadata() bool {
+	return p.Metadata != nil
+}
+
 func (p *SystemConfigControllerUpdateSystemConfigByIdReq) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
 func (p *SystemConfigControllerUpdateSystemConfigByIdReq) IsSetStatus() bool {
 	return p.Status != nil
-}
-
-func (p *SystemConfigControllerUpdateSystemConfigByIdReq) IsSetMetadata() bool {
-	return p.Metadata != nil
 }
 
 func (p *SystemConfigControllerUpdateSystemConfigByIdReq) String() string {

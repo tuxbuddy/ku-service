@@ -1,4 +1,4 @@
-// 审计事件写入 —— 对齐原 cn.kuboard.audit.filter.AuditFilter + AuditLogDbAppender。
+// 审计事件写入 —— 对齐原 cn.kubuddy.audit.filter.AuditFilter + AuditLogDbAppender。
 //
 // 原链路：AuditFilter(order=100, /api/* + /k8s-api/*，在 Security 之后) 收集
 // AuditEventEntry → auditLogger → AuditLogDbAppender.append（同步）→ 按月分表
@@ -34,14 +34,14 @@ import (
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/timertask/local"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // auditAppName 对齐 spring.application.name（orig 库实测 app_name）。
-const auditAppName = "KuboardServer"
+const auditAppName = "KubuddyServer"
 
 // auditHostName 进程启动时取一次（对齐 AuditFilter 构造器；失败值对齐原版 typo）。
 var auditHostName = func() string {
@@ -101,8 +101,8 @@ func auditSplitPath(path string) []string {
 	return segs
 }
 
-// parseAudit 逐字复刻 KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime
-// （cn/kuboard/security/KuboardUrlAnalyzeUtil.java:126-215）。
+// parseAudit 逐字复刻 KubuddyUrlAnalyzeUtil.analyzePathPatternAtRuntime
+// （cn/kubuddy/security/KubuddyUrlAnalyzeUtil.java:126-215）。
 //
 // ★ 为什么必须按下标切分：原版全程用 splitted[i] 定长取值，仅 /k8s-api 的
 // 两个 "namespaces" 分支就有 6 个不同下标（namespace=[6]/[7]、
@@ -113,7 +113,7 @@ func auditSplitPath(path string) []string {
 //	resource=namespaces、namespace=""）⇒ 修订历史查不到命名空间级工作负载。
 //
 // 只有 AuditFilter 注册了 /api/* 与 /k8s-api/*
-// （cn/kuboard/audit/filter/AuditFilterConfig.java:24），/k8s-proxy 与
+// （cn/kubuddy/audit/filter/AuditFilterConfig.java:24），/k8s-proxy 与
 // /k8s-ws 不在审计面内 ⇒ 这里不解析它们。
 //
 // 返回值 scope 为空串 ⇒ 原版 scopeType 未赋值 ⇒ 不落审计行。
@@ -121,30 +121,30 @@ func parseAudit(path, method string) auditParsed {
 	p := auditParsed{path: path, method: method}
 	switch {
 	case strings.HasPrefix(path, "/api/"):
-		return parseAuditKuboard(p)
+		return parseAuditKubuddy(p)
 	case strings.HasPrefix(path, "/k8s-api/"):
 		return parseAuditK8s(p)
 	}
 	return p
 }
 
-// parseAuditKuboard 复刻 /api/ 分支（KuboardUrlAnalyzeUtil.java:131-176）：
+// parseAuditKubuddy 复刻 /api/ 分支（KubuddyUrlAnalyzeUtil.java:131-176）：
 // /api/{group}/v4/{resource}[/{uid}][/{sub}]，下标 2/4/5/6。
-func parseAuditKuboard(p auditParsed) auditParsed {
-	// 原版先把 scopeType 置 kuboard 再校验长度（:132-136）⇒ 段数 <5 的短路径
+func parseAuditKubuddy(p auditParsed) auditParsed {
+	// 原版先把 scopeType 置 kubuddy 再校验长度（:132-136）⇒ 段数 <5 的短路径
 	// group/resource/verb 全为 null，但**仍然落审计行**（isPassed 只认 scopeType）。
-	p.scope = "kuboard"
+	p.scope = "kubuddy"
 	segs := auditSplitPath(p.path)
 	if len(segs) < 5 {
 		p.verb = "" // 原版 verb 未赋值（null），规则匹配按空串走
 		return p
 	}
 	group, resource := segs[2], segs[4]
-	if group == "mcp.kuboard.cn" && resource == "change-plans" {
+	if group == "mcp.kubuddy.cn" && resource == "change-plans" {
 		// 特例（:140-165）：resource 恒 "plans"；且 POST 带 uid ⇒ update
 		//（通用口径会给 create），这是唯一 POST 不落 create 的分支。
 		containsUID := len(segs) >= 6 && segs[5] != ""
-		p.group, p.resource = "mcp.kuboard.cn", "plans"
+		p.group, p.resource = "mcp.kubuddy.cn", "plans"
 		if containsUID {
 			p.instance = strPtr(segs[5])
 		}
@@ -166,7 +166,7 @@ func parseAuditKuboard(p auditParsed) auditParsed {
 		case "PUT", "PATCH":
 			p.verb = "update"
 		default:
-			// 原版此处 KbAssert/throw（KuboardException 500）。复刻端只做审计，
+			// 原版此处 KbAssert/throw（KubuddyException 500）。复刻端只做审计，
 			// 不因审计解析失败把请求打 500 ⇒ 记原方法名（已在偏差清单记账）。
 			p.verb = p.method
 		}
@@ -175,7 +175,7 @@ func parseAuditKuboard(p auditParsed) auditParsed {
 	if resource == "cluster-cache" {
 		// 特例（:167-172）**提前 return**：group 改写、verb 恒 list、
 		// 不置 containsUid/uid（⇒ instance 为 null 而不是 ""）。
-		p.group, p.resource, p.verb = "cluster.kuboard.cn", "cluster-cache", "list"
+		p.group, p.resource, p.verb = "cluster.kubuddy.cn", "cluster-cache", "list"
 		return p
 	}
 	// 通用分支（:174-185）：containsUid = 段数 >5；resource 在段数 >6 时拼子资源。
@@ -191,7 +191,7 @@ func parseAuditKuboard(p auditParsed) auditParsed {
 	return p
 }
 
-// parseAuditK8s 复刻 /k8s-api/ 分支（KuboardUrlAnalyzeUtil.java:186-215）。
+// parseAuditK8s 复刻 /k8s-api/ 分支（KubuddyUrlAnalyzeUtil.java:186-215）。
 //
 //	/k8s-api/{cid}/api/v1/...            下标 2/3/4(v1)  5/6/7/8/9
 //	/k8s-api/{cid}/apis/{group}/v1/...   下标 2/3/4/6      7/8/9/10/11
@@ -206,7 +206,7 @@ func parseAuditKuboard(p auditParsed) auditParsed {
 func parseAuditK8s(p auditParsed) auditParsed {
 	segs := auditSplitPath(p.path)
 	if len(segs) < 4 {
-		// 原版此处 splitted[3] 越界 ⇒ 被 catch 成 KuboardException(500)。
+		// 原版此处 splitted[3] 越界 ⇒ 被 catch 成 KubuddyException(500)。
 		// 复刻端不审计即可（/k8s-api/{cid} 这类路径本来也没有内容）。
 		return p
 	}
@@ -306,10 +306,10 @@ func parseAuditK8sGroups(p auditParsed, segs []string) auditParsed {
 	return p
 }
 
-// auditVerbByMethod 对齐 mapKuboardMethodToVerb（KuboardUrlAnalyzeUtil.java:32-40）：
+// auditVerbByMethod 对齐 mapKubuddyMethodToVerb（KubuddyUrlAnalyzeUtil.java:32-40）：
 // GET 按 containsUid 分 get/list，POST=create、PUT/PATCH=update、DELETE=delete。
 //
-// ⚠️ 与上游的唯一偏差：上游对未知方法（HEAD/OPTIONS）抛 KuboardException(500)
+// ⚠️ 与上游的唯一偏差：上游对未知方法（HEAD/OPTIONS）抛 KubuddyException(500)
 // ⇒ 请求直接失败、且**不落审计行**；复刻端只做审计，记原方法名。
 func auditVerbByMethod(method string, containsUID bool) string {
 	switch method {
@@ -340,7 +340,7 @@ func auditIsPassed(cfg *sysconf.ConfigAudit, scope, group, resource, clusterID, 
 		return false
 	}
 	switch scope {
-	case "kuboard":
+	case "kubuddy":
 		for _, r := range cfg.KubuddyRules {
 			if auditResourceMatched(r.APIGroup, r.Resources, group, resource) && contains(r.Verbs, verb) {
 				return r.Action != sysconf.ConfigAuditActionBlock
@@ -442,14 +442,14 @@ func (s *Services) auditWrite(ctx context.Context, c *app.RequestContext, reqTim
 	entry.ReqTime = &reqTime
 
 	reqBody, respBody := s.auditBodies(c, path, scope, group, resource, verb)
-	if path == "/api/login.kuboard.cn/v4/login" {
+	if path == "/api/login.kubuddy.cn/v4/login" {
 		s.auditLoginFill(entry, reqBody)
 	}
 	// cd 域（变更下发）用**请求体**覆盖作用域字段（对齐 AuditFilter:134-141）：
-	// /api/cd.kuboard.cn/v4/{update-image-tag,restart-workload} 的 URL 里没有
+	// /api/cd.kubuddy.cn/v4/{update-image-tag,restart-workload} 的 URL 里没有
 	// 任何作用域信息，不覆盖则审计行的 cluster_id/namespace/instance 全空 ⇒
 	// revision-history 按 {cluster,namespace,resource,name} 查不到这些变更。
-	if scope == "kuboard" && group == "cd.kuboard.cn" {
+	if scope == "kubuddy" && group == "cd.kubuddy.cn" {
 		auditCDFill(entry, reqBody)
 	}
 	entry.ReqBody = zlibCompress(reqBody)
@@ -472,8 +472,8 @@ func (s *Services) auditWrite(ctx context.Context, c *app.RequestContext, reqTim
 // auditWriteWsDeniedEvent 写一条「WebSocket 拒绝访问」的审计事件。
 //
 // 对齐原版：
-//   - cn/kuboard/k8s/websocket/K8sLogWebSocket.java:452-468 logAuditEvent()
-//   - cn/kuboard/k8s/websocket/K8sExecWebSocket.java:327-349 logAuditEvent(...)
+//   - cn/kubuddy/k8s/websocket/K8sLogWebSocket.java:452-468 logAuditEvent()
+//   - cn/kubuddy/k8s/websocket/K8sExecWebSocket.java:327-349 logAuditEvent(...)
 //
 // 两处都在**拒绝连接**时落审计（不只是放行时）：
 // resource=pods/log|pods/exec、clusterId、namespace、instance=podName、
@@ -537,7 +537,7 @@ func (s *Services) auditWriteWsSessionEvent(userID, userName, userSource, resour
 // :177 重生成恢复码 / :227 管理员重置）：MFA 的**请求内副作用**不在 AuditFilter
 // 的请求级审计覆盖面里，必须由业务侧自写一条 kb_audit_event 行。
 //
-// 字段口径与原版逐项一致：scope_type=kuboard、method=verb 名、status=200、
+// 字段口径与原版逐项一致：scope_type=kubuddy、method=verb 名、status=200、
 // instance=明细文案、req/resp 同刻、duration=0；user 三元组取当前认证上下文
 // （原版从 SecurityContextHolder 取，读不到就不写这些列）。
 func (s *Services) auditWriteMfaEvent(ctx context.Context, apiGroup, resource, verb, instance string) {
@@ -556,7 +556,7 @@ func (s *Services) auditWriteMfaEvent(ctx context.Context, apiGroup, resource, v
 		HostName:  strPtr(auditHostName),
 		Method:    strPtr(verb),
 		Verb:      strPtr(verb),
-		ScopeType: strPtr("kuboard"),
+		ScopeType: strPtr("kubuddy"),
 		APIGroup:  strPtr(apiGroup),
 		Resource:  strPtr(resource),
 		Instance:  strPtr(instance),
@@ -591,23 +591,26 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 	if reqText {
 		reqBody = append([]byte(nil), c.Request.Body()...)
 		switch {
-		case path == "/api/login.kuboard.cn/v4/login":
+		case passwordWritePath(path):
+			// Do not persist even malformed password requests.
+			reqBody = []byte("<redacted>")
+		case path == "/api/login.kubuddy.cn/v4/login":
 			var obj map[string]any
 			// ⚠️ body 是 JSON **null** 时 json.Unmarshal **不报错**，但 obj 仍是 nil
 			// ⇒ 直接写 obj["password"] 会 panic（assignment to entry in nil map）。
-			// 审计中间件跑在 handler **之前** ⇒ 整个请求变 500（恢复中间件的 KuboardResponse），
+			// 审计中间件跑在 handler **之前** ⇒ 整个请求变 500（恢复中间件的 KubuddyResponse），
 			// 与原版的登录端点白标 500 逐字节不符 ⇒ 这里必须同时判 nil。
 			if json.Unmarshal(reqBody, &obj) == nil && obj != nil {
 				obj["password"] = "<encrpyted>" //nolint:misspell // 对齐原版 typo
 				reqBody = jsonMarshalNoEscape(obj)
 			}
-		case path == "/api/config.kuboard.cn/v4/backup":
+		case path == "/api/config.kubuddy.cn/v4/backup":
 			reqBody = []byte("<config-snapshot>")
-		// 对齐 AuditFilter:120-131：cluster.kuboard.cn 的 create 请求中，resource 为
+		// 对齐 AuditFilter:120-131：cluster.kubuddy.cn 的 create 请求中，resource 为
 		// "cluster" 或 "cluster/ping-apiserver" 才脱敏 spec.importSecretInfo。
-		// ⚠️ 段数 >6 时原版把 resource 拼成 "cluster/{子段}"（KuboardUrlAnalyzeUtil:180-182）
+		// ⚠️ 段数 >6 时原版把 resource 拼成 "cluster/{子段}"（KubuddyUrlAnalyzeUtil:180-182）
 		// ⇒ 旧解析器产出的裸 "ping-apiserver" 永远不会命中，脱敏形同失效。
-		case scope == "kuboard" && group == "cluster.kuboard.cn" && verb == "create" &&
+		case scope == "kubuddy" && group == "cluster.kubuddy.cn" && verb == "create" &&
 			(resource == "cluster" || resource == "cluster/ping-apiserver"):
 			var obj map[string]any
 			if json.Unmarshal(reqBody, &obj) == nil {
@@ -619,7 +622,7 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 		}
 	}
 
-	grabResp := scope == "kuboard" || verb != "get" && verb != "list"
+	grabResp := scope == "kubuddy" || verb != "get" && verb != "list"
 	if respText && grabResp {
 		if v, ok := c.Get(response.AuditRespBodyKey); ok {
 			if b, ok2 := v.([]byte); ok2 {
@@ -627,7 +630,7 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 			}
 		}
 		switch {
-		case path == "/api/login.kuboard.cn/v4/login":
+		case path == "/api/login.kubuddy.cn/v4/login":
 			var obj map[string]any
 			if json.Unmarshal(respBody, &obj) == nil {
 				if data, ok := obj["data"].(map[string]any); ok {
@@ -635,9 +638,9 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 				}
 				respBody = jsonMarshalNoEscape(obj)
 			}
-		case path == "/api/config.kuboard.cn/v4/backup":
+		case path == "/api/config.kubuddy.cn/v4/backup":
 			respBody = []byte("<config-snapshot>")
-		case strings.HasPrefix(path, "/api/login.kuboard.cn/v4/user-key-secret") && verb == "get":
+		case strings.HasPrefix(path, "/api/login.kubuddy.cn/v4/user-key-secret") && verb == "get":
 			// 对齐原版 AuditFilter:183-192：GET user-key-secret/{uid} 的
 			// data.spec.secret 掩成原版占位串（原版拼写 typo，照抄，见下行）//nolint:misspell
 			// 否则密钥明文进审计表。
@@ -656,10 +659,14 @@ func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resour
 	return reqBody, respBody
 }
 
-// auditFullURL 对齐 getFullUrl：login-update-password 的 query 脱敏。
+func passwordWritePath(path string) bool {
+	return path == "/api/login.kubuddy.cn/v4/login-update-password" ||
+		(strings.HasPrefix(path, "/api/auth.kubuddy.cn/v4/users/") && strings.HasSuffix(path, "/reset-password"))
+}
+
 func auditFullURL(c *app.RequestContext, path string) string {
-	if path == "/api/login.kuboard.cn/v4/login-update-password" {
-		return path + "?password=<encrypted>"
+	if passwordWritePath(path) {
+		return path
 	}
 	if qs := string(c.Request.QueryString()); qs != "" {
 		return path + "?" + qs
@@ -710,11 +717,11 @@ func auditCDFill(e *db.TableAuditEvent, reqBody []byte) {
 
 // auditExtractUID cluster/namespace scope 写方法 + cd 域：从响应提取 uid/instance。
 func (s *Services) auditExtractUID(c *app.RequestContext, e *db.TableAuditEvent, scope, method, path string) {
-	isCD := strings.HasPrefix(path, "/api/cd.kuboard.cn/")
-	if scope == "kuboard" && !isCD {
+	isCD := strings.HasPrefix(path, "/api/cd.kubuddy.cn/")
+	if scope == "kubuddy" && !isCD {
 		return
 	}
-	if scope != "kuboard" && (method == "GET") {
+	if scope != "kubuddy" && (method == "GET") {
 		return
 	}
 	var obj map[string]any

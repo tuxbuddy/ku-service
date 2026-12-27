@@ -17,7 +17,7 @@ package service
 //	  '0'+base64(stdout 数据)
 //	  '9PONG{ts}'
 //	  裸文本 '[ExecError]code=N;reason=...'（前端据此渲染错误态）
-//	欢迎语：连上后发 '0'+b64("[WelcomeKuboard]") 与 "[WelcomeKuboard2]"
+//	欢迎语：连上后发 '0'+b64("[WelcomeKubuddy]") 与 "[WelcomeKubuddy2]"
 //	  （前端翻译为「欢迎使用 ... 您在此终端中的操作将被记录到审计日志。」横幅）
 //	关闭：正常结束 close(1000,"")；前端对 1000/switch 静默，其余按异常断开渲染。
 //
@@ -39,10 +39,10 @@ import (
 	"golang.org/x/text/encoding/simplifiedchinese"
 	"golang.org/x/text/transform"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // k8s exec WS 子协议与通道号（v4.channel.k8s.io）。
@@ -213,8 +213,8 @@ func (s *Services) handleExecWS(w http.ResponseWriter, r *http.Request) {
 		welcomeOnce.Do(func() {
 			// 开场空 stdout 帧（对齐 orig frame#0：'1' len=1）+ 欢迎标记（前端翻译为审计横幅）
 			br.sendText("1")
-			br.sendText("1" + base64Std([]byte("[WelcomeKuboard]")))
-			br.sendText("1" + base64Std([]byte("[WelcomeKuboard2]")))
+			br.sendText("1" + base64Std([]byte("[WelcomeKubuddy]")))
+			br.sendText("1" + base64Std([]byte("[WelcomeKubuddy2]")))
 		})
 	}
 

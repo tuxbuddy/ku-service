@@ -5,7 +5,7 @@ package license
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	license "github.com/yi-nology/kubuddy-service/biz/handler/license"
+	license "github.com/tuxbuddy/kubuddy-service/biz/handler/license"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_license_kuboard_cn := _api.Group("/license.kuboard.cn", _license_kuboard_cnMw()...)
+			_license_kubuddy_cn := _api.Group("/license.kubuddy.cn", _license_kubuddy_cnMw()...)
 			{
-				_v4 := _license_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _license_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/license", append(_licensecontrollerlistlicensesMw(), license.LicenseControllerListLicenses)...)
 				_v4.POST("/license", append(_licensecontrollerimportlicenseMw(), license.LicenseControllerImportLicense)...)
 				{

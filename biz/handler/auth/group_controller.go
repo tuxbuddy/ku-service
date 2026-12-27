@@ -5,15 +5,16 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // GroupControllerCreateGroup .
-// @router /api/auth.kuboard.cn/v4/group [POST]
+// @router /api/auth.kubuddy.cn/v4/group [POST]
 func GroupControllerCreateGroup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupControllerCreateGroupReq
@@ -35,7 +36,7 @@ func GroupControllerCreateGroup(ctx context.Context, c *app.RequestContext) {
 }
 
 // GroupControllerListGroup .
-// @router /api/auth.kuboard.cn/v4/group [GET]
+// @router /api/auth.kubuddy.cn/v4/group [GET]
 func GroupControllerListGroup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupControllerListGroupReq
@@ -57,7 +58,7 @@ func GroupControllerListGroup(ctx context.Context, c *app.RequestContext) {
 }
 
 // GroupControllerGetGroupByUid .
-// @router /api/auth.kuboard.cn/v4/group/:uid [GET]
+// @router /api/auth.kubuddy.cn/v4/group/:uid [GET]
 func GroupControllerGetGroupByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupControllerGetGroupByUidReq
@@ -79,7 +80,7 @@ func GroupControllerGetGroupByUid(ctx context.Context, c *app.RequestContext) {
 }
 
 // GroupControllerUpdateGroup .
-// @router /api/auth.kuboard.cn/v4/group/:uid [PUT]
+// @router /api/auth.kubuddy.cn/v4/group/:uid [PUT]
 func GroupControllerUpdateGroup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupControllerUpdateGroupReq
@@ -101,7 +102,7 @@ func GroupControllerUpdateGroup(ctx context.Context, c *app.RequestContext) {
 }
 
 // GroupControllerReviewGroupAccessRule .
-// @router /api/auth.kuboard.cn/v4/group/:uid/review-access-rule [GET]
+// @router /api/auth.kubuddy.cn/v4/group/:uid/review-access-rule [GET]
 func GroupControllerReviewGroupAccessRule(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupControllerReviewGroupAccessRuleReq
@@ -123,7 +124,7 @@ func GroupControllerReviewGroupAccessRule(ctx context.Context, c *app.RequestCon
 }
 
 // GroupControllerDeleteGroupByUid .
-// @router /api/auth.kuboard.cn/v4/group [DELETE]
+// @router /api/auth.kubuddy.cn/v4/group [DELETE]
 func GroupControllerDeleteGroupByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupControllerDeleteGroupByUidReq

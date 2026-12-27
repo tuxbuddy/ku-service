@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // MaxObserverRelatedItems 是 ReplicaSet/Pod/Event 单次只读查询的硬上限。

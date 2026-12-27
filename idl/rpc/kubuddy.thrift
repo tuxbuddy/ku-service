@@ -4,7 +4,7 @@
 // HTTP 直连只能登记为集成面白名单（降级）。本契约是平台消费 kubuddy 能力的唯一 S2S 入口。
 //
 // 生成：
-//   kitex -module github.com/yi-nology/kubuddy-service idl/rpc/kubuddy.thrift
+//   kitex -module github.com/tuxbuddy/kubuddy-service idl/rpc/kubuddy.thrift
 // 产物：kitex_gen/kubuddyrpc/{kubuddyrpc.go,k-*.go} + kitex_gen/kubuddyrpc/kubuddyrpcservice/{client,server}.go
 //
 // 端点与发现：
@@ -33,7 +33,7 @@ namespace go kubuddyrpc
 
 // ==================== 集群 ====================
 
-// KubuddyCluster 是集群对象（对齐 REST 面 KuboardCluster 的常用字段）。
+// KubuddyCluster 是集群对象（对齐 REST 面 KubuddyCluster 的常用字段）。
 struct KubuddyCluster {
     1: string uid
     2: string name
@@ -42,7 +42,7 @@ struct KubuddyCluster {
     5: string healthStatus      // status.status（集群缓存健康态）
     6: string createTime        // metadata.createTime
     7: string updateTime        // metadata.updateTime
-    8: string payloadJson       // 完整 KuboardCluster JSON（REST 面原文）
+    8: string payloadJson       // 完整 KubuddyCluster JSON（REST 面原文）
 }
 
 struct ListClustersReq {

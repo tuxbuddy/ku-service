@@ -9,14 +9,14 @@ import (
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/timertask/local"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
-// syncDeletedCleanupRetentionDays 对齐原 kuboard.sync.deleted-data-ttl-days 默认 30 天。
+// syncDeletedCleanupRetentionDays 对齐原 kubuddy.sync.deleted-data-ttl-days 默认 30 天。
 //
 // Java 侧是 @Value 注入 application.yaml（键不在 kb_system_config 里）；Go 侧已把该键
-// 收进配置面：etc/config.yaml 的 kuboard.sync.deleted_data_ttl_days，环境变量
-// KUBOARD_SYNC_DELETED_DATA_TTL_DAYS 覆盖，缺省与原版 :30 一致。
+// 收进配置面：etc/config.yaml 的 kubuddy.sync.deleted_data_ttl_days，环境变量
+// KUBUDDY_SYNC_DELETED_DATA_TTL_DAYS 覆盖，缺省与原版 :30 一致。
 //
 // 未配置/非正数 ⇒ 回落 30：原版 @Value 解析失败会启动即炸，本仓配置面一贯容忍
 // 非法值（见 config_test「SERVER_PORT=abc 不阻断启动」），沿用同一取舍，
@@ -32,7 +32,7 @@ func (s *Services) syncDeletedCleanupRetentionDays() int {
 //
 // 归档表只保留 events 的历史行（见 archiveSyncRows），按 ConfigClusterSync 中
 // events 的 keepForHoursAfterDeletedInK8s（上游默认 168h = 7 天）清理；配置行
-// 缺失时回落 kuboard.sync.deleted_data_ttl_days（默认 30 天）。
+// 缺失时回落 kubuddy.sync.deleted_data_ttl_days（默认 30 天）。
 func (s *Services) syncDeletedCleanupRetention() time.Duration {
 	if s.Conf != nil {
 		if hours, ok := s.Conf.ClusterSyncEventRetentionHours(); ok {

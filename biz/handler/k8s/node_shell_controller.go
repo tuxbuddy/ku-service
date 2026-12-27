@@ -5,15 +5,16 @@ package k8s
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	k8s "github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	k8s "github.com/tuxbuddy/kubuddy-service/model/k8s"
 )
 
 // NodeShellControllerStart .
-// @router /api/cluster.kuboard.cn/v4/node-shell/start [POST]
+// @router /api/cluster.kubuddy.cn/v4/node-shell/start [POST]
 func NodeShellControllerStart(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req k8s.NodeShellControllerStartReq
@@ -35,7 +36,7 @@ func NodeShellControllerStart(ctx context.Context, c *app.RequestContext) {
 }
 
 // NodeShellControllerCleanup .
-// @router /api/cluster.kuboard.cn/v4/node-shell/:podName [DELETE]
+// @router /api/cluster.kubuddy.cn/v4/node-shell/:podName [DELETE]
 func NodeShellControllerCleanup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req k8s.NodeShellControllerCleanupReq
@@ -67,7 +68,7 @@ func NodeShellControllerCleanup(ctx context.Context, c *app.RequestContext) {
 }
 
 // NodeShellControllerListActive .
-// @router /api/cluster.kuboard.cn/v4/node-shell [GET]
+// @router /api/cluster.kubuddy.cn/v4/node-shell [GET]
 func NodeShellControllerListActive(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req k8s.NodeShellControllerListActiveReq

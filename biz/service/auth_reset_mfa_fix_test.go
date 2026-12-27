@@ -3,8 +3,8 @@ package service
 // resetMfa 面修复钉测（审计项 1-resetMfa / 5-管理员重置审计 / 10 / 11）：
 //
 //   - @Valid 失败（reason 缺失/null/空串、issueRecoveryCodes 缺失、reason 超长）
-//     ⇒ 400 KuboardResponse + Spring 校验 message（argument [1]，两错合并 with 2 errors）
-//   - 空白串 reason 过 Bean 校验 ⇒ 业务 trim 判空 ⇒ KuboardResponse 400「重置原因不能为空」
+//     ⇒ 400 KubuddyResponse + Spring 校验 message（argument [1]，两错合并 with 2 errors）
+//   - 空白串 reason 过 Bean 校验 ⇒ 业务 trim 判空 ⇒ KubuddyResponse 400「重置原因不能为空」
 //   - 长度按 UTF-16 码元计（250 汉字 / 250 emoji 放行，501 汉字被 @Size 拦）
 //   - issueRecoveryCodes=false ⇒ 响应省略 emergencyCodes 键（NON_NULL）
 //   - 管理员重置落一条带明细的审计行
@@ -18,13 +18,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // resetMfaGeneric 是 resetMfa 端点的 toGenericString。
-const resetMfaGeneric = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.AdminResetMfaResult>" +
-	" cn.kuboard.auth.UserController.resetMfa(java.lang.String,cn.kuboard.auth.AdminResetMfaRequest)"
+const resetMfaGeneric = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.AdminResetMfaResult>" +
+	" cn.kubuddy.auth.UserController.resetMfa(java.lang.String,cn.kubuddy.auth.AdminResetMfaRequest)"
 
 // resetMfaInsertBoundUser 落一个已绑定 MFA 的用户（重置才有实际变更）。
 func resetMfaInsertBoundUser(t *testing.T, s *Services, id string) {
@@ -43,7 +43,7 @@ func resetMfaInsertBoundUser(t *testing.T, s *Services, id string) {
 // ⇒ 一条异常合并两条 FieldError（argument [1]）。
 func TestResetMfaMissingFieldsValidationMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u1/reset-mfa")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u1/reset-mfa")
 	fixJSONBody(c, `{}`)
 	s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{UID: "u1"})
 
@@ -61,10 +61,10 @@ func TestResetMfaMissingFieldsValidationMessage(t *testing.T) {
 }
 
 // TestResetMfaBlankReasonBusiness400 空白串过 @NotEmpty ⇒ 业务 trim 判空 ⇒
-// KuboardResponse 400「重置原因不能为空」（不是 ProblemDetail）。
+// KubuddyResponse 400「重置原因不能为空」（不是 ProblemDetail）。
 func TestResetMfaBlankReasonBusiness400(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u1/reset-mfa")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u1/reset-mfa")
 	fixJSONBody(c, `{"reason":"   ","issueRecoveryCodes":false}`)
 	s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{UID: "u1"})
 
@@ -73,7 +73,7 @@ func TestResetMfaBlankReasonBusiness400(t *testing.T) {
 		t.Fatalf("code = %d, want 400", code)
 	}
 	if ct != "application/json" {
-		t.Fatalf("content-type = %q, want application/json（KuboardResponse 信封）", ct)
+		t.Fatalf("content-type = %q, want application/json（KubuddyResponse 信封）", ct)
 	}
 	if msg != "重置原因不能为空" {
 		t.Fatalf("message = %q, want %q", msg, "重置原因不能为空")
@@ -100,7 +100,7 @@ func TestResetMfaReasonLengthCountsUTF16(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s := newLoginTestServices(t, &db.TableUser{})
 			resetMfaInsertBoundUser(t, s, "u-len")
-			c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-len/reset-mfa")
+			c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u-len/reset-mfa")
 			fixJSONBody(c, `{"reason":"`+tc.reason+`","issueRecoveryCodes":false}`)
 			s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{
 				UID: "u-len", IssueRecoveryCodes: false,
@@ -131,7 +131,7 @@ func TestResetMfaEmergencyCodesOmittedWhenFalse(t *testing.T) {
 	t.Run("false 省略 emergencyCodes", func(t *testing.T) {
 		s := newLoginTestServices(t, &db.TableUser{})
 		resetMfaInsertBoundUser(t, s, "u-no")
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-no/reset-mfa")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u-no/reset-mfa")
 		fixJSONBody(c, `{"reason":"r","issueRecoveryCodes":false}`)
 		s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{
 			UID: "u-no", IssueRecoveryCodes: false,
@@ -152,7 +152,7 @@ func TestResetMfaEmergencyCodesOmittedWhenFalse(t *testing.T) {
 	t.Run("true 输出 10 个紧急码并落库", func(t *testing.T) {
 		s := newLoginTestServices(t, &db.TableUser{})
 		resetMfaInsertBoundUser(t, s, "u-yes")
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-yes/reset-mfa")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u-yes/reset-mfa")
 		fixJSONBody(c, `{"reason":"r","issueRecoveryCodes":true}`)
 		s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{
 			UID: "u-yes", IssueRecoveryCodes: true,
@@ -184,7 +184,7 @@ func TestResetMfaWritesAuditEvent(t *testing.T) {
 	resetMfaInsertBoundUser(t, s, "u-audit")
 
 	ctx := mfaFixCtx("u-audit", "admin", "dao")
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u-audit/reset-mfa")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u-audit/reset-mfa")
 	fixJSONBody(c, `{"reason":"r1","issueRecoveryCodes":true}`)
 	s.resetMfa(ctx, c, &auth.UserControllerResetMfaReq{
 		UID: "u-audit", IssueRecoveryCodes: true,
@@ -195,7 +195,7 @@ func TestResetMfaWritesAuditEvent(t *testing.T) {
 
 	wantInstance := "Admin reset MFA for uid=u-audit, reason='r1', issueRecoveryCodes=true, emergencyCodesCount=10"
 	row := mfaFixAuditRow(t, s, wantInstance)
-	mfaFixAssertAudit(t, row, "auth.kuboard.cn", "users", "create", wantInstance, "u-audit")
+	mfaFixAssertAudit(t, row, "auth.kubuddy.cn", "users", "create", wantInstance, "u-audit")
 	if row.UserName == nil || *row.UserName != "admin" {
 		t.Fatalf("user_name = %v, want admin", row.UserName)
 	}
@@ -205,7 +205,7 @@ func TestResetMfaWritesAuditEvent(t *testing.T) {
 // （原版 Jackson @RequestBody 不可读，先于 @Valid 校验；2026-12-17 43 双侧实测）。
 func TestResetMfaEmptyBodyIsUnreadable(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/u1/reset-mfa")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/u1/reset-mfa")
 	fixJSONBody(c, "")
 	s.resetMfa(context.Background(), c, &auth.UserControllerResetMfaReq{UID: "u1"})
 	if c.Response.StatusCode() != http.StatusBadRequest ||

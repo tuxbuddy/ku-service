@@ -20,8 +20,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // newPlanBatchFixture 造 planCount 条计划（owner=u1，每条 stepsPerPlan 个步骤）。
@@ -70,7 +70,7 @@ func listPlansForTest(t *testing.T, s *Services) (int64, []byte) {
 	}
 	defer func() { _ = s.DB.Callback().Query().Remove(cbName) }()
 
-	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")
+	c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans")
 	s.listPlans(planTestCtx(), c, &mcp.ChangePlanControllerListPlansReq{PageNum: 1, PageSize: 20})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("listPlans 状态码 = %d, want 200 (body=%s)", got, c.Response.Body())

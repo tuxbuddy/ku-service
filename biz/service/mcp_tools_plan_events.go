@@ -1,6 +1,6 @@
 package service
 
-// MCP plan 等待 / 事件 / 自动续跑工具（对应原版 cn.kuboard.mcp.tool.PlanToolset 的
+// MCP plan 等待 / 事件 / 自动续跑工具（对应原版 cn.kubuddy.mcp.tool.PlanToolset 的
 // await_plan_result / await_plan_results / list_plan_events / await_plan_events /
 // apply_plan_after_approval）。
 //
@@ -34,9 +34,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 const (
@@ -1028,7 +1028,7 @@ func mcpApplyPlanAfterApproval(c *app.RequestContext, user *auth.User, args map[
 		// #114：autoContinueAfterApproval=false 时禁止省略 token 自动续跑
 		// （上游 PlanToolset.java:1375-1379 逐字文案）。
 		if !planEventAutoContinueEnabled() {
-			return mcpPlanErrorText("auto-continue is disabled (ConfigMcp.autoContinueAfterApproval=false); ask the user to copy the approvalToken from the Kuboard UI and call apply_plan with it"), nil
+			return mcpPlanErrorText("auto-continue is disabled (ConfigMcp.autoContinueAfterApproval=false); ask the user to copy the approvalToken from the Kubuddy UI and call apply_plan with it"), nil
 		}
 		if plan.ApprovalToken == nil || *plan.ApprovalToken == "" {
 			return mcpPlanErrorText("plan " + planID +

@@ -3,11 +3,11 @@ package service
 import (
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
-// MCP 结果信封 —— 对齐原版 cn.kuboard.mcp.result.KuboardMcpResult。
+// MCP 结果信封 —— 对齐原版 cn.kubuddy.mcp.result.KubuddyMcpResult。
 //
 // 原版是 record，序列化后的字段顺序（Jackson 按 record 声明顺序）：
 //
@@ -26,7 +26,7 @@ const (
 	DangerHigh = "HIGH"
 )
 
-// mcpResult 是 KuboardMcpResult 的复刻（保序）。
+// mcpResult 是 KubuddyMcpResult 的复刻（保序）。
 type mcpResult struct {
 	success           bool
 	summary           string
@@ -56,7 +56,7 @@ func mcpMeta() *orderedmap.Map {
 	return m
 }
 
-// mcpResultOK 构造成功结果（对应 KuboardMcpResult.ok）。
+// mcpResultOK 构造成功结果（对应 KubuddyMcpResult.ok）。
 func mcpResultOK(summary string, data any) *mcpResult {
 	return &mcpResult{
 		success:     true,
@@ -67,7 +67,7 @@ func mcpResultOK(summary string, data any) *mcpResult {
 	}
 }
 
-// mcpResultError 构造失败结果（对应 KuboardMcpResult.error）。
+// mcpResultError 构造失败结果（对应 KubuddyMcpResult.error）。
 func mcpResultError(summary string, data any) *mcpResult {
 	return &mcpResult{
 		success:     false,

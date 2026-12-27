@@ -5,7 +5,7 @@ package k8s
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	k8s "github.com/yi-nology/kubuddy-service/biz/handler/k8s"
+	k8s "github.com/tuxbuddy/kubuddy-service/biz/handler/k8s"
 )
 
 /*
@@ -21,17 +21,17 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_cd_kuboard_cn := _api.Group("/cd.kuboard.cn", _cd_kuboard_cnMw()...)
+			_cd_kubuddy_cn := _api.Group("/cd.kubuddy.cn", _cd_kubuddy_cnMw()...)
 			{
-				_v4 := _cd_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _cd_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.POST("/restart-workload", append(_cdcontrollerrestartworkloadMw(), k8s.CdControllerRestartWorkload)...)
 				_v4.POST("/update-image-tag", append(_cdcontrollerupdateimagetagMw(), k8s.CdControllerUpdateImageTag)...)
 			}
 		}
 		{
-			_cluster_kuboard_cn := _api.Group("/cluster.kuboard.cn", _cluster_kuboard_cnMw()...)
+			_cluster_kubuddy_cn := _api.Group("/cluster.kubuddy.cn", _cluster_kubuddy_cnMw()...)
 			{
-				_v40 := _cluster_kuboard_cn.Group("/v4", _v40Mw()...)
+				_v40 := _cluster_kubuddy_cn.Group("/v4", _v40Mw()...)
 				_v40.GET("/node-shell", append(_nodeshellcontrollerlistactiveMw(), k8s.NodeShellControllerListActive)...)
 				{
 					_node_shell := _v40.Group("/node-shell", _node_shellMw()...)
@@ -45,9 +45,9 @@ func Register(r *server.Hertz) {
 			}
 		}
 		{
-			_k8s_kuboard_cn := _api.Group("/k8s.kuboard.cn", _k8s_kuboard_cnMw()...)
+			_k8s_kubuddy_cn := _api.Group("/k8s.kubuddy.cn", _k8s_kubuddy_cnMw()...)
 			{
-				_v41 := _k8s_kuboard_cn.Group("/v4", _v41Mw()...)
+				_v41 := _k8s_kubuddy_cn.Group("/v4", _v41Mw()...)
 				_v41.GET("/list-nodes", append(_nodeinfocontrollerlistnodesMw(), k8s.NodeInfoControllerListNodes)...)
 			}
 		}

@@ -13,13 +13,13 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/audit"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/audit"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册审计日志相关路由。
@@ -148,7 +148,7 @@ type auditEventOut struct {
 	ApiVersion string                `json:"apiVersion"`
 }
 
-// auditResponseOut 是 AuditResponse（KuboardPage<AuditEvent> + tableExists）。
+// auditResponseOut 是 AuditResponse（KubuddyPage<AuditEvent> + tableExists）。
 type auditResponseOut struct {
 	List        []*auditEventOut `json:"list"`
 	PageNum     int64            `json:"pageNum"`
@@ -164,7 +164,7 @@ func populateAuditEvent(e *db.TableAuditEvent) *auditEventOut {
 	out := &auditEventOut{
 		Metadata:   auditEventMetadataOut{UID: e.ID},
 		Kind:       "AuditEvent",
-		ApiVersion: "audit.kuboard.cn/v4",
+		ApiVersion: "audit.kubuddy.cn/v4",
 	}
 	out.Spec.RequestID = e.RequestID
 	out.Spec.UserID = derefStr(e.UserID)
@@ -318,7 +318,7 @@ func isMissingTableErr(err error) bool {
 		strings.Contains(msg, "no such table")
 }
 
-// listAuditEvent 实现 GET /api/audit.kuboard.cn/v4/audit-event。
+// listAuditEvent 实现 GET /api/audit.kubuddy.cn/v4/audit-event。
 //
 // 对应原 AuditEventController.listAuditEvent → AuditEventService.listAuditEvents。
 func (s *Services) listAuditEvent(ctx context.Context, c *app.RequestContext, req any) {
@@ -452,13 +452,13 @@ func applyAuditFilters(q *gorm.DB, userId, scopeType, scopeCluster, scopeNamespa
 
 // auditRevisionHistoryGranted 复现原版 evaluator.evaluate(apiResourceRuntime)。
 //
-// 对应原 KuboardUserAuthority.evaluate（31-140）：
+// 对应原 KubuddyUserAuthority.evaluate（31-140）：
 //
 //	group == "" ⇒ 置 "api"
 //	scopeType / resource / cluster / namespace 任一为 **null** ⇒ 无权限
 //	  （原版 propNotFound 只判 null，空串不算「缺」）
-//	kuboard 作用域：查 "<group>-><resource>" / "<group>->*" / "*->*"
-//	  外加特例 group=="audit.kuboard.cn" && verb==get && resource=="audit-event"
+//	kubuddy 作用域：查 "<group>-><resource>" / "<group>->*" / "*->*"
+//	  外加特例 group=="audit.kubuddy.cn" && verb==get && resource=="audit-event"
 //	cluster 作用域：同三条 key，再按 cluster / "*" 取 verbs
 //	namespace 作用域：同三条 key，再按 "<cluster>-><ns>" / "<cluster>->*" / "*->*" 取 verbs
 //
@@ -494,7 +494,7 @@ func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.Reque
 				return true, nil
 			}
 		}
-		if group == "audit.kuboard.cn" && r.Resource == "audit-event" {
+		if group == "audit.kubuddy.cn" && r.Resource == "audit-event" {
 			return true, nil
 		}
 	case authz.ScopeCluster:
@@ -532,7 +532,7 @@ func (s *Services) auditRevisionHistoryGranted(ctx context.Context, c *app.Reque
 	return false, nil
 }
 
-// listRevisionHistory 实现 GET /api/audit.kuboard.cn/v4/revision-history。
+// listRevisionHistory 实现 GET /api/audit.kubuddy.cn/v4/revision-history。
 //
 // 对应原 AuditEventController.listRevisionHistory → AuditEventService.listRevisionHistory。
 func (s *Services) listRevisionHistory(ctx context.Context, c *app.RequestContext, req any) {
@@ -560,17 +560,17 @@ func (s *Services) listRevisionHistory(ctx context.Context, c *app.RequestContex
 	}
 
 	// 原实现 AuditEventService.listRevisionHistory（282-296 / 414-417）：
-	//   KuboardUrlApiResourceRuntime.builder().scopeType(..).cluster(..)
+	//   KubuddyUrlApiResourceRuntime.builder().scopeType(..).cluster(..)
 	//     .namespace(..).group(apiGroup).resource(..).containsUid(true).verb(get)
 	//   boolean grant = evaluator.evaluate(apiResourceRuntime);
 	//   · apiGroup **缺省**（null）⇒ evaluate 第一行 getGroup().equals("") 抛 NPE ⇒ 500
-	//   · 授权不通过 ⇒ KuboardException(403, " 没有访问权限")
+	//   · 授权不通过 ⇒ KubuddyException(403, " 没有访问权限")
 	//
 	// 「缺省」与「空串」是两回事：空串 ⇒ group 被置成 "api" ⇒ 继续走授权判定。
 	// ISSUE-085：此前复刻把两者混为一谈、且**完全没做授权判定** ⇒ 越权（200）。
 	if !c.Request.URI().QueryArgs().Has("apiGroup") {
 		response.Fail(c, http.StatusInternalServerError,
-			`Cannot invoke "String.equals(Object)" because the return value of "cn.kuboard.security.KuboardUrlApiResourceRuntime.getGroup()" is null`)
+			`Cannot invoke "String.equals(Object)" because the return value of "cn.kubuddy.security.KubuddyUrlApiResourceRuntime.getGroup()" is null`)
 		return
 	}
 	granted, err := s.auditRevisionHistoryGranted(ctx, c, r)
@@ -603,8 +603,8 @@ func (s *Services) listRevisionHistory(ctx context.Context, c *app.RequestContex
 		q = q.Where("namespace = ?", r.ScopeNamespace)
 	}
 	if r.ApiGroup == "apps" && isApplicationResource(r.Resource) {
-		q = q.Where("scope_type IN ?", []string{"namespace", "kuboard"})
-		q = q.Where("api_group IN ?", []string{"cd.kuboard.cn", "apps"})
+		q = q.Where("scope_type IN ?", []string{"namespace", "kubuddy"})
+		q = q.Where("api_group IN ?", []string{"cd.kubuddy.cn", "apps"})
 		q = q.Where("resource IN ?", []string{r.Resource, r.Resource + "/scale", "update-image-tag", "restart-workload"})
 		q = q.Where("instance IN ?", []string{r.Name, r.Resource + "/" + r.Name})
 	} else {
@@ -666,7 +666,7 @@ func isApplicationResource(resource string) bool {
 	return false
 }
 
-// getAuditEvent 实现 GET /api/audit.kuboard.cn/v4/audit-event/{uid}。
+// getAuditEvent 实现 GET /api/audit.kubuddy.cn/v4/audit-event/{uid}。
 //
 // 对应原 AuditEventController.getAuditEvent → AuditEventService.retrieveAuditEvent。
 func (s *Services) getAuditEvent(ctx context.Context, c *app.RequestContext, req any) {
@@ -692,7 +692,7 @@ func (s *Services) getAuditEvent(ctx context.Context, c *app.RequestContext, req
 		}
 		// 原实现：selectById 返回 null ⇒ populateAuditEvent(null) ⇒ NPE ⇒ 500
 		response.Fail(c, http.StatusInternalServerError,
-			`Cannot invoke "cn.kuboard.audit.entity.AuditEventEntry.getId()" because "entry" is null`)
+			`Cannot invoke "cn.kubuddy.audit.entity.AuditEventEntry.getId()" because "entry" is null`)
 		return
 	}
 	response.OK(c, populateAuditEvent(&row))
@@ -701,7 +701,7 @@ func (s *Services) getAuditEvent(ctx context.Context, c *app.RequestContext, req
 // auditMissingTableMessage 构造「审计分表不存在」的错误消息。
 func auditMissingTableMessage(table string) string {
 	return fmt.Sprintf("\n### Error querying database.  Cause: java.sql.SQLSyntaxErrorException: Table '%s' doesn't exist\n"+
-		"### The error may exist in cn/kuboard/audit/appender/AuditEventMapper.java (best guess)\n"+
+		"### The error may exist in cn/kubuddy/audit/appender/AuditEventMapper.java (best guess)\n"+
 		"### The error may involve defaultParameterMap\n"+
 		"### The error occurred while setting parameters\n"+
 		"### SQL: SELECT id,request_id,app_name,host_name,user_id,user_name,user_agent,user_source,remote_ip,scope_type,"+
@@ -729,7 +729,7 @@ type auditSessionSummaryOut struct {
 	ClusterCount    int64  `json:"clusterCount"`
 }
 
-// auditSessionPageOut 是 KuboardPage<AuditSessionSummary>。
+// auditSessionPageOut 是 KubuddyPage<AuditSessionSummary>。
 type auditSessionPageOut struct {
 	List     []*auditSessionSummaryOut `json:"list"`
 	PageNum  int64                     `json:"pageNum"`
@@ -737,7 +737,7 @@ type auditSessionPageOut struct {
 	Total    int64                     `json:"total"`
 }
 
-// listAuditSessionSummary 实现 GET /api/audit.kuboard.cn/v4/audit-event/session-summary。
+// listAuditSessionSummary 实现 GET /api/audit.kubuddy.cn/v4/audit-event/session-summary。
 //
 // 对应原 AuditEventController.listAuditSessionSummary → AuditEventService.listSessionSummaries。
 //

@@ -11,10 +11,10 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newBackupP2Services 起一套迁移了全部 10 段表的内存库服务集合。

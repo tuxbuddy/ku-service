@@ -9,14 +9,14 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // Auth 解析并校验请求携带的令牌，把已认证用户放进 context。
 //
-// 支持两种凭证（对应原实现 KuboardBearerTokenResolver）：
+// 支持两种凭证（对应原实现 KubuddyBearerTokenResolver）：
 //  1. Authorization: Bearer <JWT>
 //  2. Authorization: Bearer <API Key>（kb_u_key_secret）
 //
@@ -78,15 +78,14 @@ func (a *Auth) Handler() app.HandlerFunc {
 				return
 			}
 		}
-		if a.blacklisted(claims.ID) {
-			// 对齐原版 JwtBlacklistFilter（JwtBlacklistFilter.java:34-36）：
-			// 过滤器次序 AuthorizationFilter → JwtBlacklistFilter →
-			// KuboardUserAuthHeaderFilter ⇒ 该 401 **无 WWW-Authenticate**、
-			// **无 Kb-Auth-Time**（auth header 过滤器在它之后，压根没跑），
-			// 但保留安全 6 头（HeaderWriterFilter 在其之前）；
-			// 体是三键 JSON（无 timestamp），CT application/json;charset=UTF-8。
-			// ⚠️ 矩阵盲区：探针显式跳过 logout（会拉黑 token）⇒ 该分支无黄金样本，
-			// 交付形态按源码逐字段对齐（TE 取与 entry point 同族的 close）。
+		c.Set("kb-jwt-claims", claims)
+		revoked, err := a.blacklisted(claims.ID)
+		if err != nil {
+			response.Fail(c, 503, "无法验证当前会话")
+			c.Abort()
+			return
+		}
+		if revoked {
 			response.Emit(c, response.Shape{
 				Status: 401, CT: "application/json;charset=UTF-8",
 				Body: []byte("{\"success\":false,\"error\":\"JWT_REVOKED\",\"message\":\"JWT token has been revoked\"}"),
@@ -123,21 +122,16 @@ func (a *Auth) parse(token string) (*auth.Claims, error) {
 	return keys.Parse(token)
 }
 
-// （ISSUE-055 订正 2026-11-23：原版 logout **从不写黑名单**——LogoutFilter 排在
-// BearerTokenAuthenticationFilter 之前，KuboardLogoutHandler 拿不到
-// JwtAuthenticationToken ⇒ 落进源码的 else 分支跳过撤销。故本文件不再有写入点；
-// 读侧 blacklisted 保留，与原版 JwtBlacklistFilter 同样存在但恒查不到行。）
-
 // blacklisted 判断令牌是否已被登出（kb_jwt_blacklist）。
-func (a *Auth) blacklisted(jti string) bool {
+func (a *Auth) blacklisted(jti string) (bool, error) {
 	if jti == "" {
-		return false
+		return true, nil
 	}
 	var n int64
 	if err := a.db.Model(&db.TableJwtBlacklist{}).
 		Where("jti = ? AND expires_at > ?", jti, time.Now()).Count(&n).Error; err != nil {
 		logx.Warn("查询令牌黑名单失败", "err", err)
-		return false
+		return false, err
 	}
-	return n > 0
+	return n > 0, nil
 }

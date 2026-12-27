@@ -12,7 +12,7 @@ import (
 
 // Thrift IDL → JSON Schema（OpenAPI 的 components.schemas）。
 //
-// 为什么需要这层：路由元数据只给了「参数类型名」（如 KuboardUserSpec），
+// 为什么需要这层：路由元数据只给了「参数类型名」（如 KubuddyUserSpec），
 // 文档里若不展开成员，Swagger UI 的请求体模型与响应示例都是空的（原版 springdoc
 // 会把 DTO 的每个字段都反射出来）。
 //
@@ -83,7 +83,7 @@ var (
 	// 已经在 parameters / requestBody 里表达过，放进 components.schemas 只会得到
 	// 「永远不被引用」的空壳（实测 185 个、$ref 命中 0）⇒ 排除。
 	thriftGeneratedReq = regexp.MustCompile(`^\w+_req$`)
-	// 分页具体化副本：生成器把 KuboardPage<T> 实例化成 KuboardPage_KuboardCluster。
+	// 分页具体化副本：生成器把 KubuddyPage<T> 实例化成 KubuddyPage_KubuddyCluster。
 	// swagger 层已按原版命名另生成一份（KubuddyPageKubuddyCluster / 信封
 	// KubuddyResponseKubuddyPageKubuddyCluster），IDL 里的副本无人引用 ⇒ 排除，
 	// 否则 components.schemas 会比原版多 10 个重复模型。
@@ -493,9 +493,7 @@ func buildComponentSchemas(structs map[string]thriftStruct) map[string]any {
 
 // resolveStructName 把元数据里的 Java 类型名解析成 IDL 结构体名。
 //
-// 元数据来自反编译的 Java（Kuboard* 命名），IDL 生成器把品牌名换成了 Kubuddy*，
-// 另外还有内部类写法 `Outer.Inner`。三条候选按顺序试：
-//  1. 原名；2. 去掉包/内部类前缀后的末段；3. Kuboard→Kubuddy 的品牌替换。
+// 支持完整限定名和本包的类型名。
 func resolveStructName(typ string, known map[string]bool) (string, bool) {
 	t := strings.TrimSpace(typ)
 	if t == "" {
@@ -504,12 +502,6 @@ func resolveStructName(typ string, known map[string]bool) (string, bool) {
 	cands := []string{t}
 	if _, after, ok := strings.CutLast(t, "."); ok {
 		cands = append(cands, after)
-	}
-	if after, ok := strings.CutPrefix(t, "Kuboard"); ok {
-		cands = append(cands, "Kubuddy"+after)
-	}
-	if i := strings.LastIndex(t, "."); i >= 0 && strings.HasPrefix(t[i+1:], "Kuboard") {
-		cands = append(cands, "Kubuddy"+strings.TrimPrefix(t[i+1:], "Kuboard"))
 	}
 	for _, c := range cands {
 		if known[c] {

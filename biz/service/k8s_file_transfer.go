@@ -1,6 +1,6 @@
 package service
 
-// 容器文件传输（对齐上游 Kuboard v4.3.7.1 新增的 k8s/download/* 与 k8s/upload/*）。
+// 容器文件传输（对齐上游 Kubuddy v4.3.7.1 新增的 k8s/download/* 与 k8s/upload/*）。
 //
 // 上游协议（反编译取证）：
 //
@@ -39,13 +39,13 @@ import (
 	"github.com/oekit/concurrency/async"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/remotecommand"
@@ -160,7 +160,7 @@ func (s *Services) fileTransferRestConfig(clusterID string) (*rest.Config, error
 	return cfg, nil
 }
 
-// fileTransferError 是带 HTTP 状态码的传输错误（对齐上游 KuboardException）。
+// fileTransferError 是带 HTTP 状态码的传输错误（对齐上游 KubuddyException）。
 //
 // cause 保留被折叠掉的底层错误：预检等「对外只暴露一句通用文案」的环节会把它挂上，
 // 上层（如容器传输自检）据此仍能分辨 404 目标不存在与真超时，而不必改对外文案。
@@ -371,7 +371,7 @@ func (s *Services) fileDownload(ctx context.Context, c *app.RequestContext, req 
 	c.Response.Header.Set("Content-Disposition", fileTransferContentDisposition(fileName))
 	c.Response.Header.Set("Cache-Control", "no-store")
 	c.Response.Header.Set("X-Content-Type-Options", "nosniff")
-	c.Response.Header.Set("X-Kuboard-Streaming", "1")
+	c.Response.Header.Set("X-Kubuddy-Streaming", "1")
 	if contentLength > 0 {
 		c.Response.Header.Set("Content-Length", strconv.FormatInt(contentLength, 10))
 		c.Response.SetBodyStream(pr, int(contentLength))
@@ -495,8 +495,8 @@ func (s *Services) fileUpload(ctx context.Context, c *app.RequestContext, req an
 
 	c.Response.Header.Set("Cache-Control", "no-store")
 	c.Response.Header.Set("X-Content-Type-Options", "nosniff")
-	c.Response.Header.Set("X-Kuboard-Upload", "1")
-	c.Response.Header.Set("X-Kuboard-Upload-Resume", "1")
+	c.Response.Header.Set("X-Kubuddy-Upload", "1")
+	c.Response.Header.Set("X-Kubuddy-Upload-Resume", "1")
 	response.OK(c, map[string]any{
 		"bytes":       written,
 		"elapsedMs":   elapsed,
@@ -677,9 +677,9 @@ func fileTransferIsTemporaryPath(candidate, target string) bool {
 
 // fileTransferProbe 实现两条 HEAD 探针（下载 / 上传同形）。
 //
-// 上游：200 + X-Kuboard-Streaming: 1 + Content-Length: 0，不做任何实际动作。
+// 上游：200 + X-Kubuddy-Streaming: 1 + Content-Length: 0，不做任何实际动作。
 func (s *Services) fileTransferProbe(ctx context.Context, c *app.RequestContext) {
-	c.Response.Header.Set("X-Kuboard-Streaming", "1")
+	c.Response.Header.Set("X-Kubuddy-Streaming", "1")
 	c.Response.Header.Set("Content-Length", "0")
 	c.Response.SetStatusCode(http.StatusOK)
 }

@@ -3,12 +3,12 @@ package service
 // plan 的 taskId（任务 / 会话标识）归一化与亲和性校验。
 //
 // 上游真相源（只读）：
-//   - PlanToolset.normalizeTaskId（cn/kuboard/mcp/tool/PlanToolset.java:1208-1219）
+//   - PlanToolset.normalizeTaskId（cn/kubuddy/mcp/tool/PlanToolset.java:1208-1219）
 //     + TASK_ID_PATTERN（:68）、MAX_TASK_TITLE_LENGTH（:69）
 //   - PlanToolset.normalizeTaskTitle（:1221-1231）
-//   - McpChangePlanService.checkTaskAffinity（cn/kuboard/mcp/plan/McpChangePlanService.java:918-930）
+//   - McpChangePlanService.checkTaskAffinity（cn/kubuddy/mcp/plan/McpChangePlanService.java:918-930）
 //   - McpChangePlanService.planTaskAffinityEnabled（:932-942）
-//   - McpChangePlanForbiddenException（cn/kuboard/mcp/plan/McpChangePlanForbiddenException.java:13-21）
+//   - McpChangePlanForbiddenException（cn/kubuddy/mcp/plan/McpChangePlanForbiddenException.java:13-21）
 //
 // 语义要点：
 //   · taskId 是「这次变更属于哪个对话 / 任务」的标识，create_plan 时写入
@@ -23,7 +23,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // planTaskIDPattern 是上游 taskId 的合法字符集

@@ -30,16 +30,16 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	pkgauth "github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkgauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 const (
-	oidcTestClientID = "kuboard-test-client"
-	oidcTestHost     = "kuboard.example.com"
-	oidcTestOrigin   = "https://kuboard.example.com"
+	oidcTestClientID = "kubuddy-test-client"
+	oidcTestHost     = "kubuddy.example.com"
+	oidcTestOrigin   = "https://kubuddy.example.com"
 	oidcEvilOrigin   = "https://evil.com"
 )
 
@@ -254,7 +254,7 @@ func newOidcTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Services {
 	if err != nil {
 		t.Fatalf("生成 OIDC cipherKey 失败: %v", err)
 	}
-	if err := store.Set("ConfigOidc", "kuboard", "kuboard", &sysconf.ConfigOidc{CipherKey: key}); err != nil {
+	if err := store.Set("ConfigOidc", "kubuddy", "kubuddy", &sysconf.ConfigOidc{CipherKey: key}); err != nil {
 		t.Fatalf("写入 ConfigOidc 失败: %v", err)
 	}
 	// 明文 client_secret 已不再兼容：夹具统一加密落库。
@@ -265,7 +265,7 @@ func newOidcTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Services {
 		}
 		cfg.OidcClientSecret = enc
 	}
-	if err := store.Set("ConfigLogin", "kuboard", "kuboard", cfg); err != nil {
+	if err := store.Set("ConfigLogin", "kubuddy", "kubuddy", cfg); err != nil {
 		t.Fatalf("写入 ConfigLogin 失败: %v", err)
 	}
 	return &Services{DB: d, Conf: store, Keys: pkgauth.NewKeyManager(store)}
@@ -274,7 +274,7 @@ func newOidcTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Services {
 // newOidcTestContext 造一个带 Host 头的请求上下文。
 func newOidcTestContext(host, rawQuery string) *app.RequestContext {
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/anonymous.kuboard.cn/v4/oidc/callback" + rawQuery)
+	c.Request.SetRequestURI("/api/anonymous.kubuddy.cn/v4/oidc/callback" + rawQuery)
 	c.Request.Header.Set("Host", host)
 	return c
 }
@@ -360,17 +360,17 @@ func TestOidcHostMatches(t *testing.T) {
 		hostHeader string
 		want       bool
 	}{
-		{"同主机名同端口", "https://kuboard.example.com", "kuboard.example.com", true},
-		{"同主机名不同端口", "https://kuboard.example.com", "kuboard.example.com:19090", true},
-		{"origin 带端口", "https://kuboard.example.com:8443", "kuboard.example.com", true},
-		{"大小写不同", "https://Kuboard.Example.COM", "kuboard.example.com", true},
-		{"主机名不同", "https://evil.com", "kuboard.example.com", false},
-		{"子域不同", "https://a.kuboard.example.com", "kuboard.example.com", false},
-		{"Host 带端口且主机名不同", "https://evil.com", "kuboard.example.com:19090", false},
+		{"同主机名同端口", "https://kubuddy.example.com", "kubuddy.example.com", true},
+		{"同主机名不同端口", "https://kubuddy.example.com", "kubuddy.example.com:19090", true},
+		{"origin 带端口", "https://kubuddy.example.com:8443", "kubuddy.example.com", true},
+		{"大小写不同", "https://Kubuddy.Example.COM", "kubuddy.example.com", true},
+		{"主机名不同", "https://evil.com", "kubuddy.example.com", false},
+		{"子域不同", "https://a.kubuddy.example.com", "kubuddy.example.com", false},
+		{"Host 带端口且主机名不同", "https://evil.com", "kubuddy.example.com:19090", false},
 		{"IPv6", "http://[::1]:19090", "[::1]:19090", true},
-		{"缺 Host", "https://kuboard.example.com", "", false},
-		{"缺 origin", "", "kuboard.example.com", false},
-		{"非 http 协议", "javascript:alert(1)", "kuboard.example.com", false},
+		{"缺 Host", "https://kubuddy.example.com", "", false},
+		{"缺 origin", "", "kubuddy.example.com", false},
+		{"非 http 协议", "javascript:alert(1)", "kubuddy.example.com", false},
 	}
 	for _, tc := range cases {
 		if got := oidcHostMatches(tc.origin, tc.hostHeader); got != tc.want {
@@ -421,7 +421,7 @@ func TestOidcResolveFrontendOriginIgnoresMismatchedOriginParam(t *testing.T) {
 	}
 	// 主机名一致时才采纳（带端口也算一致）。
 	c2 := newOidcTestContext(oidcTestHost, "")
-	if got2 := oidcResolveFrontendOrigin(c2, "https://kuboard.example.com:8443"); got2 != "https://kuboard.example.com:8443" {
+	if got2 := oidcResolveFrontendOrigin(c2, "https://kubuddy.example.com:8443"); got2 != "https://kubuddy.example.com:8443" {
 		t.Fatalf("同主机名的 origin 参数未被采纳: %q", got2)
 	}
 }
@@ -661,7 +661,7 @@ func TestOidcFinishMfaRequired(t *testing.T) {
 	})
 
 	if c.Response.StatusCode() != http.StatusForbidden {
-		t.Fatalf("状态码 = %d，期望 403（原版 finish 抛 KuboardException(403)）", c.Response.StatusCode())
+		t.Fatalf("状态码 = %d，期望 403（原版 finish 抛 KubuddyException(403)）", c.Response.StatusCode())
 	}
 	body := string(c.Response.Body())
 	if !strings.Contains(body, "oidc_mfa_required") {

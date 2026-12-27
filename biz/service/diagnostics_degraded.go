@@ -1,20 +1,20 @@
 package service
 
 // ---------------------------------------------------------------------------
-// 诊断页「受限同步（degraded）」富化 —— 对齐上游 KuboardSyncDegradedInfoAdvisor。
+// 诊断页「受限同步（degraded）」富化 —— 对齐上游 KubuddySyncDegradedInfoAdvisor。
 //
 // 上游真相源：
-//   - cn/kuboard/diagnostics/DiagnosticsService.java:657-664
+//   - cn/kubuddy/diagnostics/DiagnosticsService.java:657-664
 //     （buildClusters 里 advisor.of(task, fsyncWatchCacheWindowSeconds) ⇒
 //       setDegradedInfo(degradedInfo) / setDegraded(degradedInfo != null) /
 //       degradedSince = degradedInfo.getSince() / degradedReason = degradedInfo.getReason()）
-//   - cn/kuboard/cluster/model/KuboardSyncDegradedInfoAdvisor.java:22-120
+//   - cn/kubuddy/cluster/model/KubuddySyncDegradedInfoAdvisor.java:22-120
 //     （of(task, cacheWindowSeconds) 的判据与 of(true, …) 的字段装配）
-//   - cn/kuboard/cluster/task/SyncFeasibility.java:184-186
+//   - cn/kubuddy/cluster/task/SyncFeasibility.java:184-186
 //     （projectedFullSyncMillis）
-//   - cn/kuboard/cluster/model/KuboardSyncDegradedAdvice.java:1-46
+//   - cn/kubuddy/cluster/model/KubuddySyncDegradedAdvice.java:1-46
 //     （advice 的字段序：code / level / actionPath / params）
-//   - cn/kuboard/cluster/model/KuboardSyncDegradedInfo.java:6-22
+//   - cn/kubuddy/cluster/model/KubuddySyncDegradedInfo.java:6-22
 //     （degradedInfo 的字段序）
 //
 // ⚠️ 判据只有一条：task.sync_degraded != null && != 0 ⇒ 受限同步。
@@ -33,14 +33,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
-// diagSyncConfigPath 是上游 advice 的配置页路径（KuboardSyncDegradedAdvice.SYNC_CONFIG_PATH）。
+// diagSyncConfigPath 是上游 advice 的配置页路径（KubuddySyncDegradedAdvice.SYNC_CONFIG_PATH）。
 const diagSyncConfigPath = "/config/systemconfigs?tab=00000000200"
 
-// syncDegradedInfoOf 复刻 KuboardSyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)。
+// syncDegradedInfoOf 复刻 KubuddySyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)。
 //
 // 非受限同步（sync_degraded 为空或 0）⇒ 返回 nil（对齐上游 degradedInfo 为 null ⇒ 字段不出现）；
 // 受限同步 ⇒ 返回按上游字段序装配的 degradedInfo 对象。
@@ -92,7 +92,7 @@ func syncDegradedInfoOf(t *db.TableClusterSyncTask, cacheWindowSeconds int) *ord
 		fullSyncMillis = projected
 	}
 
-	// ⚠️ 字段序对齐上游 KuboardSyncDegradedInfo 的声明序：
+	// ⚠️ 字段序对齐上游 KubuddySyncDegradedInfo 的声明序：
 	// degraded / reason / since / objectCount / fullSyncCount / longestStableMillis /
 	// fullSyncMillis / cacheWindowSeconds / projectedMillis / fullSyncMinutes /
 	// longestStableMinutes / advices
@@ -138,7 +138,7 @@ func diagRoundMinutes(millis int64) (float64, bool) {
 	return math.Round(float64(millis)/6000.0) / 10.0, true
 }
 
-// diagSyncDegradedAdvices 复刻 KuboardSyncDegradedInfoAdvisor.buildAdvices。
+// diagSyncDegradedAdvices 复刻 KubuddySyncDegradedInfoAdvisor.buildAdvices。
 //
 // 三条 advice 的顺序与上游一致：switchToNocache（必有）→ raiseDbCapacity → switchToPolling。
 func diagSyncDegradedAdvices(

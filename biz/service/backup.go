@@ -17,12 +17,12 @@ import (
 
 	"slices"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
-	"github.com/yi-nology/kubuddy-service/pkg/version"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/version"
 )
 
 // init 注册配置导出 / 导入路由。
@@ -58,7 +58,7 @@ var backupDefaultSections = []string{
 // backupAllSections 是全部可导出的 section。
 var backupAllSections = append(append([]string{}, backupDefaultSections...), backupSectionKeySecrets)
 
-// 备份导入侧的系统配置策略（对齐原 cn.kuboard.backup.BackupSecretPolicy）。
+// 备份导入侧的系统配置策略（对齐原 cn.kubuddy.backup.BackupSecretPolicy）。
 //
 // ⚠️ 白名单来自原 BackupSecretPolicy.SYSTEM_CONFIG_CLASSES 的键：只有平台已初始化、
 // 且不含密钥的系统配置才允许随快照导入；密钥类配置永远由平台自己生成。
@@ -95,7 +95,7 @@ var (
 // backupMaskedValue 是密钥掩码占位符（对应原 BackupSecretPolicy.MASKED_VALUE）。
 const backupMaskedValue = "<excluded>"
 
-// 导入差异动作（对齐原 cn.kuboard.backup.model.KuboardConfigImportAction）。
+// 导入差异动作（对齐原 cn.kubuddy.backup.model.KubuddyConfigImportAction）。
 const (
 	backupActionCreate    = "create"
 	backupActionUpdate    = "update"
@@ -188,7 +188,7 @@ type snapshotRuleOut struct {
 	Verbs    []string `json:"verbs"`
 }
 
-// snapshotRoleOut 是 KuboardConfigSnapshotRole。
+// snapshotRoleOut 是 KubuddyConfigSnapshotRole。
 type snapshotRoleOut struct {
 	Name            string            `json:"name"`
 	Description     *string           `json:"description,omitempty"`
@@ -197,7 +197,7 @@ type snapshotRoleOut struct {
 	ResourceVersion int64             `json:"resourceVersion"`
 }
 
-// snapshotGroupOut 是 KuboardConfigSnapshotGroup。
+// snapshotGroupOut 是 KubuddyConfigSnapshotGroup。
 type snapshotGroupOut struct {
 	Name            string  `json:"name"`
 	Description     *string `json:"description,omitempty"`
@@ -205,7 +205,7 @@ type snapshotGroupOut struct {
 	ResourceVersion int64   `json:"resourceVersion"`
 }
 
-// snapshotGroupRoleOut 是 KuboardConfigSnapshotGroupRole。
+// snapshotGroupRoleOut 是 KubuddyConfigSnapshotGroupRole。
 type snapshotGroupRoleOut struct {
 	GroupName      string  `json:"groupName"`
 	RoleName       string  `json:"roleName"`
@@ -213,7 +213,7 @@ type snapshotGroupRoleOut struct {
 	ScopeNamespace *string `json:"scopeNamespace,omitempty"`
 }
 
-// snapshotUserGroupOut 是 KuboardConfigSnapshotUserGroup。
+// snapshotUserGroupOut 是 KubuddyConfigSnapshotUserGroup。
 type snapshotUserGroupOut struct {
 	Source    string  `json:"source"`
 	Username  *string `json:"username,omitempty"`
@@ -221,7 +221,7 @@ type snapshotUserGroupOut struct {
 	Status    *string `json:"status,omitempty"`
 }
 
-// snapshotUserOut 是 KuboardConfigSnapshotUser。
+// snapshotUserOut 是 KubuddyConfigSnapshotUser。
 type snapshotUserOut struct {
 	Source             string  `json:"source"`
 	Username           *string `json:"username,omitempty"`
@@ -238,7 +238,7 @@ type snapshotUserOut struct {
 	ResourceVersion    int64   `json:"resourceVersion"`
 }
 
-// snapshotSystemConfigOut 是 KuboardConfigSnapshotSystemConfig。
+// snapshotSystemConfigOut 是 KubuddyConfigSnapshotSystemConfig。
 type snapshotSystemConfigOut struct {
 	UID        string          `json:"uid"`
 	Name       string          `json:"name"`
@@ -246,7 +246,7 @@ type snapshotSystemConfigOut struct {
 	Data       json.RawMessage `json:"data"`
 }
 
-// snapshotClusterOut 是 KuboardConfigSnapshotCluster。
+// snapshotClusterOut 是 KubuddyConfigSnapshotCluster。
 type snapshotClusterOut struct {
 	Name                        string  `json:"name"`
 	Description                 *string `json:"description,omitempty"`
@@ -259,7 +259,7 @@ type snapshotClusterOut struct {
 	ResourceVersion             int64   `json:"resourceVersion"`
 }
 
-// snapshotHelmRepoOut 是 KuboardConfigSnapshotHelmRepo。
+// snapshotHelmRepoOut 是 KubuddyConfigSnapshotHelmRepo。
 type snapshotHelmRepoOut struct {
 	Name                  string  `json:"name"`
 	URL                   string  `json:"url"`
@@ -269,7 +269,7 @@ type snapshotHelmRepoOut struct {
 	PassCredentialsAll    bool    `json:"passCredentialsAll"`
 }
 
-// snapshotLicenseOut 是 KuboardConfigSnapshotLicense。
+// snapshotLicenseOut 是 KubuddyConfigSnapshotLicense。
 type snapshotLicenseOut struct {
 	Name       string  `json:"name"`
 	Content    string  `json:"content"`
@@ -277,7 +277,7 @@ type snapshotLicenseOut struct {
 	ValidUntil *string `json:"validUntil,omitempty"`
 }
 
-// snapshotKeySecretOut 是 KuboardConfigSnapshotKeySecret。
+// snapshotKeySecretOut 是 KubuddyConfigSnapshotKeySecret。
 type snapshotKeySecretOut struct {
 	ID          string  `json:"id"`
 	Username    *string `json:"username,omitempty"`
@@ -288,7 +288,7 @@ type snapshotKeySecretOut struct {
 	ExpiryDate  *string `json:"expiryDate,omitempty"`
 }
 
-// snapshotSpecOut 是 KuboardConfigSnapshotSpec。
+// snapshotSpecOut 是 KubuddyConfigSnapshotSpec。
 type snapshotSpecOut struct {
 	Roles         []*snapshotRoleOut         `json:"roles"`
 	Groups        []*snapshotGroupOut        `json:"groups"`
@@ -302,16 +302,11 @@ type snapshotSpecOut struct {
 	KeySecrets    []*snapshotKeySecretOut    `json:"keySecrets"`
 }
 
-// snapshotMetadataOut 是 KuboardConfigSnapshotMetadata。
+// snapshotMetadataOut 是 KubuddyConfigSnapshotMetadata。
 type snapshotMetadataOut struct {
-	Name       string `json:"name"`
-	SnapshotID string `json:"snapshotId"`
-	CreateTime string `json:"createTime"`
-	// KubuddyVersion 是**产出这份快照的本产品版本**（KuBuddy 自己的版本号）。
-	//
-	// ⚠️ 键名从上游的 kuboardVersion 改为 kubuddyVersion：对外只说 KuBuddy
-	// 自己的版本，不再冒充上游 Kuboard。与原版的键名/值差异由差分台按
-	// 「存在性豁免」处理（见 tools/diff_probe.py）。
+	Name            string          `json:"name"`
+	SnapshotID      string          `json:"snapshotId"`
+	CreateTime      string          `json:"createTime"`
 	KubuddyVersion  string          `json:"kubuddyVersion"`
 	DbDriver        string          `json:"dbDriver"`
 	Sections        []string        `json:"sections"`
@@ -320,7 +315,7 @@ type snapshotMetadataOut struct {
 	Warnings        []string        `json:"warnings"`
 }
 
-// snapshotOut 是 KuboardConfigSnapshot。
+// snapshotOut 是 KubuddyConfigSnapshot。
 type snapshotOut struct {
 	ApiVersion string               `json:"apiVersion"`
 	Kind       string               `json:"kind"`
@@ -328,7 +323,7 @@ type snapshotOut struct {
 	Spec       *snapshotSpecOut     `json:"spec"`
 }
 
-// exportSnapshot 实现 GET /api/config.kuboard.cn/v4/backup。
+// exportSnapshot 实现 GET /api/config.kubuddy.cn/v4/backup。
 //
 // 对应原 BackupController.exportSnapshot → BackupService.exportSnapshot。
 func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
@@ -345,10 +340,10 @@ func (s *Services) exportSnapshot(ctx context.Context, c *app.RequestContext) {
 		"includeHelmPassword", includeHelmPassword)
 
 	snapshot := &snapshotOut{
-		ApiVersion: "kuboard.cn/v1",
-		Kind:       "KuboardConfigSnapshot",
+		ApiVersion: "kubuddy.cn/v1",
+		Kind:       "KubuddyConfigSnapshot",
 		Metadata: &snapshotMetadataOut{
-			Name:           "kuboard-config-snapshot",
+			Name:           "kubuddy-config-snapshot",
 			SnapshotID:     newSnapshotID(),
 			CreateTime:     response.FormatTime(time.Now()),
 			KubuddyVersion: version.Version(),
@@ -941,7 +936,7 @@ func newSnapshotID() string {
 	return string(buf)
 }
 
-// importSnapshot 实现 POST /api/config.kuboard.cn/v4/backup。
+// importSnapshot 实现 POST /api/config.kubuddy.cn/v4/backup。
 //
 // 对应原 BackupController.importSnapshot → BackupService.importSnapshot。
 func (s *Services) importSnapshot(ctx context.Context, c *app.RequestContext) {
@@ -972,11 +967,11 @@ func (s *Services) importSnapshot(ctx context.Context, c *app.RequestContext) {
 	}
 
 	var errors []string
-	if request.Snapshot.ApiVersion != "kuboard.cn/v1" {
-		errors = append(errors, "apiVersion 必须是 kuboard.cn/v1，实际为 "+request.Snapshot.ApiVersion)
+	if request.Snapshot.ApiVersion != "kubuddy.cn/v1" {
+		errors = append(errors, "apiVersion 必须是 kubuddy.cn/v1，实际为 "+request.Snapshot.ApiVersion)
 	}
-	if request.Snapshot.Kind != "KuboardConfigSnapshot" {
-		errors = append(errors, "kind 必须是 KuboardConfigSnapshot，实际为 "+request.Snapshot.Kind)
+	if request.Snapshot.Kind != "KubuddyConfigSnapshot" {
+		errors = append(errors, "kind 必须是 KubuddyConfigSnapshot，实际为 "+request.Snapshot.Kind)
 	}
 	if request.Snapshot.Spec == nil {
 		errors = append(errors, "缺少 spec 段")
@@ -1000,7 +995,7 @@ func (s *Services) importSnapshot(ctx context.Context, c *app.RequestContext) {
 	response.OK(c, result)
 }
 
-// importDiffItemOut 是 KuboardConfigImportDiffItem。
+// importDiffItemOut 是 KubuddyConfigImportDiffItem。
 type importDiffItemOut struct {
 	Section string `json:"section"`
 	Key     string `json:"key"`
@@ -1008,7 +1003,7 @@ type importDiffItemOut struct {
 	Reason  string `json:"reason,omitempty"`
 }
 
-// importSummaryOut 是 KuboardConfigImportSummary。
+// importSummaryOut 是 KubuddyConfigImportSummary。
 type importSummaryOut struct {
 	Created   int `json:"created"`
 	Updated   int `json:"updated"`
@@ -1018,7 +1013,7 @@ type importSummaryOut struct {
 	Deleted   int `json:"deleted"`
 }
 
-// importResultOut 是 KuboardConfigImportResult。
+// importResultOut 是 KubuddyConfigImportResult。
 type importResultOut struct {
 	Mode     string               `json:"mode"`
 	DryRun   bool                 `json:"dryRun"`

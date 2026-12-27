@@ -17,9 +17,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 func newSearchRound2Services(t *testing.T) (*Services, *gorm.DB) {
@@ -93,7 +93,7 @@ func TestSearchSkipsHitQueriesAfterPerTypeLimitReached(t *testing.T) {
 	}
 	seedSearchRound2Row(t, d, "c2", "a6", "", "pods", "alpha-6")
 
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/search")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/search")
 	sqls := captureSearchHitQueries(t, d, func() {
 		s.search(context.Background(), c, &cluster.ClusterCacheControllerSearchReq{
 			Keyword:   "alpha",
@@ -135,7 +135,7 @@ func TestSearchSkipsLaterTypesAfterGlobalLimitReached(t *testing.T) {
 	seedSearchRound2Row(t, d, "c1", "p1", "", "pods", "alpha-pod")
 	seedSearchRound2Row(t, d, "c1", "s1", "", "services", "alpha-svc")
 
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/search?limit=1&globalLimit=1")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/search?limit=1&globalLimit=1")
 	sqls := captureSearchHitQueries(t, d, func() {
 		s.search(context.Background(), c, &cluster.ClusterCacheControllerSearchReq{
 			Keyword:     "alpha",

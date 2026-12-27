@@ -5,15 +5,16 @@ package cluster
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // ClusterCacheControllerListK8sObjectInCache .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache [GET]
 func ClusterCacheControllerListK8sObjectInCache(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerListK8sObjectInCacheReq
@@ -45,7 +46,7 @@ func ClusterCacheControllerListK8sObjectInCache(ctx context.Context, c *app.Requ
 }
 
 // ClusterCacheControllerLabelKeys .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/label-keys [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/label-keys [GET]
 func ClusterCacheControllerLabelKeys(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerLabelKeysReq
@@ -67,7 +68,7 @@ func ClusterCacheControllerLabelKeys(ctx context.Context, c *app.RequestContext)
 }
 
 // ClusterCacheControllerDeleteClusterCacheItems .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache [DELETE]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/cluster-cache [DELETE]
 func ClusterCacheControllerDeleteClusterCacheItems(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerDeleteClusterCacheItemsReq
@@ -99,7 +100,7 @@ func ClusterCacheControllerDeleteClusterCacheItems(ctx context.Context, c *app.R
 }
 
 // ClusterCacheControllerGetClusterNamespaceTree .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/cluster-namespace-tree [GET]
 func ClusterCacheControllerGetClusterNamespaceTree(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerGetClusterNamespaceTreeReq
@@ -131,7 +132,7 @@ func ClusterCacheControllerGetClusterNamespaceTree(ctx context.Context, c *app.R
 }
 
 // ClusterCacheControllerCheckResourceAvailable .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/check-resource-available [GET]
 func ClusterCacheControllerCheckResourceAvailable(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerCheckResourceAvailableReq
@@ -163,7 +164,7 @@ func ClusterCacheControllerCheckResourceAvailable(ctx context.Context, c *app.Re
 }
 
 // ClusterCacheControllerCrdPrinterColumns .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/crd-printer-columns [GET]
 func ClusterCacheControllerCrdPrinterColumns(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerCrdPrinterColumnsReq
@@ -195,7 +196,7 @@ func ClusterCacheControllerCrdPrinterColumns(ctx context.Context, c *app.Request
 }
 
 // ClusterCacheControllerMapKindToResourceName .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/kind-to-resource-name [GET]
 func ClusterCacheControllerMapKindToResourceName(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerMapKindToResourceNameReq
@@ -227,7 +228,7 @@ func ClusterCacheControllerMapKindToResourceName(ctx context.Context, c *app.Req
 }
 
 // ClusterCacheControllerMapResourceNameToKind .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/resource-name-to-kind [GET]
 func ClusterCacheControllerMapResourceNameToKind(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerMapResourceNameToKindReq
@@ -259,7 +260,7 @@ func ClusterCacheControllerMapResourceNameToKind(ctx context.Context, c *app.Req
 }
 
 // ClusterCacheControllerListK8sObjectDirectly .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/direct [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/direct [GET]
 func ClusterCacheControllerListK8sObjectDirectly(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerListK8sObjectDirectlyReq
@@ -291,7 +292,7 @@ func ClusterCacheControllerListK8sObjectDirectly(ctx context.Context, c *app.Req
 }
 
 // ClusterCacheControllerSelectNamespace .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/select-namespace [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace [GET]
 func ClusterCacheControllerSelectNamespace(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerSelectNamespaceReq
@@ -323,7 +324,7 @@ func ClusterCacheControllerSelectNamespace(ctx context.Context, c *app.RequestCo
 }
 
 // ClusterCacheControllerSelectCluster .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/select-cluster [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster [GET]
 func ClusterCacheControllerSelectCluster(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerSelectClusterReq
@@ -345,7 +346,7 @@ func ClusterCacheControllerSelectCluster(ctx context.Context, c *app.RequestCont
 }
 
 // ClusterCacheControllerCacheStatus .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/cache-status [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/cache-status [GET]
 func ClusterCacheControllerCacheStatus(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerCacheStatusReq
@@ -377,7 +378,7 @@ func ClusterCacheControllerCacheStatus(ctx context.Context, c *app.RequestContex
 }
 
 // ClusterCacheControllerListCachedResources .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/cache-resources [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/cache-resources [GET]
 func ClusterCacheControllerListCachedResources(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerListCachedResourcesReq
@@ -399,7 +400,7 @@ func ClusterCacheControllerListCachedResources(ctx context.Context, c *app.Reque
 }
 
 // ClusterCacheControllerSearchableTypes .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/searchable-types [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/searchable-types [GET]
 func ClusterCacheControllerSearchableTypes(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerSearchableTypesReq
@@ -421,7 +422,7 @@ func ClusterCacheControllerSearchableTypes(ctx context.Context, c *app.RequestCo
 }
 
 // ClusterCacheControllerSearch .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/search [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/search [GET]
 func ClusterCacheControllerSearch(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerSearchReq
@@ -453,7 +454,7 @@ func ClusterCacheControllerSearch(ctx context.Context, c *app.RequestContext) {
 }
 
 // ClusterCacheControllerCacheDataCount .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/cache-data-count [GET]
 func ClusterCacheControllerCacheDataCount(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerCacheDataCountReq
@@ -485,7 +486,7 @@ func ClusterCacheControllerCacheDataCount(ctx context.Context, c *app.RequestCon
 }
 
 // ClusterCacheControllerPodCountOnNodes .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/pod-count-on-nodes [GET]
 func ClusterCacheControllerPodCountOnNodes(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerPodCountOnNodesReq
@@ -517,7 +518,7 @@ func ClusterCacheControllerPodCountOnNodes(ctx context.Context, c *app.RequestCo
 }
 
 // ClusterCacheControllerRequestOnNodes .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/request-on-nodes [GET]
 func ClusterCacheControllerRequestOnNodes(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerRequestOnNodesReq
@@ -549,7 +550,7 @@ func ClusterCacheControllerRequestOnNodes(ctx context.Context, c *app.RequestCon
 }
 
 // ClusterCacheControllerNodeSummary .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/node-summary [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/node-summary [GET]
 func ClusterCacheControllerNodeSummary(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterCacheControllerNodeSummaryReq

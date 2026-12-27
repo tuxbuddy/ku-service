@@ -11,16 +11,16 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	model_cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------------------------------------------------------------------------
-// GET /api/cluster.kuboard.cn/v4/cluster-cache/select-cluster 的载荷形态。
+// GET /api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster 的载荷形态。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/cache/model/SelectClusterItem.java:9-30（字段声明序）
-//   - cn/kuboard/cluster/cache/SelectorService.java:88-140（取值口径）
+//   - cn/kubuddy/cluster/cache/model/SelectClusterItem.java:9-30（字段声明序）
+//   - cn/kubuddy/cluster/cache/SelectorService.java:88-140（取值口径）
 //     · importStatus = import_status 列（枚举，null ⇒ 字段不出现）
 //     · healthStatus = cache_health_status，null ⇒ 取 unknown（枚举恒有值 ⇒ 字段必现）
 //     · healthStatusReason = cache_health_status_reason（null ⇒ 不出现）
@@ -97,8 +97,8 @@ func seedSelectClusterWithHealth(t *testing.T, s *Services, id, name, importStat
 // TestSelectClusterStatusFields 钉住 select-cluster 的状态字段取值与键序。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/cache/SelectorService.java:129-137（逐字段赋值，无兜底）
-//   - cn/kuboard/cluster/cache/model/SelectClusterItem.java:9-29（声明序 + 可空性）
+//   - cn/kubuddy/cluster/cache/SelectorService.java:129-137（逐字段赋值，无兜底）
+//   - cn/kubuddy/cluster/cache/model/SelectClusterItem.java:9-29（声明序 + 可空性）
 //   - application.yaml:29（default-property-inclusion: NON_NULL）
 //     ⇒ 值为 null 的字段**整个键不出现**
 //
@@ -113,7 +113,7 @@ func TestSelectClusterStatusFields(t *testing.T) {
 	seedSelectClusterWithHealth(t, s, "c1", "fake-cluster", "success", "ready", "ok", lastCheck)
 
 	items, text := selectClusterItems(t, s,
-		"/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster",
 		&model_cluster.ClusterCacheControllerSelectClusterReq{})
 	if len(items) != 1 {
 		t.Fatalf("items = %d, want 1", len(items))
@@ -178,7 +178,7 @@ func TestSelectClusterHealthStatusDefaultUnknown(t *testing.T) {
 		t.Fatalf("造集群行失败: %v", err)
 	}
 	items, _ := selectClusterItems(t, s,
-		"/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster",
 		&model_cluster.ClusterCacheControllerSelectClusterReq{})
 	if len(items) != 1 {
 		t.Fatalf("items = %d, want 1", len(items))
@@ -196,14 +196,14 @@ func TestSelectClusterIncludeAllImportStatus(t *testing.T) {
 	seedSelectCluster(t, s, "c2", "importing-cluster", "importing", "unknown")
 
 	items, _ := selectClusterItems(t, s,
-		"/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster",
 		&model_cluster.ClusterCacheControllerSelectClusterReq{})
 	if len(items) != 1 {
 		t.Fatalf("默认（includeAllImportStatus=false）items = %d, want 1（只返回 import_status=success）", len(items))
 	}
 
 	items2, _ := selectClusterItems(t, s,
-		"/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster?includeAllImportStatus=true",
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster?includeAllImportStatus=true",
 		&model_cluster.ClusterCacheControllerSelectClusterReq{IncludeAllImportStatus: true})
 	if len(items2) != 2 {
 		t.Fatalf("includeAllImportStatus=true ⇒ items = %d, want 2", len(items2))
@@ -218,7 +218,7 @@ func TestSelectClusterNullableFieldsAbsent(t *testing.T) {
 	seedSelectCluster(t, s, "c1", "fake-cluster", "success", "ready")
 
 	items, _ := selectClusterItems(t, s,
-		"/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster",
 		&model_cluster.ClusterCacheControllerSelectClusterReq{})
 	if len(items) != 1 {
 		t.Fatalf("items = %d, want 1", len(items))

@@ -8,10 +8,10 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册集群缓存列表路由（首页事件列表用它）。
@@ -21,7 +21,7 @@ func init() {
 	})
 }
 
-// listK8sObjectInCache 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache。
+// listK8sObjectInCache 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache。
 //
 // 对应原 ClusterCacheController.listK8sObjectInCache：
 // 在集群缓存表 kb_cluster_sync_data 上按 apiGroup/resource/namespaced/列过滤，
@@ -63,7 +63,7 @@ func (s *Services) listK8sObjectInCache(ctx context.Context, c *app.RequestConte
 		return
 	}
 
-	// 信封：KuboardPage{list, pageNum, pageSize, total}
+	// 信封：KubuddyPage{list, pageNum, pageSize, total}
 	list := make([]*clusterCacheItemOut, 0, len(res.List))
 	for i := range res.List {
 		list = append(list, res.List[i].Payload)

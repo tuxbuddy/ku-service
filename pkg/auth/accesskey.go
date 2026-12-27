@@ -2,7 +2,7 @@ package auth
 
 // API Key 双态解析（ISSUE-013 双轨统一）。
 //
-// 原版语义（KuboardBearerTokenResolver + KuboardAccessKeyAuthenticationManager 单套）：
+// 原版语义（KubuddyBearerTokenResolver + KubuddyAccessKeyAuthenticationManager 单套）：
 // Bearer 既可能是 JWT 也可能是 `<AK>.<SK>` API Key；AK 走 id 索引查询，
 // SK 常量时间比较，过期拒绝。修复记录：旧普通路径
 // `WHERE secret=? AND status='enabled'` 双重失效（status 真值是 'active'，
@@ -14,7 +14,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ResolveAccessKey 按 `<AK>.<SK>` 解析 API Key；命中返回用户。

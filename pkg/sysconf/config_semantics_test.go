@@ -20,7 +20,7 @@ import (
 
 	sqlitedrv "github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 var sysconfTestDBSeq atomic.Uint64
@@ -60,7 +60,7 @@ func TestDefaultsMatchCanonicalJSON(t *testing.T) {
 		{"ConfigCache", defaultConfigCache, func() any { return DefaultConfigCache() }, nil},
 		{"ConfigBranding", defaultConfigBrandingValue(), func() any { return DefaultBranding() }, map[string]string{
 			"favicon":   "上游由安装器写入 data URI，复刻端不预置图片（空串）",
-			"paletteId": "写库默认值是项目品牌 kubuddy；运行期默认值按上游实测取 kuboard（见 DefaultBranding 注释）",
+			"paletteId": "写库默认值是项目品牌 kubuddy；运行期默认值按上游实测取 kubuddy（见 DefaultBranding 注释）",
 		}},
 	}
 	for _, tc := range cases {
@@ -256,7 +256,7 @@ func TestStoreLoadPath(t *testing.T) {
 		t.Fatalf("缺行应返回默认值: %+v", got)
 	}
 
-	if err := s.Set("ConfigLogin", "cn.kuboard.systemconfig.config.ConfigLogin", "kuboard-server",
+	if err := s.Set("ConfigLogin", "cn.kubuddy.systemconfig.config.ConfigLogin", "kubuddy-server",
 		map[string]any{"sessionTimeoutInMinutes": 45}); err != nil {
 		t.Fatalf("Set: %v", err)
 	}
@@ -269,7 +269,7 @@ func TestStoreLoadPath(t *testing.T) {
 	}
 
 	// Set 走 Invalidate ⇒ 下一次读必须看到新值（缓存不吞写）。
-	if err := s.Set("ConfigLogin", "cn.kuboard.systemconfig.config.ConfigLogin", "kuboard-server",
+	if err := s.Set("ConfigLogin", "cn.kubuddy.systemconfig.config.ConfigLogin", "kubuddy-server",
 		map[string]any{"sessionTimeoutInMinutes": 60}); err != nil {
 		t.Fatalf("Set: %v", err)
 	}
@@ -278,7 +278,7 @@ func TestStoreLoadPath(t *testing.T) {
 	}
 
 	// 显式 false 覆盖默认 true（Jackson 语义，缓存路径也要一致）。
-	if err := s.Set("ConfigBackup", "cn.kuboard.systemconfig.config.ConfigBackup", "kuboard-server",
+	if err := s.Set("ConfigBackup", "cn.kubuddy.systemconfig.config.ConfigBackup", "kubuddy-server",
 		map[string]any{"enabled": false}); err != nil {
 		t.Fatalf("Set: %v", err)
 	}

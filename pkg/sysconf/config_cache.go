@@ -2,7 +2,7 @@ package sysconf
 
 import "time"
 
-// ConfigCache 对应原实现的 cn.kuboard.systemconfig.config.ConfigCache。
+// ConfigCache 对应原实现的 cn.kubuddy.systemconfig.config.ConfigCache。
 //
 // 每个 item 的三元组就是 Caffeine 的构造参数：
 //
@@ -22,9 +22,9 @@ type ConfigCacheItem struct {
 // ConfigCache 是全部缓存参数（键名与上游 JSON 逐字一致）。
 type ConfigCache struct {
 	SystemConfig                *ConfigCacheItem `json:"systemConfig"`
-	KuboardUserAuthority        *ConfigCacheItem `json:"kuboardUserAuthority"`
+	KubuddyUserAuthority        *ConfigCacheItem `json:"kubuddyUserAuthority"`
 	ClusterNameCache            *ConfigCacheItem `json:"clusterNameCache"`
-	KuboardMenu                 *ConfigCacheItem `json:"kuboardMenu"`
+	KubuddyMenu                 *ConfigCacheItem `json:"kubuddyMenu"`
 	ClusterClientBuilder        *ConfigCacheItem `json:"clusterClientBuilder"`
 	GroupsForUser               *ConfigCacheItem `json:"groupsForUser"`
 	ClusterIdCache              *ConfigCacheItem `json:"clusterIdCache"`
@@ -44,9 +44,9 @@ func javaDefaultCacheItem() *ConfigCacheItem {
 func DefaultConfigCache() *ConfigCache {
 	return &ConfigCache{
 		SystemConfig:                &ConfigCacheItem{InitialCapacity: 1, MaximumSize: 50, ExpireAfterWrite: 5},
-		KuboardUserAuthority:        &ConfigCacheItem{InitialCapacity: 50, MaximumSize: 500, ExpireAfterWrite: 30},
+		KubuddyUserAuthority:        &ConfigCacheItem{InitialCapacity: 50, MaximumSize: 500, ExpireAfterWrite: 30},
 		ClusterNameCache:            &ConfigCacheItem{InitialCapacity: 2, MaximumSize: 200, ExpireAfterWrite: 5},
-		KuboardMenu:                 &ConfigCacheItem{InitialCapacity: 1, MaximumSize: 10, ExpireAfterWrite: 30},
+		KubuddyMenu:                 &ConfigCacheItem{InitialCapacity: 1, MaximumSize: 10, ExpireAfterWrite: 30},
 		ClusterClientBuilder:        &ConfigCacheItem{InitialCapacity: 2, MaximumSize: 200, ExpireAfterWrite: 5},
 		GroupsForUser:               &ConfigCacheItem{InitialCapacity: 10, MaximumSize: 200, ExpireAfterWrite: 5},
 		ClusterIdCache:              &ConfigCacheItem{InitialCapacity: 10, MaximumSize: 200, ExpireAfterWrite: 5},
@@ -60,14 +60,14 @@ func cachePreseed(c *ConfigCache) {
 	if c.SystemConfig == nil {
 		c.SystemConfig = javaDefaultCacheItem()
 	}
-	if c.KuboardUserAuthority == nil {
-		c.KuboardUserAuthority = javaDefaultCacheItem()
+	if c.KubuddyUserAuthority == nil {
+		c.KubuddyUserAuthority = javaDefaultCacheItem()
 	}
 	if c.ClusterNameCache == nil {
 		c.ClusterNameCache = javaDefaultCacheItem()
 	}
-	if c.KuboardMenu == nil {
-		c.KuboardMenu = javaDefaultCacheItem()
+	if c.KubuddyMenu == nil {
+		c.KubuddyMenu = javaDefaultCacheItem()
 	}
 	if c.ClusterClientBuilder == nil {
 		c.ClusterClientBuilder = javaDefaultCacheItem()

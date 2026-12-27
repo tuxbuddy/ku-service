@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"unicode/utf8"
 
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------
@@ -15,7 +15,7 @@ import (
 //
 // 上游把集群返回的 JSON 绑成 Map<String,Object>，Jackson 得到 LinkedHashMap ⇒
 // **键序 = 对端 JSON 的原始顺序**，再序列化出去仍是这个顺序
-// （cn/kuboard/cluster/cache/MetricsServerController.java:270-306 的 proxy）。
+// （cn/kubuddy/cluster/cache/MetricsServerController.java:270-306 的 proxy）。
 //
 // Go 的 json.Unmarshal 到 any 得到 map[string]any，encoding/json 序列化时按键名
 // 字母序排列 ⇒ 键序丢失（实测 clusterId=kubf001aaaa 的 metrics-server/nodes：

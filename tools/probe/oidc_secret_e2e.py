@@ -10,9 +10,10 @@
 用法：
     python3 tools/probe/oidc_secret_e2e.py [BASE_URL]
     # BASE_URL 默认 http://127.0.0.1:19090
-    # 依赖：后端连的是 MySQL 8（库名 kuboard，用户 kuboard/Kuboard123），
+    # 依赖：后端连的是 MySQL 8（库名 kubuddy，用户 kubuddy，环境变量 KB_TEST_PASS），
     #       因为脚本要直查库确认「落库是密文」。
 """
+import os
 import base64
 import json
 import subprocess
@@ -20,7 +21,7 @@ import sys
 import urllib.request
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:19090"
-PASS_B64 = base64.b64encode(b"Kuboard123").decode()
+PASS_B64 = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
 UID = "00000000500"
 PLAIN = "live-secret-ABC123"
 FAIL = []
@@ -40,8 +41,8 @@ def call(method, path, body=None, token=None, raw_body=None):
 
 def db_value(uid):
     out = subprocess.run(
-        ["docker", "exec", "kb-ddl-test-mysql", "mysql", "-ukuboard", "-pKuboard123",
-         "kuboard", "-N", "-B", "-e",
+        ["docker", "exec", "kb-ddl-test-mysql", "mysql", "-ukubuddy", f"-p{os.environ['KB_TEST_PASS']}",
+         "kubuddy", "-N", "-B", "-e",
          "select value from kb_system_config where id='%s'" % uid],
         capture_output=True, text=True).stdout.strip()
     return out
@@ -54,7 +55,7 @@ def check(name, cond, detail=""):
 
 
 def main():
-    token = call("POST", "/api/login.kuboard.cn/v4/login",
+    token = call("POST", "/api/login.kubuddy.cn/v4/login",
                  {"username": "admin", "password": PASS_B64, "userSource": "dao"})["data"]["accessToken"]
     print("== login ok ==")
 
@@ -63,15 +64,15 @@ def main():
 
     payload = {"metadata": {"uid": UID}, "spec": {"data": {
         "enableOidc": True, "oidcClientSecret": PLAIN,
-        "oidcClientId": "kuboard", "oidcScopes": "openid,profile,email"}}}
-    call("PUT", "/api/config.kuboard.cn/v4/system-config/" + UID, payload, token=token)
+        "oidcClientId": "kubuddy", "oidcScopes": "openid,profile,email"}}}
+    call("PUT", "/api/config.kubuddy.cn/v4/system-config/" + UID, payload, token=token)
 
     row = db_value(UID)
     check("库里无明文", PLAIN not in row, row[:400])
     check("库里是 ENC: 密文",
           '"oidcClientSecret": "ENC:' in row or '"oidcClientSecret":"ENC:' in row, row[:400])
 
-    got = call("GET", "/api/config.kuboard.cn/v4/system-config/" + UID, token=token)
+    got = call("GET", "/api/config.kubuddy.cn/v4/system-config/" + UID, token=token)
     sec = got["data"]["spec"]["data"]["oidcClientSecret"]
     check("GET 返回 ENC: 密文", isinstance(sec, str) and sec.startswith("ENC:"), sec)
 
@@ -82,7 +83,7 @@ def main():
     #   ① ENC: 密文原样写回 ⇒ **不被二次加密**；
     #   ② 同一份 data 两次写入 ⇒ 结果逐字节稳定。
     payload2 = {"metadata": {"uid": UID}, "spec": {"data": dict(got["data"]["spec"]["data"])}}
-    call("PUT", "/api/config.kuboard.cn/v4/system-config/" + UID, payload2, token=token)
+    call("PUT", "/api/config.kubuddy.cn/v4/system-config/" + UID, payload2, token=token)
     first = db_value(UID)
     try:
         stored_secret = json.loads(first).get("oidcClientSecret")
@@ -90,12 +91,12 @@ def main():
         stored_secret = None
     check("写入侧幂等：密文未被二次加密", stored_secret == sec,
           "stored=%r get=%r" % (str(stored_secret)[:80], str(sec)[:80]))
-    call("PUT", "/api/config.kuboard.cn/v4/system-config/" + UID, payload2, token=token)
+    call("PUT", "/api/config.kubuddy.cn/v4/system-config/" + UID, payload2, token=token)
     check("同一输入两次 PUT ⇒ 库值逐字节稳定", db_value(UID) == first,
           db_value(UID)[:200])
 
     raw = '{"metadata":{"uid":"%s"},"spec":{"data":%s}}' % (UID, origin)
-    call("PUT", "/api/config.kuboard.cn/v4/system-config/" + UID, None, token=token, raw_body=raw.encode())
+    call("PUT", "/api/config.kubuddy.cn/v4/system-config/" + UID, None, token=token, raw_body=raw.encode())
     now = db_value(UID)
     check("还原后库值与原始逐字节一致", now == origin,
           "orig=%s\nnow =%s" % (origin[:200], now[:200]))

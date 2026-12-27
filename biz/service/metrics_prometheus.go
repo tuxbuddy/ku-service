@@ -14,12 +14,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/model/model"
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // 集群缓存域里与「监控 / 组件能力」相关的 7 条路由。
@@ -93,7 +93,7 @@ func (s *Services) metricsServerPods(ctx context.Context, c *app.RequestContext,
 
 // metricsServerDashboard 实现 GET .../cluster-cache/metrics-server/dashboard。
 //
-// 对应原 MetricsServerController.dashboard：走 kuboard/metrics-scraper 的 30 分钟曲线。
+// 对应原 MetricsServerController.dashboard：走 kubuddy/metrics-scraper 的 30 分钟曲线。
 func (s *Services) metricsServerDashboard(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.MetricsServerControllerDashboardReq)
 	if !ok {
@@ -109,7 +109,7 @@ func (s *Services) metricsServerDashboard(ctx context.Context, c *app.RequestCon
 		metric = "cpu"
 	}
 
-	path := "/api/v1/namespaces/kuboard/services/http:metrics-scraper:8000/proxy/api/v1/dashboard"
+	path := "/api/v1/namespaces/kubuddy/services/http:metrics-scraper:8000/proxy/api/v1/dashboard"
 	if targetType == "node" {
 		path += "/nodes/" + r.Name
 	} else {
@@ -200,7 +200,7 @@ func (s *Services) proxyMetricsDashboard(c *app.RequestContext, clusterID, path,
 
 // metricsServerError 把 metrics-server 访问失败映射成原版的错误对象。
 //
-// 原版返回的是 KuboardResponse.success(errMap) ⇒ HTTP 200，data 为错误对象。
+// 原版返回的是 KubuddyResponse.success(errMap) ⇒ HTTP 200，data 为错误对象。
 // 网络层失败（ResourceAccessException）的 message 是 I/O 文案（实测原版）。
 func metricsServerError(clusterID, url string, err error, notFoundMessage string) *orderedmap.Map {
 	code := "MS_QUERY_ERROR"
@@ -328,7 +328,7 @@ func (s *Services) prometheusQueryRange(ctx context.Context, c *app.RequestConte
 	response.OK(c, out)
 }
 
-// serviceLocation 对应原 cn.kuboard.mcp.tool.prometheus.ServiceLocation。
+// serviceLocation 对应原 cn.kubuddy.mcp.tool.prometheus.ServiceLocation。
 type serviceLocation struct {
 	namespace string
 	name      string
@@ -521,7 +521,7 @@ func (s *Services) promHasReadyEndpoints(cli *pkgcluster.Client, namespace, name
 func (s *Services) queryPrometheusRange(loc *serviceLocation, clusterID, query, start, end, step string) ([]*orderedmap.Map, error) {
 	cli, err := s.clusterClient(clusterID)
 	if err != nil {
-		// 上游此处抛 KuboardException ⇒ 被 PrometheusController 的 catch(Exception)
+		// 上游此处抛 KubuddyException ⇒ 被 PrometheusController 的 catch(Exception)
 		// 归到 PROM_QUERY_ERROR（不是 500）。
 		return nil, err
 	}
@@ -563,7 +563,7 @@ func (s *Services) listIngressControllers(ctx context.Context, c *app.RequestCon
 // K8sCapabilityController
 // ---------------------------------------------------------------------------
 
-// getCapabilities 实现 GET /api/cluster.kuboard.cn/v4/k8s-capability。
+// getCapabilities 实现 GET /api/cluster.kubuddy.cn/v4/k8s-capability。
 //
 // 对应原 K8sCapabilityController.getCapabilities。
 func (s *Services) getCapabilities(ctx context.Context, c *app.RequestContext, req any) {
@@ -603,7 +603,7 @@ func (s *Services) getCapabilities(ctx context.Context, c *app.RequestContext, r
 		Put("capabilities", capabilities).
 		Put("timestamp", response.Now())
 
-	// 原版 KuboardResponse.success(K8sCapabilityResponse) ⇒ 外层信封 {code,data,timestamp}
+	// 原版 KubuddyResponse.success(K8sCapabilityResponse) ⇒ 外层信封 {code,data,timestamp}
 	envelope := response.Success(out)
 	body, err := json.Marshal(envelope)
 	if err != nil {
@@ -625,7 +625,7 @@ func (s *Services) getCapabilities(ctx context.Context, c *app.RequestContext, r
 
 // writeCapabilityError 输出 K8sCapabilityController 自己的异常信封。
 //
-// 原版：ResponseEntity.status(status).body(KuboardResponse.error(code, message))
+// 原版：ResponseEntity.status(status).body(KubuddyResponse.error(code, message))
 // ⇒ HTTP 状态码与 body.code 可以不同（集群不存在时是 404 + 10001）。
 func writeCapabilityError(c *app.RequestContext, status, code int, message string) {
 	msg := message
@@ -902,7 +902,7 @@ func extractCapabilityAPIGroup(feature string) string {
 	}
 }
 
-// k8sVersion 对应原 cn.kuboard.cluster.K8sVersion。
+// k8sVersion 对应原 cn.kubuddy.cluster.K8sVersion。
 type k8sVersion struct {
 	major    int
 	minor    int

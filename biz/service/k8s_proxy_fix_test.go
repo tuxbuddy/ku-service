@@ -23,12 +23,12 @@ import (
 	sqlitedriver "github.com/glebarez/go-sqlite"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // init 注册 sqlite 侧的 now() 函数。
@@ -51,7 +51,7 @@ var fixTestDBSeq atomic.Int64
 
 func newFixTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
-	// 权限缓存是**进程级**的（对齐上游 @Cacheable("KuboardUserAuthority")）：
+	// 权限缓存是**进程级**的（对齐上游 @Cacheable("KubuddyUserAuthority")）：
 	// 键 = (source, userId) ⇒ 换库不换键 ⇒ 上一用例的规则会被下一用例沿用。
 	// 本仓的用例**直写库**造夹具（绕过服务层的驱逐点）⇒ 这里显式驱逐，
 	// 等价于生产里「RBAC 写完驱逐」。
@@ -244,7 +244,7 @@ func TestSelectNamespaceListsCachedNamespaces(t *testing.T) {
 	fixInsertNamespaceCache(t, d, "7", "c1", "apps", "namespaces", "app-ns")    // 非核心组
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace?clusterId=c1")
 	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{ClusterId: "c1"})
 
 	if c.Response.StatusCode() != http.StatusOK {
@@ -269,7 +269,7 @@ func TestSelectNamespaceUnknownClusterReturnsEmptyList(t *testing.T) {
 	fixInsertNamespaceCache(t, d, "1", "c1", "", "namespaces", "default")
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=unknown")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace?clusterId=unknown")
 	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{ClusterId: "unknown"})
 
 	if c.Response.StatusCode() != http.StatusOK {
@@ -288,7 +288,7 @@ func TestSelectNamespaceWithoutAuthApiGroupReturnsAll(t *testing.T) {
 	fixInsertNamespaceCache(t, d, "2", "c1", "", "namespaces", "kube-system")
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace?clusterId=c1")
 	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{ClusterId: "c1"})
 
 	got := fixSelectNamespaceNames(t, c)
@@ -311,7 +311,7 @@ func TestSelectNamespaceFiltersByNamespaceAuthority(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 	c := newFixCtx(http.MethodGet,
-		"/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1&authApiGroup=apps&authResource=deployments&authVerb=list")
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace?clusterId=c1&authApiGroup=apps&authResource=deployments&authVerb=list")
 	s.selectNamespace(ctx, c, &cluster.ClusterCacheControllerSelectNamespaceReq{
 		ClusterId:    "c1",
 		AuthApiGroup: "apps",
@@ -332,7 +332,7 @@ func TestSelectNamespaceWithAuthApiGroupRequiresLogin(t *testing.T) {
 	fixInsertNamespaceCache(t, d, "1", "c1", "", "namespaces", "default")
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace?clusterId=c1&authApiGroup=apps")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace?clusterId=c1&authApiGroup=apps")
 	s.selectNamespace(context.Background(), c, &cluster.ClusterCacheControllerSelectNamespaceReq{
 		ClusterId:    "c1",
 		AuthApiGroup: "apps",

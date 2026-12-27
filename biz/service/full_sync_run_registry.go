@@ -4,16 +4,16 @@ package service
 // 全量同步运行态登记簿 —— 对齐上游 FullSyncRunRegistry。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/task/FullSyncRunRegistry.java:1-150
+//   - cn/kubuddy/cluster/task/FullSyncRunRegistry.java:1-150
 //     （key = clusterId + "/" + resource；register 取消同一 key 的上一轮；
 //      Run 记 processedCount / pageCount / objectsWritten / lastProgressAt；
 //      isStale(minutes)：minutes <= 0 时按 10 分钟兜底）
-//   - cn/kuboard/cluster/task/SyncTaskFullSyncResource.java:288,554,1287,1772,1782
+//   - cn/kubuddy/cluster/task/SyncTaskFullSyncResource.java:288,554,1287,1772,1782
 //     （run.progress(passCount, pageIndex) / run.addProcessed(1)）
-//   - cn/kuboard/cluster/task/SyncProgressEnricher.java:10-16
+//   - cn/kubuddy/cluster/task/SyncProgressEnricher.java:10-16
 //     （apply：run 非空且未取消 ⇒ 写 progressObjectCount / progressPageCount /
 //      progressUpdatedAt）
-//   - cn/kuboard/cluster/task/SyncTaskRetrySelector.java:47-62
+//   - cn/kubuddy/cluster/task/SyncTaskRetrySelector.java:47-62
 //     （isStalled：run 存在 ⇒ 按「无进展」判 stalled，否则按「超时未结束」判）
 //
 // ⚠ 本仓全量同步是**串行**的（biz/service/cluster_sync.go 的 fullSyncCluster），

@@ -1,9 +1,9 @@
 package service
 
 // 集群非敏感配置更新端点单测（上游 v4.3.7.1 新增的
-// PUT /api/cluster.kuboard.cn/v4/cluster/{uid}/config）。
+// PUT /api/cluster.kubuddy.cn/v4/cluster/{uid}/config）。
 //
-// 覆盖上游 cn.kuboard.cluster.ClusterService#updateClusterConfig 的语义：
+// 覆盖上游 cn.kubuddy.cluster.ClusterService#updateClusterConfig 的语义：
 //
 //	· 集群不存在 ⇒ 404「集群 {uid} 不存在」
 //	· **部分字段更新语义**：description 缺省 ⇒ 不动；timeZone 缺省 ⇒ 不动；
@@ -25,11 +25,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newClusterConfigServices 起一套内存库服务集合（sqlite）。
@@ -80,7 +80,7 @@ func clusterConfigSeedCluster(t *testing.T, s *Services, uid, name, desc, tz str
 // clusterConfigCall 调一次 updateClusterConfig（body 为原始请求体）。
 func clusterConfigCall(s *Services, uid, body string) *app.RequestContext {
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster/" + uid + "/config")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster/" + uid + "/config")
 	if body != "" {
 		c.Request.SetBody([]byte(body))
 		c.Request.Header.SetContentTypeBytes([]byte("application/json"))
@@ -90,7 +90,7 @@ func clusterConfigCall(s *Services, uid, body string) *app.RequestContext {
 	return c
 }
 
-// clusterConfigEnvelope 解析 KuboardResponse 信封。
+// clusterConfigEnvelope 解析 KubuddyResponse 信封。
 func clusterConfigEnvelope(t *testing.T, c *app.RequestContext) map[string]any {
 	t.Helper()
 	var m map[string]any
@@ -102,7 +102,7 @@ func clusterConfigEnvelope(t *testing.T, c *app.RequestContext) map[string]any {
 
 // TestClusterConfigUpdateNotFound 集群不存在 ⇒ 404 + 原版文案。
 //
-// 上游 KbAssert.Exists（cn/kuboard/utils/KbAssert.java:9-27）**忽略传入的 message**，
+// 上游 KbAssert.Exists（cn/kubuddy/utils/KbAssert.java:9-27）**忽略传入的 message**，
 // 改用 "{apiVersion}/{kind}/{name} is not found." ⇒ 逐字同形。
 func TestClusterConfigUpdateNotFound(t *testing.T) {
 	s := newClusterConfigServices(t)
@@ -110,7 +110,7 @@ func TestClusterConfigUpdateNotFound(t *testing.T) {
 	if c.Response.StatusCode() != http.StatusNotFound {
 		t.Fatalf("状态码 = %d, want 404 (body=%s)", c.Response.StatusCode(), string(c.Response.Body()))
 	}
-	const want = "cluster.kuboard.cn/v4/Cluster/no-such-cluster is not found."
+	const want = "cluster.kubuddy.cn/v4/Cluster/no-such-cluster is not found."
 	if got := clusterConfigEnvelope(t, c)["message"]; got != want {
 		t.Errorf("message = %v, want %v", got, want)
 	}

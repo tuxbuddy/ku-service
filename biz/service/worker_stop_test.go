@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
 )
 
 // TestGoWorkerContextCancelledByStopWorkers 钉住：StopWorkers 取消 ctx 且

@@ -9,12 +9,12 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/ddl"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/ddl"
 )
 
-// TestDDLApply 用**原始 DDL 脚本**建库，验证 Go 侧执行器与双轨方言。
+// TestDDLApply 验证新装基线和重启行为，验证 Go 侧执行器与双轨方言。
 func TestDDLApply(t *testing.T) {
 	cases := []struct {
 		name string
@@ -35,22 +35,22 @@ func TestDDLApply(t *testing.T) {
 			if err := db.Ping(ctx, d); err != nil {
 				t.Fatalf("探活失败: %v", err)
 			}
-			var before []struct{ ID, FullName, Status string }
-			if err := d.Table("kb_u_user").Select("id, full_name, status").Where("username = ?", "admin").Order("id").Scan(&before).Error; err != nil {
+			var before []struct{ ID, FullName, Status, Password string }
+			if err := d.Table("kb_u_user").Select("id, full_name, status, password").Where("username = ?", "admin").Order("id").Scan(&before).Error; err != nil {
 				t.Fatal(err)
 			}
-			if err := ddl.Run(d, string(tc.cfg.SQLMode)); err != nil {
+			if err := ddl.Run(d, string(tc.cfg.SQLMode), ""); err != nil {
 				t.Fatalf("执行 DDL 失败: %v", err)
 			}
-			// 幂等：再跑一遍必须不报错
-			if err := ddl.Run(d, string(tc.cfg.SQLMode)); err != nil {
+			// 重启时忽略初始化口令，不允许覆盖已有管理员凭据。
+			if err := ddl.Run(d, string(tc.cfg.SQLMode), "ignored-on-restart"); err != nil {
 				t.Fatalf("DDL 二次执行（幂等）失败: %v", err)
 			}
-			var after []struct{ ID, FullName, Status string }
-			if err := d.Table("kb_u_user").Select("id, full_name, status").Where("username = ?", "admin").Order("id").Scan(&after).Error; err != nil {
+			var after []struct{ ID, FullName, Status, Password string }
+			if err := d.Table("kb_u_user").Select("id, full_name, status, password").Where("username = ?", "admin").Order("id").Scan(&after).Error; err != nil {
 				t.Fatal(err)
 			}
-			if len(before) > 0 && !slices.Equal(before, after) {
+			if len(before) != 1 || before[0].Password == "" || !slices.Equal(before, after) {
 				t.Fatal("seed replay changed existing administrator data")
 			}
 			assertTables(t, d, tc.cfg.SQLMode)
@@ -58,7 +58,7 @@ func TestDDLApply(t *testing.T) {
 	}
 }
 
-// assertTables 校验 20 张表都已建立，且初始 admin 用户已写入。
+// assertTables 校验业务表都已建立，且初始 admin 用户已写入。
 func assertTables(t *testing.T, d *gorm.DB, mode config.SQLMode) {
 	t.Helper()
 	var n int64

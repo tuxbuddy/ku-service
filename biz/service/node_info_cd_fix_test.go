@@ -6,9 +6,9 @@ package service
 //  1. node_info 省略 apiGroup ⇒ 按 apps 组解析与鉴权
 //     （原版 NodeInfoController.java:48 @RequestParam(defaultValue="apps")，
 //     AbstractNamedValueMethodArgumentResolver 对缺省与空串都回退默认值）；
-//  2. CD 的 cluster/namespace/name 空白 ⇒ 400 + KuboardResponse 信封
+//  2. CD 的 cluster/namespace/name 空白 ⇒ 400 + KubuddyResponse 信封
 //     （原版 CdRequest @NotBlank ⇒ MethodArgumentNotValidException ⇒
-//     KuboardExceptionHandler.java:168-184，不是 ProblemDetail）；
+//     KubuddyExceptionHandler.java:168-184，不是 ProblemDetail）；
 //  3. CD images 缺失且容器列表非空 ⇒ 500 + JEP 358 NPE 文案
 //     （原版 CdService.java:127,137 抛 NPE ⇒ Exception handler ⇒ 信封 500）；
 //  4. node_info 解析失败文案「apiVersion」400、集群上游错误按原版
@@ -29,10 +29,10 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // nicdSetJSONBody 给 Hertz 上下文塞 JSON 请求体并设置 Content-Type。
@@ -88,7 +88,7 @@ func TestNodeInfoOmittedApiGroupDefaultsToApps(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
-		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
+		"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
 	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", Resource: "nodes", ResourceName: "n1",
 	})
@@ -137,7 +137,7 @@ func TestNodeInfoDefaultApiGroupHappyPath(t *testing.T) {
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 	c := newFixCtx(http.MethodGet,
-		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=deployments&resourceName=d1")
+		"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=deployments&resourceName=d1")
 	s.nodeInfoListNodes(ctx, c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", Resource: "deployments", ResourceName: "d1",
 	})
@@ -150,7 +150,7 @@ func TestNodeInfoDefaultApiGroupHappyPath(t *testing.T) {
 		t.Fatalf("响应应为集群裸 NodeList, body=%s", body)
 	}
 	if strings.Contains(body, `"timestamp"`) {
-		t.Fatalf("裸响应不应套 KuboardResponse 信封, body=%s", body)
+		t.Fatalf("裸响应不应套 KubuddyResponse 信封, body=%s", body)
 	}
 	want := []string{"/apis/apps", "/apis/apps/v1/", "/api/v1/nodes"}
 	if len(paths) != len(want) {
@@ -167,7 +167,7 @@ func TestNodeInfoDefaultApiGroupHappyPath(t *testing.T) {
 
 // 触发点（2026-11-22 订正）：preferredVersion **存在**但 resources[] 里没有目标
 // resource ⇒ 原版 mapResourceNameToKindByApiVersion 的 resource-not-found 分支
-// （ClusterCacheService:1172-1176 KuboardException BAD_REQUEST）⇒ 400 + 本措辞。
+// （ClusterCacheService:1172-1176 KubuddyException BAD_REQUEST）⇒ 400 + 本措辞。
 // 旧版把触发点错放在「preferredVersion 缺失」——那条路径原版走 KbSpelWrapper
 // （parse 在 catch 外）⇒ EL1008E ⇒ 500，已由 TestNodeInfoPreferredVersionMissingIs500SpEL
 // 单独钉住；本用例保留其原本意图（resolve 失败的 apiVersion 措辞），改用正确触发点。
@@ -190,7 +190,7 @@ func TestNodeInfoResolveFailureUsesApiVersionMessage(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
-		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&apiGroup=apps&resource=nodes&resourceName=n1")
+		"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=c1&namespace=default&apiGroup=apps&resource=nodes&resourceName=n1")
 	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", ApiGroup: "apps", Resource: "nodes", ResourceName: "n1",
 	})
@@ -220,7 +220,7 @@ func TestNodeInfoUpstreamErrorStatus(t *testing.T) {
 				http.Error(w, "nope", http.StatusNotFound)
 			},
 			wantStatus: http.StatusBadGateway,
-			wantMsg:    "404 Not Found targetUrl: /api/k8s.kuboard.cn/v4/list-nodes response: nope\n",
+			wantMsg:    "404 Not Found targetUrl: /api/k8s.kubuddy.cn/v4/list-nodes response: nope\n",
 		},
 		{
 			// 5xx ⇒ HttpServerErrorException ⇒ 落 Exception handler ⇒ 500，
@@ -253,7 +253,7 @@ func TestNodeInfoUpstreamErrorStatus(t *testing.T) {
 
 			s := &Services{DB: d, Cfg: &config.Config{}}
 			c := newFixCtx(http.MethodGet,
-				"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
+				"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
 			s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 				ClusterId: "c1", Namespace: "default", Resource: "nodes", ResourceName: "n1",
 			})
@@ -284,7 +284,7 @@ func TestNodeInfoConnectionFailureIs500(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
-		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
+		"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=c1&namespace=default&resource=nodes&resourceName=n1")
 	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", Resource: "nodes", ResourceName: "n1",
 	})
@@ -298,7 +298,7 @@ func TestNodeInfoConnectionFailureIs500(t *testing.T) {
 	}
 }
 
-// ---------- 修复 2：CD 空白字段 ⇒ 400 + KuboardResponse 信封 ----------
+// ---------- 修复 2：CD 空白字段 ⇒ 400 + KubuddyResponse 信封 ----------
 
 func TestCdBlankFieldsRejectedWithEnvelope400(t *testing.T) {
 	// 每条 want 都是原版 MethodArgumentNotValidException.getMessage() 的逐字重建
@@ -312,39 +312,39 @@ func TestCdBlankFieldsRejectedWithEnvelope400(t *testing.T) {
 	}{
 		{
 			name: "update-image-tag cluster 空白 ⇒ 400 信封",
-			path: "/api/cd.kuboard.cn/v4/update-image-tag",
+			path: "/api/cd.kubuddy.cn/v4/update-image-tag",
 			body: `{"cluster":" ","namespace":"ns","kind":"deployments","name":"d1"}`,
 			invoke: func(s *Services, ctx context.Context, c *app.RequestContext) {
 				s.cdUpdateImageTag(ctx, c, nil)
 			},
-			wantMsg: "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<?> cn.kuboard.k8s.cd.CdController.updateImageTag(cn.kuboard.k8s.cd.model.UpdateImageTagRequest,java.lang.Boolean): [Field error in object 'updateImageTagRequest' on field 'cluster': rejected value [ ]; codes [NotBlank.updateImageTagRequest.cluster,NotBlank.cluster,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.cluster,cluster]; arguments []; default message [cluster]]; default message [must not be blank]] ",
+			wantMsg: "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<?> cn.kubuddy.k8s.cd.CdController.updateImageTag(cn.kubuddy.k8s.cd.model.UpdateImageTagRequest,java.lang.Boolean): [Field error in object 'updateImageTagRequest' on field 'cluster': rejected value [ ]; codes [NotBlank.updateImageTagRequest.cluster,NotBlank.cluster,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.cluster,cluster]; arguments []; default message [cluster]]; default message [must not be blank]] ",
 		},
 		{
 			name: "update-image-tag namespace 空串 ⇒ 400 信封",
-			path: "/api/cd.kuboard.cn/v4/update-image-tag",
+			path: "/api/cd.kubuddy.cn/v4/update-image-tag",
 			body: `{"cluster":"c1","namespace":"","kind":"deployments","name":"d1"}`,
 			invoke: func(s *Services, ctx context.Context, c *app.RequestContext) {
 				s.cdUpdateImageTag(ctx, c, nil)
 			},
-			wantMsg: "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<?> cn.kuboard.k8s.cd.CdController.updateImageTag(cn.kuboard.k8s.cd.model.UpdateImageTagRequest,java.lang.Boolean): [Field error in object 'updateImageTagRequest' on field 'namespace': rejected value []; codes [NotBlank.updateImageTagRequest.namespace,NotBlank.namespace,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.namespace,namespace]; arguments []; default message [namespace]]; default message [must not be blank]] ",
+			wantMsg: "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<?> cn.kubuddy.k8s.cd.CdController.updateImageTag(cn.kubuddy.k8s.cd.model.UpdateImageTagRequest,java.lang.Boolean): [Field error in object 'updateImageTagRequest' on field 'namespace': rejected value []; codes [NotBlank.updateImageTagRequest.namespace,NotBlank.namespace,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.namespace,namespace]; arguments []; default message [namespace]]; default message [must not be blank]] ",
 		},
 		{
 			name: "restart-workload name 空白 ⇒ 400 信封",
-			path: "/api/cd.kuboard.cn/v4/restart-workload",
+			path: "/api/cd.kubuddy.cn/v4/restart-workload",
 			body: `{"cluster":"c1","namespace":"ns","kind":"deployments","name":"  "}`,
 			invoke: func(s *Services, ctx context.Context, c *app.RequestContext) {
 				s.cdRestartWorkload(ctx, c, nil)
 			},
-			wantMsg: "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<?> cn.kuboard.k8s.cd.CdController.restartWorkload(cn.kuboard.k8s.cd.model.RestartWorkloadRequest,java.lang.Boolean): [Field error in object 'restartWorkloadRequest' on field 'name': rejected value [  ]; codes [NotBlank.restartWorkloadRequest.name,NotBlank.name,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [restartWorkloadRequest.name,name]; arguments []; default message [name]]; default message [must not be blank]] ",
+			wantMsg: "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<?> cn.kubuddy.k8s.cd.CdController.restartWorkload(cn.kubuddy.k8s.cd.model.RestartWorkloadRequest,java.lang.Boolean): [Field error in object 'restartWorkloadRequest' on field 'name': rejected value [  ]; codes [NotBlank.restartWorkloadRequest.name,NotBlank.name,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [restartWorkloadRequest.name,name]; arguments []; default message [name]]; default message [must not be blank]] ",
 		},
 		{
 			name: "多个字段同时空白 ⇒ 单条异常 with N errors",
-			path: "/api/cd.kuboard.cn/v4/update-image-tag",
+			path: "/api/cd.kubuddy.cn/v4/update-image-tag",
 			body: `{"cluster":"","namespace":"ns","kind":"deployments","name":""}`,
 			invoke: func(s *Services, ctx context.Context, c *app.RequestContext) {
 				s.cdUpdateImageTag(ctx, c, nil)
 			},
-			wantMsg: "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<?> cn.kuboard.k8s.cd.CdController.updateImageTag(cn.kuboard.k8s.cd.model.UpdateImageTagRequest,java.lang.Boolean) with 2 errors: [Field error in object 'updateImageTagRequest' on field 'cluster': rejected value []; codes [NotBlank.updateImageTagRequest.cluster,NotBlank.cluster,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.cluster,cluster]; arguments []; default message [cluster]]; default message [must not be blank]] [Field error in object 'updateImageTagRequest' on field 'name': rejected value []; codes [NotBlank.updateImageTagRequest.name,NotBlank.name,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.name,name]; arguments []; default message [name]]; default message [must not be blank]] ",
+			wantMsg: "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<?> cn.kubuddy.k8s.cd.CdController.updateImageTag(cn.kubuddy.k8s.cd.model.UpdateImageTagRequest,java.lang.Boolean) with 2 errors: [Field error in object 'updateImageTagRequest' on field 'cluster': rejected value []; codes [NotBlank.updateImageTagRequest.cluster,NotBlank.cluster,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.cluster,cluster]; arguments []; default message [cluster]]; default message [must not be blank]] [Field error in object 'updateImageTagRequest' on field 'name': rejected value []; codes [NotBlank.updateImageTagRequest.name,NotBlank.name,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [updateImageTagRequest.name,name]; arguments []; default message [name]]; default message [must not be blank]] ",
 		},
 	}
 
@@ -367,7 +367,7 @@ func TestCdBlankFieldsRejectedWithEnvelope400(t *testing.T) {
 			if code != http.StatusBadRequest {
 				t.Fatalf("信封 code = %d, want 400", code)
 			}
-			// 形态钉死：KuboardResponse 信封（application/json），不是 ProblemDetail
+			// 形态钉死：KubuddyResponse 信封（application/json），不是 ProblemDetail
 			if ct != "application/json" {
 				t.Fatalf("Content-Type = %q, want application/json", ct)
 			}
@@ -386,7 +386,7 @@ func TestCdKindReadFailureBeatsBlankValidation(t *testing.T) {
 	fixMigrate(t, d, &db.TableCluster{})
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+	c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 	nicdSetJSONBody(c, `{"cluster":" ","namespace":"ns","kind":"bogus","name":"d1"}`)
 	s.cdUpdateImageTag(context.Background(), c, nil)
 
@@ -451,7 +451,7 @@ func TestCdImagesMissingWithContainersIs500NPE(t *testing.T) {
 	cap, s, ctx := nicdClusterWithWorkload(t,
 		`{"metadata":{"name":"d1"},"spec":{"template":{"spec":{"containers":[{"name":"c1","image":"nginx:1.2"}]}}}}`)
 
-	c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+	c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 	nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1"}`)
 	s.cdUpdateImageTag(ctx, c, nil)
 
@@ -462,7 +462,7 @@ func TestCdImagesMissingWithContainersIs500NPE(t *testing.T) {
 	if code != http.StatusInternalServerError {
 		t.Fatalf("信封 code = %d, want 500", code)
 	}
-	want := `Cannot invoke "java.util.Map.entrySet()" because the return value of "cn.kuboard.k8s.cd.model.UpdateImageTagRequest.getImages()" is null`
+	want := `Cannot invoke "java.util.Map.entrySet()" because the return value of "cn.kubuddy.k8s.cd.model.UpdateImageTagRequest.getImages()" is null`
 	if msg != want {
 		t.Fatalf("message = %q, want %q", msg, want)
 	}
@@ -479,7 +479,7 @@ func TestCdImagesMissingNoContainersProceeds(t *testing.T) {
 	cap, s, ctx := nicdClusterWithWorkload(t,
 		`{"metadata":{"name":"d1"},"spec":{"template":{"spec":{}}}}`)
 
-	c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+	c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 	nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1"}`)
 	s.cdUpdateImageTag(ctx, c, nil)
 
@@ -505,7 +505,7 @@ func TestCdImagesPresentAppliesTags(t *testing.T) {
 	cap, s, ctx := nicdClusterWithWorkload(t,
 		`{"metadata":{"name":"d1"},"spec":{"template":{"spec":{"containers":[{"name":"c1","image":"nginx:1.2"}]}}}}`)
 
-	c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+	c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 	nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1","images":{"nginx:1.2":"nginx:1.3"}}`)
 	s.cdUpdateImageTag(ctx, c, nil)
 

@@ -27,7 +27,7 @@ import (
 // sseTestTopic 是 plan 事件 topic（对齐 change_plan_sse_notifier.go 的口径）。
 func sseTestTopic() SseTopicName {
 	return SseTopicName{
-		Scope:     "kuboard",
+		Scope:     "kubuddy",
 		ClusterID: planSseTopicClusterID,
 		Kind:      planSseTopicKind,
 	}
@@ -174,7 +174,7 @@ func sseSubscribe(t *testing.T, conn *websocket.Conn, sinceSeq *int64) {
 	cmd := map[string]any{
 		"instruction": "subscribe",
 		"topics": []map[string]any{{
-			"scope":     "kuboard",
+			"scope":     "kubuddy",
 			"clusterId": planSseTopicClusterID,
 			"kind":      planSseTopicKind,
 		}},

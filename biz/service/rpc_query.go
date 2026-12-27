@@ -17,8 +17,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ErrClusterNotFound 表示集群不存在。
@@ -53,7 +53,7 @@ type ClusterListQuery struct {
 //
 // Payload 是 REST 面的原文载荷（orderedmap，字段序对齐原版 Jackson）；
 // 其余是**类型化的常用字段**——RPC 契约（idl/rpc/kubuddy.thrift）按字段消费，
-// 不必把整个 KuboardCluster 抄进 thrift（抄了就会随 REST 演进而漂移）。
+// 不必把整个 KubuddyCluster 抄进 thrift（抄了就会随 REST 演进而漂移）。
 type ClusterItem struct {
 	Payload      *orderedmap.Map
 	UID          string
@@ -80,7 +80,7 @@ type ClusterListResult struct {
 //	· 分页默认 pageNum=1 / pageSize=10；
 //	· 过滤：uid 等值 / name LIKE / importType / importStatus / healthStatus 等值；
 //	· 排序白名单 clusterListSortableColumns，缺省 name ASC；
-//	· 逐行 populateKuboardCluster（**不带** synchronizeStatus），
+//	· 逐行 populateKubuddyCluster（**不带** synchronizeStatus），
 //	  且 populate 不吞异常 ⇒ 任一行 cache_k8s_version 是坏数据 ⇒ 整个请求失败。
 func (s *Services) ListClustersCore(q ClusterListQuery) (*ClusterListResult, error) {
 	pageNum, pageSize := q.PageNum, q.PageSize
@@ -173,7 +173,7 @@ func (s *Services) GetClusterCore(uid string) (*ClusterItem, error) {
 
 	payload, err := s.kubuddyClusterPayload(&row, tasks, s.newSyncStatusContextWithName(row.ID, row.Name, tasks))
 	if err != nil {
-		// 上游 populateKuboardCluster 不吞异常 ⇒ KuboardException(500, Jackson 文案)。
+		// 上游 populateKubuddyCluster 不吞异常 ⇒ KubuddyException(500, Jackson 文案)。
 		return nil, err
 	}
 	item := clusterItemOf(&row, payload)

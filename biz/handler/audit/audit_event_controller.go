@@ -5,15 +5,16 @@ package audit
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	audit "github.com/yi-nology/kubuddy-service/model/audit"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	audit "github.com/tuxbuddy/kubuddy-service/model/audit"
 )
 
 // AuditEventControllerListAuditEvent .
-// @router /api/audit.kuboard.cn/v4/audit-event [GET]
+// @router /api/audit.kubuddy.cn/v4/audit-event [GET]
 func AuditEventControllerListAuditEvent(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req audit.AuditEventControllerListAuditEventReq
@@ -45,7 +46,7 @@ func AuditEventControllerListAuditEvent(ctx context.Context, c *app.RequestConte
 }
 
 // AuditEventControllerListRevisionHistory .
-// @router /api/audit.kuboard.cn/v4/revision-history [GET]
+// @router /api/audit.kubuddy.cn/v4/revision-history [GET]
 func AuditEventControllerListRevisionHistory(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req audit.AuditEventControllerListRevisionHistoryReq
@@ -77,7 +78,7 @@ func AuditEventControllerListRevisionHistory(ctx context.Context, c *app.Request
 }
 
 // AuditEventControllerGetAuditEvent .
-// @router /api/audit.kuboard.cn/v4/audit-event/:uid [GET]
+// @router /api/audit.kubuddy.cn/v4/audit-event/:uid [GET]
 func AuditEventControllerGetAuditEvent(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req audit.AuditEventControllerGetAuditEventReq
@@ -109,7 +110,7 @@ func AuditEventControllerGetAuditEvent(ctx context.Context, c *app.RequestContex
 }
 
 // AuditEventControllerListAuditSessionSummary .
-// @router /api/audit.kuboard.cn/v4/audit-event/session-summary [GET]
+// @router /api/audit.kubuddy.cn/v4/audit-event/session-summary [GET]
 func AuditEventControllerListAuditSessionSummary(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req audit.AuditEventControllerListAuditSessionSummaryReq

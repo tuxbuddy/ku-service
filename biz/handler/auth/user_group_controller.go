@@ -5,24 +5,25 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // UserGroupControllerCreateUserGroup .
-// @router /api/auth.kuboard.cn/v4/user-group [POST]
+// @router /api/auth.kubuddy.cn/v4/user-group [POST]
 func UserGroupControllerCreateUserGroup(ctx context.Context, c *app.RequestContext) {
 	// 原版 @RequestBody List<auth.KubuddyUserGroupCreate> ⇒ body 是**顶层 JSON 数组**。
 	// hz 的结构体绑定会把顶层数组当对象解 ⇒ 恒失败 ⇒ 这里不绑结构体；
-	// 解析与 @Valid 语义（400 + KuboardResponse 信封）全交给 service 层。
+	// 解析与 @Valid 语义（400 + KubuddyResponse 信封）全交给 service 层。
 	service.Invoke(ctx, c, "UserGroupController.createUserGroup", &auth.UserGroupControllerCreateUserGroupReq{})
 }
 
 // UserGroupControllerListUserGroup .
-// @router /api/auth.kuboard.cn/v4/user-group [GET]
+// @router /api/auth.kubuddy.cn/v4/user-group [GET]
 func UserGroupControllerListUserGroup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserGroupControllerListUserGroupReq
@@ -44,7 +45,7 @@ func UserGroupControllerListUserGroup(ctx context.Context, c *app.RequestContext
 }
 
 // UserGroupControllerUpdateUserGroup .
-// @router /api/auth.kuboard.cn/v4/user-group/:uid [PUT]
+// @router /api/auth.kubuddy.cn/v4/user-group/:uid [PUT]
 func UserGroupControllerUpdateUserGroup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserGroupControllerUpdateUserGroupReq
@@ -66,7 +67,7 @@ func UserGroupControllerUpdateUserGroup(ctx context.Context, c *app.RequestConte
 }
 
 // UserGroupControllerDeleteUserGroupByUid .
-// @router /api/auth.kuboard.cn/v4/user-group [DELETE]
+// @router /api/auth.kubuddy.cn/v4/user-group [DELETE]
 func UserGroupControllerDeleteUserGroupByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserGroupControllerDeleteUserGroupByUidReq

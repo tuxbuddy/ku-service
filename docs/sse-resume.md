@@ -32,7 +32,7 @@
 ```json
 {
   "type": "sse_replay_status",
-  "topic": "kuboard#default##change-plan",
+  "topic": "kubuddy#default##change-plan",
   "truncated": false,
   "sinceSeq": 1,
   "replayed": 2,

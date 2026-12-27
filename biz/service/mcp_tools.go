@@ -14,17 +14,17 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/pkg/stringx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // MCP 只读工具实现。
 //
-// 逐条对齐原版 cn.kuboard.mcp.tool.* 的语义：
-//   - **授权先判**：不通过 ⇒ KuboardMcpResult.error("Forbidden: …", null)；
+// 逐条对齐原版 cn.kubuddy.mcp.tool.* 的语义：
+//   - **授权先判**：不通过 ⇒ KubuddyMcpResult.error("Forbidden: …", null)；
 //   - **summary/data 形态**：见各函数注释（与原版逐字一致）；
 //   - **meta**：原版 Map.of("timestamp", Instant.now().toString())，
 //     部分工具额外带 clusterId / namespace；
@@ -56,8 +56,8 @@ func init() {
 // mcpAuthority 载入用户授权集。
 //
 // ⚠️ 先跑账号状态闸 auth.CheckAuthority：原版 MCP 工具方法内的
-// provider.checkAuthority(...) 经 KuboardUserAuthorityFactory
-// .getKuboardUserAuthority() 走权威缓存 ⇒ 触发 [AccountExpired] /
+// provider.checkAuthority(...) 经 KubuddyUserAuthorityFactory
+// .getKubuddyUserAuthority() 走权威缓存 ⇒ 触发 [AccountExpired] /
 // [AccountDisabled]。本仓 MCP 面用 API Key 认证、不经契约闸的踢出闸 ⇒
 // 被禁用/已过期账号此前仍可全量调用 MCP 工具（含 exec_pod 与 plan 审批执行）。
 // 失败按 error 返回，由既有调用方渲染成工具失败信封；正常账号行为不变。
@@ -69,16 +69,16 @@ func mcpAuthority(user *auth.User) (*authz.Authority, error) {
 }
 
 // mcpCanClusterList 判定用户对某集群是否有 list 权限
-// （原版 scopedProvider.checkAuthority(kuboard, cluster.kuboard.cn, cluster, list, clusterId)）。
+// （原版 scopedProvider.checkAuthority(kubuddy, cluster.kubuddy.cn, cluster, list, clusterId)）。
 //
 // ⚠️ Acceptable 必须显式置 true：Evaluate 对 !Acceptable 短路放行
 // （pkg/authz/authority.go:175，语义=「该 URL 不走 RBAC」），漏掉它
 // ⇒ 判定恒 true、授权形同虚设。原版 checkAuthority 一律
-// .acceptable(true)（KuboardScopedToolCallbackProvider.java:101）。
+// .acceptable(true)（KubuddyScopedToolCallbackProvider.java:101）。
 func mcpCanClusterList(authority *authz.Authority, clusterID string) bool {
 	return authority.Evaluate(&authz.ApiResource{
 		ScopeType:  authz.ScopeKubuddy,
-		Group:      "cluster.kuboard.cn",
+		Group:      "cluster.kubuddy.cn",
 		Resource:   "cluster",
 		Verb:       authz.VerbList,
 		Cluster:    clusterID,
@@ -275,7 +275,7 @@ func mcpClusterClient(clusterID string) (*cluster.Client, error) {
 	s := Current()
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
-		// 与原版一致：cluster.kuboard.cn/v4/Cluster/<id> is not found.
+		// 与原版一致：cluster.kubuddy.cn/v4/Cluster/<id> is not found.
 		return nil, fmt.Errorf("%s", clusterNotFoundMessage(clusterID))
 	}
 	return cluster.BuildClient(&row)
@@ -285,7 +285,7 @@ func mcpClusterClient(clusterID string) (*cluster.Client, error) {
 
 // mcpListClusters 实现 list_clusters。
 //
-// 原版：先判 cluster.kuboard.cn/cluster 的 list 权限；
+// 原版：先判 cluster.kubuddy.cn/cluster 的 list 权限；
 // data = {"clusters":[{id,name}],"count":N}；summary = "Found N clusters"。
 func mcpListClusters(c *app.RequestContext, user *auth.User, args map[string]any) (*orderedmap.Map, error) {
 	authority, err := mcpAuthority(user)

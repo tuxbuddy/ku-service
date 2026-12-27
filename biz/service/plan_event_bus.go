@@ -1,7 +1,7 @@
 package service
 
-// MCP plan 事件对象与发布入口（对应上游 cn.kuboard.mcp.plan.PlanEvent 与
-// cn.kuboard.mcp.plan.ChangePlanEventBus）。
+// MCP plan 事件对象与发布入口（对应上游 cn.kubuddy.mcp.plan.PlanEvent 与
+// cn.kubuddy.mcp.plan.ChangePlanEventBus）。
 //
 // 上游真相源（只读）：
 //
@@ -29,7 +29,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // planEventFullSnapshotEvents 是「携带**全量** step 快照」的事件名集合

@@ -1,8 +1,8 @@
 // 集群缓存导出（CSV）。
 //
-// POST /api/cluster.kuboard.cn/v4/cluster-cache/export
+// POST /api/cluster.kubuddy.cn/v4/cluster-cache/export
 //
-// 上游真相源（cn/kuboard/cluster/cache/export/）：
+// 上游真相源（cn/kubuddy/cluster/cache/export/）：
 //
 //	控制器：  ClusterCacheExportController.java:44-78（响应头）+ :80-124（4 个 @ExceptionHandler）
 //	服务：    ClusterCacheExportService.java:56-101（export）/:103-196（doExport）
@@ -18,7 +18,7 @@
 //
 // ⚠️ 响应**不是** JSON 信封：成功时直接回 text/csv 正文 + 导出专用响应头
 //
-//	（X-Kuboard-Exported-Rows / X-Kuboard-Truncated / X-Kuboard-Skipped-Scopes …）。
+//	（X-Kubuddy-Exported-Rows / X-Kubuddy-Truncated / X-Kubuddy-Skipped-Scopes …）。
 package service
 
 import (
@@ -38,11 +38,11 @@ import (
 	"github.com/oekit/logx"
 	"gorm.io/gorm"
 
-	model_cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册导出路由。
@@ -124,7 +124,7 @@ var exportFieldLabels = map[string]string{
 // 入口
 // ---------------------------------------------------------------------------
 
-// exportClusterCache 实现 POST /api/cluster.kuboard.cn/v4/cluster-cache/export。
+// exportClusterCache 实现 POST /api/cluster.kubuddy.cn/v4/cluster-cache/export。
 //
 // 对齐原 ClusterCacheExportController.export：
 //   - 参数校验失败 ⇒ 400「导出参数不合法：…」（**不写审计**，原版校验在
@@ -133,7 +133,7 @@ var exportFieldLabels = map[string]string{
 //   - 成功 ⇒ 200 + text/csv 正文 + 导出响应头。
 func (s *Services) exportClusterCache(ctx context.Context, c *app.RequestContext, req any) {
 	// ⚠️ 内容协商先于一切（对齐上游 @PostMapping(produces = "text/csv;charset=UTF-8")，
-	//    见 cn/kuboard/cluster/cache/export/ClusterCacheExportController.java:64-68）：
+	//    见 cn/kubuddy/cluster/cache/export/ClusterCacheExportController.java:64-68）：
 	//    Spring 在**映射阶段**按 produces 协商 Accept，协商失败 ⇒ 直接 406，
 	//    **不进方法体** ⇒ 参数校验、业务逻辑都轮不到。
 	//    实测原版（v4.3.7.1）：Accept: application/json ⇒ 406 +
@@ -170,17 +170,17 @@ func (s *Services) exportClusterCache(ctx context.Context, c *app.RequestContext
 	//    响应头逐条对齐原 ClusterCacheExportController.export:56-72。
 	extra := [][2]string{
 		{"Content-Disposition", "attachment; filename*=UTF-8''" + javaURLEncode(res.fileName)},
-		{"X-Kuboard-Exported-Rows", strconv.Itoa(res.rowCount)},
-		{"X-Kuboard-Truncated", strconv.FormatBool(res.truncated)},
-		{"X-Kuboard-Skipped-Scopes", strconv.Itoa(res.skippedScopes)},
+		{"X-Kubuddy-Exported-Rows", strconv.Itoa(res.rowCount)},
+		{"X-Kubuddy-Truncated", strconv.FormatBool(res.truncated)},
+		{"X-Kubuddy-Skipped-Scopes", strconv.Itoa(res.skippedScopes)},
 	}
 	if res.skippedDetail != "" {
-		extra = append(extra, [2]string{"X-Kuboard-Skipped-Scopes-Detail", res.skippedDetail})
+		extra = append(extra, [2]string{"X-Kubuddy-Skipped-Scopes-Detail", res.skippedDetail})
 	}
 	extra = append(extra, [2]string{
 		"Access-Control-Expose-Headers",
-		"Content-Disposition,X-Kuboard-Exported-Rows,X-Kuboard-Truncated," +
-			"X-Kuboard-Skipped-Scopes,X-Kuboard-Skipped-Scopes-Detail",
+		"Content-Disposition,X-Kubuddy-Exported-Rows,X-Kubuddy-Truncated," +
+			"X-Kubuddy-Skipped-Scopes,X-Kubuddy-Skipped-Scopes-Detail",
 	})
 	response.Emit(c, response.Shape{
 		Status: http.StatusOK,
@@ -250,7 +250,7 @@ func (s *Services) doExport(ctx context.Context, c *app.RequestContext, r *model
 	clusterID := exportBlankToNull(r.ClusterId)
 
 	// nodes 资源的三个筛选器**先做语法校验**（原版在 doExport 里就 parse，
-	// 非法 ⇒ KuboardException(400)）。
+	// 非法 ⇒ KubuddyException(400)）。
 	var labelSel *labelSelector
 	var taintSel *taintSelector
 	var statusFilter nodeStatusFilter
@@ -2090,8 +2090,8 @@ func (s *Services) auditExportEvent(ctx context.Context, r *model_cluster.Cluste
 		HostName:  strPtr(auditHostName),
 		Method:    strPtr("create"),
 		Verb:      strPtr("create"),
-		ScopeType: strPtr("kuboard"),
-		APIGroup:  strPtr("cluster.kuboard.cn"),
+		ScopeType: strPtr("kubuddy"),
+		APIGroup:  strPtr("cluster.kubuddy.cn"),
 		Resource:  strPtr("cluster-cache/export"),
 		Instance:  strPtr(r.Resource + "@" + r.ApiGroup),
 		Status:    &status,

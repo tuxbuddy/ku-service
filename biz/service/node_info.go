@@ -2,12 +2,12 @@ package service
 
 // NodeInfoController 的实现。
 //
-// 对应原实现的 cn.kuboard.k8s.api.v1.node.NodeInfoController：
+// 对应原实现的 cn.kubuddy.k8s.api.v1.node.NodeInfoController：
 //
-//	listNodes  GET /api/k8s.kuboard.cn/v4/list-nodes
+//	listNodes  GET /api/k8s.kubuddy.cn/v4/list-nodes
 //
 // ⚠️ **响应形态**：原版方法签名是 `Map<String, Object> listNodes(...)`，
-// 直接返回集群的 /api/v1/nodes 响应体 ⇒ **没有 KuboardResponse 信封**。
+// 直接返回集群的 /api/v1/nodes 响应体 ⇒ **没有 KubuddyResponse 信封**。
 //
 // ⚠️ **执行顺序**（务必对齐上游 NodeInfoController.java:49-85）：
 //  1. 先解析 kind（apiGroup+resource ⇒ 是否命名空间级）
@@ -31,12 +31,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func init() {
@@ -46,7 +46,7 @@ func init() {
 }
 
 // nodeInfoNodesURL 是上游 list-nodes 最终读取的集群内路径
-// （cn/kuboard/k8s/api/v1/node/NodeInfoController.java:77：String url = "/api/v1/nodes";）。
+// （cn/kubuddy/k8s/api/v1/node/NodeInfoController.java:77：String url = "/api/v1/nodes";）。
 const nodeInfoNodesURL = "/api/v1/nodes"
 
 // nodeInfoClusterCallFailedMessage 对齐上游 NodeInfoController.java:79-83 的逐字文案：
@@ -56,7 +56,7 @@ const nodeInfoNodesURL = "/api/v1/nodes"
 //	        .get(url).header("TEST", new String[]{KbUid.generateShortUid()})
 //	        .retrieve().body(Map.class);
 //	} catch (Throwable var12) {
-//	    throw new KuboardException(HttpStatus.BAD_GATEWAY, "调用集群 " + clusterId + "的接口失败 " + url, var12);
+//	    throw new KubuddyException(HttpStatus.BAD_GATEWAY, "调用集群 " + clusterId + "的接口失败 " + url, var12);
 //	}
 //
 // ⇒ **客户端构建失败（集群不存在）也被吞掉 ⇒ 502**，文案逐字
@@ -68,7 +68,7 @@ func nodeInfoClusterCallFailedMessage(clusterID string) string {
 // nodeInfoClusterClient 取集群客户端；集群不存在（或客户端构建失败）时返回 502。
 //
 // 对齐上游 NodeInfoController.java:79-83：buildClusterRestClient 失败被
-// catch(Throwable) 吞掉 ⇒ KuboardException(BAD_GATEWAY) + 逐字文案。
+// catch(Throwable) 吞掉 ⇒ KubuddyException(BAD_GATEWAY) + 逐字文案。
 func (s *Services) nodeInfoClusterClient(clusterID string) (*cluster.Client, int, string) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
@@ -150,7 +150,7 @@ func (s *Services) nodeInfoResolveKind(cl *cluster.Client, apiGroup, resource st
 			// （KbSpelWrapper.java:26-29；调用点 ClusterCacheService.java:1146-1149）
 			// ⇒ SpelEvaluationException 落 Exception handler ⇒ 500 + EL 文案。
 			// 此前的 400「不能找到…」是 *resource not found* 分支（原版 :1172-1176
-			// KuboardException BAD_REQUEST）的文案，用错了触发点——状态码与文案都错。
+			// KubuddyException BAD_REQUEST）的文案，用错了触发点——状态码与文案都错。
 			// 文案实测见 nodeInfoELPreferredVersionMissing。
 			return false, "", newKBError(http.StatusInternalServerError, nodeInfoELPreferredVersionMissing)
 		}
@@ -209,7 +209,7 @@ func (e *nodeInfoUpstreamError) Error() string {
 //
 // 任何集群侧失败都包装成 nodeInfoUpstreamError：原版这些错误走 RestClient 异常
 // （4xx ⇒ HttpClientErrorException、5xx ⇒ HttpServerErrorException、连不上 ⇒
-// ResourceAccessException），与本地「不能找到 resource」的 KuboardException(400)
+// ResourceAccessException），与本地「不能找到 resource」的 KubuddyException(400)
 // 必须区分状态码。
 func nodeInfoGet(cl *cluster.Client, url string) ([]byte, error) {
 	req, err := http.NewRequest(http.MethodGet, cl.Host+url, nil)
@@ -250,7 +250,7 @@ func nodeInfoNested(obj map[string]any, path ...string) any {
 // nodeInfoFailUpstream 按原版 RestClient 异常传播路径渲染集群调用失败。
 //
 // 证据（两侧）：
-//   - KuboardExceptionHandler.java:74-97 handleHttpClientErrorException ⇒ 4xx 统一 502，
+//   - KubuddyExceptionHandler.java:74-97 handleHttpClientErrorException ⇒ 4xx 统一 502，
 //     且在请求上下文里把 message 改写成 "<状态行> targetUrl: <请求URI> response: <响应体>"
 //     （:87-89 无条件覆盖 :77 的初值）；
 //   - 5xx 的 HttpServerErrorException 不匹配任何专用 handler ⇒ 落 :143-166 的
@@ -277,7 +277,7 @@ func nodeInfoFailUpstream(c *app.RequestContext, up *nodeInfoUpstreamError) {
 			string(c.Request.URI().Path()), up.detail))
 }
 
-// nodeInfoListNodes 实现 GET /api/k8s.kuboard.cn/v4/list-nodes。
+// nodeInfoListNodes 实现 GET /api/k8s.kubuddy.cn/v4/list-nodes。
 func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*k8s.NodeInfoControllerListNodesReq)
 	if !ok {
@@ -308,7 +308,7 @@ func (s *Services) nodeInfoListNodes(ctx context.Context, c *app.RequestContext,
 			writeKBError(c, err)
 			return
 		}
-		// 本地解析失败 ⇒ 原版 KuboardException(BAD_REQUEST) ⇒ 400 + KuboardResponse 信封
+		// 本地解析失败 ⇒ 原版 KubuddyException(BAD_REQUEST) ⇒ 400 + KubuddyResponse 信封
 		response.Fail(c, http.StatusBadRequest, err.Error())
 		return
 	}

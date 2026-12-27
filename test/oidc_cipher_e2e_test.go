@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestOidcClientSecretCipherE2E 验证 OIDC client_secret 的「加密落盘 → 读回解密」
@@ -65,7 +65,7 @@ func TestOidcClientSecretCipherE2E(t *testing.T) {
 			}
 
 			cipher := store.OidcProviderCipher()
-			in := []byte(`{"enableOidc":true,"oidcClientSecret":"` + plain + `","oidcClientId":"kuboard"}`)
+			in := []byte(`{"enableOidc":true,"oidcClientSecret":"` + plain + `","oidcClientId":"kubuddy"}`)
 			out, err := cipher.EncryptOidcClientSecretInJSON(in)
 			if err != nil {
 				t.Fatalf("加密失败: %v", err)
@@ -77,7 +77,7 @@ func TestOidcClientSecretCipherE2E(t *testing.T) {
 				t.Fatalf("密文缺 ENC: 前缀: %s", out)
 			}
 			// 其它字段原样保留
-			if !strings.Contains(string(out), `"oidcClientId":"kuboard"`) {
+			if !strings.Contains(string(out), `"oidcClientId":"kubuddy"`) {
 				t.Fatalf("其它字段被改写: %s", out)
 			}
 

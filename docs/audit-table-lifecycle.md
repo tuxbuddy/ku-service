@@ -1,7 +1,7 @@
 # 审计分表生命周期与对外查询契约（ISSUE-27）
 
 > 面向**平台侧**（fuxi 平台接入第五批）的契约说明。
-> 来源 issue：`yi-nology/kubuddy-service#27`（P1 · feat(audit)）。
+> 来源 issue：`tuxbuddy/kubuddy-service#27`（P1 · feat(audit)）。
 > 落定时间：2026-12-15。
 >
 > 本文声明四件事：**月表怎么建**、**跨月写入落哪张表**、**历史表留多久**、
@@ -21,7 +21,7 @@
 > ⚠️ 为什么落 19095 而不是主端口：主端口的路径集合是 **819 例黄金对拍的契约面**
 > （§7.2 / `docs/ISSUES.md`）⇒ 新增对外路由一律落 19095 独立端口
 > （既有模式见 `biz/service/logstream_server.go` 的各 `register*Route`）。
-> 主端口的审计列表 `GET /api/audit.kuboard.cn/v4/audit-event` **行为完全不变**
+> 主端口的审计列表 `GET /api/audit.kubuddy.cn/v4/audit-event` **行为完全不变**
 > （仍是对拍契约面，仍是 `pageNum/pageSize` + offset 翻页）。
 
 ---
@@ -124,7 +124,7 @@
 | 端口 | **19095**（独立端口；不在 819 例对拍矩阵内） |
 | 凭证 | `Authorization: Bearer <JWT>`（人类会话）**或** `Bearer <AK>.<SK>`（机器凭据） |
 | 机器凭据开关 | `AUTH_ACCEPT_ACCESS_KEY=1`（与 REST 面**共用同一个开关**，默认关闭） |
-| 授权 | 需要 `audit.kuboard.cn` / `audit-event` 的 `list` 权限（与主端口审计列表同一把尺子） |
+| 授权 | 需要 `audit.kubuddy.cn` / `audit-event` 的 `list` 权限（与主端口审计列表同一把尺子） |
 | 方法 | 仅 `GET`（`OPTIONS` 返回 204，带 CORS 头） |
 
 ### 3.2 请求参数
@@ -152,8 +152,8 @@
       "status": 200,
       "method": "GET",
       "verb": "get",
-      "scopeType": "kuboard",
-      "apiGroup": "audit.kuboard.cn",
+      "scopeType": "kubuddy",
+      "apiGroup": "audit.kubuddy.cn",
       "resource": "audit-event",
       "clusterId": "",
       "namespace": "",
@@ -164,7 +164,7 @@
       "userSource": "dao",
       "remoteIp": "10.0.0.1",
       "userAgent": "curl/8.0",
-      "requestUri": "http://host/api/audit.kuboard.cn/v4/audit-event",
+      "requestUri": "http://host/api/audit.kubuddy.cn/v4/audit-event",
       "clientKind": "platform",
       "clientName": "fuxi",
       "clientVersion": "1.0",
@@ -188,7 +188,7 @@
   对账用不上；平台要原文走主端口的审计详情接口；
   ⚠️ 实现上本接口用 `SELECT *` 取行 ⇒ 库侧仍会读出这两列（显式列清单在存量月表上会因
   缺列报错 ⇒ 只能 `SELECT *`）；若后续要省这一段 IO，得先解决存量月表的缺列问题；
-- 时间字段按 Kuboard 统一格式渲染（`Asia/Shanghai` + 毫秒精度）；
+- 时间字段按 KuBuddy 统一格式渲染（`Asia/Shanghai` + 毫秒精度）；
 - 错误体是 JSON：`{"error": "..."}`（不是 text/plain）⇒ 机器客户端统一按 JSON 解析。
 
 ### 3.4 状态码

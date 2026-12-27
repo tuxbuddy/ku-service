@@ -1,6 +1,6 @@
-// Package cluster 负责把 Kuboard 里登记的集群变成可用的 HTTP 客户端。
+// Package cluster 负责把 Kubuddy 里登记的集群变成可用的 HTTP 客户端。
 //
-// 对应原实现的 cn.kuboard.cluster.client.ClusterClientFactory。
+// 对应原实现的 cn.kubuddy.cluster.client.ClusterClientFactory。
 //
 // 两种导入类型（原 ClusterController 的 Swagger 示例）：
 //
@@ -25,10 +25,10 @@ import (
 
 	"k8s.io/client-go/rest"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
-// KubeConfig 对应原 cn.kuboard.cluster.model.KubeConfig。
+// KubeConfig 对应原 cn.kubuddy.cluster.model.KubeConfig。
 type KubeConfig struct {
 	CertificateAuthorityData string `json:"certificateAuthorityData"`
 	ClientCertificateData    string `json:"clientCertificateData"`

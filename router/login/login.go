@@ -5,7 +5,7 @@ package login
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	login "github.com/yi-nology/kubuddy-service/biz/handler/login"
+	login "github.com/tuxbuddy/kubuddy-service/biz/handler/login"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_login_kuboard_cn := _api.Group("/login.kuboard.cn", _login_kuboard_cnMw()...)
+			_login_kubuddy_cn := _api.Group("/login.kubuddy.cn", _login_kubuddy_cnMw()...)
 			{
-				_v4 := _login_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _login_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.POST("/login", append(_logincontrollerloginMw(), login.LoginControllerLogin)...)
 				_v4.GET("/login-get-profile", append(_logincontrollergetloginuserprofileMw(), login.LoginControllerGetLoginUserProfile)...)
 				_v4.GET("/login-list-user-group", append(_logincontrollerlistloginuserusergroupMw(), login.LoginControllerListLoginUserUserGroup)...)

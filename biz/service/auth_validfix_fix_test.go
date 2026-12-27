@@ -2,9 +2,9 @@ package service
 
 // @Valid Bean 校验失败渲染修复钉测（全仓形态缺陷：ProblemDetail → 400 信封）。
 //
-// 原版渲染路径：KuboardExceptionHandler.handleMethodArgumentNotValid
-// （exception/KuboardExceptionHandler.java:169-186）覆写 ⇒
-// KuboardResponse.error(BAD_REQUEST, exception.getMessage()) —— 不是 RFC 7807。
+// 原版渲染路径：KubuddyExceptionHandler.handleMethodArgumentNotValid
+// （exception/KubuddyExceptionHandler.java:169-186）覆写 ⇒
+// KubuddyResponse.error(BAD_REQUEST, exception.getMessage()) —— 不是 RFC 7807。
 // "Invalid request content." 只是 MethodArgumentNotValidException.getDetail()
 // （ProblemDetail 路径），原版 advice 不走它；原版全仓 grep 该串 0 命中。
 //
@@ -29,67 +29,67 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/model/model"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------- 实测 ground truth 常量（JDK27 对原版编译产物跑 toGenericString） ----------
 
 // 各端点 toGenericString（Probe gen 实测逐字）。
 const (
-	gnCreateUser = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.UserController.createUser(cn.kuboard.auth.model.KuboardUser)"
-	gnUpdateUser = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.UserController.updateUser(java.lang.String,cn.kuboard.auth.model.KuboardUser)"
-	gnPrebind = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardUser>" +
-		" cn.kuboard.auth.UserController.prebindOidcUser(cn.kuboard.auth.model.KuboardOidcPrebindRequest)"
-	gnCreateGroup = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.GroupController.createGroup(cn.kuboard.auth.model.KuboardGroup)"
-	gnCreateRole = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.RoleController.createRole(cn.kuboard.auth.model.KuboardRole)"
-	gnUpdateRole = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.RoleController.updateRole(java.lang.String,cn.kuboard.auth.model.KuboardRole)"
-	gnCreateUserGroup = "public cn.kuboard.model.KuboardResponse<java.lang.Integer>" +
-		" cn.kuboard.auth.UserGroupController.createUserGroup(java.util.List<cn.kuboard.auth.model.KuboardUserGroupCreate>)"
-	gnUpdateUserGroup = "public cn.kuboard.model.KuboardResponse<java.lang.Integer>" +
-		" cn.kuboard.auth.UserGroupController.updateUserGroup(java.lang.String,cn.kuboard.auth.model.KuboardUserGroup)"
-	gnCreateGroupRole = "public cn.kuboard.model.KuboardResponse<java.lang.Integer>" +
-		" cn.kuboard.auth.GroupRoleController.createGroupRole(java.util.List<cn.kuboard.auth.model.KuboardGroupRoleCreate>)"
-	gnCreateUksec = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.UserKeySecretController.createUserKeySecret(cn.kuboard.login.model.KuboardUserKeySecret)"
-	gnUpdateUksec = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.UserKeySecretController.updateUserKeySecret(java.lang.String,cn.kuboard.login.model.KuboardUserKeySecret)"
-	gnUpdateGroup = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.GroupController.updateGroup(java.lang.String,cn.kuboard.auth.model.KuboardGroup)"
-	gnUksecStatus = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.UserKeySecretController.updateUserKeySecretStatus(java.lang.String,cn.kuboard.login.model.KuboardUserKeySecretStatus)"
-	gnUpdateProfile = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.LoginController.updateUserProfile(cn.kuboard.auth.model.KuboardUser)"
-	gnHelmCreate = "public org.springframework.http.ResponseEntity<cn.kuboard.model.KuboardResponse<cn.kuboard.helm.market.model.HelmChartRepo>>" +
-		" cn.kuboard.helm.market.controller.HelmMarketController.createRepo(cn.kuboard.helm.market.model.HelmCreateRepoRequest)"
+	gnCreateUser = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.UserController.createUser(cn.kubuddy.auth.model.KubuddyUser)"
+	gnUpdateUser = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.UserController.updateUser(java.lang.String,cn.kubuddy.auth.model.KubuddyUser)"
+	gnPrebind = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.model.KubuddyUser>" +
+		" cn.kubuddy.auth.UserController.prebindOidcUser(cn.kubuddy.auth.model.KubuddyOidcPrebindRequest)"
+	gnCreateGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.GroupController.createGroup(cn.kubuddy.auth.model.KubuddyGroup)"
+	gnCreateRole = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.RoleController.createRole(cn.kubuddy.auth.model.KubuddyRole)"
+	gnUpdateRole = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.RoleController.updateRole(java.lang.String,cn.kubuddy.auth.model.KubuddyRole)"
+	gnCreateUserGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.Integer>" +
+		" cn.kubuddy.auth.UserGroupController.createUserGroup(java.util.List<cn.kubuddy.auth.model.KubuddyUserGroupCreate>)"
+	gnUpdateUserGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.Integer>" +
+		" cn.kubuddy.auth.UserGroupController.updateUserGroup(java.lang.String,cn.kubuddy.auth.model.KubuddyUserGroup)"
+	gnCreateGroupRole = "public cn.kubuddy.model.KubuddyResponse<java.lang.Integer>" +
+		" cn.kubuddy.auth.GroupRoleController.createGroupRole(java.util.List<cn.kubuddy.auth.model.KubuddyGroupRoleCreate>)"
+	gnCreateUksec = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.UserKeySecretController.createUserKeySecret(cn.kubuddy.login.model.KubuddyUserKeySecret)"
+	gnUpdateUksec = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.UserKeySecretController.updateUserKeySecret(java.lang.String,cn.kubuddy.login.model.KubuddyUserKeySecret)"
+	gnUpdateGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.GroupController.updateGroup(java.lang.String,cn.kubuddy.auth.model.KubuddyGroup)"
+	gnUksecStatus = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.UserKeySecretController.updateUserKeySecretStatus(java.lang.String,cn.kubuddy.login.model.KubuddyUserKeySecretStatus)"
+	gnUpdateProfile = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.LoginController.updateUserProfile(cn.kubuddy.auth.model.KubuddyUser)"
+	gnHelmCreate = "public org.springframework.http.ResponseEntity<cn.kubuddy.model.KubuddyResponse<cn.kubuddy.helm.market.model.HelmChartRepo>>" +
+		" cn.kubuddy.helm.market.controller.HelmMarketController.createRepo(cn.kubuddy.helm.market.model.HelmCreateRepoRequest)"
 	gnReject = "public java.util.Map<java.lang.String, java.lang.Object>" +
-		" cn.kuboard.mcp.plan.ChangePlanController.rejectPlan(java.lang.String,cn.kuboard.mcp.plan.ChangePlanController$RejectRequest)"
-	gnImportCluster = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.cluster.ClusterController.importCluster(cn.kuboard.cluster.model.KuboardCluster)"
-	gnUpdateCluster = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.cluster.ClusterController.updateCluster(java.lang.String,cn.kuboard.cluster.model.KuboardCluster)"
-	gnPing = "public cn.kuboard.model.KuboardResponse<java.util.Map<java.lang.String, java.lang.Object>>" +
-		" cn.kuboard.cluster.ClusterController.pingApiServer(java.lang.String,cn.kuboard.cluster.model.KuboardCluster)"
+		" cn.kubuddy.mcp.plan.ChangePlanController.rejectPlan(java.lang.String,cn.kubuddy.mcp.plan.ChangePlanController$RejectRequest)"
+	gnImportCluster = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.cluster.ClusterController.importCluster(cn.kubuddy.cluster.model.KubuddyCluster)"
+	gnUpdateCluster = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.cluster.ClusterController.updateCluster(java.lang.String,cn.kubuddy.cluster.model.KubuddyCluster)"
+	gnPing = "public cn.kubuddy.model.KubuddyResponse<java.util.Map<java.lang.String, java.lang.Object>>" +
+		" cn.kubuddy.cluster.ClusterController.pingApiServer(java.lang.String,cn.kubuddy.cluster.model.KubuddyCluster)"
 )
 
 // 常用 javaType（codes 第三段，实测）。
 const (
-	jtMeta       = "cn.kuboard.model.KuboardMetadata"
+	jtMeta       = "cn.kubuddy.model.KubuddyMetadata"
 	jtStr        = "java.lang.String"
 	jtDate       = "java.util.Date"
-	jtUserSpec   = "cn.kuboard.auth.model.KuboardUserSpec"
-	jtUserStatus = "cn.kuboard.auth.model.KuboardUserStatus"
-	jtSourceEnum = "cn.kuboard.security.KuboardAuthenticationReader$KuboardUserSourceEnum"
+	jtUserSpec   = "cn.kubuddy.auth.model.KubuddyUserSpec"
+	jtUserStatus = "cn.kubuddy.auth.model.KubuddyUserStatus"
+	jtSourceEnum = "cn.kubuddy.security.KubuddyAuthenticationReader$KubuddyUserSourceEnum"
 )
 
 // vfErr 按原版 FieldError.toString() 的字面形态拼一条错误。
@@ -134,7 +134,7 @@ func vfMsg(generic string, index int, errs ...string) string {
 //	{"type":"about:blank","title":"Bad Request","status":400,
 //	 "detail":"Invalid request content.","instance":"<请求路径>"}
 //
-// **这推翻了 ISSUE-051**——它当初断言的「KuboardResponse + Spring 校验 message」
+// **这推翻了 ISSUE-051**——它当初断言的「KubuddyResponse + Spring 校验 message」
 // 与原版相反。want（vfErr/vfMsg 或字面量构造的 Spring message）不再出现在响应里，
 // 改用于失败信息：它与生产侧 DEBUG 日志里的字段级详情一一对应（ProblemDetail 的
 // detail 是固定串、不携带是哪个字段的信息）。
@@ -142,7 +142,7 @@ func assertBodyValidationProblem(t *testing.T, c *app.RequestContext, want strin
 	t.Helper()
 	body := string(c.Response.Body())
 	if ct := string(c.Response.Header.ContentType()); ct != "application/problem+json" {
-		t.Fatalf("content-type = %q, want application/problem+json（ISSUE-053：原版是 ProblemDetail 而非 KuboardResponse） body=%s", ct, body)
+		t.Fatalf("content-type = %q, want application/problem+json（ISSUE-053：原版是 ProblemDetail 而非 KubuddyResponse） body=%s", ct, body)
 	}
 	var pd struct {
 		Status   int    `json:"status"`
@@ -162,7 +162,7 @@ func assertBodyValidationProblem(t *testing.T, c *app.RequestContext, want strin
 		t.Fatalf("instance 不能为空（原版回填请求路径）: %s", body)
 	}
 	if strings.Contains(body, `"code":`) {
-		t.Fatalf("不应再是 KuboardResponse 信封（ISSUE-053 订正 ISSUE-051）: %s", body)
+		t.Fatalf("不应再是 KubuddyResponse 信封（ISSUE-053 订正 ISSUE-051）: %s", body)
 	}
 }
 
@@ -176,7 +176,7 @@ func validFixAssertEnvelope(t *testing.T, c *app.RequestContext, wantMsg string)
 //
 // ⚠️ 判据变更（2026-11-29 记档，ISSUE-053 追加例外）：
 // 列表体走**方法级校验**（jakarta ConstraintViolationException）⇒ 400 +
-// **KuboardResponse 信封**（message = "<方法名>.<参数名>[i].<字段>: must not be null"），
+// **KubuddyResponse 信封**（message = "<方法名>.<参数名>[i].<字段>: must not be null"），
 // **不是**对象体那条 ProblemDetail 路径 ⇒ 原先按对象体写的断言已过期，按实测同步。
 // 顺序口径：列表体的违规按 DTO 声明序输出（稳定）；对象体那条是 JVM 哈希序（漂移）。
 func validFixAssertListEnvelope(t *testing.T, c *app.RequestContext, wantMsg string) {
@@ -185,7 +185,7 @@ func validFixAssertListEnvelope(t *testing.T, c *app.RequestContext, wantMsg str
 		t.Fatalf("status = %d, want 400 (body=%s)", got, string(c.Response.Body()))
 	}
 	if got := string(c.Response.Header.ContentType()); got != "application/json" {
-		t.Fatalf("content-type = %q, want application/json（列表体走方法级校验 ⇒ KuboardResponse 信封） body=%s",
+		t.Fatalf("content-type = %q, want application/json（列表体走方法级校验 ⇒ KubuddyResponse 信封） body=%s",
 			got, string(c.Response.Body()))
 	}
 	if body := string(c.Response.Body()); !strings.Contains(body, wantMsg) {
@@ -206,7 +206,7 @@ func validFixAssertProblem(t *testing.T, c *app.RequestContext) {
 		t.Fatalf("不得出现 Invalid request content: %s", body)
 	}
 	if strings.Contains(body, `"code":`) {
-		t.Fatalf("Jackson 层应是 ProblemDetail 而非 KuboardResponse 信封: %s", body)
+		t.Fatalf("Jackson 层应是 ProblemDetail 而非 KubuddyResponse 信封: %s", body)
 	}
 }
 
@@ -216,34 +216,34 @@ func validFixAssertProblem(t *testing.T, c *app.RequestContext) {
 // （metadata/spec 级联 4 条自定义 message/status；嵌套 codes 五段；声明序）。
 func TestValidFixCreateUserMultiErrors(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users")
 	fixJSONBody(c, `{"metadata":null,"status":null,"spec":{}}`)
 	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 
 	want := "Validation failed for argument [0] in " + gnCreateUser + " with 6 errors: " +
-		"[Field error in object 'kuboardUser' on field 'metadata': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.metadata,NotNull.metadata,NotNull.cn.kuboard.model.KuboardMetadata,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.metadata,metadata]; arguments []; default message [metadata]]; " +
+		"[Field error in object 'kubuddyUser' on field 'metadata': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.metadata,NotNull.metadata,NotNull.cn.kubuddy.model.KubuddyMetadata,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.metadata,metadata]; arguments []; default message [metadata]]; " +
 		"default message [must not be null]] " +
-		"[Field error in object 'kuboardUser' on field 'spec.fullName': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.spec.fullName,NotNull.spec.fullName,NotNull.fullName,NotNull.java.lang.String,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.spec.fullName,spec.fullName]; arguments []; default message [spec.fullName]]; " +
+		"[Field error in object 'kubuddyUser' on field 'spec.fullName': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.spec.fullName,NotNull.spec.fullName,NotNull.fullName,NotNull.java.lang.String,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.spec.fullName,spec.fullName]; arguments []; default message [spec.fullName]]; " +
 		"default message [fullName 不能为空]] " +
-		"[Field error in object 'kuboardUser' on field 'spec.email': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.spec.email,NotNull.spec.email,NotNull.email,NotNull.java.lang.String,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.spec.email,spec.email]; arguments []; default message [spec.email]]; " +
+		"[Field error in object 'kubuddyUser' on field 'spec.email': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.spec.email,NotNull.spec.email,NotNull.email,NotNull.java.lang.String,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.spec.email,spec.email]; arguments []; default message [spec.email]]; " +
 		"default message [email 不能为空]] " +
-		"[Field error in object 'kuboardUser' on field 'spec.source': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.spec.source,NotNull.spec.source,NotNull.source,NotNull.cn.kuboard.security.KuboardAuthenticationReader$KuboardUserSourceEnum,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.spec.source,spec.source]; arguments []; default message [spec.source]]; " +
+		"[Field error in object 'kubuddyUser' on field 'spec.source': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.spec.source,NotNull.spec.source,NotNull.source,NotNull.cn.kubuddy.security.KubuddyAuthenticationReader$KubuddyUserSourceEnum,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.spec.source,spec.source]; arguments []; default message [spec.source]]; " +
 		"default message [source 不能为空]] " +
-		"[Field error in object 'kuboardUser' on field 'spec.userExpiryDate': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.spec.userExpiryDate,NotNull.spec.userExpiryDate,NotNull.userExpiryDate,NotNull.java.util.Date,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.spec.userExpiryDate,spec.userExpiryDate]; arguments []; default message [spec.userExpiryDate]]; " +
+		"[Field error in object 'kubuddyUser' on field 'spec.userExpiryDate': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.spec.userExpiryDate,NotNull.spec.userExpiryDate,NotNull.userExpiryDate,NotNull.java.util.Date,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.spec.userExpiryDate,spec.userExpiryDate]; arguments []; default message [spec.userExpiryDate]]; " +
 		"default message [userExpiryDate 不能为空]] " +
-		"[Field error in object 'kuboardUser' on field 'status': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.status,NotNull.status,NotNull.cn.kuboard.auth.model.KuboardUserStatus,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.status,status]; arguments []; default message [status]]; " +
+		"[Field error in object 'kubuddyUser' on field 'status': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.status,NotNull.status,NotNull.cn.kubuddy.auth.model.KubuddyUserStatus,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.status,status]; arguments []; default message [status]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -251,15 +251,15 @@ func TestValidFixCreateUserMultiErrors(t *testing.T) {
 // TestValidFixCreateUserSpecMissingCascade 钉住 spec 键缺失 ⇒ 默认实例级联 4 条。
 func TestValidFixCreateUserSpecMissingCascade(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users")
 	fixJSONBody(c, `{}`)
 	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 
 	want := vfMsg(gnCreateUser, 0,
-		vfErr("NotNull", "kuboardUser", "spec.fullName", jtStr, "null", "fullName 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.email", jtStr, "null", "email 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.source", jtSourceEnum, "null", "source 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.userExpiryDate", jtDate, "null", "userExpiryDate 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.fullName", jtStr, "null", "fullName 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.email", jtStr, "null", "email 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.source", jtSourceEnum, "null", "source 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.userExpiryDate", jtDate, "null", "userExpiryDate 不能为空"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -267,14 +267,14 @@ func TestValidFixCreateUserSpecMissingCascade(t *testing.T) {
 // TestValidFixCreateUserSpecNull 钉住 spec 显式 null ⇒ 只有 spec @NotNull 一条。
 func TestValidFixCreateUserSpecNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users")
 	fixJSONBody(c, `{"spec":null}`)
 	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 
 	want := "Validation failed for argument [0] in " + gnCreateUser + ": " +
-		"[Field error in object 'kuboardUser' on field 'spec': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.spec,NotNull.spec,NotNull.cn.kuboard.auth.model.KuboardUserSpec,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.spec,spec]; arguments []; default message [spec]]; " +
+		"[Field error in object 'kubuddyUser' on field 'spec': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.spec,NotNull.spec,NotNull.cn.kubuddy.auth.model.KubuddyUserSpec,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.spec,spec]; arguments []; default message [spec]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -282,15 +282,15 @@ func TestValidFixCreateUserSpecNull(t *testing.T) {
 // TestValidFixCreateUserSpecNilDefensive 钉住 :1314 防御分支（typed spec nil）。
 func TestValidFixCreateUserSpecNilDefensive(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users")
 	fixJSONBody(c, `{"metadata":{},"status":{},"spec":{`+
 		`"fullName":"a","email":"b","source":"dao","userExpiryDate":"2030-01-01T00:00:00.000Z"}}`)
 	s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{}) // Spec = nil
 
 	want := "Validation failed for argument [0] in " + gnCreateUser + ": " +
-		"[Field error in object 'kuboardUser' on field 'spec': rejected value [null]; " +
-		"codes [NotNull.kuboardUser.spec,NotNull.spec,NotNull.cn.kuboard.auth.model.KuboardUserSpec,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUser.spec,spec]; arguments []; default message [spec]]; " +
+		"[Field error in object 'kubuddyUser' on field 'spec': rejected value [null]; " +
+		"codes [NotNull.kubuddyUser.spec,NotNull.spec,NotNull.cn.kubuddy.auth.model.KubuddyUserSpec,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUser.spec,spec]; arguments []; default message [spec]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -301,12 +301,12 @@ func TestValidFixCreateUserJacksonLayerKeepsProblemDetail(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 
 	t.Run("空体", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users")
 		s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 		validFixAssertProblem(t, c)
 	})
 	t.Run("metadata 非对象", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users")
 		fixJSONBody(c, `{"metadata":"abc","spec":{}}`)
 		s.createUser(context.Background(), c, &auth.UserControllerCreateUserReq{})
 		validFixAssertProblem(t, c)
@@ -316,16 +316,16 @@ func TestValidFixCreateUserJacksonLayerKeepsProblemDetail(t *testing.T) {
 // TestValidFixUpdateUserIndexOne 钉住 updateUser（body 下标 1）的 index/generic。
 func TestValidFixUpdateUserIndexOne(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/users/u1")
+	c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/users/u1")
 	fixJSONBody(c, `{"metadata":null}`)
 	s.updateUser(context.Background(), c, &auth.UserControllerUpdateUserReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateUser, 1,
-		vfErr("NotNull", "kuboardUser", "metadata", jtMeta, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUser", "spec.fullName", jtStr, "null", "fullName 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.email", jtStr, "null", "email 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.source", jtSourceEnum, "null", "source 不能为空"),
-		vfErr("NotNull", "kuboardUser", "spec.userExpiryDate", jtDate, "null", "userExpiryDate 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "metadata", jtMeta, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUser", "spec.fullName", jtStr, "null", "fullName 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.email", jtStr, "null", "email 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.source", jtSourceEnum, "null", "source 不能为空"),
+		vfErr("NotNull", "kubuddyUser", "spec.userExpiryDate", jtDate, "null", "userExpiryDate 不能为空"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -335,14 +335,14 @@ func TestValidFixUpdateUserIndexOne(t *testing.T) {
 // TestValidFixPrebindEmailNotBlank 钉住 prebind email 缺失 ⇒ NotBlank（rejected null）整串。
 func TestValidFixPrebindEmailNotBlank(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{}`)
 	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{})
 
 	want := "Validation failed for argument [0] in " + gnPrebind + ": " +
-		"[Field error in object 'kuboardOidcPrebindRequest' on field 'email': rejected value [null]; " +
-		"codes [NotBlank.kuboardOidcPrebindRequest.email,NotBlank.email,NotBlank.java.lang.String,NotBlank]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardOidcPrebindRequest.email,email]; arguments []; default message [email]]; " +
+		"[Field error in object 'kubuddyOidcPrebindRequest' on field 'email': rejected value [null]; " +
+		"codes [NotBlank.kubuddyOidcPrebindRequest.email,NotBlank.email,NotBlank.java.lang.String,NotBlank]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyOidcPrebindRequest.email,email]; arguments []; default message [email]]; " +
 		"default message [must not be blank]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -350,16 +350,16 @@ func TestValidFixPrebindEmailNotBlank(t *testing.T) {
 // TestValidFixPrebindEmailBlank 钉住 prebind email 空白 ⇒ NotBlank（rejected 为原值）。
 func TestValidFixPrebindEmailBlank(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"  "}`)
 	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "  "})
 
 	// 空白串原版会并列一条 @Email，但其 arguments 含 JVM identity hash（不可逐字重建）
 	// ⇒ 只渲染 NotBlank（记档差异，见交付报告）。
 	want := "Validation failed for argument [0] in " + gnPrebind + ": " +
-		"[Field error in object 'kuboardOidcPrebindRequest' on field 'email': rejected value [  ]; " +
-		"codes [NotBlank.kuboardOidcPrebindRequest.email,NotBlank.email,NotBlank.java.lang.String,NotBlank]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardOidcPrebindRequest.email,email]; arguments []; default message [email]]; " +
+		"[Field error in object 'kubuddyOidcPrebindRequest' on field 'email': rejected value [  ]; " +
+		"codes [NotBlank.kubuddyOidcPrebindRequest.email,NotBlank.email,NotBlank.java.lang.String,NotBlank]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyOidcPrebindRequest.email,email]; arguments []; default message [email]]; " +
 		"default message [must not be blank]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -369,14 +369,14 @@ func TestValidFixPrebindEmailBlank(t *testing.T) {
 // TestValidFixCreateGroupMetadataNull 钉住 createGroup metadata:null ⇒ 信封。
 func TestValidFixCreateGroupMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/group")
 	fixJSONBody(c, `{"metadata":null}`)
 	s.createGroup(context.Background(), c, &auth.GroupControllerCreateGroupReq{})
 
 	want := "Validation failed for argument [0] in " + gnCreateGroup + ": " +
-		"[Field error in object 'kuboardGroup' on field 'metadata': rejected value [null]; " +
-		"codes [NotNull.kuboardGroup.metadata,NotNull.metadata,NotNull.cn.kuboard.model.KuboardMetadata,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardGroup.metadata,metadata]; arguments []; default message [metadata]]; " +
+		"[Field error in object 'kubuddyGroup' on field 'metadata': rejected value [null]; " +
+		"codes [NotNull.kubuddyGroup.metadata,NotNull.metadata,NotNull.cn.kubuddy.model.KubuddyMetadata,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyGroup.metadata,metadata]; arguments []; default message [metadata]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -384,14 +384,14 @@ func TestValidFixCreateGroupMetadataNull(t *testing.T) {
 // TestValidFixUpdateGroupMetadataNull 钉住 updateGroup（index=1）。
 func TestValidFixUpdateGroupMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/group/g1")
+	c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/group/g1")
 	fixJSONBody(c, `{"metadata":null}`)
 	s.updateGroup(context.Background(), c, &auth.GroupControllerUpdateGroupReq{UID: "g1"})
 
 	want := "Validation failed for argument [1] in " + gnUpdateGroup + ": " +
-		"[Field error in object 'kuboardGroup' on field 'metadata': rejected value [null]; " +
-		"codes [NotNull.kuboardGroup.metadata,NotNull.metadata,NotNull.cn.kuboard.model.KuboardMetadata,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardGroup.metadata,metadata]; arguments []; default message [metadata]]; " +
+		"[Field error in object 'kubuddyGroup' on field 'metadata': rejected value [null]; " +
+		"codes [NotNull.kubuddyGroup.metadata,NotNull.metadata,NotNull.cn.kubuddy.model.KubuddyMetadata,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyGroup.metadata,metadata]; arguments []; default message [metadata]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -401,15 +401,15 @@ func TestValidFixUpdateGroupMetadataNull(t *testing.T) {
 // TestValidFixCreateRoleStatusNull 钉住 createRole：spec 缺失级联 2 条 + status，声明序。
 func TestValidFixCreateRoleStatusNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/role")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/role")
 	fixJSONBody(c, `{"status":null}`)
 	s.createRole(context.Background(), c, &auth.RoleControllerCreateRoleReq{})
 
 	want := vfMsg(gnCreateRole, 0,
-		vfErr("NotNull", "kuboardRole", "spec.description", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardRole", "spec.scopeType",
-			"cn.kuboard.auth.model.KuboardAuthScopeTypeEnum", "null", "must not be null"),
-		vfErr("NotNull", "kuboardRole", "status", "cn.kuboard.model.KuboardStatus", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyRole", "spec.description", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyRole", "spec.scopeType",
+			"cn.kubuddy.auth.model.KubuddyAuthScopeTypeEnum", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyRole", "status", "cn.kubuddy.model.KubuddyStatus", "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -417,16 +417,16 @@ func TestValidFixCreateRoleStatusNull(t *testing.T) {
 // TestValidFixCreateRoleMetadataNilDefensive 钉住 :2027 防御分支（typed metadata nil）。
 func TestValidFixCreateRoleMetadataNilDefensive(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/role")
-	fixJSONBody(c, `{"spec":{"description":"d","scopeType":"kuboard","rules":[]}}`)
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/role")
+	fixJSONBody(c, `{"spec":{"description":"d","scopeType":"kubuddy","rules":[]}}`)
 	s.createRole(context.Background(), c, &auth.RoleControllerCreateRoleReq{
 		Spec: &auth.KubuddyRoleSpec{},
 	}) // Metadata = nil
 
 	want := "Validation failed for argument [0] in " + gnCreateRole + ": " +
-		"[Field error in object 'kuboardRole' on field 'metadata': rejected value [null]; " +
-		"codes [NotNull.kuboardRole.metadata,NotNull.metadata,NotNull.cn.kuboard.model.KuboardMetadata,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardRole.metadata,metadata]; arguments []; default message [metadata]]; " +
+		"[Field error in object 'kubuddyRole' on field 'metadata': rejected value [null]; " +
+		"codes [NotNull.kubuddyRole.metadata,NotNull.metadata,NotNull.cn.kubuddy.model.KubuddyMetadata,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyRole.metadata,metadata]; arguments []; default message [metadata]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -434,18 +434,18 @@ func TestValidFixCreateRoleMetadataNilDefensive(t *testing.T) {
 // TestValidFixUpdateRoleSpecNilDefensive 钉住 :2091 防御分支（index=1）。
 func TestValidFixUpdateRoleSpecNilDefensive(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/role/u1")
+	c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/role/u1")
 	fixJSONBody(c, `{"metadata":{"uid":"u1","resourceVersion":1},`+
-		`"spec":{"description":"d","scopeType":"kuboard","rules":[]}}`)
+		`"spec":{"description":"d","scopeType":"kubuddy","rules":[]}}`)
 	s.updateRole(context.Background(), c, &auth.RoleControllerUpdateRoleReq{
 		UID:      "u1",
 		Metadata: &model.KubuddyMetadata{UID: "u1", ResourceVersion: 1},
 	}) // Spec = nil
 
 	want := "Validation failed for argument [1] in " + gnUpdateRole + ": " +
-		"[Field error in object 'kuboardRole' on field 'spec': rejected value [null]; " +
-		"codes [NotNull.kuboardRole.spec,NotNull.spec,NotNull.cn.kuboard.auth.model.KuboardRoleSpec,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardRole.spec,spec]; arguments []; default message [spec]]; " +
+		"[Field error in object 'kubuddyRole' on field 'spec': rejected value [null]; " +
+		"codes [NotNull.kubuddyRole.spec,NotNull.spec,NotNull.cn.kubuddy.auth.model.KubuddyRoleSpec,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyRole.spec,spec]; arguments []; default message [spec]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -455,7 +455,7 @@ func TestValidFixUpdateRoleSpecNilDefensive(t *testing.T) {
 // TestValidFixCreateUserGroupIndexedFields 钉住数组元素违规的 [i].field 路径整串。
 func TestValidFixCreateUserGroupIndexedFields(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/user-group")
 	fixJSONBody(c, `[{"userSource":"dao"}]`)
 	s.createUserGroup(context.Background(), c, &auth.UserGroupControllerCreateUserGroupReq{})
 
@@ -468,26 +468,26 @@ func TestValidFixCreateUserGroupIndexedFields(t *testing.T) {
 // TestValidFixUpdateUserGroupTwelveErrors 钉住 updateUserGroup 的 12 条 @NotNull（声明序）。
 func TestValidFixUpdateUserGroupTwelveErrors(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/user-group/u1")
+	c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/user-group/u1")
 	fixJSONBody(c, `{}`)
 	s.updateUserGroup(context.Background(), c, &auth.UserGroupControllerUpdateUserGroupReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateUserGroup, 1,
-		vfErr("NotNull", "kuboardUserGroup", "id", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "kbUserSource", jtSourceEnum, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "kbUserId", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "kbGroupId", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "status",
-			"cn.kuboard.auth.model.KuboardUserGroupStatusEnum", "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "createTime", jtDate, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "updateTime", jtDate, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "expiryDate", jtDate, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "username", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "groupName", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "userStatus",
-			"cn.kuboard.auth.model.KuboardUserStatusEnum", "null", "must not be null"),
-		vfErr("NotNull", "kuboardUserGroup", "groupStatus",
-			"cn.kuboard.auth.model.KuboardGroupStatusEnum", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "id", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "kbUserSource", jtSourceEnum, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "kbUserId", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "kbGroupId", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "status",
+			"cn.kubuddy.auth.model.KubuddyUserGroupStatusEnum", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "createTime", jtDate, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "updateTime", jtDate, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "expiryDate", jtDate, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "username", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "groupName", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "userStatus",
+			"cn.kubuddy.auth.model.KubuddyUserStatusEnum", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUserGroup", "groupStatus",
+			"cn.kubuddy.auth.model.KubuddyGroupStatusEnum", "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -497,16 +497,16 @@ func TestValidFixUpdateUserGroupTwelveErrors(t *testing.T) {
 func TestValidFixCreateGroupRoleAlignedToDTO(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 
-	// scopeCluster/scopeNamespace 缺失 ⇒ 校验通过（原版 KuboardGroupRoleCreate 无此约束）
+	// scopeCluster/scopeNamespace 缺失 ⇒ 校验通过（原版 KubuddyGroupRoleCreate 无此约束）
 	check, _ := authCheckCreateListBody(
 		[]any{map[string]any{"roleId": "r1", "groupId": "g1"}},
-		"kuboardGroupRoleCreateList",
+		"kubuddyGroupRoleCreateList",
 		[]authListField{{name: "roleId", javaType: jtStr}, {name: "groupId", javaType: jtStr}})
 	if check != authBodyOK {
 		t.Fatalf("scopeCluster 缺失不应判 invalid（原版无该约束），got %v", check)
 	}
 
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/group-role")
 	fixJSONBody(c, `[{"groupId":"g1"}]`)
 	s.createGroupRole(context.Background(), c, &auth.GroupRoleControllerCreateGroupRoleReq{})
 	want := "createGroupRole.groupRole[0].roleId: must not be null"
@@ -518,14 +518,14 @@ func TestValidFixCreateGroupRoleAlignedToDTO(t *testing.T) {
 // TestValidFixUksecSpecEmpty 钉住 uksec spec:{} ⇒ 3 条（userId/description NotBlank + expiryDate NotNull）。
 func TestValidFixUksecSpecEmpty(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/user-key-secret")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/user-key-secret")
 	fixJSONBody(c, `{"spec":{}}`)
 	s.createUserKeySecret(context.Background(), c, &login.UserKeySecretControllerCreateUserKeySecretReq{})
 
 	want := vfMsg(gnCreateUksec, 0,
-		vfErr("NotBlank", "kuboardUserKeySecret", "spec.userId", jtStr, "null", "must not be blank"),
-		vfErr("NotBlank", "kuboardUserKeySecret", "spec.description", jtStr, "null", "must not be blank"),
-		vfErr("NotNull", "kuboardUserKeySecret", "spec.expiryDate", jtDate, "null", "must not be null"),
+		vfErr("NotBlank", "kubuddyUserKeySecret", "spec.userId", jtStr, "null", "must not be blank"),
+		vfErr("NotBlank", "kubuddyUserKeySecret", "spec.description", jtStr, "null", "must not be blank"),
+		vfErr("NotNull", "kubuddyUserKeySecret", "spec.expiryDate", jtDate, "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -533,15 +533,15 @@ func TestValidFixUksecSpecEmpty(t *testing.T) {
 // TestValidFixUksecStatusNotNull 钉住 status 端点（index=1）整串字面量。
 func TestValidFixUksecStatusNotNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/login.kuboard.cn/v4/user-key-secret/u1/status")
+	c := newFixCtx(http.MethodPut, "/api/login.kubuddy.cn/v4/user-key-secret/u1/status")
 	fixJSONBody(c, `{}`)
 	s.updateUserKeySecretStatus(context.Background(), c,
 		&login.UserKeySecretControllerUpdateUserKeySecretStatusReq{UID: "u1"})
 
 	want := "Validation failed for argument [1] in " + gnUksecStatus + ": " +
-		"[Field error in object 'kuboardUserKeySecretStatus' on field 'status': rejected value [null]; " +
-		"codes [NotNull.kuboardUserKeySecretStatus.status,NotNull.status,NotNull.cn.kuboard.login.model.KuboardUserKeySecretStatusEnum,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardUserKeySecretStatus.status,status]; arguments []; default message [status]]; " +
+		"[Field error in object 'kubuddyUserKeySecretStatus' on field 'status': rejected value [null]; " +
+		"codes [NotNull.kubuddyUserKeySecretStatus.status,NotNull.status,NotNull.cn.kubuddy.login.model.KubuddyUserKeySecretStatusEnum,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyUserKeySecretStatus.status,status]; arguments []; default message [status]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -549,15 +549,15 @@ func TestValidFixUksecStatusNotNull(t *testing.T) {
 // TestValidFixUpdateUksecSpecEmpty 钉住 updateUserKeySecret（index=1）。
 func TestValidFixUpdateUksecSpecEmpty(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/login.kuboard.cn/v4/user-key-secret/u1")
+	c := newFixCtx(http.MethodPut, "/api/login.kubuddy.cn/v4/user-key-secret/u1")
 	fixJSONBody(c, `{"spec":{}}`)
 	s.updateUserKeySecret(context.Background(), c,
 		&login.UserKeySecretControllerUpdateUserKeySecretReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateUksec, 1,
-		vfErr("NotBlank", "kuboardUserKeySecret", "spec.userId", jtStr, "null", "must not be blank"),
-		vfErr("NotBlank", "kuboardUserKeySecret", "spec.description", jtStr, "null", "must not be blank"),
-		vfErr("NotNull", "kuboardUserKeySecret", "spec.expiryDate", jtDate, "null", "must not be null"),
+		vfErr("NotBlank", "kubuddyUserKeySecret", "spec.userId", jtStr, "null", "must not be blank"),
+		vfErr("NotBlank", "kubuddyUserKeySecret", "spec.description", jtStr, "null", "must not be blank"),
+		vfErr("NotNull", "kubuddyUserKeySecret", "spec.expiryDate", jtDate, "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -565,7 +565,7 @@ func TestValidFixUpdateUksecSpecEmpty(t *testing.T) {
 // TestValidFixUksecJacksonLayerKeepsProblemDetail 钉住 uksec 空体仍走 ProblemDetail。
 func TestValidFixUksecJacksonLayerKeepsProblemDetail(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/user-key-secret")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/user-key-secret")
 	s.createUserKeySecret(context.Background(), c, &login.UserKeySecretControllerCreateUserKeySecretReq{})
 	validFixAssertProblem(t, c)
 }
@@ -575,7 +575,7 @@ func TestValidFixUksecJacksonLayerKeepsProblemDetail(t *testing.T) {
 // TestValidFixHelmCreateRepoNotBlank 钉住 name/url 双空白的整串（rejected 原值）。
 func TestValidFixHelmCreateRepoNotBlank(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/helm.kuboard.cn/v4/chart-repos")
+	c := newFixCtx(http.MethodPost, "/api/helm.kubuddy.cn/v4/chart-repos")
 	fixJSONBody(c, `{"name":"  ","url":""}`)
 	s.helmMarketCreateRepo(context.Background(), c,
 		&helm.HelmMarketControllerCreateRepoReq{Name: "  "})
@@ -597,7 +597,7 @@ func TestValidFixHelmCreateRepoNotBlank(t *testing.T) {
 // TestValidFixRejectPlanReasonNotBlank 钉住 rejectPlan（index=1）整串字面量。
 func TestValidFixRejectPlanReasonNotBlank(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p1/reject")
+	c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p1/reject")
 	fixJSONBody(c, `{"reason":"  "}`)
 	s.rejectPlan(context.Background(), c,
 		&mcp.ChangePlanControllerRejectPlanReq{PlanId: "p1", Reason: "  "})
@@ -615,15 +615,15 @@ func TestValidFixRejectPlanReasonNotBlank(t *testing.T) {
 // TestValidFixUpdateUserProfileMetadataNull 钉住 updateUserProfile（经 loginExtraCheckUserBody）。
 func TestValidFixUpdateUserProfileMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-update-profile")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-update-profile")
 	fixJSONBody(c, `{"metadata":null}`)
 	s.updateUserProfile(context.Background(), c, &login.LoginControllerUpdateUserProfileReq{})
 
-	// Default 组只有 KuboardObject 的三条 @NotNull 参与（ISSUE-121 第 3 条订正）：
+	// Default 组只有 KubuddyObject 的三条 @NotNull 参与（ISSUE-121 第 3 条订正）：
 	// metadata:null ⇒ 1 条违规；spec 缺键保留构造默认实例、其 4 条 @NotNull 属
 	// OnCreate 组（updateUserProfile 只标 @Valid ⇒ Default 组 ⇒ 不生效）。
 	want := vfMsg(gnUpdateProfile, 0,
-		vfErr("NotNull", "kuboardUser", "metadata", jtMeta, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyUser", "metadata", jtMeta, "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -633,15 +633,15 @@ func TestValidFixUpdateUserProfileMetadataNull(t *testing.T) {
 // TestValidFixImportClusterMetadataNull 钉住 importCluster metadata:null ⇒ 信封（index=0）。
 func TestValidFixImportClusterMetadataNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster")
 	fixJSONBody(c, `{"metadata":null,`+
 		`"spec":{"importType":"kubeconfig","importSecretInfo":"x","apiServerUrl":"https://a"}}`)
 	s.importCluster(context.Background(), c)
 
 	want := "Validation failed for argument [0] in " + gnImportCluster + ": " +
-		"[Field error in object 'kuboardCluster' on field 'metadata': rejected value [null]; " +
-		"codes [NotNull.kuboardCluster.metadata,NotNull.metadata,NotNull.cn.kuboard.model.KuboardMetadata,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardCluster.metadata,metadata]; arguments []; default message [metadata]]; " +
+		"[Field error in object 'kubuddyCluster' on field 'metadata': rejected value [null]; " +
+		"codes [NotNull.kubuddyCluster.metadata,NotNull.metadata,NotNull.cn.kubuddy.model.KubuddyMetadata,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyCluster.metadata,metadata]; arguments []; default message [metadata]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -649,22 +649,22 @@ func TestValidFixImportClusterMetadataNull(t *testing.T) {
 // TestValidFixImportClusterSpecEmpty 钉住 importCluster spec:{} ⇒ 3 条 @NotNull 整串。
 func TestValidFixImportClusterSpecEmpty(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster")
 	fixJSONBody(c, `{"metadata":{},"spec":{}}`)
 	s.importCluster(context.Background(), c)
 
 	want := "Validation failed for argument [0] in " + gnImportCluster + " with 3 errors: " +
-		"[Field error in object 'kuboardCluster' on field 'spec.importType': rejected value [null]; " +
-		"codes [NotNull.kuboardCluster.spec.importType,NotNull.spec.importType,NotNull.importType,NotNull.cn.kuboard.cluster.model.KuboardClusterImportTypeEnum,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardCluster.spec.importType,spec.importType]; arguments []; default message [spec.importType]]; " +
+		"[Field error in object 'kubuddyCluster' on field 'spec.importType': rejected value [null]; " +
+		"codes [NotNull.kubuddyCluster.spec.importType,NotNull.spec.importType,NotNull.importType,NotNull.cn.kubuddy.cluster.model.KubuddyClusterImportTypeEnum,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyCluster.spec.importType,spec.importType]; arguments []; default message [spec.importType]]; " +
 		"default message [must not be null]] " +
-		"[Field error in object 'kuboardCluster' on field 'spec.importSecretInfo': rejected value [null]; " +
-		"codes [NotNull.kuboardCluster.spec.importSecretInfo,NotNull.spec.importSecretInfo,NotNull.importSecretInfo,NotNull.java.lang.String,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardCluster.spec.importSecretInfo,spec.importSecretInfo]; arguments []; default message [spec.importSecretInfo]]; " +
+		"[Field error in object 'kubuddyCluster' on field 'spec.importSecretInfo': rejected value [null]; " +
+		"codes [NotNull.kubuddyCluster.spec.importSecretInfo,NotNull.spec.importSecretInfo,NotNull.importSecretInfo,NotNull.java.lang.String,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyCluster.spec.importSecretInfo,spec.importSecretInfo]; arguments []; default message [spec.importSecretInfo]]; " +
 		"default message [must not be null]] " +
-		"[Field error in object 'kuboardCluster' on field 'spec.apiServerUrl': rejected value [null]; " +
-		"codes [NotNull.kuboardCluster.spec.apiServerUrl,NotNull.spec.apiServerUrl,NotNull.apiServerUrl,NotNull.java.lang.String,NotNull]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardCluster.spec.apiServerUrl,spec.apiServerUrl]; arguments []; default message [spec.apiServerUrl]]; " +
+		"[Field error in object 'kubuddyCluster' on field 'spec.apiServerUrl': rejected value [null]; " +
+		"codes [NotNull.kubuddyCluster.spec.apiServerUrl,NotNull.spec.apiServerUrl,NotNull.apiServerUrl,NotNull.java.lang.String,NotNull]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyCluster.spec.apiServerUrl,spec.apiServerUrl]; arguments []; default message [spec.apiServerUrl]]; " +
 		"default message [must not be null]] "
 	validFixAssertEnvelope(t, c, want)
 }
@@ -672,15 +672,15 @@ func TestValidFixImportClusterSpecEmpty(t *testing.T) {
 // TestValidFixUpdateClusterSpecMissing 钉住 updateCluster spec 缺失 ⇒ 默认实例级联 3 条（index=1）。
 func TestValidFixUpdateClusterSpecMissing(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPut, "/api/cluster.kuboard.cn/v4/cluster/u1")
+	c := newFixCtx(http.MethodPut, "/api/cluster.kubuddy.cn/v4/cluster/u1")
 	fixJSONBody(c, `{"metadata":{"uid":"u1"}}`)
 	s.updateCluster(context.Background(), c, &cluster.ClusterControllerUpdateClusterReq{UID: "u1"})
 
 	want := vfMsg(gnUpdateCluster, 1,
-		vfErr("NotNull", "kuboardCluster", "spec.importType",
-			"cn.kuboard.cluster.model.KuboardClusterImportTypeEnum", "null", "must not be null"),
-		vfErr("NotNull", "kuboardCluster", "spec.importSecretInfo", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardCluster", "spec.apiServerUrl", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyCluster", "spec.importType",
+			"cn.kubuddy.cluster.model.KubuddyClusterImportTypeEnum", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyCluster", "spec.importSecretInfo", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyCluster", "spec.apiServerUrl", jtStr, "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -688,15 +688,15 @@ func TestValidFixUpdateClusterSpecMissing(t *testing.T) {
 // TestValidFixPingApiServerSpecEmpty 钉住 ping spec:{} ⇒ 3 条（index=1）。
 func TestValidFixPingApiServerSpecEmpty(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/0/ping-apiserver")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/0/ping-apiserver")
 	fixJSONBody(c, `{"spec":{}}`)
 	s.pingApiServer(context.Background(), c, &cluster.ClusterControllerPingApiServerReq{})
 
 	want := vfMsg(gnPing, 1,
-		vfErr("NotNull", "kuboardCluster", "spec.importType",
-			"cn.kuboard.cluster.model.KuboardClusterImportTypeEnum", "null", "must not be null"),
-		vfErr("NotNull", "kuboardCluster", "spec.importSecretInfo", jtStr, "null", "must not be null"),
-		vfErr("NotNull", "kuboardCluster", "spec.apiServerUrl", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyCluster", "spec.importType",
+			"cn.kubuddy.cluster.model.KubuddyClusterImportTypeEnum", "null", "must not be null"),
+		vfErr("NotNull", "kubuddyCluster", "spec.importSecretInfo", jtStr, "null", "must not be null"),
+		vfErr("NotNull", "kubuddyCluster", "spec.apiServerUrl", jtStr, "null", "must not be null"),
 	)
 	validFixAssertEnvelope(t, c, want)
 }
@@ -705,7 +705,7 @@ func TestValidFixPingApiServerSpecEmpty(t *testing.T) {
 // （decodeSpec 把 null 视作非对象 ⇒ 白标 500），不再落 400。
 func TestValidFixPingApiServerSpecNullIsWhite500(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/0/ping-apiserver")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/0/ping-apiserver")
 	fixJSONBody(c, `{"spec":null}`)
 	s.pingApiServer(context.Background(), c, &cluster.ClusterControllerPingApiServerReq{})
 

@@ -21,7 +21,7 @@ import (
 	"net/http"
 	"testing"
 
-	login "github.com/yi-nology/kubuddy-service/model/login"
+	login "github.com/tuxbuddy/kubuddy-service/model/login"
 )
 
 // TestBindLoginBodyRejectsUnbindableBodies 不可绑定的 body ⇒ 白标 500。
@@ -40,7 +40,7 @@ func TestBindLoginBodyRejectsUnbindableBodies(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+			c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 			fixJSONBody(c, tc.body)
 
 			var req login.LoginControllerLoginReq
@@ -57,7 +57,7 @@ func TestBindLoginBodyRejectsUnbindableBodies(t *testing.T) {
 			if m["error"] != "Internal Server Error" {
 				t.Fatalf("body=%s error = %v，期望 Internal Server Error（Spring 白标体）", tc.body, m["error"])
 			}
-			if m["path"] != "/api/login.kuboard.cn/v4/login" {
+			if m["path"] != "/api/login.kubuddy.cn/v4/login" {
 				t.Fatalf("body=%s path = %v，期望登录端点路径", tc.body, m["path"])
 			}
 			if _, ok := m["timestamp"]; !ok {
@@ -73,7 +73,7 @@ func TestBindLoginBodyRejectsUnbindableBodies(t *testing.T) {
 // 裸 app.NewContext(0) 夹具里 hz 的 BindAndValidate 不填字段（生产链路正常：
 // 线上对合法 body 是 401 ⇒ 绑定确实生效），断言它会得到与生产不一致的假象。
 func TestCheckLoginBodyAcceptsValidObject(t *testing.T) {
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, "{\"username\":\"admin\",\"password\":\"eA==\",\"userSource\":\"dao\",\"extra\":1}")
 
 	if err := CheckLoginBody(c); err != nil {

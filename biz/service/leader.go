@@ -4,10 +4,10 @@ package service
 //
 // 原版对应物：
 //
-//   - cn.kuboard.config.SchedulerLeaderGate：isLeader() 抽象；
-//   - cn.kuboard.config.SingleInstanceSchedulerLeader：单实例（caffeine）恒真；
-//   - cn.kuboard.config.SchedulerLeaderLease：Redis 模式下的 leader 租约；
-//   - cn.kuboard.config.MultiInstanceDetector：kb_instance_runtime 单槽位抢占。
+//   - cn.kubuddy.config.SchedulerLeaderGate：isLeader() 抽象；
+//   - cn.kubuddy.config.SingleInstanceSchedulerLeader：单实例（caffeine）恒真；
+//   - cn.kubuddy.config.SchedulerLeaderLease：Redis 模式下的 leader 租约；
+//   - cn.kubuddy.config.MultiInstanceDetector：kb_instance_runtime 单槽位抢占。
 //
 // 所有缓存模式下 leader 租约均落在 kb_instance_runtime 单槽位上
 // （详见 pkg/leader 的包注释）。
@@ -33,7 +33,7 @@ func (s *Services) StartLeaderLease() {
 // instanceID 返回本实例标识（对齐原 SchedulerLeaderGate.currentInstanceId()）。
 //
 // 未挂租约（Leader == nil）⇒ 空串，对齐原版接口默认实现返回 null
-// （cn/kuboard/config/SchedulerLeaderGate.java:6-8）。
+// （cn/kubuddy/config/SchedulerLeaderGate.java:6-8）。
 func (s *Services) instanceID() string {
 	if s.Leader == nil {
 		return ""

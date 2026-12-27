@@ -39,8 +39,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // helmMissingClusterExpected 是原版对「集群不存在」的三读实测文案（逐字）。
@@ -56,24 +56,24 @@ func TestHelmReleaseReadsMissingClusterReturnsOriginalErrorText(t *testing.T) {
 	}{
 		{"getValues", func(c *app.RequestContext) {
 			s.helmGetValues(context.Background(), c, &helm.HelmControllerGetValuesReq{
-				ClusterId: uid, Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
+				ClusterId: uid, Namespace: "default", Name: "rel-x", Revision: 1,
 			})
 		}},
 		{"getManifest", func(c *app.RequestContext) {
 			s.helmGetManifest(context.Background(), c, &helm.HelmControllerGetManifestReq{
-				ClusterId: uid, Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
+				ClusterId: uid, Namespace: "default", Name: "rel-x", Revision: 1,
 			})
 		}},
 		{"getNotes", func(c *app.RequestContext) {
 			s.helmGetNotes(context.Background(), c, &helm.HelmControllerGetNotesReq{
-				ClusterId: uid, Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
+				ClusterId: uid, Namespace: "default", Name: "rel-x", Revision: 1,
 			})
 		}},
 	}
 	for _, tc := range calls {
 		t.Run(tc.name, func(t *testing.T) {
 			c := newHelmFixCtx(http.MethodGet,
-				"/api/helm.kuboard.cn/v4/"+uid+"/namespaces/default/releases/rel-x/revisions/1")
+				"/api/helm.kubuddy.cn/v4/"+uid+"/namespaces/default/releases/rel-x/revisions/1")
 			tc.call(c)
 			if got := c.Response.StatusCode(); got != http.StatusOK {
 				t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
@@ -118,9 +118,9 @@ func TestHelmReleaseReadsExistingClusterKeepsErrorText(t *testing.T) {
 	}
 
 	c := newHelmFixCtx(http.MethodGet,
-		"/api/helm.kuboard.cn/v4/c-exist/namespaces/default/releases/rel-x/revisions/1")
+		"/api/helm.kubuddy.cn/v4/c-exist/namespaces/default/releases/rel-x/revisions/1")
 	s.helmGetValues(context.Background(), c, &helm.HelmControllerGetValuesReq{
-		ClusterId: "c-exist", Namespace: "default", Ns: "default", Name: "rel-x", Revision: 1,
+		ClusterId: "c-exist", Namespace: "default", Name: "rel-x", Revision: 1,
 	})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())

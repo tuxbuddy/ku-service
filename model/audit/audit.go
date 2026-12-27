@@ -6,16 +6,16 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
 )
 
-// cn.kuboard.audit.model.AuditEvent
+// cn.kubuddy.audit.model.AuditEvent
 type AuditEvent struct {
-	Spec       *AuditEventSpec        `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *AuditEventStatus      `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
-	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
-	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
+	Spec       *AuditEventSpec        `thrift:"spec,1,required" form:"spec,required" json:"spec,required" query:"spec,required"`
+	Status     *AuditEventStatus      `thrift:"status,2,required" form:"status,required" json:"status,required" query:"status,required"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3,required" form:"metadata,required" json:"metadata,required" query:"metadata,required"`
+	ApiVersion string                 `thrift:"apiVersion,4,required" form:"apiVersion,required" json:"apiVersion,required" query:"apiVersion,required"`
+	Kind       string                 `thrift:"kind,5,required" form:"kind,required" json:"kind,required" query:"kind,required"`
 }
 
 func NewAuditEvent() *AuditEvent {
@@ -79,9 +79,9 @@ func (p *AuditEvent) String() string {
 	return fmt.Sprintf("AuditEvent(%+v)", *p)
 }
 
-// cn.kuboard.audit.model.AuditEventSpec
+// cn.kubuddy.audit.model.AuditEventSpec
 type AuditEventSpec struct {
-	RequestId       string `thrift:"requestId,1" form:"requestId" json:"requestId" query:"requestId"`
+	RequestId       string `thrift:"requestId,1,required" form:"requestId,required" json:"requestId,required" query:"requestId,required"`
 	UserId          string `thrift:"userId,2" form:"userId" json:"userId" query:"userId"`
 	UserName        string `thrift:"userName,3" form:"userName" json:"userName" query:"userName"`
 	UserSource      string `thrift:"userSource,4" form:"userSource" json:"userSource" query:"userSource"`
@@ -217,9 +217,9 @@ func (p *AuditEventSpec) String() string {
 	return fmt.Sprintf("AuditEventSpec(%+v)", *p)
 }
 
-// cn.kuboard.audit.model.AuditEventStatus
+// cn.kubuddy.audit.model.AuditEventStatus
 type AuditEventStatus struct {
-	Status        int32  `thrift:"status,1" form:"status" json:"status" query:"status"`
+	Status        int32  `thrift:"status,1,required" form:"status,required" json:"status,required" query:"status,required"`
 	AppName       string `thrift:"appName,2" form:"appName" json:"appName" query:"appName"`
 	HostName      string `thrift:"hostName,3" form:"hostName" json:"hostName" query:"hostName"`
 	UserAgent     string `thrift:"userAgent,4" form:"userAgent" json:"userAgent" query:"userAgent"`
@@ -300,12 +300,12 @@ func (p *AuditEventStatus) String() string {
 	return fmt.Sprintf("AuditEventStatus(%+v)", *p)
 }
 
-// cn.kuboard.audit.model.AuditResponse
+// cn.kubuddy.audit.model.AuditResponse
 type AuditResponse struct {
-	PageNum     int64         `thrift:"pageNum,1" form:"pageNum" json:"pageNum" query:"pageNum"`
-	PageSize    int64         `thrift:"pageSize,2" form:"pageSize" json:"pageSize" query:"pageSize"`
-	Total       int64         `thrift:"total,3" form:"total" json:"total" query:"total"`
-	List        []*AuditEvent `thrift:"list,4,default,list<AuditEvent>" form:"list" json:"list" query:"list"`
+	List        []*AuditEvent `thrift:"list,1,required,list<AuditEvent>" form:"list,required" json:"list,required" query:"list,required"`
+	PageNum     int64         `thrift:"pageNum,2,required" form:"pageNum,required" json:"pageNum,required" query:"pageNum,required"`
+	PageSize    int64         `thrift:"pageSize,3,required" form:"pageSize,required" json:"pageSize,required" query:"pageSize,required"`
+	Total       int64         `thrift:"total,4,required" form:"total,required" json:"total,required" query:"total,required"`
 	TableExists bool          `thrift:"tableExists,5" form:"tableExists" json:"tableExists" query:"tableExists"`
 }
 
@@ -314,6 +314,10 @@ func NewAuditResponse() *AuditResponse {
 }
 
 func (p *AuditResponse) InitDefault() {
+}
+
+func (p *AuditResponse) GetList() (v []*AuditEvent) {
+	return p.List
 }
 
 func (p *AuditResponse) GetPageNum() (v int64) {
@@ -328,10 +332,6 @@ func (p *AuditResponse) GetTotal() (v int64) {
 	return p.Total
 }
 
-func (p *AuditResponse) GetList() (v []*AuditEvent) {
-	return p.List
-}
-
 func (p *AuditResponse) GetTableExists() (v bool) {
 	return p.TableExists
 }
@@ -343,7 +343,7 @@ func (p *AuditResponse) String() string {
 	return fmt.Sprintf("AuditResponse(%+v)", *p)
 }
 
-// cn.kuboard.audit.model.AuditSessionSummary
+// cn.kubuddy.audit.model.AuditSessionSummary
 type AuditSessionSummary struct {
 	SessionId       string `thrift:"sessionId,1" form:"sessionId" json:"sessionId" query:"sessionId"`
 	SessionIdOrigin string `thrift:"sessionIdOrigin,2" form:"sessionIdOrigin" json:"sessionIdOrigin" query:"sessionIdOrigin"`
@@ -431,7 +431,7 @@ func (p *AuditSessionSummary) String() string {
 	return fmt.Sprintf("AuditSessionSummary(%+v)", *p)
 }
 
-// KuboardPage<AuditSessionSummary> 具体化
+// KubuddyPage<AuditSessionSummary> 具体化
 type KubuddyPageAuditSessionSummary struct {
 	List     []*AuditSessionSummary `thrift:"list,1,default,list<AuditSessionSummary>" form:"list" json:"list" query:"list"`
 	PageNum  int64                  `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -469,7 +469,7 @@ func (p *KubuddyPageAuditSessionSummary) String() string {
 	return fmt.Sprintf("KubuddyPageAuditSessionSummary(%+v)", *p)
 }
 
-// cn/kuboard/audit/AuditEventController.java :: AuditEventController.listAuditEvent
+// AuditEventController.listAuditEvent
 type AuditEventControllerListAuditEventReq struct {
 	PageNum        int32    `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize       int32    `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -597,7 +597,7 @@ func (p *AuditEventControllerListAuditEventReq) String() string {
 	return fmt.Sprintf("AuditEventControllerListAuditEventReq(%+v)", *p)
 }
 
-// cn/kuboard/audit/AuditEventController.java :: AuditEventController.listRevisionHistory
+// AuditEventController.listRevisionHistory
 type AuditEventControllerListRevisionHistoryReq struct {
 	PageNum        int32    `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize       int32    `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -675,7 +675,7 @@ func (p *AuditEventControllerListRevisionHistoryReq) String() string {
 	return fmt.Sprintf("AuditEventControllerListRevisionHistoryReq(%+v)", *p)
 }
 
-// cn/kuboard/audit/AuditEventController.java :: AuditEventController.getAuditEvent
+// AuditEventController.getAuditEvent
 type AuditEventControllerGetAuditEventReq struct {
 	UID         string `thrift:"uid,1" json:"uid" path:"uid"`
 	RequestTime string `thrift:"requestTime,2" json:"requestTime" query:"requestTime"`
@@ -703,7 +703,7 @@ func (p *AuditEventControllerGetAuditEventReq) String() string {
 	return fmt.Sprintf("AuditEventControllerGetAuditEventReq(%+v)", *p)
 }
 
-// cn/kuboard/audit/AuditEventController.java :: AuditEventController.listAuditSessionSummary
+// AuditEventController.listAuditSessionSummary
 type AuditEventControllerListAuditSessionSummaryReq struct {
 	PageNum        int32    `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize       int32    `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""kuboard /api/ 域 RBAC 闸 —— 真机 e2e 回归（2026-11-21 越权修复）。
+"""kubuddy /api/ 域 RBAC 闸 —— 真机 e2e 回归（2026-11-21 越权修复）。
 
 背景：Go 侧此前对 /api/ 域**只认证不授权**——任意已登录用户（哪怕零角色）
-都能调 /api/auth.kuboard.cn/v4/users 等管理端点。真机复现：零权限用户
-登录后 GET /api/auth.kuboard.cn/v4/users 返回 200 + 全量用户列表。
+都能调 /api/auth.kubuddy.cn/v4/users 等管理端点。真机复现：零权限用户
+登录后 GET /api/auth.kubuddy.cn/v4/users 返回 200 + 全量用户列表。
 
-原版（cn/kuboard/security/KuboardAuthorizationManagerUrl.java:60-84）对
-/api/ 前缀跑 kuboard 作用域的 evaluate，无权限 ⇒ 403 + 权限文案。
+原版（cn/kubuddy/security/KubuddyAuthorizationManagerUrl.java:60-84）对
+/api/ 前缀跑 kubuddy 作用域的 evaluate，无权限 ⇒ 403 + 权限文案。
 
 本探针断言三件事：
   1. 零权限用户访问管理端点 ⇒ **403**，且响应体是原版同款文案
@@ -19,8 +19,9 @@
     python3 tools/probe/api_rbac_e2e.py [BASE_URL] [--create-fixture]
     # BASE_URL 默认 http://127.0.0.1:19090
     # --create-fixture 会在 MySQL 里造一个零权限用户 noperm（口令同 admin）
-    # 依赖：后端连的是 MySQL 8（库名 kuboard，用户 kuboard/Kuboard123）。
+    # 依赖：后端连的是 MySQL 8（库名 kubuddy，用户 kubuddy，环境变量 KB_TEST_PASS）。
 """
+import os
 import base64
 import json
 import subprocess
@@ -30,23 +31,23 @@ import urllib.request
 
 BASE = "http://127.0.0.1:19090"
 CREATE = False
-PASS_B64 = base64.b64encode(b"Kuboard123").decode()
+PASS_B64 = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
 NOPERM_UID = "e2e-noperm-uid"
 NOPERM_NAME = "noperm"
 FAIL = []
 
 # (方法, 路径, 期望状态) —— 前 5 条是管理端点（应 403）
 DENY_PATHS = [
-    ("GET", "/api/auth.kuboard.cn/v4/users?pageNum=1&pageSize=10"),
-    ("GET", "/api/role.kuboard.cn/v4/roles"),
-    ("GET", "/api/group.kuboard.cn/v4/groups"),
-    ("GET", "/api/config.kuboard.cn/v4/system-config"),
-    ("GET", "/api/audit.kuboard.cn/v4/audit-event"),
+    ("GET", "/api/auth.kubuddy.cn/v4/users?pageNum=1&pageSize=10"),
+    ("GET", "/api/role.kubuddy.cn/v4/roles"),
+    ("GET", "/api/group.kubuddy.cn/v4/groups"),
+    ("GET", "/api/config.kubuddy.cn/v4/system-config"),
+    ("GET", "/api/audit.kubuddy.cn/v4/audit-event"),
 ]
 # 原版特判放行（对已认证用户）⇒ 200
 ALLOW_PATHS = [
-    ("GET", "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster"),
-    ("GET", "/api/mcp.kuboard.cn/v4/change-plans"),
+    ("GET", "/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster"),
+    ("GET", "/api/mcp.kubuddy.cn/v4/change-plans"),
 ]
 
 
@@ -64,7 +65,7 @@ def call(method, path, token=None, body=None):
 
 
 def login(user):
-    st, body = call("POST", "/api/login.kuboard.cn/v4/login",
+    st, body = call("POST", "/api/login.kubuddy.cn/v4/login",
                     body={"username": user, "password": PASS_B64, "userSource": "dao"})
     if st != 200:
         return None
@@ -81,7 +82,7 @@ def create_fixture():
         % (NOPERM_UID, NOPERM_UID, NOPERM_UID, NOPERM_NAME, NOPERM_NAME)
     )
     subprocess.run(
-        ["docker", "exec", "-i", "kb-ddl-test-mysql", "mysql", "-ukuboard", "-pKuboard123", "kuboard"],
+        ["docker", "exec", "-i", "kb-ddl-test-mysql", "mysql", "-ukubuddy", f"-p{os.environ['KB_TEST_PASS']}", "kubuddy"],
         input=sql, text=True, capture_output=True)
 
 
@@ -99,7 +100,7 @@ def drop_fixture():
         % (NOPERM_UID, NOPERM_UID)
     )
     subprocess.run(
-        ["docker", "exec", "-i", "kb-ddl-test-mysql", "mysql", "-ukuboard", "-pKuboard123", "kuboard"],
+        ["docker", "exec", "-i", "kb-ddl-test-mysql", "mysql", "-ukubuddy", f"-p{os.environ['KB_TEST_PASS']}", "kubuddy"],
         input=sql, text=True, capture_output=True)
 
 

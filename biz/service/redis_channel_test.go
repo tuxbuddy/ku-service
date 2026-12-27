@@ -17,9 +17,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // testRedis 返回可用的测试 Redis；不可达则跳过。
@@ -85,7 +85,7 @@ func buildCachedCluster(t *testing.T, id, url string) {
 // 要么全无名）；写成具名又会触发 embedlit 提示。赋值两头都不沾。
 func planSSEEvent(id string, data any) SseEvent {
 	var e SseEvent
-	e.SseTopicName = SseTopicName{Scope: "kuboard", ClusterID: "default", Kind: planSseTopicKind}
+	e.SseTopicName = SseTopicName{Scope: "kubuddy", ClusterID: "default", Kind: planSseTopicKind}
 	e.ID = id
 	e.Data = data
 	return e
@@ -94,7 +94,7 @@ func planSSEEvent(id string, data any) SseEvent {
 // planEventJSON 拼一条 topic 与 plan 订阅自洽的事件帧。
 func planEventJSON(id string) string {
 	return fmt.Sprintf(
-		`{"scope":"kuboard","clusterId":"default","kind":"%s","id":"%s"}`,
+		`{"scope":"kubuddy","clusterId":"default","kind":"%s","id":"%s"}`,
 		planSseTopicKind, id,
 	)
 }

@@ -18,13 +18,13 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/middleware"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/resources"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/middleware"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/resources"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册菜单与个人资料相关路由。
@@ -92,7 +92,7 @@ type menuNodeOut struct {
 	Children  *menuChildren `json:"children,omitempty"`
 }
 
-// getAuthorizedMenuList 实现 GET /api/login.kuboard.cn/v4/login-menu。
+// getAuthorizedMenuList 实现 GET /api/login.kubuddy.cn/v4/login-menu。
 //
 // 对应原 LoginService.getAuthorizedMenuList：
 //
@@ -107,15 +107,15 @@ func (s *Services) getAuthorizedMenuList(ctx context.Context, c *app.RequestCont
 		response.Fail(c, http.StatusUnauthorized, "未认证")
 		return
 	}
-	// 对齐原 LoginServiceMenu.getAuthorizedMenuList：先 evict 再 getKuboardUserAuthority，
-	// 重建时的 [StaleLogin]/[AccountExpired] 由 KuboardExceptionHandler 接住 ⇒ 500 形态
+	// 对齐原 LoginServiceMenu.getAuthorizedMenuList：先 evict 再 getKubuddyUserAuthority，
+	// 重建时的 [StaleLogin]/[AccountExpired] 由 KubuddyExceptionHandler 接住 ⇒ 500 形态
 	// （application/json + vary: accept-encoding + chunked，code=500）。
 	auth.EvictAuthority(u.Source, u.ID)
 	evictAuthTimeEntry(u.ID) // 权威缓存条目同步驱逐（原 @CacheEvict 同点；菜单随后重建）
 	if err := auth.CheckAuthority(s.DB, u); err != nil {
 		// 分族对齐原版：[StaleLogin]/[AccountExpired]（AccessDeniedException）由
-		// KuboardExceptionHandler 按异常兜底 ⇒ 500 形态（既有实测）；missing-row 是
-		// KbAssert 的 KuboardException ⇒ handleKuboardException ⇒ HTTP 401 + code 401。
+		// KubuddyExceptionHandler 按异常兜底 ⇒ 500 形态（既有实测）；missing-row 是
+		// KbAssert 的 KubuddyException ⇒ handleKubuddyException ⇒ HTTP 401 + code 401。
 		if _, ok := errors.AsType[*auth.UserRowMissingError](err); ok {
 			response.Fail(c, http.StatusUnauthorized, err.Error())
 		} else {
@@ -146,7 +146,7 @@ func (s *Services) getAuthorizedMenuList(ctx context.Context, c *app.RequestCont
 	}
 	menus = authorizeMenuItems(menus, newMenuAuthority(rules))
 
-	// 对齐原 getAuthorizedMenuList 的 evict+getKuboardUserAuthority：
+	// 对齐原 getAuthorizedMenuList 的 evict+getKubuddyUserAuthority：
 	// 每次菜单请求都重建权限缓存 ⇒ createdTime = 本次构建时刻
 
 	login := s.Conf.LoadConfigLogin()
@@ -166,15 +166,15 @@ func (s *Services) getAuthorizedMenuList(ctx context.Context, c *app.RequestCont
 }
 
 // buildMenuTree 解析 menu.yaml，展开 K8s 资源节点并补齐 meta。
-// ---- 菜单缓存（对齐原 LoginServiceMenuLoader @Cacheable("KuboardMenu")）----
+// ---- 菜单缓存（对齐原 LoginServiceMenuLoader @Cacheable("KubuddyMenu")）----
 // 原版语义：菜单整树缓存，仅在 CRDs 全量同步成功（SyncTaskFullSyncResource:224-231
 // evict("0000001")）或菜单配置变更时失效；另有 Caffeine expireAfterWrite 兜底
-// （ConfigCache.kuboardMenu，默认 30 分钟）。集群健康相位翻转**不**失效 ⇒
+// （ConfigCache.kubuddyMenu，默认 30 分钟）。集群健康相位翻转**不**失效 ⇒
 // 菜单 CRD 分组可能滞后于实际 CRD 缓存（原版行为，复刻对齐）。
 const (
-	// menuCacheKey 是上游 @Cacheable("KuboardMenu") 的 cache key（菜单 id）。
+	// menuCacheKey 是上游 @Cacheable("KubuddyMenu") 的 cache key（菜单 id）。
 	menuCacheKey = "0000001"
-	// 默认参数 = ConfigCache.kuboardMenu（30 分钟 / 10 条）；启动时由
+	// 默认参数 = ConfigCache.kubuddyMenu（30 分钟 / 10 条）；启动时由
 	// applyRuntimeCacheConfig 按库里的 ConfigCache 覆盖（上游同款 registerCustomCache）。
 	menuCacheDefaultTTL = 30 * time.Minute
 	menuCacheDefaultMax = 10
@@ -202,7 +202,7 @@ var menuCachePtr = func() *atomic.Pointer[cache.LocalCache[menuCacheValue]] {
 
 func currentMenuCache() *cache.LocalCache[menuCacheValue] { return menuCachePtr.Load() }
 
-// ConfigureMenuCache 按 ConfigCache.kuboardMenu 重建菜单缓存；非正参数回退默认
+// ConfigureMenuCache 按 ConfigCache.kubuddyMenu 重建菜单缓存；非正参数回退默认
 // （oekit LocalCache 的 TTL=0/MaxSize=0 表示不限制，与 Caffeine 的 0 语义相反）。
 func ConfigureMenuCache(ttl time.Duration, max int) {
 	if ttl <= 0 {
@@ -647,7 +647,7 @@ func applyDisabledResources(items []*menuNodeOut, cfg *sysconf.ConfigMenu) {
 // authorizeMenuItems 对齐原 LoginServiceMenu.authorizeMenuItems：
 //
 //	· 先递归处理子节点（Java filter 里 setChildren(authorize(...)) 在 auth 判定之前）
-//	· 有 auth 的节点 → kuboard 范围走 evaluate、其余走 evaluateK8sMenu，不通过则**整项移除**
+//	· 有 auth 的节点 → kubuddy 范围走 evaluate、其余走 evaluateK8sMenu，不通过则**整项移除**
 //	· 无 auth 且无子节点 → 保留
 //	· 无 auth 且有子节点 → 子节点全隐藏 ⇒ 自己隐藏（被移除的子节点不计入可见判断）
 //
@@ -718,7 +718,7 @@ func authorizeMenuItemsOn(items []*menuNodeOut, ev *menuAuthority) []*menuNodeOu
 			// get/update/create —— 那会让只有 list 权限的用户丢子菜单）。
 			verb := "list"
 			granted := false
-			if item.Auth.ScopeType == "kuboard" {
+			if item.Auth.ScopeType == "kubuddy" {
 				granted = ev.evaluate(item.Auth.APIGroup, item.Auth.Resource, verb)
 			} else {
 				granted = ev.evaluateK8sMenu(item.Auth.ScopeType, item.Auth.APIGroup, item.Auth.Resource, verb)
@@ -751,11 +751,11 @@ func authorizeMenuItemsOn(items []*menuNodeOut, ev *menuAuthority) []*menuNodeOu
 	return out
 }
 
-// menuAuthority 对齐原 KuboardUserAuthority（菜单授权判定用）。
+// menuAuthority 对齐原 KubuddyUserAuthority（菜单授权判定用）。
 //
-// 三个映射的构建对齐 KuboardUserAuthorityCacheSupport：
+// 三个映射的构建对齐 KubuddyUserAuthorityCacheSupport：
 //
-//	kuboard    范围 → kuboardAuthorities["group->resource"] = verbs（后写覆盖）
+//	kubuddy    范围 → kubuddyAuthorities["group->resource"] = verbs（后写覆盖）
 //	cluster    范围 → clusterAuthorities["group->resource"][scopeCluster] = verbs
 //	namespace  范围 → namespaceAuthorities["group->resource"]["cluster->ns"] = verbs
 type menuAuthority struct {
@@ -778,7 +778,7 @@ func newMenuAuthority(rules []*accessRuleOut) *menuAuthority {
 			}
 			key := rule.APIGroup + "->" + rule.Resource
 			switch r.ScopeType {
-			case "kuboard":
+			case "kubuddy":
 				m.kubuddyAuth[key] = verbs
 			case "cluster":
 				sub := m.clusterAuth[key]
@@ -800,11 +800,11 @@ func newMenuAuthority(rules []*accessRuleOut) *menuAuthority {
 	return m
 }
 
-// evaluate 对齐原 KuboardUserAuthority.evaluate（菜单判定只用到 kuboard 范围分支：
+// evaluate 对齐原 KubuddyUserAuthority.evaluate（菜单判定只用到 kubuddy 范围分支：
 // cluster/namespace 范围的菜单项走 evaluateK8sMenu）。
 //
 //	· 按 "g->r" / "g->*" / "*->*" 三键查 verbs
-//	· audit.kuboard.cn/audit-event + get 特例无条件放行
+//	· audit.kubuddy.cn/audit-event + get 特例无条件放行
 func (m *menuAuthority) evaluate(apiGroup, resource, verb string) bool {
 	if apiGroup == "" {
 		apiGroup = "api"
@@ -815,15 +815,15 @@ func (m *menuAuthority) evaluate(apiGroup, resource, verb string) bool {
 			return true
 		}
 	}
-	if apiGroup == "audit.kuboard.cn" && verb == "get" && resource == "audit-event" {
+	if apiGroup == "audit.kubuddy.cn" && verb == "get" && resource == "audit-event" {
 		return true
 	}
 	return false
 }
 
-// evaluateK8sMenu 对齐原 KuboardUserAuthority.evaluateK8sMenu：
+// evaluateK8sMenu 对齐原 KubuddyUserAuthority.evaluateK8sMenu：
 //
-//	· kuboard 范围：缓存键 **前缀匹配** desiredKeys（key.startsWith(desiredKey)）
+//	· kubuddy 范围：缓存键 **前缀匹配** desiredKeys（key.startsWith(desiredKey)）
 //	· cluster/namespace 范围：缓存键精确匹配 + **任意** cluster/namespace 命中即放行
 //	  （菜单是全局的，路径里是 :clusterId 占位符，不按具体集群过滤）
 func (m *menuAuthority) evaluateK8sMenu(scopeType, apiGroup, resource, verb string) bool {
@@ -831,7 +831,7 @@ func (m *menuAuthority) evaluateK8sMenu(scopeType, apiGroup, resource, verb stri
 		apiGroup = "api"
 	}
 	desired := []string{apiGroup + "->" + resource, apiGroup + "->*", "*->*"}
-	if scopeType == "kuboard" {
+	if scopeType == "kubuddy" {
 		for key, verbs := range m.kubuddyAuth {
 			for _, dk := range desired {
 				if strings.HasPrefix(key, dk) && verbs[verb] {
@@ -902,7 +902,7 @@ type accessRuleItem struct {
 
 // buildAccessRules 由「用户 → 用户组 → 角色」推导权限规则。
 //
-// ISSUE-005 webhook 分支（对齐原 evaluateUserAccessRule + getCachedKuboardUserAuthority）：
+// ISSUE-005 webhook 分支（对齐原 evaluateUserAccessRule + getCachedKubuddyUserAuthority）：
 //   - source=webhook ⇒ 直接绑定之外，再按 webhook 提供的组名加载组角色（分支 B）
 //   - source=dao 且无任何直接绑定 ⇒ webhook 影子行回退（username=KbUid 查询语义），
 //     影子行绑定 + webhook 分组（分支 A 递归 = 分支 B）
@@ -1077,8 +1077,8 @@ func (s *Services) buildAccessRulesAppendWebhookGroups(groups []db.TableUserGrou
 // signAuthTime 计算 authTimeAndSign。
 //
 // 格式：{时间戳}#{md5(时间戳+盐)}#{md5(权限快照)}
-// 与原 KuboardUserAuthorityCacheSupport 完全一致。
-// 权限快照 = **KuboardUserAuthority 三映射**的 Jackson 序列化
+// 与原 KubuddyUserAuthorityCacheSupport 完全一致。
+// 权限快照 = **KubuddyUserAuthority 三映射**的 Jackson 序列化
 // （TreeMap 键序 + TreeSet verb ordinal 序 + NON_NULL）——不是 accessRules 原始
 // 列表（原版 md5 输入是 evaluateUserAccessRule 结果构建出的 authority 对象）。
 func (s *Services) signAuthTime(rules []*accessRuleOut) string {
@@ -1095,18 +1095,18 @@ func (s *Services) signAuthTime(rules []*accessRuleOut) string {
 	return dateStr + "#" + sign + "#" + hash
 }
 
-// authVerbOrdinalOrder 对齐 KuboardRoleSpecRuleVerbEnum 声明序
-// （TreeSet<KuboardRoleSpecRuleVerbEnum> 迭代序 = ordinal）。
+// authVerbOrdinalOrder 对齐 KubuddyRoleSpecRuleVerbEnum 声明序
+// （TreeSet<KubuddyRoleSpecRuleVerbEnum> 迭代序 = ordinal）。
 func authVerbOrdinalOrder() []string {
 	return []string{"get", "list", "create", "update", "delete"}
 }
 
-// buildAuthoritySnapshot 构造原版 KuboardUserAuthority 的 Jackson 序列化形态：
+// buildAuthoritySnapshot 构造原版 KubuddyUserAuthority 的 Jackson 序列化形态：
 //
-//	{"kuboardAuthorities":{...},"clusterAuthorities":{...},"namespaceAuthorities":{}}
+//	{"kubuddyAuthorities":{...},"clusterAuthorities":{...},"namespaceAuthorities":{}}
 //
 // 键序 = TreeMap 字典序；verb 数组 = TreeSet ordinal 序去重；
-// kuboard 映射 put 语义（后写覆盖）；空映射输出 {}。
+// kubuddy 映射 put 语义（后写覆盖）；空映射输出 {}。
 func buildAuthoritySnapshot(rules []*accessRuleOut) string {
 	verbSet := func(vs []string) []string {
 		seen := map[string]bool{}
@@ -1137,7 +1137,7 @@ func buildAuthoritySnapshot(rules []*accessRuleOut) string {
 		for _, rule := range r.Rules {
 			key := rule.APIGroup + "->" + rule.Resource
 			switch r.ScopeType {
-			case "kuboard":
+			case "kubuddy":
 				kub[key] = verbSet(rule.Verbs) // put 语义：后写覆盖
 			case "cluster":
 				if clu[key] == nil {
@@ -1158,7 +1158,7 @@ func buildAuthoritySnapshot(rules []*accessRuleOut) string {
 	for _, k := range sortedStrKeys(kub) {
 		kubM.Put(k, verbSet(kub[k]))
 	}
-	out.Put("kuboardAuthorities", kubM)
+	out.Put("kubuddyAuthorities", kubM)
 	cluM := orderedmap.New()
 	for _, k := range sortedStrKeys(clu) {
 		inner := orderedmap.New()
@@ -1223,12 +1223,12 @@ func (s *Services) buildExtraData(requestID string) string {
 	return s.licenseCount(requestID)
 }
 
-// getPasswordPolicy 实现 GET /api/login.kuboard.cn/v4/login-password-policy。
+// getPasswordPolicy 实现 GET /api/login.kubuddy.cn/v4/login-password-policy。
 func (s *Services) getPasswordPolicy(ctx context.Context, c *app.RequestContext) {
 	response.OK(c, s.Conf.LoadConfigLogin().PasswordPolicy)
 }
 
-// getLoginUserProfile 实现 GET /api/login.kuboard.cn/v4/login-get-profile。
+// getLoginUserProfile 实现 GET /api/login.kubuddy.cn/v4/login-get-profile。
 func (s *Services) getLoginUserProfile(ctx context.Context, c *app.RequestContext) {
 	u := auth.FromContext(ctx)
 	if u == nil {
@@ -1247,7 +1247,7 @@ func (s *Services) getLoginUserProfile(ctx context.Context, c *app.RequestContex
 	// 对齐原版 LoginController.java:149 → UserService.populateUser：
 	// accountLocked 走 lockCount/lockTime 语义、MFA 剩余码按逗号计数、
 	// 带 mfaBoundAt/terminalTheme、source 归一 —— 与用户管理列表同源。
-	// ⚠️ 此前用的是独立的 toKuboardUser（accountLocked=status!=enabled、
+	// ⚠️ 此前用的是独立的 toKubuddyUser（accountLocked=status!=enabled、
 	// 恒 0 剩余码）⇒ 个人资料页把"被禁用"显示成"已锁定"、恢复码显示成 0。
 	response.OK(c, s.authUserOut(&user))
 }

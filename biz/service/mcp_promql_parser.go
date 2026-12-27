@@ -1,7 +1,7 @@
 package service
 
 // PromQL 资源解析器 —— 移植原版
-// cn.kuboard.mcp.tool.prometheus.PromqlResourceParser（411 行，纯正则实现）。
+// cn.kubuddy.mcp.tool.prometheus.PromqlResourceParser（411 行，纯正则实现）。
 //
 // 用途：H4 —— Prometheus 四工具的 per-query RBAC 需要从 PromQL 里提取
 // 资源范围（namespace/pod/deployment/node 标签与聚合维度），授权过滤器

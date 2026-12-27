@@ -26,7 +26,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // accessKeyIDKey 是请求级暂存键：写入已解析出的 access key id。
@@ -59,10 +59,10 @@ func accessKeyRESTAllowedMethod(method string) bool {
 
 // accessKeyRESTAllowedPath 机器凭据只放行「资源查询」面。
 //
-// /api/login.kuboard.cn/v4/** 是人类登录域（其响应形态由登录域矩阵逐格对齐，
+// /api/login.kubuddy.cn/v4/** 是人类登录域（其响应形态由登录域矩阵逐格对齐，
 // 不接受机器凭据）；其余 /api/ 与 /k8s-api/ 是资源面。
 func accessKeyRESTAllowedPath(path string) bool {
-	if strings.HasPrefix(path, "/api/login.kuboard.cn/v4/") {
+	if strings.HasPrefix(path, "/api/login.kubuddy.cn/v4/") {
 		return false
 	}
 	return strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/k8s-api/")

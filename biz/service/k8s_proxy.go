@@ -14,12 +14,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/network"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // clusterIDOf 从各方法的请求结构体里取 clusterId。
@@ -41,7 +41,7 @@ func clusterIDOf(req any) string {
 
 // init 注册 K8s 代理路由。
 //
-// 对应原实现的 cn.kuboard.k8s.api.KubeApiController（/k8s-api/{clusterId}/**）。
+// 对应原实现的 cn.kubuddy.k8s.api.KubeApiController（/k8s-api/{clusterId}/**）。
 func init() {
 	Register("KubeApiController.get", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().k8sProxy(ctx, c, req, http.MethodGet)
@@ -66,7 +66,7 @@ func init() {
 //  1. clusterId 可能带域名后缀 ⇒ 取第一段
 //  2. 解析路径 ⇒ (apiGroup, resource, verb, scope)，做 RBAC 判定
 //  3. 用集群登记信息构造客户端，转发请求
-//  4. 原样回写状态码与响应体（**不加 KuboardResponse 信封**）
+//  4. 原样回写状态码与响应体（**不加 KubuddyResponse 信封**）
 //
 // ⚠️ **GET 与写方法的鉴权时机不同**（原版两处代码）：
 //
@@ -97,7 +97,7 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 	rawSubPath, ok := k8sRawSubPath(rawPath)
 	if !ok {
 		// 原版 requestPath()：路径长度 < 20，或剥掉集群段后没有 "/"
-		// ⇒ KuboardException(BAD_REQUEST, "请求路径不合法")
+		// ⇒ KubuddyException(BAD_REQUEST, "请求路径不合法")
 		response.Fail(c, http.StatusBadRequest, "请求路径不合法")
 		return
 	}
@@ -139,7 +139,7 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 			// group 为 null 时原版 `getGroup().equals("")` 抛 NPE ⇒ 500。
 			if resource.GroupUnset {
 				response.Fail(c, http.StatusInternalServerError,
-					`Cannot invoke "String.equals(Object)" because the return value of "cn.kuboard.security.KuboardUrlApiResourceRuntime.getGroup()" is null`)
+					`Cannot invoke "String.equals(Object)" because the return value of "cn.kubuddy.security.KubuddyUrlApiResourceRuntime.getGroup()" is null`)
 				return
 			}
 			if !authority.Evaluate(resource) {
@@ -153,11 +153,11 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 	// ---- 找集群 ----
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
-		// 原版 KbAssert.Exists(KuboardCluster.class, …) 拼装：
+		// 原版 KbAssert.Exists(KubuddyCluster.class, …) 拼装：
 		//   apiVersion + "/" + kind + "/" + name + " is not found."
-		// ⇒ "cluster.kuboard.cn/v4/Cluster/{id} is not found."
+		// ⇒ "cluster.kubuddy.cn/v4/Cluster/{id} is not found."
 		response.Fail(c, http.StatusNotFound,
-			"cluster.kuboard.cn/v4/Cluster/"+clusterID+" is not found.")
+			"cluster.kubuddy.cn/v4/Cluster/"+clusterID+" is not found.")
 		return
 	}
 	cl, err := cluster.BuildClient(&row)
@@ -237,7 +237,7 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 
 	resp, err := cl.HTTP.Do(req2)
 	if err != nil {
-		// 集群不可达是 Kuboard 最高频的真实故障；此前这条路径服务端零日志，
+		// 集群不可达是 Kubuddy 最高频的真实故障；此前这条路径服务端零日志，
 		// 只有用户侧拿到 502。记结构化一行，便于按 cluster/status 聚合告警。
 		logx.Warn("K8s 代理上游请求失败", "cluster", clusterID, "method", method, "path", subPath,
 			"err", err)
@@ -256,12 +256,12 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 			// 不是 GET 的 WebFlux emitter 分支 ⇒ 502 + **k8s Status 体**：
 			//
 			//	{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure",
-			//	 "message":"Kuboard proxy failed to connect to cluster: <Spring 文案>",
+			//	 "message":"Kubuddy proxy failed to connect to cluster: <Spring 文案>",
 			//	 "reason":"ProxyError","code":502}
 			//
 			// Content-Type 原版是 **application/octet-stream**（byte[] 响应体）。
-			// 影响面不是洁癖：集群不可达是 Kuboard 最常见的真实故障，
-			// 前端/CLI 读到的错误体形状（k8s Status vs Kuboard 信封）完全不同。
+			// 影响面不是洁癖：集群不可达是 Kubuddy 最常见的真实故障，
+			// 前端/CLI 读到的错误体形状（k8s Status vs Kubuddy 信封）完全不同。
 			c.Data(http.StatusBadGateway, "application/octet-stream",
 				[]byte(k8sProxyWriteFailureBody(method, clusterID, req2.URL.String(), err)))
 			return
@@ -400,7 +400,7 @@ func (s *Services) k8sProxy(ctx context.Context, c *app.RequestContext, req any,
 // ISSUE-091（2026-11-29）：原版 KubeApiController 有两条失败渲染 ——
 //
 //	GET（WebClient + emitter，KubeApiController.java:234-250）
-//	  ⇒ 502 + Kuboard 信封（"连接[...]失败<异常简单名>"，响应头**不带** Content-Type）
+//	  ⇒ 502 + Kubuddy 信封（"连接[...]失败<异常简单名>"，响应头**不带** Content-Type）
 //	写方法（RestTemplate，KubeApiController.java:489-493）
 //	  ⇒ 502 + k8s Status 体（reason=ProxyError，Content-Type=application/octet-stream）
 //
@@ -410,12 +410,12 @@ func k8sProxyWriteFailureBody(method, clusterID, url string, err error) string {
 	msg := apiIOFailureMessageMethod(method, clusterID, url, err)
 	escaped := strings.ReplaceAll(msg, `"`, `\"`)
 	return `{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure",` +
-		`"message":"Kuboard proxy failed to connect to cluster: ` + escaped + `",` +
+		`"message":"Kubuddy proxy failed to connect to cluster: ` + escaped + `",` +
 		`"reason":"ProxyError","code":502}`
 }
 
 // k8sMinRequestPathLen 对齐原版 requestPath() 的长度门槛：
-// path.length() < 20 ⇒ KuboardException(BAD_REQUEST, "请求路径不合法")。
+// path.length() < 20 ⇒ KubuddyException(BAD_REQUEST, "请求路径不合法")。
 const k8sMinRequestPathLen = 20
 
 // k8sRawSubPath 从**原始**请求路径里剥掉 "/k8s-api/{clusterId}"，返回 apiserver 侧路径。
@@ -491,7 +491,7 @@ func k8sProxyIsStreaming(method, rawQuery string) bool {
 
 // k8sRBACAnalyzePath 构造 RBAC 分析面路径：**必须不含 query**。
 //
-// 原版 KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime 收的是
+// 原版 KubuddyUrlAnalyzeUtil.analyzePathPatternAtRuntime 收的是
 // request.getRequestURI()（Servlet 语义：只到 query 之前，不含 query string），
 // 而 Go 侧 JavaSplit 只按 "/" 切、不剥 query ⇒
 // "/k8s-api/c/api/v1/pods?limit=10" 的 parts[5] 会变成 "pods?limit=10"

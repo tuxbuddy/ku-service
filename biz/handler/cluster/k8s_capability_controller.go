@@ -5,15 +5,16 @@ package cluster
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // K8sCapabilityControllerGetCapabilities .
-// @router /api/cluster.kuboard.cn/v4/k8s-capability [GET]
+// @router /api/cluster.kubuddy.cn/v4/k8s-capability [GET]
 func K8sCapabilityControllerGetCapabilities(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.K8sCapabilityControllerGetCapabilitiesReq

@@ -1,4 +1,4 @@
-// Kuboard v4 — Go (cloudwego/hz) 复刻版服务端入口。
+// Kubuddy v4 — Go (cloudwego/hz) 复刻版服务端入口。
 //
 // ⚠️ 本文件是**模板**：hz new 会重新生成 main.go，
 //
@@ -31,24 +31,24 @@ import (
 
 	"gorm.io/gorm"
 
-	rpcrepo "github.com/yi-nology/kubuddy-service/biz/rpc"
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/ddl"
-	"github.com/yi-nology/kubuddy-service/pkg/middleware"
-	"github.com/yi-nology/kubuddy-service/pkg/obs"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/static"
-	"github.com/yi-nology/kubuddy-service/pkg/version"
+	rpcrepo "github.com/tuxbuddy/kubuddy-service/biz/rpc"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/ddl"
+	"github.com/tuxbuddy/kubuddy-service/pkg/middleware"
+	"github.com/tuxbuddy/kubuddy-service/pkg/obs"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/static"
+	"github.com/tuxbuddy/kubuddy-service/pkg/version"
 )
 
 var (
 	// -config 是主配置路径（默认 etc/config.yaml，与同族项目/oekit 约定一致）。
 	configFile = flag.String("config", config.DefaultPath, "配置文件路径")
-	skipDDL    = flag.Bool("skip-ddl", false, "跳过数据库建表/升级脚本")
+	skipDDL    = flag.Bool("skip-ddl", false, "只校验现有 KuBuddy 数据库，跳过初始化")
 )
 
 func main() {
@@ -107,7 +107,7 @@ func main() {
 
 	// ---- OTel 链路（issue #17 判据 2）----
 	//
-	// ⚠ **默认不启用**：未配置 KUBOARD_OTEL_ENDPOINT ⇒ 不装 provider、不连
+	// ⚠ **默认不启用**：未配置 KUBUDDY_OTEL_ENDPOINT ⇒ 不装 provider、不连
 	// collector ⇒ 本地开发零开销（全局 tracer/propagator 仍是 noop ⇒ 出站
 	// span 不产生、traceparent 不注入）。
 	// ⚠ 启用后：入站 Hertz 走 hertzotel（**提取** traceparent ⇒ 跨服务传播的
@@ -171,19 +171,20 @@ func main() {
 	cancel()
 
 	if !*skipDDL {
-		if err := ddl.Run(database, string(cfg.SQLMode)); err != nil {
+		if err := ddl.Run(database, string(cfg.SQLMode), cfg.AdminDefaultPassword); err != nil {
 			logx.Error("执行数据库脚本失败", "err", err)
 			os.Exit(1)
 		}
 	} else {
-		// 显式声明：本次启动不建表、不升级 schema（库里缺表/缺列会在用到时
-		// 报错）。以前这里静默，容易被误认为「脚本已经跑过了」。
-		logx.Warn("已跳过数据库建表/升级（-skip-ddl）：schema 需由外部负责", "sqlMode", cfg.SQLMode)
+		if err := ddl.Validate(database); err != nil {
+			logx.Error("校验 KuBuddy 数据库失败", "err", err)
+			os.Exit(1)
+		}
 	}
 
 	svc := service.New(database, cfg)
 	service.SetGlobal(svc)
-	// 多端登录开关（对齐原版 KuboardUserAuthorityCacheSupport:91-97 的
+	// 多端登录开关（对齐原版 KubuddyUserAuthorityCacheSupport:91-97 的
 	// staleLoginEnabled = !configLogin.isAllowMultipleLogins()）：
 	// 置 true ⇒ 不再把"其他窗口登录"的旧会话踢出。
 	auth.SetAllowMultipleLoginsProvider(func() bool {
@@ -196,10 +197,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 原版 AdminDefaultPasswordInitializer（@EventListener(ApplicationReadyEvent)）：
-	// 环境变量 KUBOARD_ADMIN_DEFAULT_PASSWORD 设置内置 admin 初始密码。
-	// **不阻断启动**（原版 catch 全部异常只打日志）。
-	svc.StartAdminDefaultPasswordHook()
 	// 调度 leader 租约（ISSUE-007）：抢占 kb_instance_runtime 单槽位。
 	// 单实例部署 ⇒ 恒为 leader（与原版 SingleInstanceSchedulerLeader 恒真一致）；
 	// 多实例部署 ⇒ 只有租约持有者执行调度类 worker。
@@ -262,10 +259,6 @@ func main() {
 	// （不改状态码 / 响应体 / 响应头）⇒ 对拍契约零影响。
 	h.Use(middleware.Metrics())
 	h.Use(middleware.Recovery())
-	// 域名别名层：把品牌域名段（*.kubuddy.cn）改写为契约域名段（*.kuboard.cn），
-	// 使新旧两套域名共用同一棵路由树与同一套框架判定（认证/RBAC/限流/审计）。
-	// ⚠️ 必须排在 Contract 之前 —— Contract 内部的路径判定以契约域名段为准。
-	h.Use(middleware.DomainAlias())
 	// MCP 总开关与请求体上限（对齐原版 McpAuthenticationFilter 的前两个分支）。
 	// 必须排在 Contract 之前：原版「未启用 ⇒ 404」与「请求体超限 ⇒ 413」
 	// 都排在「无凭据 ⇒ 401」之前。
@@ -328,7 +321,7 @@ func main() {
 	// **nns-deregister → server.Shutdown**（bootstrap/nacos 的既有纪律），
 	// 满足 issue #15 判据「反注册先于 server 关闭」。
 	opts := []bootstrap.BootstrapperOption{
-		bootstrap.WithServiceName("kuboard"),
+		bootstrap.WithServiceName("kubuddy"),
 		// 原 Shutdown 用 context.Background()（无超时上限）；这里保守取 30s 兜底，
 		// 避免 SSE 长连接把关停拖到不确定时长。
 		bootstrap.WithShutdownTimeout(30 * time.Second),
@@ -418,7 +411,7 @@ func applyLogLevel(level string) {
 	}
 	_ = os.Setenv("LOG_LEVEL", strings.ToUpper(v))
 	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
-	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
+	logx.SetDefault(logx.NewSlogLogger("kubuddy", logx.WithHandler(handler)))
 }
 
 func setupLogger() {
@@ -428,5 +421,5 @@ func setupLogger() {
 	// 由 NewSlogLogger 构造时读 LOG_LEVEL），slog Handler 端再判一次
 	//（恒 Debug = 不拦）——原版语义是 Handler 单闸，两闸对最终输出的过滤
 	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
-	logx.SetDefault(logx.NewSlogLogger("kuboard", logx.WithHandler(handler)))
+	logx.SetDefault(logx.NewSlogLogger("kubuddy", logx.WithHandler(handler)))
 }

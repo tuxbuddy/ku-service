@@ -3,7 +3,7 @@ package service
 import (
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // ConfigCache（kb_system_config 行）→ Go 侧缓存实例的接线。
@@ -15,8 +15,8 @@ import (
 //
 // 映射面（上游 registerCustomCache 注册的缓存里，复刻端有同形实现的只有两项）：
 //
-//	KuboardUserAuthority → pkg/auth 权威缓存（@Cacheable("KuboardUserAuthority")）
-//	KuboardMenu          → 菜单整树缓存（@Cacheable("KuboardMenu")）
+//	KubuddyUserAuthority → pkg/auth 权威缓存（@Cacheable("KubuddyUserAuthority")）
+//	KubuddyMenu          → 菜单整树缓存（@Cacheable("KubuddyMenu")）
 //	SystemConfig         → sysconf.Store 读缓存（@Cacheable("SystemConfig")）
 //
 // 其余 item（clusterNameCache / clusterClientBuilder / groupsForUser /
@@ -24,7 +24,7 @@ import (
 // （进程内 map 或直查），只建模不接线。
 //
 // ⚠️ KindToResourceName / ResourceNameToKind 两个缓存名也**故意不接**：CaffeineConfig
-// 给它们注册的正是 kuboardUserAuthority 参数，但那是 Spring @Cacheable 的外层，内层
+// 给它们注册的正是 kubuddyUserAuthority 参数，但那是 Spring @Cacheable 的外层，内层
 // 静态 map 无 TTL、外层过期不产生任何 apiserver 调用 ⇒ 接过来只会改变回源节奏而
 // 不改变可观测行为。判据全文见 biz/service/cluster_cache2.go 的 kindMap 注释。
 //
@@ -32,8 +32,8 @@ import (
 // 「不限制」，与 Caffeine 的 0（立即过期/不缓存）语义相反。
 func (s *Services) applyRuntimeCacheConfig() {
 	cc := s.Conf.LoadConfigCache()
-	authTTL, authMax := cc.KuboardUserAuthority.TTL(), cc.KuboardUserAuthority.MaxEntries()
-	menuTTL, menuMax := cc.KuboardMenu.TTL(), cc.KuboardMenu.MaxEntries()
+	authTTL, authMax := cc.KubuddyUserAuthority.TTL(), cc.KubuddyUserAuthority.MaxEntries()
+	menuTTL, menuMax := cc.KubuddyMenu.TTL(), cc.KubuddyMenu.MaxEntries()
 	sysTTL, sysMax := cc.SystemConfig.TTL(), cc.SystemConfig.MaxEntries()
 	auth.ConfigureAuthorityCache(authTTL, authMax)
 	ConfigureMenuCache(menuTTL, menuMax)

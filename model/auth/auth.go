@@ -6,13 +6,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
 )
 
-// cn.kuboard.auth.AdminResetMfaRequest
+// cn.kubuddy.auth.AdminResetMfaRequest
 type AdminResetMfaRequest struct {
-	Reason             string `thrift:"reason,1" form:"reason" json:"reason" query:"reason"`
-	IssueRecoveryCodes bool   `thrift:"issueRecoveryCodes,2" form:"issueRecoveryCodes" json:"issueRecoveryCodes" query:"issueRecoveryCodes"`
+	Reason             string `thrift:"reason,1,required" form:"reason,required" json:"reason,required" query:"reason,required"`
+	IssueRecoveryCodes bool   `thrift:"issueRecoveryCodes,2,required" form:"issueRecoveryCodes,required" json:"issueRecoveryCodes,required" query:"issueRecoveryCodes,required"`
 }
 
 func NewAdminResetMfaRequest() *AdminResetMfaRequest {
@@ -37,7 +37,7 @@ func (p *AdminResetMfaRequest) String() string {
 	return fmt.Sprintf("AdminResetMfaRequest(%+v)", *p)
 }
 
-// cn.kuboard.auth.AdminResetMfaResult
+// cn.kubuddy.auth.AdminResetMfaResult
 type AdminResetMfaResult struct {
 	EmergencyCodes      []string `thrift:"emergencyCodes,1,default,list<string>" form:"emergencyCodes" json:"emergencyCodes" query:"emergencyCodes"`
 	EmergencyCodesCount int32    `thrift:"emergencyCodesCount,2" form:"emergencyCodesCount" json:"emergencyCodesCount" query:"emergencyCodesCount"`
@@ -65,7 +65,7 @@ func (p *AdminResetMfaResult) String() string {
 	return fmt.Sprintf("AdminResetMfaResult(%+v)", *p)
 }
 
-// cn.kuboard.auth.mfa.MfaEnrollmentResponse
+// cn.kubuddy.auth.mfa.MfaEnrollmentResponse
 type MfaEnrollmentResponse struct {
 	Secret                 string   `thrift:"secret,1" form:"secret" json:"secret" query:"secret"`
 	OtpauthUri             string   `thrift:"otpauthUri,2" form:"otpauthUri" json:"otpauthUri" query:"otpauthUri"`
@@ -103,7 +103,7 @@ func (p *MfaEnrollmentResponse) String() string {
 	return fmt.Sprintf("MfaEnrollmentResponse(%+v)", *p)
 }
 
-// cn.kuboard.auth.mfa.MfaRecoveryCodesResponse
+// cn.kubuddy.auth.mfa.MfaRecoveryCodesResponse
 type MfaRecoveryCodesResponse struct {
 	RecoveryCodes []string `thrift:"recoveryCodes,1,default,list<string>" form:"recoveryCodes" json:"recoveryCodes" query:"recoveryCodes"`
 	Remaining     int32    `thrift:"remaining,2" form:"remaining" json:"remaining" query:"remaining"`
@@ -131,9 +131,9 @@ func (p *MfaRecoveryCodesResponse) String() string {
 	return fmt.Sprintf("MfaRecoveryCodesResponse(%+v)", *p)
 }
 
-// cn.kuboard.auth.mfa.RegenerateRecoveryCodesRequest
+// cn.kubuddy.auth.mfa.RegenerateRecoveryCodesRequest
 type RegenerateRecoveryCodesRequest struct {
-	AuthCode string `thrift:"authCode,1" form:"authCode" json:"authCode" query:"authCode"`
+	AuthCode string `thrift:"authCode,1,required" form:"authCode,required" json:"authCode,required" query:"authCode,required"`
 }
 
 func NewRegenerateRecoveryCodesRequest() *RegenerateRecoveryCodesRequest {
@@ -154,15 +154,15 @@ func (p *RegenerateRecoveryCodesRequest) String() string {
 	return fmt.Sprintf("RegenerateRecoveryCodesRequest(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardAuthAccessRules
+// cn.kubuddy.auth.model.KubuddyAuthAccessRules
 type KubuddyAuthAccessRules struct {
-	ScopeType        string                 `thrift:"scopeType,1" form:"scopeType" json:"scopeType" query:"scopeType"`
+	ScopeType        string                 `thrift:"scopeType,1,required" form:"scopeType,required" json:"scopeType,required" query:"scopeType,required"`
 	ScopeCluster     string                 `thrift:"scopeCluster,2" form:"scopeCluster" json:"scopeCluster" query:"scopeCluster"`
 	ScopeClusterName string                 `thrift:"scopeClusterName,3" form:"scopeClusterName" json:"scopeClusterName" query:"scopeClusterName"`
 	ScopeNamespace   string                 `thrift:"scopeNamespace,4" form:"scopeNamespace" json:"scopeNamespace" query:"scopeNamespace"`
-	DerivedFromGroup []string               `thrift:"derivedFromGroup,5,default,list<string>" form:"derivedFromGroup" json:"derivedFromGroup" query:"derivedFromGroup"`
-	DerivedFromRole  []string               `thrift:"derivedFromRole,6,default,list<string>" form:"derivedFromRole" json:"derivedFromRole" query:"derivedFromRole"`
-	Rules            []*KubuddyRoleSpecRule `thrift:"rules,7,default,list<KubuddyRoleSpecRule>" form:"rules" json:"rules" query:"rules"`
+	DerivedFromGroup []string               `thrift:"derivedFromGroup,5,required,list<string>" form:"derivedFromGroup,required" json:"derivedFromGroup,required" query:"derivedFromGroup,required"`
+	DerivedFromRole  []string               `thrift:"derivedFromRole,6,required,list<string>" form:"derivedFromRole,required" json:"derivedFromRole,required" query:"derivedFromRole,required"`
+	Rules            []*KubuddyRoleSpecRule `thrift:"rules,7,required,list<KubuddyRoleSpecRule>" form:"rules,required" json:"rules,required" query:"rules,required"`
 }
 
 func NewKubuddyAuthAccessRules() *KubuddyAuthAccessRules {
@@ -207,7 +207,7 @@ func (p *KubuddyAuthAccessRules) String() string {
 	return fmt.Sprintf("KubuddyAuthAccessRules(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardAuthorityCatalogNode
+// cn.kubuddy.auth.model.KubuddyAuthorityCatalogNode
 type KubuddyAuthorityCatalogNode struct {
 	Key       string                         `thrift:"key,1" form:"key" json:"key" query:"key"`
 	Title     string                         `thrift:"title,2" form:"title" json:"title" query:"title"`
@@ -275,11 +275,11 @@ func (p *KubuddyAuthorityCatalogNode) String() string {
 	return fmt.Sprintf("KubuddyAuthorityCatalogNode(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardAuthorityOption
+// cn.kubuddy.auth.model.KubuddyAuthorityOption
 type KubuddyAuthorityOption struct {
-	Group        string                            `thrift:"group,1" form:"group" json:"group" query:"group"`
-	GroupVersion string                            `thrift:"groupVersion,2" form:"groupVersion" json:"groupVersion" query:"groupVersion"`
-	Resources    []*KubuddyAuthorityOptionResource `thrift:"resources,3,default,list<KubuddyAuthorityOptionResource>" form:"resources" json:"resources" query:"resources"`
+	Group        string                            `thrift:"group,1,required" form:"group,required" json:"group,required" query:"group,required"`
+	GroupVersion string                            `thrift:"groupVersion,2,required" form:"groupVersion,required" json:"groupVersion,required" query:"groupVersion,required"`
+	Resources    []*KubuddyAuthorityOptionResource `thrift:"resources,3,required,list<KubuddyAuthorityOptionResource>" form:"resources,required" json:"resources,required" query:"resources,required"`
 }
 
 func NewKubuddyAuthorityOption() *KubuddyAuthorityOption {
@@ -308,10 +308,10 @@ func (p *KubuddyAuthorityOption) String() string {
 	return fmt.Sprintf("KubuddyAuthorityOption(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardAuthorityOptionResource
+// cn.kubuddy.auth.model.KubuddyAuthorityOptionResource
 type KubuddyAuthorityOptionResource struct {
-	GroupName          string   `thrift:"groupName,1" form:"groupName" json:"groupName" query:"groupName"`
-	Name               string   `thrift:"name,2" form:"name" json:"name" query:"name"`
+	GroupName          string   `thrift:"groupName,1,required" form:"groupName,required" json:"groupName,required" query:"groupName,required"`
+	Name               string   `thrift:"name,2,required" form:"name,required" json:"name,required" query:"name,required"`
 	SingularName       string   `thrift:"singularName,3" form:"singularName" json:"singularName" query:"singularName"`
 	Namespaced         bool     `thrift:"namespaced,4" form:"namespaced" json:"namespaced" query:"namespaced"`
 	Kind               string   `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
@@ -371,11 +371,11 @@ func (p *KubuddyAuthorityOptionResource) String() string {
 	return fmt.Sprintf("KubuddyAuthorityOptionResource(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardGroup
+// cn.kubuddy.auth.model.KubuddyGroup
 type KubuddyGroup struct {
-	Spec       *KubuddyGroupSpec      `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KubuddyGroupStatus    `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+	Spec       *KubuddyGroupSpec      `thrift:"spec,1,required" form:"spec,required" json:"spec,required" query:"spec,required"`
+	Status     *KubuddyGroupStatus    `thrift:"status,2,required" form:"status,required" json:"status,required" query:"status,required"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3,required" form:"metadata,required" json:"metadata,required" query:"metadata,required"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
@@ -441,7 +441,7 @@ func (p *KubuddyGroup) String() string {
 	return fmt.Sprintf("KubuddyGroup(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardGroupRole
+// cn.kubuddy.auth.model.KubuddyGroupRole
 type KubuddyGroupRole struct {
 	ID               string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	KbGroupId        string `thrift:"kbGroupId,2" form:"kbGroupId" json:"kbGroupId" query:"kbGroupId"`
@@ -519,10 +519,10 @@ func (p *KubuddyGroupRole) String() string {
 	return fmt.Sprintf("KubuddyGroupRole(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardGroupRoleCreate
+// cn.kubuddy.auth.model.KubuddyGroupRoleCreate
 type KubuddyGroupRoleCreate struct {
-	RoleId         string `thrift:"roleId,1" form:"roleId" json:"roleId" query:"roleId"`
-	GroupId        string `thrift:"groupId,2" form:"groupId" json:"groupId" query:"groupId"`
+	RoleId         string `thrift:"roleId,1,required" form:"roleId,required" json:"roleId,required" query:"roleId,required"`
+	GroupId        string `thrift:"groupId,2,required" form:"groupId,required" json:"groupId,required" query:"groupId,required"`
 	ScopeCluster   string `thrift:"scopeCluster,3" form:"scopeCluster" json:"scopeCluster" query:"scopeCluster"`
 	ScopeNamespace string `thrift:"scopeNamespace,4" form:"scopeNamespace" json:"scopeNamespace" query:"scopeNamespace"`
 }
@@ -557,7 +557,7 @@ func (p *KubuddyGroupRoleCreate) String() string {
 	return fmt.Sprintf("KubuddyGroupRoleCreate(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardGroupSpec
+// cn.kubuddy.auth.model.KubuddyGroupSpec
 type KubuddyGroupSpec struct {
 	Description string `thrift:"description,1" form:"description" json:"description" query:"description"`
 }
@@ -580,9 +580,9 @@ func (p *KubuddyGroupSpec) String() string {
 	return fmt.Sprintf("KubuddyGroupSpec(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardGroupStatus
+// cn.kubuddy.auth.model.KubuddyGroupStatus
 type KubuddyGroupStatus struct {
-	Status string `thrift:"status,1" form:"status" json:"status" query:"status"`
+	Status string `thrift:"status,1,required" form:"status,required" json:"status,required" query:"status,required"`
 }
 
 func NewKubuddyGroupStatus() *KubuddyGroupStatus {
@@ -603,10 +603,10 @@ func (p *KubuddyGroupStatus) String() string {
 	return fmt.Sprintf("KubuddyGroupStatus(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardLoginRequest
+// cn.kubuddy.auth.model.KubuddyLoginRequest
 type KubuddyLoginRequest struct {
-	Password   string `thrift:"password,1" form:"password" json:"password" query:"password"`
-	Username   string `thrift:"username,2" form:"username" json:"username" query:"username"`
+	Password   string `thrift:"password,1,required" form:"password,required" json:"password,required" query:"password,required"`
+	Username   string `thrift:"username,2,required" form:"username,required" json:"username,required" query:"username,required"`
 	TotpCode   string `thrift:"totpCode,3" form:"totpCode" json:"totpCode" query:"totpCode"`
 	UserSource string `thrift:"userSource,4" form:"userSource" json:"userSource" query:"userSource"`
 }
@@ -641,11 +641,10 @@ func (p *KubuddyLoginRequest) String() string {
 	return fmt.Sprintf("KubuddyLoginRequest(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardLoginResponse
+// cn.kubuddy.auth.model.KubuddyLoginResponse
 type KubuddyLoginResponse struct {
-	AccessToken               string `thrift:"accessToken,1" form:"accessToken" json:"accessToken" query:"accessToken"`
+	AccessToken               string `thrift:"accessToken,1,required" form:"accessToken,required" json:"accessToken,required" query:"accessToken,required"`
 	TokenId                   string `thrift:"tokenId,2" form:"tokenId" json:"tokenId" query:"tokenId"`
-	MfaRequired               bool   `thrift:"mfaRequired,3" form:"mfaRequired" json:"mfaRequired" query:"mfaRequired"`
 	MfaBindRequired           bool   `thrift:"mfaBindRequired,4" form:"mfaBindRequired" json:"mfaBindRequired" query:"mfaBindRequired"`
 	MfaRecoveryCodesRemaining int32  `thrift:"mfaRecoveryCodesRemaining,5" form:"mfaRecoveryCodesRemaining" json:"mfaRecoveryCodesRemaining" query:"mfaRecoveryCodesRemaining"`
 	MfaVerified               bool   `thrift:"mfaVerified,6" form:"mfaVerified" json:"mfaVerified" query:"mfaVerified"`
@@ -664,10 +663,6 @@ func (p *KubuddyLoginResponse) GetAccessToken() (v string) {
 
 func (p *KubuddyLoginResponse) GetTokenId() (v string) {
 	return p.TokenId
-}
-
-func (p *KubuddyLoginResponse) GetMfaRequired() (v bool) {
-	return p.MfaRequired
 }
 
 func (p *KubuddyLoginResponse) GetMfaBindRequired() (v bool) {
@@ -689,9 +684,9 @@ func (p *KubuddyLoginResponse) String() string {
 	return fmt.Sprintf("KubuddyLoginResponse(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardOidcPrebindRequest
+// cn.kubuddy.auth.model.KubuddyOidcPrebindRequest
 type KubuddyOidcPrebindRequest struct {
-	Email    string `thrift:"email,1" form:"email" json:"email" query:"email"`
+	Email    string `thrift:"email,1,required" form:"email,required" json:"email,required" query:"email,required"`
 	FullName string `thrift:"fullName,2" form:"fullName" json:"fullName" query:"fullName"`
 }
 
@@ -717,13 +712,13 @@ func (p *KubuddyOidcPrebindRequest) String() string {
 	return fmt.Sprintf("KubuddyOidcPrebindRequest(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardRole
+// cn.kubuddy.auth.model.KubuddyRole
 type KubuddyRole struct {
-	Spec       *KubuddyRoleSpec       `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *model.KubuddyStatus   `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
-	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
-	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
+	Spec       *KubuddyRoleSpec           `thrift:"spec,1,required" form:"spec,required" json:"spec,required" query:"spec,required"`
+	Status     *model.KubuddyStatusString `thrift:"status,2,required" form:"status,required" json:"status,required" query:"status,required"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,3,required" form:"metadata,required" json:"metadata,required" query:"metadata,required"`
+	ApiVersion string                     `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
+	Kind       string                     `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
 
 func NewKubuddyRole() *KubuddyRole {
@@ -742,9 +737,9 @@ func (p *KubuddyRole) GetSpec() (v *KubuddyRoleSpec) {
 	return p.Spec
 }
 
-var KubuddyRole_Status_DEFAULT *model.KubuddyStatus
+var KubuddyRole_Status_DEFAULT *model.KubuddyStatusString
 
-func (p *KubuddyRole) GetStatus() (v *model.KubuddyStatus) {
+func (p *KubuddyRole) GetStatus() (v *model.KubuddyStatusString) {
 	if !p.IsSetStatus() {
 		return KubuddyRole_Status_DEFAULT
 	}
@@ -787,11 +782,11 @@ func (p *KubuddyRole) String() string {
 	return fmt.Sprintf("KubuddyRole(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardRoleSpec
+// cn.kubuddy.auth.model.KubuddyRoleSpec
 type KubuddyRoleSpec struct {
-	Description string                 `thrift:"description,1" form:"description" json:"description" query:"description"`
-	ScopeType   string                 `thrift:"scopeType,2" form:"scopeType" json:"scopeType" query:"scopeType"`
-	Rules       []*KubuddyRoleSpecRule `thrift:"rules,3,default,list<KubuddyRoleSpecRule>" form:"rules" json:"rules" query:"rules"`
+	Description string                 `thrift:"description,1,required" form:"description,required" json:"description,required" query:"description,required"`
+	ScopeType   string                 `thrift:"scopeType,2,required" form:"scopeType,required" json:"scopeType,required" query:"scopeType,required"`
+	Rules       []*KubuddyRoleSpecRule `thrift:"rules,3,required,list<KubuddyRoleSpecRule>" form:"rules,required" json:"rules,required" query:"rules,required"`
 }
 
 func NewKubuddyRoleSpec() *KubuddyRoleSpec {
@@ -820,11 +815,11 @@ func (p *KubuddyRoleSpec) String() string {
 	return fmt.Sprintf("KubuddyRoleSpec(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardRoleSpecRule
+// cn.kubuddy.auth.model.KubuddyRoleSpecRule
 type KubuddyRoleSpecRule struct {
-	ApiGroup string   `thrift:"apiGroup,1" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
-	Resource string   `thrift:"resource,2" form:"resource" json:"resource" query:"resource"`
-	Verbs    []string `thrift:"verbs,3,default,list<string>" form:"verbs" json:"verbs" query:"verbs"`
+	ApiGroup string   `thrift:"apiGroup,1,required" form:"apiGroup,required" json:"apiGroup,required" query:"apiGroup,required"`
+	Resource string   `thrift:"resource,2,required" form:"resource,required" json:"resource,required" query:"resource,required"`
+	Verbs    []string `thrift:"verbs,3,required,list<string>" form:"verbs,required" json:"verbs,required" query:"verbs,required"`
 }
 
 func NewKubuddyRoleSpecRule() *KubuddyRoleSpecRule {
@@ -853,7 +848,7 @@ func (p *KubuddyRoleSpecRule) String() string {
 	return fmt.Sprintf("KubuddyRoleSpecRule(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardTodo
+// cn.kubuddy.auth.model.KubuddyTodo
 type KubuddyTodo struct {
 	Type        string `thrift:"type,1" form:"type" json:"type" query:"type"`
 	Description string `thrift:"description,2" form:"description" json:"description" query:"description"`
@@ -891,11 +886,11 @@ func (p *KubuddyTodo) String() string {
 	return fmt.Sprintf("KubuddyTodo(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardUser
+// cn.kubuddy.auth.model.KubuddyUser
 type KubuddyUser struct {
-	Spec       *KubuddyUserSpec       `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KubuddyUserStatus     `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
+	Spec       *KubuddyUserSpec       `thrift:"spec,1,required" form:"spec,required" json:"spec,required" query:"spec,required"`
+	Status     *KubuddyUserStatus     `thrift:"status,2,required" form:"status,required" json:"status,required" query:"status,required"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3,required" form:"metadata,required" json:"metadata,required" query:"metadata,required"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
 }
@@ -961,7 +956,7 @@ func (p *KubuddyUser) String() string {
 	return fmt.Sprintf("KubuddyUser(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardUserAccessStateDetail
+// cn.kubuddy.auth.model.KubuddyUserAccessStateDetail
 type KubuddyUserAccessStateDetail struct {
 	ExpiredAt         string `thrift:"expiredAt,1" form:"expiredAt" json:"expiredAt" query:"expiredAt"`
 	PasswordExpiredAt string `thrift:"passwordExpiredAt,2" form:"passwordExpiredAt" json:"passwordExpiredAt" query:"passwordExpiredAt"`
@@ -1004,23 +999,23 @@ func (p *KubuddyUserAccessStateDetail) String() string {
 	return fmt.Sprintf("KubuddyUserAccessStateDetail(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardUserGroup
+// cn.kubuddy.auth.model.KubuddyUserGroup
 type KubuddyUserGroup struct {
-	ID              string `thrift:"id,1" form:"id" json:"id" query:"id"`
-	KbUserSource    string `thrift:"kbUserSource,2" form:"kbUserSource" json:"kbUserSource" query:"kbUserSource"`
-	KbUserId        string `thrift:"kbUserId,3" form:"kbUserId" json:"kbUserId" query:"kbUserId"`
-	KbGroupId       string `thrift:"kbGroupId,4" form:"kbGroupId" json:"kbGroupId" query:"kbGroupId"`
-	Status          string `thrift:"status,5" form:"status" json:"status" query:"status"`
-	CreateTime      string `thrift:"createTime,6" form:"createTime" json:"createTime" query:"createTime"`
-	UpdateTime      string `thrift:"updateTime,7" form:"updateTime" json:"updateTime" query:"updateTime"`
-	ExpiryDate      string `thrift:"expiryDate,8" form:"expiryDate" json:"expiryDate" query:"expiryDate"`
+	ID              string `thrift:"id,1,required" form:"id,required" json:"id,required" query:"id,required"`
+	KbUserSource    string `thrift:"kbUserSource,2,required" form:"kbUserSource,required" json:"kbUserSource,required" query:"kbUserSource,required"`
+	KbUserId        string `thrift:"kbUserId,3,required" form:"kbUserId,required" json:"kbUserId,required" query:"kbUserId,required"`
+	KbGroupId       string `thrift:"kbGroupId,4,required" form:"kbGroupId,required" json:"kbGroupId,required" query:"kbGroupId,required"`
+	Status          string `thrift:"status,5,required" form:"status,required" json:"status,required" query:"status,required"`
+	CreateTime      string `thrift:"createTime,6,required" form:"createTime,required" json:"createTime,required" query:"createTime,required"`
+	UpdateTime      string `thrift:"updateTime,7,required" form:"updateTime,required" json:"updateTime,required" query:"updateTime,required"`
+	ExpiryDate      string `thrift:"expiryDate,8,required" form:"expiryDate,required" json:"expiryDate,required" query:"expiryDate,required"`
 	ResourceVersion int64  `thrift:"resourceVersion,9" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
-	Username        string `thrift:"username,10" form:"username" json:"username" query:"username"`
+	Username        string `thrift:"username,10,required" form:"username,required" json:"username,required" query:"username,required"`
 	UserFullName    string `thrift:"userFullName,11" form:"userFullName" json:"userFullName" query:"userFullName"`
 	UserEmail       string `thrift:"userEmail,12" form:"userEmail" json:"userEmail" query:"userEmail"`
-	GroupName       string `thrift:"groupName,13" form:"groupName" json:"groupName" query:"groupName"`
-	UserStatus      string `thrift:"userStatus,14" form:"userStatus" json:"userStatus" query:"userStatus"`
-	GroupStatus     string `thrift:"groupStatus,15" form:"groupStatus" json:"groupStatus" query:"groupStatus"`
+	GroupName       string `thrift:"groupName,13,required" form:"groupName,required" json:"groupName,required" query:"groupName,required"`
+	UserStatus      string `thrift:"userStatus,14,required" form:"userStatus,required" json:"userStatus,required" query:"userStatus,required"`
+	GroupStatus     string `thrift:"groupStatus,15,required" form:"groupStatus,required" json:"groupStatus,required" query:"groupStatus,required"`
 }
 
 func NewKubuddyUserGroup() *KubuddyUserGroup {
@@ -1097,12 +1092,12 @@ func (p *KubuddyUserGroup) String() string {
 	return fmt.Sprintf("KubuddyUserGroup(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardUserGroupCreate
+// cn.kubuddy.auth.model.KubuddyUserGroupCreate
 type KubuddyUserGroupCreate struct {
-	UserSource string `thrift:"userSource,1" form:"userSource" json:"userSource" query:"userSource"`
-	UserId     string `thrift:"userId,2" form:"userId" json:"userId" query:"userId"`
-	GroupId    string `thrift:"groupId,3" form:"groupId" json:"groupId" query:"groupId"`
-	ExpiryDate string `thrift:"expiryDate,4" form:"expiryDate" json:"expiryDate" query:"expiryDate"`
+	UserSource string `thrift:"userSource,1,required" form:"userSource,required" json:"userSource,required" query:"userSource,required"`
+	UserId     string `thrift:"userId,2,required" form:"userId,required" json:"userId,required" query:"userId,required"`
+	GroupId    string `thrift:"groupId,3,required" form:"groupId,required" json:"groupId,required" query:"groupId,required"`
+	ExpiryDate string `thrift:"expiryDate,4,required" form:"expiryDate,required" json:"expiryDate,required" query:"expiryDate,required"`
 }
 
 func NewKubuddyUserGroupCreate() *KubuddyUserGroupCreate {
@@ -1135,13 +1130,13 @@ func (p *KubuddyUserGroupCreate) String() string {
 	return fmt.Sprintf("KubuddyUserGroupCreate(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardUserSpec
+// cn.kubuddy.auth.model.KubuddyUserSpec
 type KubuddyUserSpec struct {
-	FullName       string `thrift:"fullName,1" form:"fullName" json:"fullName" query:"fullName"`
-	Email          string `thrift:"email,2" form:"email" json:"email" query:"email"`
+	FullName       string `thrift:"fullName,1,required" form:"fullName,required" json:"fullName,required" query:"fullName,required"`
+	Email          string `thrift:"email,2,required" form:"email,required" json:"email,required" query:"email,required"`
 	Password       string `thrift:"password,3" form:"password" json:"password" query:"password"`
-	Source         string `thrift:"source,4" form:"source" json:"source" query:"source"`
-	UserExpiryDate string `thrift:"userExpiryDate,5" form:"userExpiryDate" json:"userExpiryDate" query:"userExpiryDate"`
+	Source         string `thrift:"source,4,required" form:"source,required" json:"source,required" query:"source,required"`
+	UserExpiryDate string `thrift:"userExpiryDate,5,required" form:"userExpiryDate,required" json:"userExpiryDate,required" query:"userExpiryDate,required"`
 	TerminalTheme  string `thrift:"terminalTheme,6" form:"terminalTheme" json:"terminalTheme" query:"terminalTheme"`
 }
 
@@ -1183,9 +1178,9 @@ func (p *KubuddyUserSpec) String() string {
 	return fmt.Sprintf("KubuddyUserSpec(%+v)", *p)
 }
 
-// cn.kuboard.auth.model.KuboardUserStatus
+// cn.kubuddy.auth.model.KubuddyUserStatus
 type KubuddyUserStatus struct {
-	Status                     string                        `thrift:"status,1" form:"status" json:"status" query:"status"`
+	Status                     string                        `thrift:"status,1,required" form:"status,required" json:"status,required" query:"status,required"`
 	ExternalGroups             []string                      `thrift:"externalGroups,2,default,list<string>" form:"externalGroups" json:"externalGroups" query:"externalGroups"`
 	PasswordExpiryDate         string                        `thrift:"passwordExpiryDate,3" form:"passwordExpiryDate" json:"passwordExpiryDate" query:"passwordExpiryDate"`
 	PasswordTryCount           int32                         `thrift:"passwordTryCount,4" form:"passwordTryCount" json:"passwordTryCount" query:"passwordTryCount"`
@@ -1280,7 +1275,7 @@ func (p *KubuddyUserStatus) String() string {
 	return fmt.Sprintf("KubuddyUserStatus(%+v)", *p)
 }
 
-// KuboardPage<KuboardGroup> 具体化
+// KubuddyPage<KubuddyGroup> 具体化
 type KubuddyPageKubuddyGroup struct {
 	List     []*KubuddyGroup `thrift:"list,1,default,list<KubuddyGroup>" form:"list" json:"list" query:"list"`
 	PageNum  int64           `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -1318,7 +1313,7 @@ func (p *KubuddyPageKubuddyGroup) String() string {
 	return fmt.Sprintf("KubuddyPageKubuddyGroup(%+v)", *p)
 }
 
-// KuboardPage<KuboardGroupRole> 具体化
+// KubuddyPage<KubuddyGroupRole> 具体化
 type KubuddyPageKubuddyGroupRole struct {
 	List     []*KubuddyGroupRole `thrift:"list,1,default,list<KubuddyGroupRole>" form:"list" json:"list" query:"list"`
 	PageNum  int64               `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -1356,7 +1351,7 @@ func (p *KubuddyPageKubuddyGroupRole) String() string {
 	return fmt.Sprintf("KubuddyPageKubuddyGroupRole(%+v)", *p)
 }
 
-// KuboardPage<KuboardRole> 具体化
+// KubuddyPage<KubuddyRole> 具体化
 type KubuddyPageKubuddyRole struct {
 	List     []*KubuddyRole `thrift:"list,1,default,list<KubuddyRole>" form:"list" json:"list" query:"list"`
 	PageNum  int64          `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -1394,7 +1389,7 @@ func (p *KubuddyPageKubuddyRole) String() string {
 	return fmt.Sprintf("KubuddyPageKubuddyRole(%+v)", *p)
 }
 
-// KuboardPage<KuboardUser> 具体化
+// KubuddyPage<KubuddyUser> 具体化
 type KubuddyPageKubuddyUser struct {
 	List     []*KubuddyUser `thrift:"list,1,default,list<KubuddyUser>" form:"list" json:"list" query:"list"`
 	PageNum  int64          `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -1432,7 +1427,7 @@ func (p *KubuddyPageKubuddyUser) String() string {
 	return fmt.Sprintf("KubuddyPageKubuddyUser(%+v)", *p)
 }
 
-// KuboardPage<KuboardUserGroup> 具体化
+// KubuddyPage<KubuddyUserGroup> 具体化
 type KubuddyPageKubuddyUserGroup struct {
 	List     []*KubuddyUserGroup `thrift:"list,1,default,list<KubuddyUserGroup>" form:"list" json:"list" query:"list"`
 	PageNum  int64               `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -1470,7 +1465,7 @@ func (p *KubuddyPageKubuddyUserGroup) String() string {
 	return fmt.Sprintf("KubuddyPageKubuddyUserGroup(%+v)", *p)
 }
 
-// cn/kuboard/auth/AuthorityOptionController.java :: AuthorityOptionController.getAuthorityOptions
+// AuthorityOptionController.getAuthorityOptions
 type AuthorityOptionControllerGetAuthorityOptionsReq struct {
 	Type                string   `thrift:"type,1" json:"type" query:"type"`
 	ClusterIds          []string `thrift:"clusterIds,2,default,list<string>" json:"clusterIds" query:"clusterIds"`
@@ -1503,7 +1498,7 @@ func (p *AuthorityOptionControllerGetAuthorityOptionsReq) String() string {
 	return fmt.Sprintf("AuthorityOptionControllerGetAuthorityOptionsReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/AuthorityOptionController.java :: AuthorityOptionController.getAuthorityCatalog
+// AuthorityOptionController.getAuthorityCatalog
 type AuthorityOptionControllerGetAuthorityCatalogReq struct {
 	Type                string   `thrift:"type,1" json:"type" query:"type"`
 	ClusterIds          []string `thrift:"clusterIds,2,default,list<string>" json:"clusterIds" query:"clusterIds"`
@@ -1536,11 +1531,11 @@ func (p *AuthorityOptionControllerGetAuthorityCatalogReq) String() string {
 	return fmt.Sprintf("AuthorityOptionControllerGetAuthorityCatalogReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupController.java :: GroupController.createGroup
+// GroupController.createGroup
 type GroupControllerCreateGroupReq struct {
-	Spec       *KubuddyGroupSpec      `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *KubuddyGroupStatus    `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,1" form:"metadata" json:"metadata"`
+	Spec       *KubuddyGroupSpec      `thrift:"spec,2" form:"spec" json:"spec"`
+	Status     *KubuddyGroupStatus    `thrift:"status,3" form:"status" json:"status"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind"`
 }
@@ -1550,6 +1545,15 @@ func NewGroupControllerCreateGroupReq() *GroupControllerCreateGroupReq {
 }
 
 func (p *GroupControllerCreateGroupReq) InitDefault() {
+}
+
+var GroupControllerCreateGroupReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *GroupControllerCreateGroupReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return GroupControllerCreateGroupReq_Metadata_DEFAULT
+	}
+	return p.Metadata
 }
 
 var GroupControllerCreateGroupReq_Spec_DEFAULT *KubuddyGroupSpec
@@ -1570,21 +1574,16 @@ func (p *GroupControllerCreateGroupReq) GetStatus() (v *KubuddyGroupStatus) {
 	return p.Status
 }
 
-var GroupControllerCreateGroupReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *GroupControllerCreateGroupReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return GroupControllerCreateGroupReq_Metadata_DEFAULT
-	}
-	return p.Metadata
-}
-
 func (p *GroupControllerCreateGroupReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
 func (p *GroupControllerCreateGroupReq) GetKind() (v string) {
 	return p.Kind
+}
+
+func (p *GroupControllerCreateGroupReq) IsSetMetadata() bool {
+	return p.Metadata != nil
 }
 
 func (p *GroupControllerCreateGroupReq) IsSetSpec() bool {
@@ -1595,10 +1594,6 @@ func (p *GroupControllerCreateGroupReq) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *GroupControllerCreateGroupReq) IsSetMetadata() bool {
-	return p.Metadata != nil
-}
-
 func (p *GroupControllerCreateGroupReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -1606,7 +1601,7 @@ func (p *GroupControllerCreateGroupReq) String() string {
 	return fmt.Sprintf("GroupControllerCreateGroupReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupController.java :: GroupController.listGroup
+// GroupController.listGroup
 type GroupControllerListGroupReq struct {
 	PageNum     int32  `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize    int32  `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -1679,7 +1674,7 @@ func (p *GroupControllerListGroupReq) String() string {
 	return fmt.Sprintf("GroupControllerListGroupReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupController.java :: GroupController.getGroupByUid
+// GroupController.getGroupByUid
 type GroupControllerGetGroupByUidReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }
@@ -1702,12 +1697,12 @@ func (p *GroupControllerGetGroupByUidReq) String() string {
 	return fmt.Sprintf("GroupControllerGetGroupByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupController.java :: GroupController.updateGroup
+// GroupController.updateGroup
 type GroupControllerUpdateGroupReq struct {
 	UID        string                 `thrift:"uid,1" json:"uid" path:"uid"`
-	Spec       *KubuddyGroupSpec      `thrift:"spec,2" form:"spec" json:"spec"`
-	Status     *KubuddyGroupStatus    `thrift:"status,3" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,4" form:"metadata" json:"metadata"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,2" form:"metadata" json:"metadata"`
+	Spec       *KubuddyGroupSpec      `thrift:"spec,3" form:"spec" json:"spec"`
+	Status     *KubuddyGroupStatus    `thrift:"status,4" form:"status" json:"status"`
 	ApiVersion string                 `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
 	Kind       string                 `thrift:"kind,6" form:"kind" json:"kind"`
 }
@@ -1721,6 +1716,15 @@ func (p *GroupControllerUpdateGroupReq) InitDefault() {
 
 func (p *GroupControllerUpdateGroupReq) GetUID() (v string) {
 	return p.UID
+}
+
+var GroupControllerUpdateGroupReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *GroupControllerUpdateGroupReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return GroupControllerUpdateGroupReq_Metadata_DEFAULT
+	}
+	return p.Metadata
 }
 
 var GroupControllerUpdateGroupReq_Spec_DEFAULT *KubuddyGroupSpec
@@ -1741,21 +1745,16 @@ func (p *GroupControllerUpdateGroupReq) GetStatus() (v *KubuddyGroupStatus) {
 	return p.Status
 }
 
-var GroupControllerUpdateGroupReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *GroupControllerUpdateGroupReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return GroupControllerUpdateGroupReq_Metadata_DEFAULT
-	}
-	return p.Metadata
-}
-
 func (p *GroupControllerUpdateGroupReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
 func (p *GroupControllerUpdateGroupReq) GetKind() (v string) {
 	return p.Kind
+}
+
+func (p *GroupControllerUpdateGroupReq) IsSetMetadata() bool {
+	return p.Metadata != nil
 }
 
 func (p *GroupControllerUpdateGroupReq) IsSetSpec() bool {
@@ -1766,10 +1765,6 @@ func (p *GroupControllerUpdateGroupReq) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *GroupControllerUpdateGroupReq) IsSetMetadata() bool {
-	return p.Metadata != nil
-}
-
 func (p *GroupControllerUpdateGroupReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -1777,7 +1772,7 @@ func (p *GroupControllerUpdateGroupReq) String() string {
 	return fmt.Sprintf("GroupControllerUpdateGroupReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupController.java :: GroupController.reviewGroupAccessRule
+// GroupController.reviewGroupAccessRule
 type GroupControllerReviewGroupAccessRuleReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }
@@ -1800,7 +1795,7 @@ func (p *GroupControllerReviewGroupAccessRuleReq) String() string {
 	return fmt.Sprintf("GroupControllerReviewGroupAccessRuleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupController.java :: GroupController.deleteGroupByUid
+// GroupController.deleteGroupByUid
 type GroupControllerDeleteGroupByUidReq struct {
 	UID []string `thrift:"uid,1,default,list<string>" json:"uid" query:"uid"`
 }
@@ -1823,7 +1818,7 @@ func (p *GroupControllerDeleteGroupByUidReq) String() string {
 	return fmt.Sprintf("GroupControllerDeleteGroupByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupRoleController.java :: GroupRoleController.createGroupRole
+// GroupRoleController.createGroupRole
 type GroupRoleControllerCreateGroupRoleReq struct {
 	Body []*KubuddyGroupRoleCreate `thrift:"body,1,default,list<KubuddyGroupRoleCreate>" form:"body" json:"body"`
 }
@@ -1846,7 +1841,7 @@ func (p *GroupRoleControllerCreateGroupRoleReq) String() string {
 	return fmt.Sprintf("GroupRoleControllerCreateGroupRoleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupRoleController.java :: GroupRoleController.listGroupRole
+// GroupRoleController.listGroupRole
 type GroupRoleControllerListGroupRoleReq struct {
 	PageNum     int32  `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize    int32  `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -1899,7 +1894,7 @@ func (p *GroupRoleControllerListGroupRoleReq) String() string {
 	return fmt.Sprintf("GroupRoleControllerListGroupRoleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/GroupRoleController.java :: GroupRoleController.deleteGroupRoleByUid
+// GroupRoleController.deleteGroupRoleByUid
 type GroupRoleControllerDeleteGroupRoleByUidReq struct {
 	UID []string `thrift:"uid,1,default,list<string>" json:"uid" query:"uid"`
 }
@@ -1922,7 +1917,7 @@ func (p *GroupRoleControllerDeleteGroupRoleByUidReq) String() string {
 	return fmt.Sprintf("GroupRoleControllerDeleteGroupRoleByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java :: OidcBackchannelLogoutController.backchannelLogout
+// OidcBackchannelLogoutController.backchannelLogout
 type OidcBackchannelLogoutControllerBackchannelLogoutReq struct {
 	LogoutToken string `thrift:"logoutToken,1" json:"logoutToken" query:"logout_token"`
 }
@@ -1945,7 +1940,7 @@ func (p *OidcBackchannelLogoutControllerBackchannelLogoutReq) String() string {
 	return fmt.Sprintf("OidcBackchannelLogoutControllerBackchannelLogoutReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/oidc/OidcLoginController.java :: OidcLoginController.loginStart
+// OidcLoginController.loginStart
 type OidcLoginControllerLoginStartReq struct {
 	OriginParam string `thrift:"originParam,1" json:"originParam" query:"origin"`
 	RequireMfa  bool   `thrift:"requireMfa,2" json:"requireMfa" query:"requireMfa"`
@@ -1973,7 +1968,7 @@ func (p *OidcLoginControllerLoginStartReq) String() string {
 	return fmt.Sprintf("OidcLoginControllerLoginStartReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/oidc/OidcLoginController.java :: OidcLoginController.callback
+// OidcLoginController.callback
 type OidcLoginControllerCallbackReq struct {
 	Code  string `thrift:"code,1" json:"code" query:"code"`
 	State string `thrift:"state,2" json:"state" query:"state"`
@@ -2006,7 +2001,7 @@ func (p *OidcLoginControllerCallbackReq) String() string {
 	return fmt.Sprintf("OidcLoginControllerCallbackReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/oidc/OidcLoginController.java :: OidcLoginController.finish
+// OidcLoginController.finish
 type OidcLoginControllerFinishReq struct {
 	Code  string `thrift:"code,1" json:"code" query:"code"`
 	State string `thrift:"state,2" json:"state" query:"state"`
@@ -2034,25 +2029,7 @@ func (p *OidcLoginControllerFinishReq) String() string {
 	return fmt.Sprintf("OidcLoginControllerFinishReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/oidc/OidcLoginController.java :: OidcLoginController.logout
-type OidcLoginControllerLogoutReq struct {
-}
-
-func NewOidcLoginControllerLogoutReq() *OidcLoginControllerLogoutReq {
-	return &OidcLoginControllerLogoutReq{}
-}
-
-func (p *OidcLoginControllerLogoutReq) InitDefault() {
-}
-
-func (p *OidcLoginControllerLogoutReq) String() string {
-	if p == nil {
-		return "<nil>"
-	}
-	return fmt.Sprintf("OidcLoginControllerLogoutReq(%+v)", *p)
-}
-
-// cn/kuboard/auth/oidc/OidcSilentRefreshController.java :: OidcSilentRefreshController.silentRefresh
+// OidcSilentRefreshController.silentRefresh
 type OidcSilentRefreshControllerSilentRefreshReq struct {
 }
 
@@ -2070,7 +2047,7 @@ func (p *OidcSilentRefreshControllerSilentRefreshReq) String() string {
 	return fmt.Sprintf("OidcSilentRefreshControllerSilentRefreshReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/oidc/OidcSilentRefreshController.java :: OidcSilentRefreshController.logout
+// OidcSilentRefreshController.logout
 type OidcSilentRefreshControllerLogoutReq struct {
 }
 
@@ -2088,13 +2065,13 @@ func (p *OidcSilentRefreshControllerLogoutReq) String() string {
 	return fmt.Sprintf("OidcSilentRefreshControllerLogoutReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/RoleController.java :: RoleController.createRole
+// RoleController.createRole
 type RoleControllerCreateRoleReq struct {
-	Spec       *KubuddyRoleSpec       `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *model.KubuddyStatus   `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata"`
-	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
-	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,1" form:"metadata" json:"metadata"`
+	Spec       *KubuddyRoleSpec           `thrift:"spec,2" form:"spec" json:"spec"`
+	Status     *model.KubuddyStatusString `thrift:"status,3" form:"status" json:"status"`
+	ApiVersion string                     `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
+	Kind       string                     `thrift:"kind,5" form:"kind" json:"kind"`
 }
 
 func NewRoleControllerCreateRoleReq() *RoleControllerCreateRoleReq {
@@ -2102,24 +2079,6 @@ func NewRoleControllerCreateRoleReq() *RoleControllerCreateRoleReq {
 }
 
 func (p *RoleControllerCreateRoleReq) InitDefault() {
-}
-
-var RoleControllerCreateRoleReq_Spec_DEFAULT *KubuddyRoleSpec
-
-func (p *RoleControllerCreateRoleReq) GetSpec() (v *KubuddyRoleSpec) {
-	if !p.IsSetSpec() {
-		return RoleControllerCreateRoleReq_Spec_DEFAULT
-	}
-	return p.Spec
-}
-
-var RoleControllerCreateRoleReq_Status_DEFAULT *model.KubuddyStatus
-
-func (p *RoleControllerCreateRoleReq) GetStatus() (v *model.KubuddyStatus) {
-	if !p.IsSetStatus() {
-		return RoleControllerCreateRoleReq_Status_DEFAULT
-	}
-	return p.Status
 }
 
 var RoleControllerCreateRoleReq_Metadata_DEFAULT *model.KubuddyMetadata
@@ -2131,12 +2090,34 @@ func (p *RoleControllerCreateRoleReq) GetMetadata() (v *model.KubuddyMetadata) {
 	return p.Metadata
 }
 
+var RoleControllerCreateRoleReq_Spec_DEFAULT *KubuddyRoleSpec
+
+func (p *RoleControllerCreateRoleReq) GetSpec() (v *KubuddyRoleSpec) {
+	if !p.IsSetSpec() {
+		return RoleControllerCreateRoleReq_Spec_DEFAULT
+	}
+	return p.Spec
+}
+
+var RoleControllerCreateRoleReq_Status_DEFAULT *model.KubuddyStatusString
+
+func (p *RoleControllerCreateRoleReq) GetStatus() (v *model.KubuddyStatusString) {
+	if !p.IsSetStatus() {
+		return RoleControllerCreateRoleReq_Status_DEFAULT
+	}
+	return p.Status
+}
+
 func (p *RoleControllerCreateRoleReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
 func (p *RoleControllerCreateRoleReq) GetKind() (v string) {
 	return p.Kind
+}
+
+func (p *RoleControllerCreateRoleReq) IsSetMetadata() bool {
+	return p.Metadata != nil
 }
 
 func (p *RoleControllerCreateRoleReq) IsSetSpec() bool {
@@ -2147,10 +2128,6 @@ func (p *RoleControllerCreateRoleReq) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *RoleControllerCreateRoleReq) IsSetMetadata() bool {
-	return p.Metadata != nil
-}
-
 func (p *RoleControllerCreateRoleReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -2158,7 +2135,7 @@ func (p *RoleControllerCreateRoleReq) String() string {
 	return fmt.Sprintf("RoleControllerCreateRoleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/RoleController.java :: RoleController.listRole
+// RoleController.listRole
 type RoleControllerListRoleReq struct {
 	PageNum      int32  `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize     int32  `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -2226,7 +2203,7 @@ func (p *RoleControllerListRoleReq) String() string {
 	return fmt.Sprintf("RoleControllerListRoleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/RoleController.java :: RoleController.getRoleByUid
+// RoleController.getRoleByUid
 type RoleControllerGetRoleByUidReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }
@@ -2249,7 +2226,7 @@ func (p *RoleControllerGetRoleByUidReq) String() string {
 	return fmt.Sprintf("RoleControllerGetRoleByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/RoleController.java :: RoleController.deleteRoleByUid
+// RoleController.deleteRoleByUid
 type RoleControllerDeleteRoleByUidReq struct {
 	UID []string `thrift:"uid,1,default,list<string>" json:"uid" query:"uid"`
 }
@@ -2272,14 +2249,14 @@ func (p *RoleControllerDeleteRoleByUidReq) String() string {
 	return fmt.Sprintf("RoleControllerDeleteRoleByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/RoleController.java :: RoleController.updateRole
+// RoleController.updateRole
 type RoleControllerUpdateRoleReq struct {
-	UID        string                 `thrift:"uid,1" json:"uid" path:"uid"`
-	Spec       *KubuddyRoleSpec       `thrift:"spec,2" form:"spec" json:"spec"`
-	Status     *model.KubuddyStatus   `thrift:"status,3" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,4" form:"metadata" json:"metadata"`
-	ApiVersion string                 `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
-	Kind       string                 `thrift:"kind,6" form:"kind" json:"kind"`
+	UID        string                     `thrift:"uid,1" json:"uid" path:"uid"`
+	Metadata   *model.KubuddyMetadata     `thrift:"metadata,2" form:"metadata" json:"metadata"`
+	Spec       *KubuddyRoleSpec           `thrift:"spec,3" form:"spec" json:"spec"`
+	Status     *model.KubuddyStatusString `thrift:"status,4" form:"status" json:"status"`
+	ApiVersion string                     `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
+	Kind       string                     `thrift:"kind,6" form:"kind" json:"kind"`
 }
 
 func NewRoleControllerUpdateRoleReq() *RoleControllerUpdateRoleReq {
@@ -2293,6 +2270,15 @@ func (p *RoleControllerUpdateRoleReq) GetUID() (v string) {
 	return p.UID
 }
 
+var RoleControllerUpdateRoleReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *RoleControllerUpdateRoleReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return RoleControllerUpdateRoleReq_Metadata_DEFAULT
+	}
+	return p.Metadata
+}
+
 var RoleControllerUpdateRoleReq_Spec_DEFAULT *KubuddyRoleSpec
 
 func (p *RoleControllerUpdateRoleReq) GetSpec() (v *KubuddyRoleSpec) {
@@ -2302,22 +2288,13 @@ func (p *RoleControllerUpdateRoleReq) GetSpec() (v *KubuddyRoleSpec) {
 	return p.Spec
 }
 
-var RoleControllerUpdateRoleReq_Status_DEFAULT *model.KubuddyStatus
+var RoleControllerUpdateRoleReq_Status_DEFAULT *model.KubuddyStatusString
 
-func (p *RoleControllerUpdateRoleReq) GetStatus() (v *model.KubuddyStatus) {
+func (p *RoleControllerUpdateRoleReq) GetStatus() (v *model.KubuddyStatusString) {
 	if !p.IsSetStatus() {
 		return RoleControllerUpdateRoleReq_Status_DEFAULT
 	}
 	return p.Status
-}
-
-var RoleControllerUpdateRoleReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *RoleControllerUpdateRoleReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return RoleControllerUpdateRoleReq_Metadata_DEFAULT
-	}
-	return p.Metadata
 }
 
 func (p *RoleControllerUpdateRoleReq) GetApiVersion() (v string) {
@@ -2328,16 +2305,16 @@ func (p *RoleControllerUpdateRoleReq) GetKind() (v string) {
 	return p.Kind
 }
 
+func (p *RoleControllerUpdateRoleReq) IsSetMetadata() bool {
+	return p.Metadata != nil
+}
+
 func (p *RoleControllerUpdateRoleReq) IsSetSpec() bool {
 	return p.Spec != nil
 }
 
 func (p *RoleControllerUpdateRoleReq) IsSetStatus() bool {
 	return p.Status != nil
-}
-
-func (p *RoleControllerUpdateRoleReq) IsSetMetadata() bool {
-	return p.Metadata != nil
 }
 
 func (p *RoleControllerUpdateRoleReq) String() string {
@@ -2347,7 +2324,7 @@ func (p *RoleControllerUpdateRoleReq) String() string {
 	return fmt.Sprintf("RoleControllerUpdateRoleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.resetMfa
+// UserController.resetMfa
 type UserControllerResetMfaReq struct {
 	UID                string `thrift:"uid,1" json:"uid" path:"uid"`
 	Reason             string `thrift:"reason,2" form:"reason" json:"reason"`
@@ -2380,11 +2357,11 @@ func (p *UserControllerResetMfaReq) String() string {
 	return fmt.Sprintf("UserControllerResetMfaReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.createUser
+// UserController.createUser
 type UserControllerCreateUserReq struct {
-	Spec       *KubuddyUserSpec       `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *KubuddyUserStatus     `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,1" form:"metadata" json:"metadata"`
+	Spec       *KubuddyUserSpec       `thrift:"spec,2" form:"spec" json:"spec"`
+	Status     *KubuddyUserStatus     `thrift:"status,3" form:"status" json:"status"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind"`
 }
@@ -2394,6 +2371,15 @@ func NewUserControllerCreateUserReq() *UserControllerCreateUserReq {
 }
 
 func (p *UserControllerCreateUserReq) InitDefault() {
+}
+
+var UserControllerCreateUserReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *UserControllerCreateUserReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return UserControllerCreateUserReq_Metadata_DEFAULT
+	}
+	return p.Metadata
 }
 
 var UserControllerCreateUserReq_Spec_DEFAULT *KubuddyUserSpec
@@ -2414,21 +2400,16 @@ func (p *UserControllerCreateUserReq) GetStatus() (v *KubuddyUserStatus) {
 	return p.Status
 }
 
-var UserControllerCreateUserReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *UserControllerCreateUserReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return UserControllerCreateUserReq_Metadata_DEFAULT
-	}
-	return p.Metadata
-}
-
 func (p *UserControllerCreateUserReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
 func (p *UserControllerCreateUserReq) GetKind() (v string) {
 	return p.Kind
+}
+
+func (p *UserControllerCreateUserReq) IsSetMetadata() bool {
+	return p.Metadata != nil
 }
 
 func (p *UserControllerCreateUserReq) IsSetSpec() bool {
@@ -2439,10 +2420,6 @@ func (p *UserControllerCreateUserReq) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *UserControllerCreateUserReq) IsSetMetadata() bool {
-	return p.Metadata != nil
-}
-
 func (p *UserControllerCreateUserReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -2450,7 +2427,7 @@ func (p *UserControllerCreateUserReq) String() string {
 	return fmt.Sprintf("UserControllerCreateUserReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.prebindOidcUser
+// UserController.prebindOidcUser
 type UserControllerPrebindOidcUserReq struct {
 	Email    string `thrift:"email,1" form:"email" json:"email"`
 	FullName string `thrift:"fullName,2" form:"fullName" json:"fullName"`
@@ -2478,7 +2455,7 @@ func (p *UserControllerPrebindOidcUserReq) String() string {
 	return fmt.Sprintf("UserControllerPrebindOidcUserReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.listUser
+// UserController.listUser
 type UserControllerListUserReq struct {
 	PageNum      int32  `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize     int32  `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -2556,7 +2533,7 @@ func (p *UserControllerListUserReq) String() string {
 	return fmt.Sprintf("UserControllerListUserReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.getUserByUid
+// UserController.getUserByUid
 type UserControllerGetUserByUidReq struct {
 	UID    string `thrift:"uid,1" json:"uid" path:"uid"`
 	Source string `thrift:"source,2" json:"source" query:"source"`
@@ -2584,12 +2561,12 @@ func (p *UserControllerGetUserByUidReq) String() string {
 	return fmt.Sprintf("UserControllerGetUserByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.updateUser
+// UserController.updateUser
 type UserControllerUpdateUserReq struct {
 	UID        string                 `thrift:"uid,1" json:"uid" path:"uid"`
-	Spec       *KubuddyUserSpec       `thrift:"spec,2" form:"spec" json:"spec"`
-	Status     *KubuddyUserStatus     `thrift:"status,3" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,4" form:"metadata" json:"metadata"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,2" form:"metadata" json:"metadata"`
+	Spec       *KubuddyUserSpec       `thrift:"spec,3" form:"spec" json:"spec"`
+	Status     *KubuddyUserStatus     `thrift:"status,4" form:"status" json:"status"`
 	ApiVersion string                 `thrift:"apiVersion,5" form:"apiVersion" json:"apiVersion"`
 	Kind       string                 `thrift:"kind,6" form:"kind" json:"kind"`
 }
@@ -2603,6 +2580,15 @@ func (p *UserControllerUpdateUserReq) InitDefault() {
 
 func (p *UserControllerUpdateUserReq) GetUID() (v string) {
 	return p.UID
+}
+
+var UserControllerUpdateUserReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *UserControllerUpdateUserReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return UserControllerUpdateUserReq_Metadata_DEFAULT
+	}
+	return p.Metadata
 }
 
 var UserControllerUpdateUserReq_Spec_DEFAULT *KubuddyUserSpec
@@ -2623,21 +2609,16 @@ func (p *UserControllerUpdateUserReq) GetStatus() (v *KubuddyUserStatus) {
 	return p.Status
 }
 
-var UserControllerUpdateUserReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *UserControllerUpdateUserReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return UserControllerUpdateUserReq_Metadata_DEFAULT
-	}
-	return p.Metadata
-}
-
 func (p *UserControllerUpdateUserReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
 func (p *UserControllerUpdateUserReq) GetKind() (v string) {
 	return p.Kind
+}
+
+func (p *UserControllerUpdateUserReq) IsSetMetadata() bool {
+	return p.Metadata != nil
 }
 
 func (p *UserControllerUpdateUserReq) IsSetSpec() bool {
@@ -2648,10 +2629,6 @@ func (p *UserControllerUpdateUserReq) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *UserControllerUpdateUserReq) IsSetMetadata() bool {
-	return p.Metadata != nil
-}
-
 func (p *UserControllerUpdateUserReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -2659,7 +2636,7 @@ func (p *UserControllerUpdateUserReq) String() string {
 	return fmt.Sprintf("UserControllerUpdateUserReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.unlock
+// UserController.unlock
 type UserControllerUnlockReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }
@@ -2682,9 +2659,10 @@ func (p *UserControllerUnlockReq) String() string {
 	return fmt.Sprintf("UserControllerUnlockReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.resetUserPassword
+// UserController.resetUserPassword
 type UserControllerResetUserPasswordReq struct {
-	UID string `thrift:"uid,1" json:"uid" path:"uid"`
+	UID      string `thrift:"uid,1" json:"uid" path:"uid"`
+	Password string `thrift:"password,2" form:"password" json:"password"`
 }
 
 func NewUserControllerResetUserPasswordReq() *UserControllerResetUserPasswordReq {
@@ -2698,6 +2676,10 @@ func (p *UserControllerResetUserPasswordReq) GetUID() (v string) {
 	return p.UID
 }
 
+func (p *UserControllerResetUserPasswordReq) GetPassword() (v string) {
+	return p.Password
+}
+
 func (p *UserControllerResetUserPasswordReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -2705,7 +2687,7 @@ func (p *UserControllerResetUserPasswordReq) String() string {
 	return fmt.Sprintf("UserControllerResetUserPasswordReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.deleteUserByUid
+// UserController.deleteUserByUid
 type UserControllerDeleteUserByUidReq struct {
 	UID []string `thrift:"uid,1,default,list<string>" json:"uid" query:"uid"`
 }
@@ -2728,7 +2710,7 @@ func (p *UserControllerDeleteUserByUidReq) String() string {
 	return fmt.Sprintf("UserControllerDeleteUserByUidReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserController.java :: UserController.reviewUserAccessRule
+// UserController.reviewUserAccessRule
 type UserControllerReviewUserAccessRuleReq struct {
 	UID        string `thrift:"uid,1" json:"uid" path:"uid"`
 	UserSource string `thrift:"userSource,2" json:"userSource" query:"userSource"`
@@ -2756,7 +2738,7 @@ func (p *UserControllerReviewUserAccessRuleReq) String() string {
 	return fmt.Sprintf("UserControllerReviewUserAccessRuleReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserGroupController.java :: UserGroupController.createUserGroup
+// UserGroupController.createUserGroup
 type UserGroupControllerCreateUserGroupReq struct {
 	Body []*KubuddyUserGroupCreate `thrift:"body,1,default,list<KubuddyUserGroupCreate>" form:"body" json:"body"`
 }
@@ -2779,7 +2761,7 @@ func (p *UserGroupControllerCreateUserGroupReq) String() string {
 	return fmt.Sprintf("UserGroupControllerCreateUserGroupReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserGroupController.java :: UserGroupController.listUserGroup
+// UserGroupController.listUserGroup
 type UserGroupControllerListUserGroupReq struct {
 	PageNum         int32  `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize        int32  `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -2852,7 +2834,7 @@ func (p *UserGroupControllerListUserGroupReq) String() string {
 	return fmt.Sprintf("UserGroupControllerListUserGroupReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserGroupController.java :: UserGroupController.updateUserGroup
+// UserGroupController.updateUserGroup
 type UserGroupControllerUpdateUserGroupReq struct {
 	UID             string `thrift:"uid,1" json:"uid" path:"uid"`
 	ID              string `thrift:"id,2" form:"id" json:"id"`
@@ -2950,7 +2932,7 @@ func (p *UserGroupControllerUpdateUserGroupReq) String() string {
 	return fmt.Sprintf("UserGroupControllerUpdateUserGroupReq(%+v)", *p)
 }
 
-// cn/kuboard/auth/UserGroupController.java :: UserGroupController.deleteUserGroupByUid
+// UserGroupController.deleteUserGroupByUid
 type UserGroupControllerDeleteUserGroupByUidReq struct {
 	UID []string `thrift:"uid,1,default,list<string>" json:"uid" query:"uid"`
 }
@@ -3011,8 +2993,6 @@ type OidcLoginController interface {
 	OidcLoginControllerCallback(ctx context.Context, req *OidcLoginControllerCallbackReq) (r string, err error)
 
 	OidcLoginControllerFinish(ctx context.Context, req *OidcLoginControllerFinishReq) (r *KubuddyLoginResponse, err error)
-
-	OidcLoginControllerLogout(ctx context.Context, req *OidcLoginControllerLogoutReq) (r string, err error)
 }
 
 type OidcSilentRefreshController interface {

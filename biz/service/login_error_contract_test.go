@@ -3,9 +3,9 @@ package service
 // 登录端点**错误面契约**的钉测（2026-12-02 第二十三轮 OIDC 组）。
 //
 // 上游真相源：
-//   - cn/kuboard/login/LoginService.java:88-95（decodePassword ⇒ 400）
+//   - cn/kubuddy/login/LoginService.java:88-95（decodePassword ⇒ 400）
 //     与 :129-134（userSource 校验 ⇒ 400）；
-//   - cn/kuboard/security/CustomSecurityException.java:40-44 + 95-112
+//   - cn/kubuddy/security/CustomSecurityException.java:40-44 + 95-112
 //     （AuthenticationException 族 ⇒ **HTTP 401** + 中文文案）。
 //
 // 实测坐实（原版实例 19080 逐字）：
@@ -31,9 +31,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // loginEnvelopeFull 取完整信封（含 data 段）。
@@ -61,8 +61,8 @@ func loginInvokeOK(s *Services, c *app.RequestContext, username, password, userS
 // TestLoginBadCredentialsIs401Chinese 钉住错口令 ⇒ 401 + 「用户名或密码错误」。
 func TestLoginBadCredentialsIs401Chinese(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	insertLoginTestUser(t, s, "u-bad-cred", "bob", "Kuboard123")
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	insertLoginTestUser(t, s, "u-bad-cred", "bob", "Fixture9Test")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"d3Jvbmc=","username":"bob","userSource":"dao"}`)
 	loginInvokeOK(s, c, "bob", "d3Jvbmc=", "dao")
 
@@ -78,7 +78,7 @@ func TestLoginBadCredentialsIs401Chinese(t *testing.T) {
 // TestLoginUserNotFoundIs401 钉住用户不存在 ⇒ 401 + 「用户名或密码错误」。
 func TestLoginUserNotFoundIs401(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"ghost","userSource":"dao"}`)
 	loginInvokeOK(s, c, "ghost", "cGFzcw==", "dao")
 
@@ -97,12 +97,12 @@ func TestLoginUserNotFoundIs401(t *testing.T) {
 // 与 accountExpired（user_expiry_date 已过）是**两个独立**判据 ⇒ 两种文案必须分开。
 func TestLoginDisabledAccountIs401(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	insertLoginTestUser(t, s, "u-disabled", "bob", "Kuboard123")
+	insertLoginTestUser(t, s, "u-disabled", "bob", "Fixture9Test")
 	if err := s.DB.Model(&db.TableUser{}).Where("id = ?", "u-disabled").
 		Update("status", "disabled").Error; err != nil {
 		t.Fatalf("改状态失败: %v", err)
 	}
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"bob","userSource":"dao"}`)
 	loginInvokeOK(s, c, "bob", "cGFzcw==", "dao")
 
@@ -118,13 +118,13 @@ func TestLoginDisabledAccountIs401(t *testing.T) {
 // TestLoginExpiredAccountIs401 钉住账号到期 ⇒ 401 + 「账号已过期」。
 func TestLoginExpiredAccountIs401(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	insertLoginTestUser(t, s, "u-expired", "bob", "Kuboard123")
+	insertLoginTestUser(t, s, "u-expired", "bob", "Fixture9Test")
 	past := time.Now().AddDate(-1, 0, 0)
 	if err := s.DB.Model(&db.TableUser{}).Where("id = ?", "u-expired").
 		Update("user_expiry_date", past).Error; err != nil {
 		t.Fatalf("改失效日期失败: %v", err)
 	}
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"bob","userSource":"dao"}`)
 	loginInvokeOK(s, c, "bob", "cGFzcw==", "dao")
 
@@ -142,13 +142,13 @@ func TestLoginExpiredAccountIs401(t *testing.T) {
 // detailedLoginFailureMessages 开关约束 —— 上游 accessStateFor 的 CredentialsExpired 分支）。
 func TestLoginPasswordExpiredIs401WithAccessState(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	insertLoginTestUser(t, s, "u-pwexp", "bob", "Kuboard123")
+	insertLoginTestUser(t, s, "u-pwexp", "bob", "Fixture9Test")
 	past := time.Now().AddDate(-1, 0, 0)
 	if err := s.DB.Model(&db.TableUser{}).Where("id = ?", "u-pwexp").
 		Update("password_expiry_date", past).Error; err != nil {
 		t.Fatalf("改口令失效日期失败: %v", err)
 	}
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"bob","userSource":"dao"}`)
 	loginInvokeOK(s, c, "bob", "cGFzcw==", "dao")
 
@@ -166,11 +166,11 @@ func TestLoginPasswordExpiredIs401WithAccessState(t *testing.T) {
 
 // TestLoginInvalidBase64PasswordIs400 钉住非 base64 口令 ⇒ 400 + 上游文案。
 //
-// 上游 LoginService.decodePassword：IllegalArgumentException ⇒ KuboardException(BAD_REQUEST,
+// 上游 LoginService.decodePassword：IllegalArgumentException ⇒ KubuddyException(BAD_REQUEST,
 // 「密码格式不正确，请重新输入」)（不是 500，也不是 base64 库的英文报错）。
 func TestLoginInvalidBase64PasswordIs400(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"!!!not-base64!!!","username":"bob","userSource":"dao"}`)
 	loginInvokeOK(s, c, "bob", "!!!not-base64!!!", "dao")
 
@@ -187,7 +187,7 @@ func TestLoginInvalidBase64PasswordIs400(t *testing.T) {
 func TestLoginUserSourceValidationMessages(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
 
-	c1 := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c1 := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c1, `{"password":"cGFzcw==","username":"bob"}`)
 	loginInvokeOK(s, c1, "bob", "cGFzcw==", "")
 	code1, msg1, _ := loginTestEnvelope(t, c1)
@@ -195,7 +195,7 @@ func TestLoginUserSourceValidationMessages(t *testing.T) {
 		t.Errorf("缺 userSource 应 400 + 上游文案，实际 %d %q", code1, msg1)
 	}
 
-	c2 := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c2 := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c2, `{"password":"cGFzcw==","username":"bob","userSource":"oidc"}`)
 	loginInvokeOK(s, c2, "bob", "cGFzcw==", "oidc")
 	code2, msg2, _ := loginTestEnvelope(t, c2)
@@ -214,7 +214,7 @@ func TestLoginWebhookRepositoryDisabledIs401(t *testing.T) {
 	setLoginTestConfig(t, s, func(cfg *sysconf.ConfigLogin) {
 		cfg.EnableUserRepositoryWebhook = false
 	})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"bob","userSource":"webhook"}`)
 	loginInvokeOK(s, c, "bob", "cGFzcw==", "webhook")
 
@@ -235,12 +235,12 @@ func TestLoginWebhookRepositoryDisabledIs401(t *testing.T) {
 //
 // 密码过期那一支恒带 passwordExpired，不受开关约束（另有用例钉住）。
 func TestLoginAccessStateFollowsDetailedFailureMessages(t *testing.T) {
-	const passwordB64 = "S3Vib2FyZDEyMw==" // base64("Kuboard123")
+	const passwordB64 = "Rml4dHVyZTlUZXN0" // base64("Fixture9Test")
 
 	invokeDisabled := func(t *testing.T, detailed bool) (int, string, map[string]any) {
 		t.Helper()
 		s := newLoginTestServices(t, &db.TableUser{})
-		insertLoginTestUser(t, s, "u-disabled", "carol", "Kuboard123")
+		insertLoginTestUser(t, s, "u-disabled", "carol", "Fixture9Test")
 		if err := s.DB.Model(&db.TableUser{}).Where("id = ?", "u-disabled").
 			Update("status", "disabled").Error; err != nil {
 			t.Fatalf("置禁用失败: %v", err)
@@ -250,7 +250,7 @@ func TestLoginAccessStateFollowsDetailedFailureMessages(t *testing.T) {
 				c.DetailedLoginFailureMessages = true
 			})
 		}
-		c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+		c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 		fixJSONBody(c, `{"password":"`+passwordB64+`","username":"carol","userSource":"dao"}`)
 		loginInvokeOK(s, c, "carol", passwordB64, "dao")
 		return loginEnvelopeFull(t, c)

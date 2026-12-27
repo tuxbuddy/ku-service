@@ -7,7 +7,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestMcpGuard 钉住 MCP 总开关与请求体上限（2026-11-21 高危修复）。
@@ -43,7 +43,7 @@ func TestMcpGuard(t *testing.T) {
 			wantStatus: 0, wantNext: true,
 		},
 		{
-			name: "非MCP路径-不受闸管", path: "/api/cluster.kuboard.cn/v4/cluster", enabled: false, maxBody: 10485760,
+			name: "非MCP路径-不受闸管", path: "/api/cluster.kubuddy.cn/v4/cluster", enabled: false, maxBody: 10485760,
 			wantStatus: 0, wantNext: true,
 		},
 		{

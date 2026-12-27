@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 func TestDiagnoseMetricGapReason(t *testing.T) {

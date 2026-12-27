@@ -5,7 +5,7 @@ package mcp
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	mcp "github.com/yi-nology/kubuddy-service/biz/handler/mcp"
+	mcp "github.com/tuxbuddy/kubuddy-service/biz/handler/mcp"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_mcp_kuboard_cn := _api.Group("/mcp.kuboard.cn", _mcp_kuboard_cnMw()...)
+			_mcp_kubuddy_cn := _api.Group("/mcp.kubuddy.cn", _mcp_kubuddy_cnMw()...)
 			{
-				_v4 := _mcp_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _mcp_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/change-plans", append(_changeplancontrollerlistplansMw(), mcp.ChangePlanControllerListPlans)...)
 				{
 					_change_plans := _v4.Group("/change-plans", _change_plansMw()...)

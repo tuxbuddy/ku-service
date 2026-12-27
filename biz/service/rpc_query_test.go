@@ -16,10 +16,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // rpcqServices 造一个带系统配置存储的服务集合（详情面要读系统配置）。
@@ -52,7 +52,7 @@ func rpcqNormalizeTS(s string) string {
 	return rpcqTSPattern.ReplaceAllString(s, "<TS>")
 }
 
-// rpcqEnvelope 是 REST 面的响应信封（KuboardResponse）。
+// rpcqEnvelope 是 REST 面的响应信封（KubuddyResponse）。
 type rpcqEnvelope struct {
 	Code int `json:"code"`
 	Data struct {
@@ -71,7 +71,7 @@ func TestListClustersCore_ParityWithREST(t *testing.T) {
 	fixInsertCluster(t, d, "c2", "beta", "https://api.beta:6443")
 	s := rpcqServices(d)
 
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster/")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster/")
 	s.listClusters(context.Background(), c, &cluster.ClusterControllerListClustersReq{PageNum: 1, PageSize: 10})
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("REST 状态码 = %d，期望 200；body=%s", c.Response.StatusCode(), c.Response.Body())
@@ -108,7 +108,7 @@ func TestGetClusterCore_ParityWithREST(t *testing.T) {
 	fixInsertCluster(t, d, "c1", "alpha", "https://api.alpha:6443")
 	s := rpcqServices(d)
 
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster/c1")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster/c1")
 	s.getClusterByUid(context.Background(), c, &cluster.ClusterControllerGetClusterByUidReq{UID: "c1"})
 	if c.Response.StatusCode() != http.StatusOK {
 		t.Fatalf("REST 状态码 = %d，期望 200；body=%s", c.Response.StatusCode(), c.Response.Body())

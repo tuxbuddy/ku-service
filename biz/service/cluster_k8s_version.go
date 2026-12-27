@@ -5,27 +5,27 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------
-// cache_k8s_version 的 Jackson 语义解析（KuboardClusterCacheK8sVersion）
+// cache_k8s_version 的 Jackson 语义解析（KubuddyClusterCacheK8sVersion）
 // ---------------------------------------------------------------------------
 //
 // 上游真相源：
 //
-//   - cn/kuboard/cluster/model/KuboardClusterCacheK8sVersion.java:6-14
+//   - cn/kubuddy/cluster/model/KubuddyClusterCacheK8sVersion.java:6-14
 //     （9 个 String 字段；声明序 = Jackson 序列化序）
-//   - cn/kuboard/utils/KbObjectMapper.java:27-38
+//   - cn/kubuddy/utils/KbObjectMapper.java:27-38
 //     （readObject：FAIL_ON_UNKNOWN_PROPERTIES=false ⇒ 未知键丢弃；
-//     解析/类型失败 ⇒ throw KuboardException(500, Jackson 文案)；
+//     解析/类型失败 ⇒ throw KubuddyException(500, Jackson 文案)；
 //     读 "null" ⇒ 返回 null 引用）
-//   - cn/kuboard/cluster/ClusterService.java:472-474（populateKuboardCluster）
+//   - cn/kubuddy/cluster/ClusterService.java:472-474（populateKubuddyCluster）
 //     **不吞异常** ⇒ 坏值 ⇒ 整个请求 500（列表路径同理，逐行 populate）。
-//   - cn/kuboard/cluster/cache/SelectorService.java:130-137,186-198
+//   - cn/kubuddy/cluster/cache/SelectorService.java:130-137,186-198
 //     （select-cluster 的 parseGitVersion：**catch (Exception) ⇒ 吞掉全部异常**
 //     ⇒ 坏值只是 version 键缺席，HTTP 仍 200）
-//   - cn/kuboard/diagnostics/DiagnosticsService.java:791-803
+//   - cn/kubuddy/diagnostics/DiagnosticsService.java:791-803
 //     （gitVersionOf：同样吞异常 ⇒ null）
 //
 // ⚠️ 三条路径的**错误语义不同**（这是本文件存在的唯一理由）：
@@ -51,7 +51,7 @@ import (
 //
 // k8sVersionFieldOrder 见 cluster_extra.go（POJO 声明序）。
 
-// jacksonErr 是 Jackson 反序列化失败（对应上游 KuboardException(500) 的 message）。
+// jacksonErr 是 Jackson 反序列化失败（对应上游 KubuddyException(500) 的 message）。
 type jacksonErr struct {
 	msg string
 }
@@ -102,7 +102,7 @@ const jacksonSourceSuffix = "[Source: REDACTED (`StreamReadFeature.INCLUDE_SOURC
 const jacksonSourceSuffixNoCol = "[Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: %d]"
 
 // jacksonPOJOType 是上游 POJO 的全限定名（错误文案里逐字出现）。
-const jacksonPOJOType = "cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion"
+const jacksonPOJOType = "cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion"
 
 // lineCol 把字节偏移换算成 (行, 列)，列从 1 开始（Jackson 口径）。
 func (s *jacksonScanner) lineCol(pos int) (int, int) {
@@ -443,15 +443,15 @@ func parseJacksonJSON(raw string) (jacksonValue, *jacksonScanner, *jacksonErr) {
 }
 
 // ---------------------------------------------------------------------------
-// KuboardClusterCacheK8sVersion 的绑定
+// KubuddyClusterCacheK8sVersion 的绑定
 // ---------------------------------------------------------------------------
 
-// readK8sVersion 按 Jackson 语义把 cache_k8s_version 绑成 KuboardClusterCacheK8sVersion。
+// readK8sVersion 按 Jackson 语义把 cache_k8s_version 绑成 KubuddyClusterCacheK8sVersion。
 //
 // 返回：
 //   - present=false：Jackson 读到 null（字面量 "null"）⇒ 上游 setK8sVersion(null)
 //     ⇒ 序列化后 **键缺席**。
-//   - err != nil：解析或类型失败 ⇒ 上游 throw KuboardException(500)。
+//   - err != nil：解析或类型失败 ⇒ 上游 throw KubuddyException(500)。
 //   - 否则：fields 只含 **已声明且非 null** 的字段（未知键被
 //     FAIL_ON_UNKNOWN_PROPERTIES=false 丢弃；null 字段被 NON_NULL 丢弃），
 //     值已按 Jackson 的 String 强转口径转成字符串。
@@ -574,19 +574,19 @@ func diagnosticsGitVersion(raw *string) *string {
 
 // clusterK8sVersionPayload 构造 status.k8sVersion（cluster 列表/详情路径）。
 //
-// ⚠️ 上游 populateKuboardCluster（ClusterService.java:472-474）：
+// ⚠️ 上游 populateKubuddyCluster（ClusterService.java:472-474）：
 //
 //	if (entity.getCacheK8sVersion() != null) {
-//	   KuboardClusterCacheK8sVersion version = KbObjectMapper.readObject(...);
+//	   KubuddyClusterCacheK8sVersion version = KbObjectMapper.readObject(...);
 //	   cluster.getStatus().setK8sVersion(version);
 //	}
 //
 // 三种结局：
 //
 //   - 列是 NULL ⇒ **不调用** readObject ⇒ status 保留 newStatus() 里预置的
-//     空 POJO（KuboardCluster.java:17-21）⇒ 序列化成 {}（字段全 null 被 NON_NULL 丢弃）。
+//     空 POJO（KubuddyCluster.java:17-21）⇒ 序列化成 {}（字段全 null 被 NON_NULL 丢弃）。
 //   - 列是字面量 "null" ⇒ readObject 返回 null ⇒ setK8sVersion(null) ⇒ **键缺席**。
-//   - 列是坏数据 ⇒ readObject 抛 KuboardException(500) ⇒ 整个请求 500。
+//   - 列是坏数据 ⇒ readObject 抛 KubuddyException(500) ⇒ 整个请求 500。
 //
 // 返回 (nil, nil) ⇒ 键不出现；返回 (payload, nil) ⇒ 键出现；返回 (nil, err) ⇒ 500。
 func clusterK8sVersionPayload(raw *string) (any, error) {

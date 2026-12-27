@@ -13,16 +13,16 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // MCP K8s 资源 / 事件 / 指标 / Prometheus 类工具实现。
 //
-// 语义逐条对齐原版 cn.kuboard.mcp.tool.{K8sResourceTools,EventTools,
+// 语义逐条对齐原版 cn.kubuddy.mcp.tool.{K8sResourceTools,EventTools,
 // CustomResourceTools,MetricsTools,PrometheusTools}。
 
 // ---------- list_k8s / get_k8s ----------
@@ -445,7 +445,7 @@ func mcpCachedCustomResources(clusterID, namespace, apiGroup, resource string) [
 // ⚠️ 注释纠错（2026-12-07）：此前这里写「授权只由 tools/list 的 RBAC 裁剪把关」，
 // **不成立**——Go 的 tools/call 走全量注册表（mcp.Find），**不复用** tools/list
 // 的裁剪；原版同样如此（McpToolsetRefresher.refreshTools() 在 clearContext 后
-// 注册未认证回调，KuboardScopedToolCallbackProvider.getToolCallbacks() 的未认证
+// 注册未认证回调，KubuddyScopedToolCallbackProvider.getToolCallbacks() 的未认证
 // 分支返回全部工具）⇒ 这是与原版一致的上游弱点，本仓**未加**偏离原版的额外闸
 // （加了会破坏对拍）。
 //
@@ -461,7 +461,7 @@ func mcpListEndpoints(c *app.RequestContext, user *auth.User, args map[string]an
 	}
 	// orig useSlices = capability gate（discovery.k8s.io/EndpointSlice 可解析且未禁用）；
 	// 测试台 disabledResources 默认含 discovery.k8s.io/endpointslices ⇒ 走 /api/v1/endpoints。
-	// mine 等价判定：ConfigMenu.disabledResources 是否含 "discovery.kuboard/endpointslices" 同族键。
+	// mine 等价判定：ConfigMenu.disabledResources 是否含 "discovery.kubuddy/endpointslices" 同族键。
 	useSlices := mcpEndpointSlicesEnabled()
 	path := "/api/v1"
 	if namespace != "" {

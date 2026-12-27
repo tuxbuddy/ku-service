@@ -5,15 +5,16 @@ package license
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	license "github.com/yi-nology/kubuddy-service/model/license"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	license "github.com/tuxbuddy/kubuddy-service/model/license"
 )
 
 // LicenseControllerListLicenses .
-// @router /api/license.kuboard.cn/v4/license [GET]
+// @router /api/license.kubuddy.cn/v4/license [GET]
 func LicenseControllerListLicenses(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req license.LicenseControllerListLicensesReq
@@ -35,7 +36,7 @@ func LicenseControllerListLicenses(ctx context.Context, c *app.RequestContext) {
 }
 
 // LicenseControllerGetLicenseById .
-// @router /api/license.kuboard.cn/v4/license/:uid [GET]
+// @router /api/license.kubuddy.cn/v4/license/:uid [GET]
 func LicenseControllerGetLicenseById(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req license.LicenseControllerGetLicenseByIdReq
@@ -57,7 +58,7 @@ func LicenseControllerGetLicenseById(ctx context.Context, c *app.RequestContext)
 }
 
 // LicenseControllerImportLicense .
-// @router /api/license.kuboard.cn/v4/license [POST]
+// @router /api/license.kubuddy.cn/v4/license [POST]
 func LicenseControllerImportLicense(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req license.LicenseControllerImportLicenseReq
@@ -79,7 +80,7 @@ func LicenseControllerImportLicense(ctx context.Context, c *app.RequestContext) 
 }
 
 // LicenseControllerDeleteLicenseById .
-// @router /api/license.kuboard.cn/v4/license/:uid [DELETE]
+// @router /api/license.kubuddy.cn/v4/license/:uid [DELETE]
 func LicenseControllerDeleteLicenseById(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req license.LicenseControllerDeleteLicenseByIdReq

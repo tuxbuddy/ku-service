@@ -3,7 +3,7 @@ package service
 // 本文件钉住上轮审计留档 6 项修复的具体行为（状态码 / message 逐字 / 响应形状 /
 // 401 次序），不是"没报错"。两侧证据：
 //
-//  1. CD 上游 4xx/55xx 文案：KuboardExceptionHandler.java:74-97（4xx :87-89 无条件
+//  1. CD 上游 4xx/55xx 文案：KubuddyExceptionHandler.java:74-97（4xx :87-89 无条件
 //     覆盖为 "状态行 targetUrl: 请求URI response: 响应体"）；5xx 落 :143-166
 //     Exception 分支 ⇒ 500 + HttpStatusCodeException.getMessage()（仅状态行，无 body，
 //     Spring HttpStatusCodeException.java:114-119）。CD/cluster_cache2/proxy 三处
@@ -35,11 +35,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------- 修复 1a：CD 上游 4xx/55xx 文案 ----------
@@ -60,13 +60,13 @@ func errfmtCluster(t *testing.T, handler func(w http.ResponseWriter, r *http.Req
 	return s, ctx
 }
 
-// 4xx ⇒ 502 + "状态行 targetUrl: 请求URI response: 响应体"（逐字，KuboardExceptionHandler:87-89）。
+// 4xx ⇒ 502 + "状态行 targetUrl: 请求URI response: 响应体"（逐字，KubuddyExceptionHandler:87-89）。
 func TestCDFailCluster4xxTargetUrlMessage(t *testing.T) {
 	s, ctx := errfmtCluster(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"code":404}`))
 	})
-	c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+	c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 	nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1"}`)
 	s.cdUpdateImageTag(ctx, c, nil)
 
@@ -77,7 +77,7 @@ func TestCDFailCluster4xxTargetUrlMessage(t *testing.T) {
 	if code != http.StatusBadGateway {
 		t.Fatalf("信封 code = %d, want 502", code)
 	}
-	want := `404 Not Found targetUrl: /api/cd.kuboard.cn/v4/update-image-tag response: {"code":404}`
+	want := `404 Not Found targetUrl: /api/cd.kubuddy.cn/v4/update-image-tag response: {"code":404}`
 	if msg != want {
 		t.Fatalf("message = %q, want %q", msg, want)
 	}
@@ -89,7 +89,7 @@ func TestCDFailCluster5xxStatusLineOnly(t *testing.T) {
 		w.WriteHeader(http.StatusInternalServerError)
 		_, _ = w.Write([]byte("boom"))
 	})
-	c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+	c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 	nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1"}`)
 	s.cdUpdateImageTag(ctx, c, nil)
 
@@ -127,11 +127,11 @@ func closedCluster(t *testing.T) (*Services, context.Context) {
 }
 
 // 原版 ResourceAccessException ⇒ 500。旧实现 502 + "Failed to invoke upstream:"
-// （该前缀属于 proxy 路径的 KuboardException，CD 路径没有）——断言 500 且不再带该前缀。
+// （该前缀属于 proxy 路径的 KubuddyException，CD 路径没有）——断言 500 且不再带该前缀。
 func TestCDConnectionFailureIs500(t *testing.T) {
 	t.Run("update-image-tag GET 站点", func(t *testing.T) {
 		s, ctx := closedCluster(t)
-		c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+		c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 		nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1"}`)
 		s.cdUpdateImageTag(ctx, c, nil)
 		assertConnFail500(t, c)
@@ -139,7 +139,7 @@ func TestCDConnectionFailureIs500(t *testing.T) {
 
 	t.Run("restart-workload PATCH 站点", func(t *testing.T) {
 		s, ctx := closedCluster(t)
-		c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/restart-workload")
+		c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/restart-workload")
 		nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1"}`)
 		s.cdRestartWorkload(ctx, c, nil)
 		assertConnFail500(t, c)
@@ -161,7 +161,7 @@ func TestCDConnectionFailureIs500(t *testing.T) {
 				}
 			}
 		})
-		c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+		c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 		nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1","images":{"nginx:1.2":"nginx:1.3"}}`)
 		s.cdUpdateImageTag(ctx, c, nil)
 		assertConnFail500(t, c)
@@ -190,11 +190,11 @@ func assertConnFail500(t *testing.T, c *app.RequestContext) {
 
 // ---------- 修复 1b：cluster_cache2 mapApiGroupCallError 同型 ----------
 
-// 4xx ⇒ 502 + targetUrl 注入（writeKBError 渲染时按 KuboardExceptionHandler:87-89 补）；
+// 4xx ⇒ 502 + targetUrl 注入（writeKBError 渲染时按 KubuddyExceptionHandler:87-89 补）；
 // 5xx ⇒ 500 + 仅状态行（原版 HttpServerErrorException 落 Exception 分支）。
 func TestClusterCacheUpstreamErrorRender(t *testing.T) {
 	t.Run("4xx 注入 targetUrl/response", func(t *testing.T) {
-		c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/direct")
+		c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/direct")
 		err := mapApiGroupCallError("c1", "http://127.0.0.1:1/apis/apps",
 			&apiServerError{status: http.StatusNotFound, body: `{"reason":"nope"}`})
 		writeKBError(c, err)
@@ -206,14 +206,14 @@ func TestClusterCacheUpstreamErrorRender(t *testing.T) {
 		if code != http.StatusBadGateway {
 			t.Fatalf("信封 code = %d, want 502", code)
 		}
-		want := `404 Not Found targetUrl: /api/cluster.kuboard.cn/v4/cluster-cache/direct response: {"reason":"nope"}`
+		want := `404 Not Found targetUrl: /api/cluster.kubuddy.cn/v4/cluster-cache/direct response: {"reason":"nope"}`
 		if msg != want {
 			t.Fatalf("message = %q, want %q", msg, want)
 		}
 	})
 
 	t.Run("5xx 仅状态行", func(t *testing.T) {
-		c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/direct")
+		c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/direct")
 		err := mapApiGroupCallError("c1", "http://127.0.0.1:1/apis/apps",
 			&apiServerError{status: http.StatusServiceUnavailable, body: "boom"})
 		writeKBError(c, err)
@@ -318,7 +318,7 @@ func TestNodeInfoPreferredVersionMissingIs500SpEL(t *testing.T) {
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
 	c := newFixCtx(http.MethodGet,
-		"/api/k8s.kuboard.cn/v4/list-nodes?clusterId=c1&namespace=default&apiGroup=apps&resource=nodes&resourceName=n1")
+		"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=c1&namespace=default&apiGroup=apps&resource=nodes&resourceName=n1")
 	s.nodeInfoListNodes(context.Background(), c, &k8s.NodeInfoControllerListNodesReq{
 		ClusterId: "c1", Namespace: "default", ApiGroup: "apps", Resource: "nodes", ResourceName: "n1",
 	})
@@ -367,7 +367,7 @@ func TestCdApplyImagesStructureMissingIs500NPE(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			cap, s, ctx := nicdClusterWithWorkload(t, tc.workload)
 
-			c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+			c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 			nicdSetJSONBody(c, `{"cluster":"c1","namespace":"default","kind":"deployments","name":"d1","images":{"nginx:1.2":"nginx:1.3"}}`)
 			s.cdUpdateImageTag(ctx, c, nil)
 
@@ -411,7 +411,7 @@ func newGetPlanFixture(t *testing.T) *Services {
 func TestGetPlanWrappedSuccessPlan(t *testing.T) {
 	s := newGetPlanFixture(t)
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
-	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
+	c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/p1")
 	s.getPlan(ctx, c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 
 	if got := c.Response.StatusCode(); got != http.StatusOK {
@@ -441,7 +441,7 @@ func TestGetPlanWrappedSuccessPlan(t *testing.T) {
 func TestGetPlanAuthOrdering(t *testing.T) {
 	t.Run("plan 存在且未认证 ⇒ 401", func(t *testing.T) {
 		s := newGetPlanFixture(t)
-		c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
+		c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/p1")
 		s.getPlan(context.Background(), c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 
 		if got := c.Response.StatusCode(); got != http.StatusUnauthorized {
@@ -455,7 +455,7 @@ func TestGetPlanAuthOrdering(t *testing.T) {
 
 	t.Run("plan 不存在 ⇒ 200 not found（不查认证，原版次序）", func(t *testing.T) {
 		s := newGetPlanFixture(t)
-		c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/missing")
+		c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/missing")
 		s.getPlan(context.Background(), c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "missing"})
 
 		if got := c.Response.StatusCode(); got != http.StatusOK {
@@ -473,7 +473,7 @@ func TestGetPlanAuthOrdering(t *testing.T) {
 	t.Run("非 owner ⇒ 403 forbidden Map", func(t *testing.T) {
 		s := newGetPlanFixture(t)
 		ctx := auth.WithUser(context.Background(), &auth.User{ID: "u2", Username: "u2"})
-		c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
+		c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/p1")
 		s.getPlan(ctx, c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {

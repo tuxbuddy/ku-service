@@ -10,20 +10,20 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	model_cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // 集群缓存（cluster-cache）域的路由。
 //
 // 这些接口是**前端启动必需**的：原版前端登录后会立刻调用
 //
-//	/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster
+//	/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster
 //
 // 来决定顶栏显示哪些集群，缺了它整个控制台都进不去。
 func init() {
@@ -53,7 +53,7 @@ type cachedResource struct {
 	SyncType string `json:"syncType"`
 }
 
-// selectCluster 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/select-cluster。
+// selectCluster 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster。
 //
 // 返回当前用户**有权限**的集群列表（前端启动时无参调用一次，取 version/timeZone 填全局缓存；
 // 各集群选择器组件带授权参数再调用）。
@@ -77,7 +77,7 @@ func (s *Services) selectCluster(ctx context.Context, c *app.RequestContext, req
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	scopeType, ok := selectClusterEnumParam(c, "authScopeType", []string{"kuboard", "cluster", "namespace"})
+	scopeType, ok := selectClusterEnumParam(c, "authScopeType", []string{"kubuddy", "cluster", "namespace"})
 	if !ok {
 		return
 	}
@@ -230,7 +230,7 @@ func selectClusterGranted(authority *authz.Authority, nsScopes []string, cluster
 
 // selectNamespace 实现 GET .../cluster-cache/select-namespace。
 //
-// 对齐原版 SelectorService.selectNamespace（cn/kuboard/cluster/cache/SelectorService.java:46-82）：
+// 对齐原版 SelectorService.selectNamespace（cn/kubuddy/cluster/cache/SelectorService.java:46-82）：
 //   - 查 kb_cluster_sync_data（cluster_id=? AND k8s_api_group 为空串 AND
 //     k8s_resource_name = namespaces），按 k8s_name 升序，同名去重
 //     （原版 LinkedHashSet）；
@@ -316,7 +316,7 @@ func (s *Services) listCachedResources(ctx context.Context, c *app.RequestContex
 // cachedResources 返回缓存资源清单。
 //
 // ⚠️ 这份清单与顺序取自**上游真相源**
-// cn.kuboard.systemconfig.loader.SystemConfigLoader 的默认缓存资源清单：
+// cn.kubuddy.systemconfig.loader.SystemConfigLoader 的默认缓存资源清单：
 // 上游 SystemConfigLoader.java:189-254，按 cacheResources.add 调用顺序，共 33 项。
 //
 //	它并不等于 menu-k8s.yaml 的全部资源 —— 原版只缓存其中一部分。
@@ -388,7 +388,7 @@ func (s *Services) cachedResources() []*model_cluster.CachedResourceConfig {
 // cacheStatus 实现 GET .../cluster-cache/cache-status。
 //
 // 对齐原 ClusterCacheService.cacheStatus（Java 源：
-// server/src/main/java/cn/kuboard/cluster/cache/ClusterCacheService.java:1222）。
+// server/src/main/java/cn/kubuddy/cluster/cache/ClusterCacheService.java:1222）。
 //
 // 原版 items 来自 selectSyncTaskByResourceName 的 SQL：
 //
@@ -503,10 +503,10 @@ func (s *Services) cacheStatus(ctx context.Context, c *app.RequestContext, req a
 		Put("type", syncType).
 		Put("pollingIntervalInMinutes", 0).
 		// 上游 CacheStatus.staleThresholdMinutes
-		// （cn/kuboard/cluster/cache/model/CacheStatus.java:13，声明序在
+		// （cn/kubuddy/cluster/cache/model/CacheStatus.java:13，声明序在
 		//  cachedRowsUpdatedAt 之后 ⇒ 序列化序里是最后一个键）：
 		// 取 ConfigClusterSync.staleThresholdMinutes，配置缺失 ⇒ 60
-		// （cn/kuboard/cluster/cache/ClusterCacheService.java:1396-1401）。
+		// （cn/kubuddy/cluster/cache/ClusterCacheService.java:1396-1401）。
 		Put("staleThresholdMinutes", s.Conf.ClusterSyncStaleThresholdMinutes())
 	response.OK(c, out)
 }
@@ -521,7 +521,7 @@ func putCacheTime(m *orderedmap.Map, key string, t *time.Time) *orderedmap.Map {
 }
 
 // cacheSearchTypePriority 对齐原 ClusterCacheSearchService.TYPE_PRIORITY
-// （cn/kuboard/cluster/cache/ClusterCacheSearchService.java:59-105）：
+// （cn/kubuddy/cluster/cache/ClusterCacheSearchService.java:59-105）：
 // key = apiGroup + "/" + resource（core 组 apiGroup 为空 ⇒ "/pods"）。
 var cacheSearchTypePriority = map[string]int{
 	"/pods":                                          100,
@@ -573,11 +573,11 @@ var cacheSearchTypePriority = map[string]int{
 }
 
 // cacheSearchUnknownTypeRank 对齐原 UNKNOWN_TYPE_RANK
-// （cn/kuboard/cluster/cache/ClusterCacheSearchService.java:106）。
+// （cn/kubuddy/cluster/cache/ClusterCacheSearchService.java:106）。
 const cacheSearchUnknownTypeRank = 1100
 
 // cacheSearchTypeRank 对齐原 typeRank
-// （cn/kuboard/cluster/cache/ClusterCacheSearchService.java:157-160）：
+// （cn/kubuddy/cluster/cache/ClusterCacheSearchService.java:157-160）：
 // 命中 TYPE_PRIORITY 取权重；未命中一律 1100（不是 0，也不是排到最后）。
 func cacheSearchTypeRank(apiGroup, resource string) int {
 	if rank, ok := cacheSearchTypePriority[apiGroup+"/"+resource]; ok {

@@ -51,7 +51,7 @@ log:
   access_log: false
 database:
   driver: postgres
-  url: jdbc:postgresql://db:5432/kuboard
+  url: jdbc:postgresql://db:5432/kubuddy
   user: kb
   password: secret
   max_open_conns: 20
@@ -93,7 +93,7 @@ nacos:
   grpc_port: 9848
   username: u
   password: p
-kuboard:
+kubuddy:
   docs:
     enable_swagger: true
   sync:
@@ -116,7 +116,7 @@ auth:
 	if c.LogLevel != "debug" || c.AccessLogEnabled() {
 		t.Fatalf("log 段未正确映射: level=%q accessLog=%v", c.LogLevel, c.AccessLogEnabled())
 	}
-	if c.DBDriver != "postgres" || c.DBURL != "jdbc:postgresql://db:5432/kuboard" ||
+	if c.DBDriver != "postgres" || c.DBURL != "jdbc:postgresql://db:5432/kubuddy" ||
 		c.DBUser != "kb" || c.DBPassword != "secret" || c.DBMaxOpen != 20 ||
 		c.DBMaxIdle != 5 || c.DBMaxLife != 2*time.Hour || c.SQLMode != SQLModePostgre {
 		t.Fatalf("database 段未正确映射: %+v", c)
@@ -146,7 +146,7 @@ auth:
 		t.Fatalf("nacos 段未正确映射: %+v", c)
 	}
 	if !c.SwaggerOn || c.SyncDeletedDataTTLDays != 7 || c.AdminDefaultPassword != "InitPass123!" {
-		t.Fatalf("kuboard 段未正确映射: %+v", c)
+		t.Fatalf("kubuddy 段未正确映射: %+v", c)
 	}
 	if c.HelmStateDir != "/var/lib/kubuddy/helm" || !c.AuthAcceptAccessKeyEnabled() {
 		t.Fatalf("helm/auth 段未正确映射: helm=%q auth=%v", c.HelmStateDir, c.AuthAcceptAccessKeyEnabled())
@@ -155,17 +155,17 @@ auth:
 
 // TestNewConfigFieldsEnvOverride 钉住新收编配置项的 env 兼容语义。
 func TestNewConfigFieldsEnvOverride(t *testing.T) {
-	t.Setenv("KUBOARD_ACCESS_LOG", "off")
+	t.Setenv("KUBUDDY_ACCESS_LOG", "off")
 	t.Setenv("AUTH_ACCEPT_ACCESS_KEY", "yes")
 	t.Setenv("HELM_STATE_DIR", "/tmp/helm-state")
-	t.Setenv("KUBOARD_ADMIN_DEFAULT_PASSWORD", "EnvPass123!")
+	t.Setenv("KUBUDDY_ADMIN_DEFAULT_PASSWORD", "EnvPass123!")
 	t.Setenv("TZ", "UTC")
 	c, err := Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
 	if c.AccessLogEnabled() {
-		t.Fatal("KUBOARD_ACCESS_LOG=off 应关闭访问日志")
+		t.Fatal("KUBUDDY_ACCESS_LOG=off 应关闭访问日志")
 	}
 	if !c.AuthAcceptAccessKeyEnabled() {
 		t.Fatal("AUTH_ACCEPT_ACCESS_KEY=yes 应开启机器凭据开关")
@@ -181,17 +181,17 @@ func TestNewConfigFieldsEnvOverride(t *testing.T) {
 	}
 }
 
-// TestLegacyLogLevelEnvRemoved 钉住旧 KUBOARD_LOG_LEVEL 兼容映射已移除：
+// TestLegacyLogLevelEnvRemoved 钉住旧 KUBUDDY_LOG_LEVEL 兼容映射已移除：
 // 只认 LOG_LEVEL / 配置文件 log.level，旧变量不再生效。
 func TestLegacyLogLevelEnvRemoved(t *testing.T) {
 	t.Setenv("LOG_LEVEL", "")
-	t.Setenv("KUBOARD_LOG_LEVEL", "debug")
+	t.Setenv("KUBUDDY_LOG_LEVEL", "debug")
 	c, err := Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
 	if c.LogLevel != "" {
-		t.Fatalf("KUBOARD_LOG_LEVEL 已不再兼容，LogLevel = %q，want 空", c.LogLevel)
+		t.Fatalf("KUBUDDY_LOG_LEVEL 已不再兼容，LogLevel = %q，want 空", c.LogLevel)
 	}
 }
 

@@ -8,12 +8,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
-// importCluster 实现 POST /api/cluster.kuboard.cn/v4/cluster。
+// importCluster 实现 POST /api/cluster.kubuddy.cn/v4/cluster。
 //
 // 对应原 ClusterService.importCluster：生成短 uid → importOrUpdateCluster → 返回 uid。
 // 原版 importCluster **不**调用 restartSync（与 updateCluster 不同）。
@@ -23,17 +23,17 @@ import (
 //	body 解析失败（JSON 语法错/空体）          ⇒ 500 白标
 //	spec 缺失或 null                          ⇒ 500 白标（原 AuditFilter 脱敏 NPE）
 //	spec 映射失败（字段类型/枚举非法）          ⇒ 400 ProblemDetail "Failed to read request"
-//	metadata:null（spec 可解析）或 spec 字段缺 ⇒ 400 KuboardResponse 信封 + Spring 校验 message
+//	metadata:null（spec 可解析）或 spec 字段缺 ⇒ 400 KubuddyResponse 信封 + Spring 校验 message
 //	                                          （handleMethodArgumentNotValid 覆写渲染）
-//	apiServerUrl/proxyUrl 不合法               ⇒ 400 KuboardResponse 对应文案
-//	/version 探测 I/O 错误                    ⇒ 500 KuboardResponse "I/O error on GET request ..."
+//	apiServerUrl/proxyUrl 不合法               ⇒ 400 KubuddyResponse 对应文案
+//	/version 探测 I/O 错误                    ⇒ 500 KubuddyResponse "I/O error on GET request ..."
 //	客户端构造失败（kubeconfig 解析等，请求未发出）⇒ 500 + 真实根因透传（kubuddy#10）
 //	/version 响应为空                         ⇒ 502 "Cannot get K8S version"
-//	成功                                       ⇒ 200 KuboardResponse<String> uid（12 位小写字母数字）
+//	成功                                       ⇒ 200 KubuddyResponse<String> uid（12 位小写字母数字）
 func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 	white := func() {
 		response.WhiteLabel(c, 500, "Internal Server Error",
-			"/api/cluster.kuboard.cn/v4/cluster", false, false, response.ModeChunked)
+			"/api/cluster.kubuddy.cn/v4/cluster", false, false, response.ModeChunked)
 	}
 
 	obj, readable := readJSONObject(c)
@@ -88,7 +88,7 @@ func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 
 	version, err := s.clusterK8sVersion(spec, clusterDisplayName(meta))
 	if err != nil {
-		// 构造阶段失败（kubeconfig 解析等）⇒ 400 + 透传真实根因（原版 KuboardException.BAD_REQUEST）；
+		// 构造阶段失败（kubeconfig 解析等）⇒ 400 + 透传真实根因（原版 KubuddyException.BAD_REQUEST）；
 		// 请求阶段失败 ⇒ 500 + 原版 I/O 文案
 		// （kubuddy#10：完整 kubeconfig 传入时根因曾被吞成不存在的 /version 探测失败）。
 		status, msg := clusterVersionFailure(*spec.APIServerURL, err)
@@ -110,7 +110,7 @@ func (s *Services) importCluster(ctx context.Context, c *app.RequestContext) {
 	response.OK(c, uid)
 }
 
-// listClusters 实现 GET /api/cluster.kuboard.cn/v4/cluster/。
+// listClusters 实现 GET /api/cluster.kubuddy.cn/v4/cluster/。
 //
 // 对应原 ClusterController.listClusters：分页 + 按 uid/name/导入类型/导入状态/
 // 健康状态过滤。
@@ -138,7 +138,7 @@ func (s *Services) listClusters(ctx context.Context, c *app.RequestContext, req 
 		return
 	}
 
-	// 原版 listClusters：逐行 populateKuboardCluster（**不带** synchronizeStatus）。
+	// 原版 listClusters：逐行 populateKubuddyCluster（**不带** synchronizeStatus）。
 	// payload 用 orderedmap 对齐 Jackson NON_NULL（nil 字段不出现）。
 	list := make([]any, 0, len(res.List))
 	for i := range res.List {

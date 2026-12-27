@@ -5,15 +5,16 @@ package cluster
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // PrometheusControllerLocation .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/prometheus/location [GET]
 func PrometheusControllerLocation(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.PrometheusControllerLocationReq
@@ -45,7 +46,7 @@ func PrometheusControllerLocation(ctx context.Context, c *app.RequestContext) {
 }
 
 // PrometheusControllerQueryRange .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/prometheus/query-range [GET]
 func PrometheusControllerQueryRange(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.PrometheusControllerQueryRangeReq

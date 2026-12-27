@@ -1,4 +1,4 @@
-# KuBuddy（Go 复刻） vs Kuboard v4.3.7.1（Java 原版）逐功能对比
+# KuBuddy（Go 复刻） vs Kubuddy v4.3.7.1（Java 原版）逐功能对比
 
 - 环境：home-k8s（10.10.10.20），复刻入口 http://10.10.10.22:30893 ，原版入口 http://10.10.10.22:30896
 - 取数时间：2026-12-04
@@ -126,7 +126,7 @@
 
 - 根因：列表一次拉 `pageSize=1000`，密文单次响应 8.78 MB（原版服务端分页 20 条 / 236 KB）；三条请求在第 63 秒被 `net::ERR_ABORTED` 取消 → 页面「已加载 0 条」。
 - 判定实验：仅把该请求的 `pageSize` 改写成 20，32 秒即正常出 20 行。
-- 修复（`kuboard-web-vben/apps/web-ele/src/views/k8s/resource/index.vue`）：列表改服务端分页（每页 20，页码由分页器驱动）、总条数取响应 `total`、名称关键字下发服务端、直连兜底结果按页切片、可选页大小去掉 100。
+- 修复（`kubuddy-web-vben/apps/web-ele/src/views/k8s/resource/index.vue`）：列表改服务端分页（每页 20，页码由分页器驱动）、总条数取响应 `total`、名称关键字下发服务端、直连兜底结果按页切片、可选页大小去掉 100。
 - 线上实测：密文 **20 行 / 共 69 条**，请求 `pageNum=1&pageSize=20`；翻到第 2 页发出 `pageNum=2` 且首条由 `bianque` 变 `traefik`（后端确实分页）；`name=helm` 把 total 从 69 收到 27、`name=nonexistentxyz` 收到 0。
 
 ### 7.2 持久卷/存储类/限制范围/资源配额 全空（已修）

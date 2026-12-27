@@ -14,9 +14,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const observerRS = `{"kind":"PartialObjectMetadataList","metadata":{"resourceVersion":"83"},"items":[
@@ -86,7 +86,7 @@ func TestObserveDeploymentsScopeAndOwnership(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	scope := DeploymentScope{ClusterID: c.ID, APIServer: upstream.URL, Namespace: "work", Targets: map[string]string{"web": "app"}}
+	scope := DeploymentScope{ClusterID: c.ID, APIServer: upstream.URL, Namespace: "work", Targets: map[string]string{"web": "app"}, Resources: []string{"deployments"}}
 	rows, err := svc.ObserveDeployments(t.Context(), scope)
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("rows=%d err=%v", len(rows), err)

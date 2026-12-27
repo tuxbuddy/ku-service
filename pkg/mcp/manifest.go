@@ -127,7 +127,7 @@ type ManifestKuBuddy struct {
 
 // ManifestVisibility 是工具的可见性条件。
 type ManifestVisibility struct {
-	// ScopeType 是授权作用域：kuboard / cluster / namespace。
+	// ScopeType 是授权作用域：kubuddy / cluster / namespace。
 	ScopeType string `json:"scopeType"`
 	// APIGroup 是受控 apiGroup（"" 表示 core）。
 	APIGroup string `json:"apiGroup"`
@@ -241,11 +241,11 @@ func buildManifestTool(t *Tool) ManifestTool {
 
 // manifestScopeType 兜底作用域。
 //
-// 与运行时 mcpVisibleTools 的兜底一致：scopeType 缺省即 kuboard
-// （原版 KuboardToolMeta 的 scopeType() 默认值）。
+// 与运行时 mcpVisibleTools 的兜底一致：scopeType 缺省即 kubuddy
+// （原版 KubuddyToolMeta 的 scopeType() 默认值）。
 func manifestScopeType(scope string) string {
 	if scope == "" {
-		return "kuboard"
+		return "kubuddy"
 	}
 	return scope
 }

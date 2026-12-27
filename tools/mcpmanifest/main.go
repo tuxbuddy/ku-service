@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
 )
 
 func main() {

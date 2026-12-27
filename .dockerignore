@@ -1,0 +1,13 @@
+.git
+.github
+bin
+dist
+output
+analysis
+deploy
+tools/probe
+docs
+*.env
+*.pem
+*.key
+**/__pycache__

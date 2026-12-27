@@ -12,11 +12,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // nodeSummaryDBSeq 给每个用例一份独立的内存库。
@@ -160,7 +160,7 @@ func TestNodeSummaryEndpointShape(t *testing.T) {
 
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodGet)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/node-summary?clusterId=c1")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/node-summary?clusterId=c1")
 	s.nodeSummary(ctx, c, &cluster.ClusterCacheControllerNodeSummaryReq{ClusterId: "c1"})
 	code, data := nodeSummaryEnvelope(t, c)
 	if code != http.StatusOK {
@@ -176,7 +176,7 @@ func TestNodeSummaryEndpointShape(t *testing.T) {
 
 	c2 := app.NewContext(0)
 	c2.Request.SetMethod(http.MethodGet)
-	c2.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/node-summary?clusterId=c1&includeNodes=true")
+	c2.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/node-summary?clusterId=c1&includeNodes=true")
 	s.nodeSummary(ctx, c2, &cluster.ClusterCacheControllerNodeSummaryReq{ClusterId: "c1", IncludeNodes: true})
 	code2, data2 := nodeSummaryEnvelope(t, c2)
 	if code2 != http.StatusOK {
@@ -196,7 +196,7 @@ func TestNodeSummaryForbidden(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u-none", Username: "tester"})
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodGet)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/node-summary?clusterId=c1")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/node-summary?clusterId=c1")
 	s.nodeSummary(ctx, c, &cluster.ClusterCacheControllerNodeSummaryReq{ClusterId: "c1"})
 
 	body := string(c.Response.Body())
@@ -219,7 +219,7 @@ func TestNodeSummaryEmptyNodesArray(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u9", Username: "tester"})
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodGet)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/node-summary?clusterId=c9&includeNodes=true")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/node-summary?clusterId=c9&includeNodes=true")
 	s.nodeSummary(ctx, c, &cluster.ClusterCacheControllerNodeSummaryReq{ClusterId: "c9", IncludeNodes: true})
 	code, data := nodeSummaryEnvelope(t, c)
 	if code != http.StatusOK {

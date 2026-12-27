@@ -1,4 +1,4 @@
-.PHONY: help check build test test-db vet fmt lint print-golangci-version version version-check changelog docker clean run diff-gate gates deps-check
+.PHONY: help check build test test-db vet fmt lint print-golangci-version version version-check changelog docker clean run contract-check gates deps-check
 
 # ── 版本号单一真相源 ─────────────────────────────────────────────────────
 #
@@ -9,12 +9,12 @@
 #
 # ⚠️ pkg/version.DefaultVersion 是**兜底常量**（go run / 无 tag 构建时用），
 #    两者一致由 make version-check 门禁保证（scripts/check-version-consistency.sh）。
-VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+VERSION    ?= $(shell awk -F'"' '/^const DefaultVersion = /{print $$2; exit}' pkg/version/version.go)
 GIT_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
 BUILD_TIME ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
-PKG_VERSION := github.com/yi-nology/kubuddy-service/pkg/version
+PKG_VERSION := github.com/tuxbuddy/kubuddy-service/pkg/version
 # oekit/metrics 的 app_build_info 标签取自 oekit/core/version 的包变量（未注入时
 # 恒为 unknown）⇒ 与 pkg/version 同一套构建元信息一起注入（ISSUE-156）。
 OEX_VER_PKG := github.com/oekit/core/version
@@ -33,13 +33,13 @@ help:
 	@echo "make build         构建二进制（注入版本号）"
 	@echo "make test          单元测试"
 	@echo "make test-db       真库 e2e（DDL↔实体对账；未配库自动跳过）"
-	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + diff-gate + deps-check + gates）"
+	@echo "make check         全量门禁（vet + test + fmt + lint + version-check + contract-check + deps-check + gates）"
 	@echo "make deps-check    oekit 依赖版本矩阵门禁（go.mod ⇄ tools/oekit-versions.lock 必须逐条一致）"
 	@echo "make gates         生成物一致性门禁（main/router 模板 ⇄ 提交态、routes.meta 内嵌副本）"
 	@echo "make lint          golangci-lint（判定面 = .golangci.yml，与 CI 同一套）"
 	@echo "make version       打印当前版本"
 	@echo "make version-check 版本一致性门禁（tag vs 兜底常量）"
-	@echo "make changelog     生成 CHANGELOG.md（按 tag 汇总提交）"
+	@echo "make changelog     生成 CHANGELOG.md（根据 docs/releases 生成）"
 
 version:
 	@echo "version    = $(VERSION)"
@@ -64,9 +64,9 @@ test:
 # 真库 e2e：唯一在真实 MySQL/PostgreSQL 上跑 ddl.Run 并用 db.AllTables() 对账
 # 「DDL 脚本 ⇄ 实体」一致性的用例。默认**不进** make test（CI 无数据库），
 # 单独一个目标便于本地与带库的流水线显式跑。
-# 未设 KB_TEST_DSN / KB_TEST_MYSQL_* 时用例自己 t.Skip，不会假红。
+# 必须显式提供 KB_TEST_DB 或分别提供 KB_TEST_MYSQL_DB 与 KB_TEST_PG_DB。
 test-db:
-	@echo "tip: 需要真实库；未配置时用例会自行跳过"
+	@test -n "$$KB_TEST_DB" || { test -n "$$KB_TEST_MYSQL_DB" && test -n "$$KB_TEST_PG_DB"; } || { echo "请显式指定独立测试库 KB_TEST_DB 或分别指定 KB_TEST_MYSQL_DB / KB_TEST_PG_DB"; exit 1; }
 	go test ./test/... -count=1 -timeout 600s
 
 fmt:
@@ -101,8 +101,8 @@ version-check:
 # 差分台豁免规则的判据测试：豁免写宽了 ⇒ 真实差异被吞（假绿），
 # 写窄了 ⇒ 必然差异被报（假红）。两者只有靠变异验证才能发现 ——
 # 测试里每条「豁免生效」都配一条「撤掉豁免必须报出」的断言。
-diff-gate:
-	@PYTHONDONTWRITEBYTECODE=1 python3 tools/test_diff_probe.py
+contract-check:
+	@PYTHONDONTWRITEBYTECODE=1 python3 tools/check_contract.py
 
 # ── oekit 依赖版本矩阵门禁（issue #21 判据 3）──────────────────────────
 #
@@ -155,7 +155,7 @@ gates:
 mcp-manifest:
 	@GOWORK=off go run ./tools/mcpmanifest -out docs/mcp-tools.json
 
-check: vet test fmt lint version-check diff-gate deps-check gates
+check: vet test fmt lint version-check contract-check deps-check gates
 
 changelog:
 	@./scripts/gen-changelog.sh

@@ -6,7 +6,7 @@ package service
 // full_sync_start/end 都在、都 ≥2000-01-01、duration>300s ⇒ 报 full-sync-slow
 // （warning）。原版**不**去重、不只报 critical、没有更严的阈值——
 // 原版同场景报 0 条是因为它的数据里没有 duration>300s 的行
-//（kuboard_orig.kb_cluster_sync_task 实测 0 行，最长 193s）。
+//（kubuddy_orig.kb_cluster_sync_task 实测 0 行，最长 193s）。
 //
 // 复刻的虚警来自数据写入：整批 now 提到循环外共享 ⇒ 28 行拿到同一个
 // 毫秒级 start ⇒ duration 变成「批次开跑 → 该资源跑完」（实测虚高到
@@ -25,8 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestFullSyncClusterPerResourceStartTime 是本条的主断言。

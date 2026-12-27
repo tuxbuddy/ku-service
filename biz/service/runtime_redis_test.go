@@ -19,7 +19,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
 )
 
 func runtimeTestRedis(t *testing.T) *redis.Client {
@@ -346,7 +346,7 @@ func TestRuntimeHelmTerminalStream(t *testing.T) {
 		c.Response.HijackWriter(&wire)
 		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
 		defer cancel()
-		(&Services{}).helmStreamEvents(ctx, c, &helm.HelmControllerStreamEventsReq{ClusterId: cluster, Ns: "ns", Name: "demo", SessionId: s.sessionID})
+		(&Services{}).helmStreamEvents(ctx, c, &helm.HelmControllerStreamEventsReq{ClusterId: cluster, Namespace: "ns", Name: "demo", SessionId: s.sessionID})
 		return wire.String()
 	}
 	ok, denied := stream("c1"), stream("c2")

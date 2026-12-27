@@ -20,13 +20,13 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
-// MCP plan 审批流工具（对应原版 cn.kuboard.mcp.tool.PlanToolset）。
+// MCP plan 审批流工具（对应原版 cn.kubuddy.mcp.tool.PlanToolset）。
 //
 // 实测形态（对原版 19080 逐条打）：
 //   - create_plan ⇒ {"planId","status","description","createdAt","expiresAt","stepCount"}
@@ -41,7 +41,7 @@ import (
 //     "approvedCount","skippedCount","totalCount","steps":[…]}；
 //   - apply_plan ⇒ token 不匹配时 isError=true，文案 "invalid approval token"。
 //
-// plan 工具返回的是**裸 JSON 文本**（不是 KuboardMcpResult 信封）—— 与原版一致。
+// plan 工具返回的是**裸 JSON 文本**（不是 KubuddyMcpResult 信封）—— 与原版一致。
 const (
 	// planDefaultTTL 是 CREATED 态 plan 的存活时间（原版 DEFAULT_TTL = 30min）。
 	planDefaultTTL = 30 * time.Minute

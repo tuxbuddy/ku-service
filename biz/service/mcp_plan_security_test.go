@@ -30,12 +30,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ---------- 脚手架 ----------
@@ -71,7 +71,7 @@ func newPlanSecServices(t *testing.T) *Services {
 // setMCPConf 落一份 ConfigMcp（LoadMcp 读它）。
 func setMCPConf(t *testing.T, s *Services, cfg *sysconf.ConfigMcp) {
 	t.Helper()
-	if err := s.Conf.Set("ConfigMcp", "cn.kuboard.systemconfig.config.ConfigMcp", "kuboard-server", cfg); err != nil {
+	if err := s.Conf.Set("ConfigMcp", "cn.kubuddy.systemconfig.config.ConfigMcp", "kubuddy-server", cfg); err != nil {
 		t.Fatalf("写 ConfigMcp 失败: %v", err)
 	}
 }
@@ -229,7 +229,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 	otherCtx := auth.WithUser(context.Background(), secUser("u2"))
 
 	t.Run("approve非owner403", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_own/approve")
+		c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_own/approve")
 		s.approvePlan(otherCtx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_own"})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403 (body=%s)", got, c.Response.Body())
@@ -250,7 +250,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 	})
 
 	t.Run("reject非owner403", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_own/reject")
+		c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_own/reject")
 		s.rejectPlan(otherCtx, c, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_own", Reason: "no"})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403", got)
@@ -261,7 +261,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 	})
 
 	t.Run("delete非owner403", func(t *testing.T) {
-		c := newFixCtx(http.MethodDelete, "/api/mcp.kuboard.cn/v4/change-plans/p_own")
+		c := newFixCtx(http.MethodDelete, "/api/mcp.kubuddy.cn/v4/change-plans/p_own")
 		s.deletePlan(otherCtx, c, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_own"})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
 			t.Fatalf("状态码 = %d, want 403", got)
@@ -272,7 +272,7 @@ func TestPlanApproveRejectDeleteOwnerForbidden(t *testing.T) {
 	})
 
 	t.Run("owner可批", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_own/approve")
+		c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_own/approve")
 		s.approvePlan(ownerCtx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_own"})
 		if got := c.Response.StatusCode(); got != http.StatusOK {
 			t.Fatalf("状态码 = %d (body=%s)", got, c.Response.Body())
@@ -306,7 +306,7 @@ func TestPlanDeleteStatusGate(t *testing.T) {
 			s := newPlanSecServices(t)
 			seedSecPlan(t, s, "p_del", "u1", tc.status, "", tc.expires)
 			ctx := auth.WithUser(context.Background(), secUser("u1"))
-			c := newFixCtx(http.MethodDelete, "/api/mcp.kuboard.cn/v4/change-plans/p_del")
+			c := newFixCtx(http.MethodDelete, "/api/mcp.kubuddy.cn/v4/change-plans/p_del")
 			s.deletePlan(ctx, c, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_del"})
 			body := string(c.Response.Body())
 			if tc.wantOK {
@@ -352,7 +352,7 @@ func TestPlanRejectStateGate(t *testing.T) {
 			s := newPlanSecServices(t)
 			seedSecPlan(t, s, "p_rej", "u1", tc.status, "", &future)
 			ctx := auth.WithUser(context.Background(), secUser("u1"))
-			c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_rej/reject")
+			c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_rej/reject")
 			s.rejectPlan(ctx, c, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_rej", Reason: "nope"})
 			body := string(c.Response.Body())
 			if tc.wantOK {
@@ -750,7 +750,7 @@ func TestCallMCPToolAuditRows(t *testing.T) {
 	if derefStr(ok.ClientKind) != "mcp" {
 		t.Errorf("成功行 client_kind = %s, want mcp", derefStr(ok.ClientKind))
 	}
-	if ok.AppName != "kuboard-server" {
+	if ok.AppName != "kubuddy-server" {
 		t.Errorf("成功行 app_name = %s", ok.AppName)
 	}
 	if derefStr(ok.UserID) != "u1" {
@@ -912,13 +912,13 @@ func TestMCPPlanLifecycleAuditRows(t *testing.T) {
 		if derefStr(e.ClientKind) != "mcp" {
 			t.Errorf("%s client_kind = %q, want mcp", method, derefStr(e.ClientKind))
 		}
-		if e.AppName != "kuboard-server" {
+		if e.AppName != "kubuddy-server" {
 			t.Errorf("%s app_name = %q", method, e.AppName)
 		}
 		if derefStr(e.Verb) != verb {
 			t.Errorf("%s verb = %q, want %q", method, derefStr(e.Verb), verb)
 		}
-		if derefStr(e.APIGroup) != "mcp.kuboard.cn" || derefStr(e.Resource) != "plans" {
+		if derefStr(e.APIGroup) != "mcp.kubuddy.cn" || derefStr(e.Resource) != "plans" {
 			t.Errorf("%s api_group/resource = %s/%s", method, derefStr(e.APIGroup), derefStr(e.Resource))
 		}
 		if derefStr(e.PlanID) == "" {

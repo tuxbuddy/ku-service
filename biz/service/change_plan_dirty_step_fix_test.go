@@ -3,9 +3,9 @@ package service
 // ISSUE-058③：change-plans 对脏数据（step 的 dry_run_status_code 为 NULL）
 // 必须回 500 + 原版拆箱 NPE 文案；正常数据路径保持 200。
 //
-// 原版取证（2026-11-23 对 kb-orig 活体实测，GET /api/mcp.kuboard.cn/v4/change-plans）：
+// 原版取证（2026-11-23 对 kb-orig 活体实测，GET /api/mcp.kubuddy.cn/v4/change-plans）：
 //   500 {"message":"Cannot invoke \"java.lang.Integer.intValue()\" because the return
-//   value of \"cn.kuboard.mcp.plan.entity.McpChangePlanStepEntity.getDryRunStatusCode()\"
+//   value of \"cn.kubuddy.mcp.plan.entity.McpChangePlanStepEntity.getDryRunStatusCode()\"
 //   is null",...}
 // 链路：McpChangePlanRegistry.toStepModel（:435）把 entity 的 Integer 拆箱进
 // builder 的 int 字段 ⇒ null ⇒ NPE ⇒ 500。复刻此前 derefInt(null)=0 ⇒ 200。
@@ -22,14 +22,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const (
-	wantDryRunNPE = `Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kuboard.mcp.plan.entity.McpChangePlanStepEntity.getDryRunStatusCode()" is null`
-	wantApplyNPE  = `Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kuboard.mcp.plan.entity.McpChangePlanStepEntity.getApplyStatusCode()" is null`
+	wantDryRunNPE = `Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kubuddy.mcp.plan.entity.McpChangePlanStepEntity.getDryRunStatusCode()" is null`
+	wantApplyNPE  = `Cannot invoke "java.lang.Integer.intValue()" because the return value of "cn.kubuddy.mcp.plan.entity.McpChangePlanStepEntity.getApplyStatusCode()" is null`
 )
 
 // seedDirtyStep 给 p1 插一步（owner=u1）。
@@ -66,12 +66,12 @@ func TestChangePlanDirtyStepUnboxing500(t *testing.T) {
 			seedDirtyStep(t, s, tc.dry, tc.apply)
 
 			// 列表端点
-			c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")
+			c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans")
 			s.listPlans(planTestCtx(), c, &mcp.ChangePlanControllerListPlansReq{})
 			assertPlan500(t, "listPlans", c.Response.StatusCode(), c.Response.Body(), tc.wantMsg)
 
 			// 详情端点（同一 toStepModel 链）
-			c2 := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
+			c2 := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/p1")
 			s.getPlan(planTestCtx(), c2, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 			assertPlan500(t, "getPlan", c2.Response.StatusCode(), c2.Response.Body(), tc.wantMsg)
 		})
@@ -103,7 +103,7 @@ func TestChangePlanCleanStepStillOK(t *testing.T) {
 	s := newGetPlanFixture(t)
 	seedDirtyStep(t, s, new(200), new(200))
 
-	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")
+	c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans")
 	s.listPlans(planTestCtx(), c, &mcp.ChangePlanControllerListPlansReq{})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("listPlans 状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
@@ -112,7 +112,7 @@ func TestChangePlanCleanStepStillOK(t *testing.T) {
 		t.Fatalf("listPlans body 缺 dryRunStatusCode:200 (body=%s)", c.Response.Body())
 	}
 
-	c2 := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/p1")
+	c2 := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/p1")
 	s.getPlan(planTestCtx(), c2, &mcp.ChangePlanControllerGetPlanReq{PlanId: "p1"})
 	if got := c2.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("getPlan 状态码 = %d, want 200 (body=%s)", got, c2.Response.Body())

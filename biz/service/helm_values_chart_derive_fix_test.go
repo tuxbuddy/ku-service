@@ -16,7 +16,7 @@ import (
 	"helm.sh/helm/v3/pkg/chart"
 	"helm.sh/helm/v3/pkg/release"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
 )
 
 // TestHelmValuesTextWithHeader 钉住「有用户覆盖才补段头」。

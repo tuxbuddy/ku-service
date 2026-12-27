@@ -1,4 +1,4 @@
-// Package db 定义 Kuboard 的持久化实体与数据库装配。
+// Package db 定义 Kubuddy 的持久化实体与数据库装配。
 //
 // 实体严格对齐**最终** schema（install + 32 个 upgrade 脚本的并集，共 20 张表），
 // 列名/类型可由 pkg/ddl 下的原始 SQL 脚本逐条核对。
@@ -103,7 +103,7 @@ func (TableUserGroup) TableName() string { return "kb_u_user_group" }
 // TableRole 对应 kb_u_role。role_rules 以 JSON 文本存储。
 //
 // ⚠ 列名是 role_rules 而不是 rules：上游 v4.3.7.1 已把 kb_u_role.rules 改名
-// role_rules（issue eip-work/kuboard-press#691 —— RULES 是移动云/腾讯云 TXSQL 等
+// role_rules（issue eip-work/kubuddy-press#691 —— RULES 是移动云/腾讯云 TXSQL 等
 // MySQL 兼容内核的保留字，未加引号的列名让 CREATE TABLE 必然 ER 1064 ⇒ 整站起不来）。
 // 上游依据 ddl/mysql/install/1-create-tables.sql:82,400-414 与 ddl/AGENTS.md:116。
 type TableRole struct {

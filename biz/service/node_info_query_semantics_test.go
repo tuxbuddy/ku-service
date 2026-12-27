@@ -1,8 +1,8 @@
 package service
 
-// 议题 5 的表驱动单测：GET /api/k8s.kuboard.cn/v4/list-nodes 的**次序与状态码**。
+// 议题 5 的表驱动单测：GET /api/k8s.kubuddy.cn/v4/list-nodes 的**次序与状态码**。
 //
-// 上游真相源：cn/kuboard/k8s/api/v1/node/NodeInfoController.java:40-85
+// 上游真相源：cn/kubuddy/k8s/api/v1/node/NodeInfoController.java:40-85
 //
 //	KindToResourceNameItem kind = this.cacheService.mapResourceNameToKindByApiVersion(clusterId, apiGroup, resource); // :49
 //	... 鉴权（:58-70；无权限 ⇒ 403）...
@@ -12,7 +12,7 @@ package service
 //	        .get(url).header("TEST", new String[]{KbUid.generateShortUid()})
 //	        .retrieve().body(Map.class);
 //	} catch (Throwable var12) {
-//	    throw new KuboardException(HttpStatus.BAD_GATEWAY, "调用集群 " + clusterId + "的接口失败 " + url, var12);
+//	    throw new KubuddyException(HttpStatus.BAD_GATEWAY, "调用集群 " + clusterId + "的接口失败 " + url, var12);
 //	}                                                                                    // :79-83
 //
 // ⇒ 三段次序：**kind 解析 → 鉴权 → 构建客户端并读节点列表**；
@@ -20,7 +20,7 @@ package service
 //   message 逐字「调用集群 <clusterId>的接口失败 /api/v1/nodes」；
 // ⇒ kind 解析不出（resource 不在发现文档里）⇒ 400 + 逐字
 //   「不能找到对应的 apiVersion 和 resource <apiGroup>/<resource>」
-//   （cn/kuboard/cluster/cache/ClusterCacheService.java:1346-1349）。
+//   （cn/kubuddy/cluster/cache/ClusterCacheService.java:1346-1349）。
 //
 // 实测原版（活体 19080）：clusterId=nonexistent-uid ⇒
 // 502 {"message":"调用集群 nonexistent-uid的接口失败 /api/v1/nodes","code":502,...}
@@ -30,9 +30,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestListNodesQuerySemantics 表驱动钉住 list-nodes 的三段次序产出的状态码与文案。
@@ -116,7 +116,7 @@ func TestListNodesQuerySemantics(t *testing.T) {
 			s := &Services{DB: d}
 			ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
 			c := newFixCtx(http.MethodGet,
-				"/api/k8s.kuboard.cn/v4/list-nodes?clusterId="+tc.clusterID+
+				"/api/k8s.kubuddy.cn/v4/list-nodes?clusterId="+tc.clusterID+
 					"&namespace=default&resource="+tc.resource+"&resourceName=x1")
 			s.nodeInfoListNodes(ctx, c, &k8s.NodeInfoControllerListNodesReq{
 				ClusterId: tc.clusterID, Namespace: "default", Resource: tc.resource, ResourceName: "x1",

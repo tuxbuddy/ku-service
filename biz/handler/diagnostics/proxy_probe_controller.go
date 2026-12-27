@@ -5,11 +5,12 @@ package diagnostics
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	diagnostics "github.com/yi-nology/kubuddy-service/model/diagnostics"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	diagnostics "github.com/tuxbuddy/kubuddy-service/model/diagnostics"
 )
 
 // ProxyProbeControllerProbeReachability .

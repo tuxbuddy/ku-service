@@ -1,13 +1,13 @@
 package service
 
-// MCP 限流 —— 对齐原 cn.kuboard.mcp.security.RateLimitFilter（原版运行态是
+// MCP 限流 —— 对齐原 cn.kubuddy.mcp.security.RateLimitFilter（原版运行态是
 // Caffeine 本地模式：cache.provider=caffeine，启动日志 "MCP RateLimitFilter:
 // Caffeine (local) mode enabled"）。
 //
 // 语义（逐条对照 Java）：
 //   - 只有**认证成功**的 /mcp* 请求计数：原版认证失败在 McpAuthenticationFilter
 //     即 401 中断，链走不到限流过滤器。计数键 = auth.getName()，而
-//     KuboardAccessKeyAuthentication.getName() 返回 **kbUserId**（源码取证 +
+//     KubuddyAccessKeyAuthentication.getName() 返回 **kbUserId**（源码取证 +
 //     burst 实测：同一用户的两把 Key 共享同一个限流窗）。Java 还有一条 fallback
 //     （SecurityContext 缺失时取 Bearer 点前段即 AK id），单遍过滤器链下不可达，
 //     不复刻。
@@ -30,7 +30,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 type mcpUserWindow struct {

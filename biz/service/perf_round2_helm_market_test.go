@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
 )
 
 func writeHelmMarketIndexFile(t *testing.T, path, version string) {
@@ -28,10 +28,10 @@ func TestHelmMarketRepoIndexCacheReusesAndReloads(t *testing.T) {
 	t.Cleanup(func() { SetHelmStateDir("") })
 
 	repos := "apiVersion: v1\nrepositories:\n  - name: r1\n    url: https://example.invalid/charts\n"
-	if err := os.WriteFile(filepath.Join(stateDir, "kuboard-helm-repos.yaml"), []byte(repos), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(stateDir, "kubuddy-helm-repos.yaml"), []byte(repos), 0o644); err != nil {
 		t.Fatalf("写仓库清单失败: %v", err)
 	}
-	idxDir := filepath.Join(stateDir, "kuboard-helm-cache", "repository")
+	idxDir := filepath.Join(stateDir, "kubuddy-helm-cache", "repository")
 	if err := os.MkdirAll(idxDir, 0o755); err != nil {
 		t.Fatalf("建缓存目录失败: %v", err)
 	}

@@ -3,10 +3,10 @@ package service
 // 诊断快照 platform 块补 3 个键的形状单测。
 //
 // 上游真相源：
-//   - cn/kuboard/diagnostics/model/KuboardDiagnosticsPlatform.java:6-24
+//   - cn/kubuddy/diagnostics/model/KubuddyDiagnosticsPlatform.java:6-24
 //     （字段声明序：version、startedAt、uptimeSeconds、cacheProvider、
 //     schedulerLeader、instanceId、leaderLeaseTtlSeconds、watchesHeld、database…）；
-//   - cn/kuboard/diagnostics/DiagnosticsService.java:502-504
+//   - cn/kubuddy/diagnostics/DiagnosticsService.java:502-504
 //     （instanceId = currentInstanceId()、leaderLeaseTtlSeconds =
 //     SchedulerLeaderLease.leaseTtlSeconds()、watchesHeld =
 //     incrementalSyncWatchRegistry.size()）。

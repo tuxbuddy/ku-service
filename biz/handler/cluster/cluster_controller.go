@@ -5,15 +5,16 @@ package cluster
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // ClusterControllerImportCluster .
-// @router /api/cluster.kuboard.cn/v4/cluster [POST]
+// @router /api/cluster.kubuddy.cn/v4/cluster [POST]
 func ClusterControllerImportCluster(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerImportClusterReq
@@ -35,7 +36,7 @@ func ClusterControllerImportCluster(ctx context.Context, c *app.RequestContext) 
 }
 
 // ClusterControllerUpdateCluster .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid [PUT]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid [PUT]
 func ClusterControllerUpdateCluster(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerUpdateClusterReq
@@ -57,7 +58,7 @@ func ClusterControllerUpdateCluster(ctx context.Context, c *app.RequestContext) 
 }
 
 // ClusterControllerUpdateClusterConfig .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid/config [PUT]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid/config [PUT]
 func ClusterControllerUpdateClusterConfig(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerUpdateClusterConfigReq
@@ -79,7 +80,7 @@ func ClusterControllerUpdateClusterConfig(ctx context.Context, c *app.RequestCon
 }
 
 // ClusterControllerListClusters .
-// @router /api/cluster.kuboard.cn/v4/cluster [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster [GET]
 func ClusterControllerListClusters(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerListClustersReq
@@ -101,7 +102,7 @@ func ClusterControllerListClusters(ctx context.Context, c *app.RequestContext) {
 }
 
 // ClusterControllerGetClusterByUid .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid [GET]
 func ClusterControllerGetClusterByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerGetClusterByUidReq
@@ -123,7 +124,7 @@ func ClusterControllerGetClusterByUid(ctx context.Context, c *app.RequestContext
 }
 
 // ClusterControllerDeleteClusterById .
-// @router /api/cluster.kuboard.cn/v4/cluster [DELETE]
+// @router /api/cluster.kubuddy.cn/v4/cluster [DELETE]
 func ClusterControllerDeleteClusterById(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerDeleteClusterByIdReq
@@ -155,7 +156,7 @@ func ClusterControllerDeleteClusterById(ctx context.Context, c *app.RequestConte
 }
 
 // ClusterControllerPingApiServer .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid/ping-apiserver [POST]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid/ping-apiserver [POST]
 func ClusterControllerPingApiServer(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerPingApiServerReq
@@ -177,7 +178,7 @@ func ClusterControllerPingApiServer(ctx context.Context, c *app.RequestContext) 
 }
 
 // ClusterControllerRestartFullSync .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid/restart-full-sync [POST]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid/restart-full-sync [POST]
 func ClusterControllerRestartFullSync(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerRestartFullSyncReq
@@ -199,7 +200,7 @@ func ClusterControllerRestartFullSync(ctx context.Context, c *app.RequestContext
 }
 
 // ClusterControllerListSyncTaskLogs .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid/sync-task-logs [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid/sync-task-logs [GET]
 func ClusterControllerListSyncTaskLogs(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerListSyncTaskLogsReq
@@ -231,7 +232,7 @@ func ClusterControllerListSyncTaskLogs(ctx context.Context, c *app.RequestContex
 }
 
 // ClusterControllerGetClusterCertificates .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid/certificates [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid/certificates [GET]
 func ClusterControllerGetClusterCertificates(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerGetClusterCertificatesReq
@@ -253,7 +254,7 @@ func ClusterControllerGetClusterCertificates(ctx context.Context, c *app.Request
 }
 
 // ClusterControllerRefreshClusterCertificates .
-// @router /api/cluster.kuboard.cn/v4/cluster/:uid/certificates/refresh [POST]
+// @router /api/cluster.kubuddy.cn/v4/cluster/:uid/certificates/refresh [POST]
 func ClusterControllerRefreshClusterCertificates(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.ClusterControllerRefreshClusterCertificatesReq

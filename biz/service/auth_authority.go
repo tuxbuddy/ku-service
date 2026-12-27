@@ -20,11 +20,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册授权规则与可授权权限相关路由。
@@ -54,14 +54,14 @@ type authAuthEntity struct {
 	RoleRules        string
 }
 
-// authRoleRule 是 KuboardRoleSpecRule。
+// authRoleRule 是 KubuddyRoleSpecRule。
 type authRoleRule struct {
 	APIGroup string
 	Resource string
 	Verbs    []string
 }
 
-// authAccessRule 是 KuboardAuthAccessRules 的内部形态。
+// authAccessRule 是 KubuddyAuthAccessRules 的内部形态。
 type authAccessRule struct {
 	ScopeType        string
 	ScopeCluster     string
@@ -72,9 +72,9 @@ type authAccessRule struct {
 	Rules            []*authRoleRule
 }
 
-// authAccessRuleOut 构造 KuboardAuthAccessRules 的 JSON。
+// authAccessRuleOut 构造 KubuddyAuthAccessRules 的 JSON。
 //
-// 字段顺序 = KuboardAuthAccessRules 的声明顺序。
+// 字段顺序 = KubuddyAuthAccessRules 的声明顺序。
 func authAccessRuleOut(rule *authAccessRule) *orderedmap.Map {
 	out := orderedmap.New()
 	out.Put("scopeType", rule.ScopeType)
@@ -95,7 +95,7 @@ func authAccessRuleOut(rule *authAccessRule) *orderedmap.Map {
 	return out
 }
 
-// reviewUserAccessRule 实现 GET /api/auth.kuboard.cn/v4/users/{uid}/review-access-rule。
+// reviewUserAccessRule 实现 GET /api/auth.kubuddy.cn/v4/users/{uid}/review-access-rule。
 func (s *Services) reviewUserAccessRule(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerReviewUserAccessRuleReq)
 	if !ok {
@@ -146,7 +146,7 @@ func (s *Services) reviewUserAccessRule(ctx context.Context, c *app.RequestConte
 	response.OK(c, out)
 }
 
-// reviewGroupAccessRule 实现 GET /api/auth.kuboard.cn/v4/group/{uid}/review-access-rule。
+// reviewGroupAccessRule 实现 GET /api/auth.kubuddy.cn/v4/group/{uid}/review-access-rule。
 func (s *Services) reviewGroupAccessRule(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.GroupControllerReviewGroupAccessRuleReq)
 	if !ok {
@@ -407,14 +407,14 @@ func authParseRoleRuleList(raw string) []*authRoleRule {
 // 可授权的权限（AuthorityOptionController）
 // ---------------------------------------------------------------------------
 
-// authAuthorityOption 对应 KuboardAuthorityOption。
+// authAuthorityOption 对应 KubuddyAuthorityOption。
 type authAuthorityOption struct {
 	Group        string                   `json:"group"`
 	GroupVersion string                   `json:"groupVersion,omitempty"`
 	Resources    []*authAuthorityResource `json:"resources"`
 }
 
-// authAuthorityResource 对应 KuboardAuthorityOptionResource。
+// authAuthorityResource 对应 KubuddyAuthorityOptionResource。
 type authAuthorityResource struct {
 	GroupName          string   `json:"groupName"`
 	Name               string   `json:"name"`
@@ -428,26 +428,26 @@ type authAuthorityResource struct {
 }
 
 // authAuthorityKubuddyNamespaced 是原版 AuthorityOptionService 的
-// KUBOARD_NAMESPACED_RESOURCES（namespace 作用域下追加的 helm 资源）。
+// KUBUDDY_NAMESPACED_RESOURCES（namespace 作用域下追加的 helm 资源）。
 func authAuthorityKubuddyNamespaced() []*authAuthorityOption {
 	helm := &authAuthorityOption{
-		Group:        "helm.kuboard.cn",
-		GroupVersion: "helm.kuboard.cn/v4",
+		Group:        "helm.kubuddy.cn",
+		GroupVersion: "helm.kubuddy.cn/v4",
 		Resources: []*authAuthorityResource{
-			{GroupName: "helm.kuboard.cn", Name: "releases",
+			{GroupName: "helm.kubuddy.cn", Name: "releases",
 				Verbs: []string{"get", "list", "create", "delete"}},
-			{GroupName: "helm.kuboard.cn", Name: "releases/upgrade",
+			{GroupName: "helm.kubuddy.cn", Name: "releases/upgrade",
 				Verbs: []string{"create"}},
-			{GroupName: "helm.kuboard.cn", Name: "releases/rollback",
+			{GroupName: "helm.kubuddy.cn", Name: "releases/rollback",
 				Verbs: []string{"create"}},
-			{GroupName: "helm.kuboard.cn", Name: "releases/cancel",
+			{GroupName: "helm.kubuddy.cn", Name: "releases/cancel",
 				Verbs: []string{"create"}},
 		},
 	}
 	return []*authAuthorityOption{helm}
 }
 
-// getAuthorityOptions 实现 GET /api/auth.kuboard.cn/v4/authority-option。
+// getAuthorityOptions 实现 GET /api/auth.kubuddy.cn/v4/authority-option。
 func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.AuthorityOptionControllerGetAuthorityOptionsReq)
 	if !ok {
@@ -475,7 +475,7 @@ func (s *Services) getAuthorityOptions(ctx context.Context, c *app.RequestContex
 	response.OKWithWarnings(c, options, warnings)
 }
 
-// getAuthorityCatalog 实现 GET /api/auth.kuboard.cn/v4/authority-option/catalog。
+// getAuthorityCatalog 实现 GET /api/auth.kubuddy.cn/v4/authority-option/catalog。
 func (s *Services) getAuthorityCatalog(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.AuthorityOptionControllerGetAuthorityCatalogReq)
 	if !ok {
@@ -522,10 +522,10 @@ func (s *Services) getAuthorityCatalog(ctx context.Context, c *app.RequestContex
 // 原版：type 是必填的枚举；非法值 ⇒ ProblemDetail "Failed to convert 'type' with value: 'x'"。
 func authCheckScopeType(c *app.RequestContext, value string) (string, bool) {
 	switch value {
-	case "kuboard", "cluster", "namespace":
+	case "kubuddy", "cluster", "namespace":
 		return value, true
 	case "":
-		return "kuboard", true
+		return "kubuddy", true
 	}
 	problem.Write(c, http.StatusBadRequest, "Bad Request",
 		"Failed to convert 'type' with value: '"+value+"'")
@@ -535,17 +535,17 @@ func authCheckScopeType(c *app.RequestContext, value string) (string, bool) {
 // authAuthorityOptions 按作用域类型产出可授权权限列表。
 //
 // 对齐原版 AuthorityOptionService.getAuthorityOptionsResult：
-//   - kuboard 作用域来自「Kuboard 自身 API」的权限表（内置 JSON，固定）；
+//   - kubuddy 作用域来自「Kubuddy 自身 API」的权限表（内置 JSON，固定）；
 //   - cluster / namespace 作用域：
 //     · 请求带 `clusterIds` ⇒ 直接对这些集群做 discovery（K8s /api/v1 + /apis/）；
 //     · 否则取模板集群（cache_health_status='ready'，update_time DESC, id ASC），
 //     依次尝试最多 3 个，用第一个 discovery 结果非空的集群；
 //   - 模板集群不可达/资源为空 ⇒ 返回空列表 + warnings（不回落静态 JSON）；
 //   - 全库没有 ready 集群 ⇒ 回落内置 JSON（原版同口径，读 jar 内旧版 discovery 快照）；
-//     · namespace 作用域最后追加 KUBOARD_NAMESPACED_RESOURCES（helm 资源）。
+//     · namespace 作用域最后追加 KUBUDDY_NAMESPACED_RESOURCES（helm 资源）。
 func (s *Services) authAuthorityOptions(ctx context.Context, scopeType string, hide bool, clusterIds []string) ([]*authAuthorityOption, []string, error) {
 	switch scopeType {
-	case "kuboard":
+	case "kubuddy":
 		raw := authAuthorityKubuddyJSON
 		if !hide {
 			raw = authAuthorityKubuddyAllJSON
@@ -676,7 +676,7 @@ const authDiscoveryGroupConcurrency = 8
 
 // authHandleClusterOption 对齐原 handleClusterOption：对每个 clusterId 拉
 // /api/v1 与 /apis/（及每个 group 的 preferredVersion 资源表），按 scopeType
-// 过滤 namespaced 属性并排序 verbs；返回 KuboardAuthorityOption 列表。
+// 过滤 namespaced 属性并排序 verbs；返回 KubuddyAuthorityOption 列表。
 func (s *Services) authHandleClusterOption(ctx context.Context, scopeType string, clusterIds []string) []*authAuthorityOption {
 	groupSet := map[string]bool{}
 	result := []*authAuthorityOption{}
@@ -794,7 +794,7 @@ func (s *Services) authHandleClusterOption(ctx context.Context, scopeType string
 }
 
 // authAuthorityOptionResourcesFromDiscovery 把 discovery 资源列表转成
-// KuboardAuthorityOptionResource：按 scopeType 过滤 namespaced（cluster 只要
+// KubuddyAuthorityOptionResource：按 scopeType 过滤 namespaced（cluster 只要
 // 非 namespaced、namespace 只要 namespaced），verbs 按原版 sortVerbs 归一排序。
 func authAuthorityOptionResourcesFromDiscovery(group, scopeType string, resources []*authAuthorityDiscoveryResource) []*authAuthorityResource {
 	out := []*authAuthorityResource{}
@@ -909,7 +909,7 @@ func authNormAPIGroup(group string) string {
 	return group
 }
 
-// authCatalogNode 是 KuboardAuthorityCatalogNode 的内部形态。
+// authCatalogNode 是 KubuddyAuthorityCatalogNode 的内部形态。
 type authCatalogNode struct {
 	key       string
 	title     string
@@ -923,7 +923,7 @@ type authCatalogNode struct {
 	children  []*authCatalogNode
 }
 
-// authCatalogNodeOut 构造 KuboardAuthorityCatalogNode 的 JSON。
+// authCatalogNodeOut 构造 KubuddyAuthorityCatalogNode 的 JSON。
 func authCatalogNodeOut(node *authCatalogNode) *orderedmap.Map {
 	out := orderedmap.New()
 	out.Put("key", node.key)

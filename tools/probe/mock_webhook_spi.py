@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""mock_webhook_spi.py — KuboardWebhookUserSpi mock server (ISSUE-005 e2e).
+"""mock_webhook_spi.py — KubuddyWebhookUserSpi mock server (ISSUE-005 e2e).
 
-协议（对齐 cn.kuboard.webhook.*）：
+协议（对齐 cn.kubuddy.webhook.*）：
   POST /                        authenticate：{"username","password"} → {"code","message","details"}
-  GET  /?username=X             findByUsername → KuboardWebhookResponse<KuboardWebhookPage>
+  GET  /?username=X             findByUsername → KubuddyWebhookResponse<KubuddyWebhookPage>
   GET  /?pageNum&pageSize&username  list（username 为过滤词）
 
-签名：共享密钥非空时校验请求签名（失败 401），响应带 X-Kuboard-Webhook-Response-Signature。
+签名：共享密钥非空时校验请求签名（失败 401），响应带 X-Kubuddy-Webhook-Response-Signature。
 """
 import hashlib
 import hmac
@@ -39,7 +39,7 @@ class H(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         if SECRET:
-            self.send_header("X-Kuboard-Webhook-Response-Signature", sign(body))
+            self.send_header("X-Kubuddy-Webhook-Response-Signature", sign(body))
         if extra_headers:
             for k, v in extra_headers.items():
                 self.send_header(k, v)
@@ -56,7 +56,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         if SECRET:
-            sig = self.headers.get("X-Kuboard-Webhook-Signature", "")
+            sig = self.headers.get("X-Kubuddy-Webhook-Signature", "")
             if sig != sign(raw):
                 self._send(401, json.dumps({"error": "bad signature"}).encode())
                 return

@@ -16,17 +16,17 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
-// 用户状态（对应原 KuboardUserStatusEnum）。
+// 用户状态（对应原 KubuddyUserStatusEnum）。
 const UserStatusEnabled = "enabled"
 
-// 用户来源（与原 KuboardAuthenticationReader.KuboardUserSourceEnum 一致）。
+// 用户来源（与原 KubuddyAuthenticationReader.KubuddyUserSourceEnum 一致）。
 const (
 	UserSourceDAO     = "dao"
 	UserSourceWebhook = "webhook"
@@ -34,7 +34,7 @@ const (
 
 // 登录失败时的中文文案（**逐字**取自上游 CustomSecurityException.messageFor）。
 //
-// 上游真相源：cn/kuboard/security/CustomSecurityException.java:40-44 + 95-112
+// 上游真相源：cn/kubuddy/security/CustomSecurityException.java:40-44 + 95-112
 //
 //	BadCredentialsException / UsernameNotFoundException ⇒ 用户名或密码错误
 //	LockedException            ⇒ 账号已被锁定，请稍后再试
@@ -44,7 +44,7 @@ const (
 //
 // ⚠️ 状态码是 **401**（不是 500）：上游的 AuthenticationException 族一律由
 // CustomSecurityException.handleAuthenticationException 渲染成
-// ResponseEntity.status(UNAUTHORIZED) + KuboardResponse（code=401）。
+// ResponseEntity.status(UNAUTHORIZED) + KubuddyResponse（code=401）。
 // 实测坐实（19080）：错口令/用户不存在 ⇒ 401「用户名或密码错误」；
 // 禁用 ⇒ 401「账号已被禁用」；账号到期 ⇒ 401「账号已过期」；
 // 口令到期 ⇒ 401「密码已过期」+ data{accessState:passwordExpired}；
@@ -57,9 +57,9 @@ const (
 	msgPasswordExpiry  = "密码已过期"
 )
 
-// login 实现 POST /api/login.kuboard.cn/v4/login。
+// login 实现 POST /api/login.kubuddy.cn/v4/login。
 //
-// 严格对齐原实现 cn.kuboard.login.LoginService.login：
+// 严格对齐原实现 cn.kubuddy.login.LoginService.login：
 //  1. **密码是 Base64 编码的**（原实现 `Base64.getDecoder().decode(password)`）
 //  2. userSource 必填，且只能是 dao / webhook，否则 400
 //  3. 账号锁定 / 账号过期 / 密码过期 / 密码错 —— 一律 **HTTP 500**（原 CustomSecurityException）
@@ -79,20 +79,20 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 	// 白标 500，**到不了** @Valid 的 Bean 校验（那才是 400 ProblemDetail）。
 	// hz 对全可选字段的结构体 bind 零值即"成功" ⇒ 必须在此显式分流。
 	if len(c.Request.Body()) == 0 {
-		white500(c, "/api/login.kuboard.cn/v4/login")
+		white500(c, "/api/login.kubuddy.cn/v4/login")
 		return
 	}
 	r, ok := req.(*login.LoginControllerLoginReq)
 	if !ok {
 		// 请求体不是合法 JSON 对象 ⇒ 原版 HttpMessageNotReadableException ⇒ 白标 500
-		white500(c, "/api/login.kuboard.cn/v4/login")
+		white500(c, "/api/login.kubuddy.cn/v4/login")
 		return
 	}
 
 	// ---- @Valid @NotEmpty：username / password 必填 ----
-	// 原版 KuboardLoginRequest 的 password 与 username 都带 @NotEmpty ⇒
+	// 原版 KubuddyLoginRequest 的 password 与 username 都带 @NotEmpty ⇒
 	// 缺失或空串时在参数绑定阶段就抛 MethodArgumentNotValidException ⇒
-	// handleMethodArgumentNotValid 渲染 **400 + KuboardResponse 信封**
+	// handleMethodArgumentNotValid 渲染 **400 + KubuddyResponse 信封**
 	// （message = Spring 校验文案），不进 Controller 主体；原版全仓没有
 	// "Invalid request content. 字样（ProblemDetail 形态不对，已按 ISSUE-045
 	// 第 2 条的 CD 面口径重建）。
@@ -103,13 +103,13 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		// 多字段时顺序本就不稳定 ⇒ 取声明序作为稳定口径（记档）。
 		if r.Password == "" {
 			errs = append(errs, authValidField{
-				obj: "kuboardLoginRequest", field: "password", kind: authValidNotEmpty,
+				obj: "kubuddyLoginRequest", field: "password", kind: authValidNotEmpty,
 				javaType: "java.lang.String", rejected: authValidRejected(body, "password"),
 			})
 		}
 		if r.Username == "" {
 			errs = append(errs, authValidField{
-				obj: "kuboardLoginRequest", field: "username", kind: authValidNotEmpty,
+				obj: "kubuddyLoginRequest", field: "username", kind: authValidNotEmpty,
 				javaType: "java.lang.String", rejected: authValidRejected(body, "username"),
 			})
 		}
@@ -118,7 +118,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 	}
 
 	// ---- 密码 Base64 解码（原版 LoginService.decodePassword）----
-	// 非法 Base64 ⇒ IllegalArgumentException ⇒ KuboardException(BAD_REQUEST,
+	// 非法 Base64 ⇒ IllegalArgumentException ⇒ KubuddyException(BAD_REQUEST,
 	// 「密码格式不正确，请重新输入」)（LoginService.java:88-95；实测 19080 逐字一致）。
 	decoded, err := base64.StdEncoding.DecodeString(r.Password)
 	if err != nil {
@@ -187,7 +187,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 				// setHideUserNotFoundExceptions(true)（security/ConfigSecurity.java:87）
 				// ⇒ UsernameNotFoundException 恒被 provider 改写成
 				// BadCredentialsException("Bad credentials")；ConfigLogin.hideUserNotFoundExceptions
-				// 只作用于 webhook code=2 分支（webhook/KuboardUserDetailsWebhook.java:140-146）。
+				// 只作用于 webhook code=2 分支（webhook/KubuddyUserDetailsWebhook.java:140-146）。
 				// 此前 Go 按该开关回「用户名 x 不存在」⇒ 可枚举存在的用户名，已对齐恒 Bad credentials。
 				// 状态码：上游 AuthenticationException 族 ⇒ **401**（实测 19080）。
 				logx.Warn("登录失败", "username", username, "reason", "user-not-found")
@@ -336,7 +336,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		return
 	}
 
-	// last_login_ip 与原版 KuboardAuthenticationReader.getRemoteIp 同口径：
+	// last_login_ip 与原版 KubuddyAuthenticationReader.getRemoteIp 同口径：
 	// X-Forwarded-For 首段 → Proxy-Client-IP → WL-Proxy-Client-IP → remoteAddr
 	//（复用 auditRemoteIP；此前 c.ClientIP() 走 Hertz 的 trusted-proxy 解析，
 	// 伪造头与远端地址的取舍都与原版不同）。
@@ -360,10 +360,7 @@ func (s *Services) login(ctx context.Context, c *app.RequestContext, req any) {
 		logx.Error("更新登录信息失败", "err", err, "user", user.ID)
 	}
 
-	// 响应字段序 = Java 声明序（Jackson 按声明序序列化 + NON_NULL 省略 null）：
-	// accessToken, tokenId, mfaRequired?, mfaBindRequired?, mfaRecoveryCodesRemaining, mfaVerified?
-	//（mfaRequired 原版从未 set ⇒ 恒省略）。此前 mfaRecoveryCodesRemaining 排在
-	// mfaBindRequired 之前，与声明序相反，已调正。
+	// MFA challenges are returned separately as HTTP 400 errors.
 	out := orderedmap.New().
 		Put("accessToken", token).
 		Put("tokenId", tokenID)
@@ -463,7 +460,7 @@ func loginAccessState(policy *sysconf.ConfigLogin, state string) map[string]stri
 }
 
 // failAuthState 按是否带 accessState 选择信封形态：上游只有 accessState 非 null
-// 时才 setData（KuboardResponse 的 NON_NULL 序列化 ⇒ 关闭时响应里没有 data 段）。
+// 时才 setData（KubuddyResponse 的 NON_NULL 序列化 ⇒ 关闭时响应里没有 data 段）。
 func failAuthState(c *app.RequestContext, status int, message string, extra map[string]string) {
 	if extra == nil {
 		response.Fail(c, status, message)

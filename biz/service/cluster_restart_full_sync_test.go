@@ -4,7 +4,7 @@ package service
 //
 // 上游真相源：
 //   ClusterController.java:186-204（scope/taskIds 都是 @RequestParam + scope 分派）
-//   KuboardClusterRestartScopeEnum.java:12-21（规范化：trim + 去 "-"/"_" + 小写）
+//   KubuddyClusterRestartScopeEnum.java:12-21（规范化：trim + 去 "-"/"_" + 小写）
 //   ClusterService.java:661-693（restartFailed）、:696-751（restartSelected）、
 //   :754-793（restartAll）、:795-812（detachTargets）、:820-877（listResourceTasks/rebuildTasks）
 //   task/SyncTaskRetrySelector.java:15-70（重试判据）
@@ -26,11 +26,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
-// restartEnvelope 解析 KuboardResponse，返回 status + message + data **原文**
+// restartEnvelope 解析 KubuddyResponse，返回 status + message + data **原文**
 // （data 用 RawMessage 保留键序：本组用例要顺带钉住 Jackson 的字段声明序）。
 func restartEnvelope(t *testing.T, c *app.RequestContext) (int, string, string) {
 	t.Helper()
@@ -45,7 +45,7 @@ func restartEnvelope(t *testing.T, c *app.RequestContext) (int, string, string) 
 	return c.Response.StatusCode(), env.Message, string(env.Data)
 }
 
-// restartResultData 是 KuboardClusterRestartResult 的解码形态（顺序无关比较用）。
+// restartResultData 是 KubuddyClusterRestartResult 的解码形态（顺序无关比较用）。
 type restartResultData struct {
 	Scope            string            `json:"scope"`
 	RequestedCount   int               `json:"requestedCount"`
@@ -66,7 +66,7 @@ func decodeRestartData(t *testing.T, raw string) restartResultData {
 	return got
 }
 
-// TestClusterRestartScopeParse 钉住 KuboardClusterRestartScopeEnum.parse 的规范化口径。
+// TestClusterRestartScopeParse 钉住 KubuddyClusterRestartScopeEnum.parse 的规范化口径。
 func TestClusterRestartScopeParse(t *testing.T) {
 	cases := []struct{ in, want string }{
 		{"", "retryFailed"},
@@ -94,7 +94,7 @@ func TestClusterRestartScopeParse(t *testing.T) {
 // 同时钉住**键序**与空集合渲染（[] / {} 而不是 null）。
 func TestClusterRestartRetryFailedNothingToDo(t *testing.T) {
 	s := newClusterSyncStatusServices(t)
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/zzz999/restart-full-sync")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/zzz999/restart-full-sync")
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: "zzz999"})
 
 	status, msg, data := restartEnvelope(t, c)
@@ -126,7 +126,7 @@ func TestClusterRestartRetryFailedRebuilds(t *testing.T) {
 		}
 	}
 
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/"+uid+"/restart-full-sync")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/"+uid+"/restart-full-sync")
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: uid})
 
 	status, msg, data := restartEnvelope(t, c)
@@ -186,7 +186,7 @@ func TestClusterRestartSelectedSkipReasons(t *testing.T) {
 	}
 
 	// ① 逗号分隔：一个存在的健康行 + 一个不存在的 id（健康行也允许被显式重试）
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/"+uid+
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/"+uid+
 		"/restart-full-sync?scope=selected&taskIds=t1,abc")
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: uid})
 	status, msg, data := restartEnvelope(t, c)
@@ -203,7 +203,7 @@ func TestClusterRestartSelectedSkipReasons(t *testing.T) {
 	}
 
 	// ② 只指定 API 发现伪任务 ⇒ 全部跳过 + nothingToDo
-	c = newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/"+uid+
+	c = newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/"+uid+
 		"/restart-full-sync?scope=selected&taskIds="+uid)
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: uid})
 	status, msg, data = restartEnvelope(t, c)
@@ -232,7 +232,7 @@ func TestClusterRestartBadRequest(t *testing.T) {
 		{"/restart-full-sync?scope=bogus", "不支持的 scope：bogus（可选 retryFailed / selected / all）"},
 	}
 	for _, tc := range cases {
-		c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/uidbad1"+tc.uri)
+		c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/uidbad1"+tc.uri)
 		s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: "uidbad1"})
 		status, msg, _ := restartEnvelope(t, c)
 		if status != http.StatusBadRequest {
@@ -247,7 +247,7 @@ func TestClusterRestartBadRequest(t *testing.T) {
 // TestClusterRestartAllMissingCluster 钉住 scope=all 的 500 NPE 文案（集群不存在）。
 func TestClusterRestartAllMissingCluster(t *testing.T) {
 	s := newClusterSyncStatusServices(t)
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/zzz999/restart-full-sync?scope=all")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/zzz999/restart-full-sync?scope=all")
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: "zzz999"})
 	status, msg, _ := restartEnvelope(t, c)
 	if status != http.StatusInternalServerError {
@@ -284,7 +284,7 @@ func TestClusterRestartAllRebuilds(t *testing.T) {
 		}
 	}
 
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/"+uid+"/restart-full-sync?scope=all")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/"+uid+"/restart-full-sync?scope=all")
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: uid})
 
 	statusCode, msg, data := restartEnvelope(t, c)

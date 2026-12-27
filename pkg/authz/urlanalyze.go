@@ -1,10 +1,10 @@
-// Package authz 实现 Kuboard 的授权模型。
+// Package authz 实现 Kubuddy 的授权模型。
 //
 // 对应原实现的三个类：
 //
-//	cn.kuboard.security.KuboardUrlAnalyzeUtil      —— URL ⇒ (apiGroup, resource, verb, scope)
-//	cn.kuboard.security.KuboardUserAuthority      —— 规则判定
-//	cn.kuboard.auth.UserAccessRuleService         —— 由 用户组→角色 推导规则
+//	cn.kubuddy.security.KubuddyUrlAnalyzeUtil      —— URL ⇒ (apiGroup, resource, verb, scope)
+//	cn.kubuddy.security.KubuddyUserAuthority      —— 规则判定
+//	cn.kubuddy.auth.UserAccessRuleService         —— 由 用户组→角色 推导规则
 package authz
 
 import (
@@ -12,19 +12,19 @@ import (
 	"strings"
 )
 
-// ScopeType 是授权作用域（对应原 KuboardAuthScopeTypeEnum）。
+// ScopeType 是授权作用域（对应原 KubuddyAuthScopeTypeEnum）。
 type ScopeType string
 
 const (
-	// ScopeKubuddy：平台自身资源（契约域仍是 cluster.kuboard.cn/cluster）。
-	ScopeKubuddy ScopeType = "kuboard"
+	// ScopeKubuddy：平台自身资源（契约域仍是 cluster.kubuddy.cn/cluster）。
+	ScopeKubuddy ScopeType = "kubuddy"
 	// ScopeCluster 集群级 K8s 资源。
 	ScopeCluster ScopeType = "cluster"
 	// ScopeNamespace 命名空间级 K8s 资源。
 	ScopeNamespace ScopeType = "namespace"
 )
 
-// Verb 是动作（对应原 KuboardRoleSpecRuleVerbEnum）。
+// Verb 是动作（对应原 KubuddyRoleSpecRuleVerbEnum）。
 type Verb string
 
 const (
@@ -35,7 +35,7 @@ const (
 	VerbDelete Verb = "delete"
 )
 
-// ApiResource 是从 URL 解析出来的资源定位（对应原 KuboardUrlApiResourceRuntime）。
+// ApiResource 是从 URL 解析出来的资源定位（对应原 KubuddyUrlApiResourceRuntime）。
 type ApiResource struct {
 	Path        string
 	ScopeType   ScopeType
@@ -50,10 +50,10 @@ type ApiResource struct {
 	Acceptable bool
 	// GroupUnset 表示原版里 group 字段为 **null**（Java 的 null，非空串）。
 	//
-	// 原版 KuboardUserAuthority.evaluate 第一行是
+	// 原版 KubuddyUserAuthority.evaluate 第一行是
 	// `apiResource.getGroup().equals("")` ⇒ group 为 null 时抛 NPE：
 	//   Cannot invoke "String.equals(Object)" because the return value of
-	//   "cn.kuboard.security.KuboardUrlApiResourceRuntime.getGroup()" is null
+	//   "cn.kubuddy.security.KubuddyUrlApiResourceRuntime.getGroup()" is null
 	//
 	// 触发条件：尾段既非 api 也非 apis（version/healthz/openapi/**/** 等），
 	// 或 apis 且只有 3 段（/k8s-api/{c}/apis —— 此时 group 尚未被赋值就 return 了）。
@@ -65,7 +65,7 @@ func (r *ApiResource) Key() string {
 	return GroupKey(r.Group, r.Resource)
 }
 
-// MapMethodToVerb 对齐原 mapKuboardMethodToVerb。
+// MapMethodToVerb 对齐原 mapKubuddyMethodToVerb。
 func MapMethodToVerb(method string, containsUID bool) (Verb, error) {
 	switch strings.ToUpper(method) {
 	case "GET":

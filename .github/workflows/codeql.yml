@@ -45,7 +45,7 @@ jobs:
       # ⚠️ upload: never —— 不是图省事，是本仓上传 code scanning 必然被拒。
       #
       # 事实（2026-12-01 实测，不是推测）：
-      #   · 本仓是私有仓，组织 yi-nology 是 free 计划 ⇒ 没有 GHAS 许可：
+      #   · 保留本地可下载的分析结果，避免依赖组织的告警上传权限：
       #     PATCH /repos/{owner}/{repo} 开 advanced_security 被拒（422
       #     "Advanced security has not been purchased."）；开 code_security 也被拒
       #     （422 "When billing is bundled Code Security can only be enabled if

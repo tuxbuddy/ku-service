@@ -25,10 +25,10 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	pkgauth "github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkgauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ---------------------------------------------------------------------------
@@ -46,7 +46,7 @@ func newOidcSessionTestServices(t *testing.T, cfg *sysconf.ConfigLogin) *Service
 	return svc
 }
 
-// oidcLoginViaCallback 走一遍完整 callback 登录，返回签发的 Kuboard JWT。
+// oidcLoginViaCallback 走一遍完整 callback 登录，返回签发的 Kubuddy JWT。
 func oidcLoginViaCallback(t *testing.T, svc *Services, idp *oidcFakeIdP, nonce, state string) string {
 	t.Helper()
 	resetOidcStateStore(t)
@@ -258,12 +258,12 @@ func TestOidcLoginNoSessionRowWhenCipherKeyMissing(t *testing.T) {
 	cfg := oidcTestConfig(idp.server.URL, []string{oidcTestOrigin})
 	svc := newOidcTestServices(t, cfg)
 	// 显式去掉 cipherKey 与 client_secret：登录继续（无 secret 的公共客户端形态），会话行跳过。
-	if err := svc.Conf.Set("ConfigOidc", "kuboard", "kuboard", &sysconf.ConfigOidc{CipherKey: ""}); err != nil {
+	if err := svc.Conf.Set("ConfigOidc", "kubuddy", "kubuddy", &sysconf.ConfigOidc{CipherKey: ""}); err != nil {
 		t.Fatalf("清空 ConfigOidc 失败: %v", err)
 	}
 	loaded := svc.Conf.LoadConfigLogin()
 	loaded.OidcClientSecret = ""
-	if err := svc.Conf.Set("ConfigLogin", "kuboard", "kuboard", loaded); err != nil {
+	if err := svc.Conf.Set("ConfigLogin", "kubuddy", "kubuddy", loaded); err != nil {
 		t.Fatalf("清空 client_secret 失败: %v", err)
 	}
 	if err := svc.DB.AutoMigrate(&db.TableOidcSession{}); err != nil {

@@ -12,7 +12,7 @@
      的端到端证明（解压一致 + Vary + CL=压缩后长度）。
   ② 完全不发 Accept-Encoding 头 ⇒ 无 Content-Encoding、体逐字节等于明文。
   ③ 小资源（<5KB、mime 在 7 种列表内）⇒ 不压（体长门槛生效）。
-  ④ API 大响应：GET /api/login.kuboard.cn/v4/login-menu（实测明文 142KB）⇒
+  ④ API 大响应：GET /api/login.kubuddy.cn/v4/login-menu（实测明文 142KB）⇒
      被压：Content-Encoding: gzip、解压==明文、CL==压缩后长度、无 TE、
      Vary 含 accept-encoding（且不重复）。
   ⑤ HEAD（对象为 ≥5KB 资源）⇒ 挂 Content-Encoding: gzip、无 CL、无 TE
@@ -117,9 +117,9 @@ def pick_assets():
 
 
 def login(base):
-    pw = base64.b64encode(b"Kuboard123").decode()
+    pw = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
     st, _, raw = fetch(
-        base, "POST", "/api/login.kuboard.cn/v4/login",
+        base, "POST", "/api/login.kubuddy.cn/v4/login",
         ae="", headers={"Content-Type": "application/json",
                         "X-Forwarded-For": "10.77.255.201"},
         body=json.dumps({"username": "admin", "password": pw,
@@ -187,12 +187,12 @@ def main():
     check(b == b2, "③ 体与明文一致")
 
     # ---- ④ API 大响应被压 ----
-    print("[④] GET /api/login.kuboard.cn/v4/login-menu（明文 >5KB）⇒ 被压")
+    print("[④] GET /api/login.kubuddy.cn/v4/login-menu（明文 >5KB）⇒ 被压")
     token = login(base)
     ah = {"Authorization": "Bearer " + token}
-    st, hgz, bgz = fetch(base, "GET", "/api/login.kuboard.cn/v4/login-menu",
+    st, hgz, bgz = fetch(base, "GET", "/api/login.kubuddy.cn/v4/login-menu",
                          ae="gzip", headers=ah)
-    st, hpl, bpl = fetch(base, "GET", "/api/login.kuboard.cn/v4/login-menu",
+    st, hpl, bpl = fetch(base, "GET", "/api/login.kubuddy.cn/v4/login-menu",
                          ae="", headers=ah)
     check(st == 200, "④ login-menu 200", f"st={st}")
     check(len(bpl) >= 5120, "④ 明文 ≥5KB", f"{len(bpl)}B")

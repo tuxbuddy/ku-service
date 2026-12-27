@@ -23,11 +23,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newAuditTestServices 起一套内存库上的服务集合（driver 决定 DDL 分支）。
@@ -290,7 +290,7 @@ func TestAuditResolveAccessKey(t *testing.T) {
 // TestAuditBodiesMasksUserKeySecret GET user-key-secret/{uid} 的响应体
 // data.spec.secret 必须掩成原版占位串（typo 照抄）；非 get 动词与其它路径不动。//nolint:misspell
 func TestAuditBodiesMasksUserKeySecret(t *testing.T) {
-	const secretPath = "/api/login.kuboard.cn/v4/user-key-secret/u1"
+	const secretPath = "/api/login.kubuddy.cn/v4/user-key-secret/u1"
 	const respJSON = "{\"data\":{\"spec\":{\"name\":\"my-key\",\"secret\":\"REALSECRET\"}}}"
 
 	newCtx := func() *app.RequestContext {
@@ -304,7 +304,7 @@ func TestAuditBodiesMasksUserKeySecret(t *testing.T) {
 	s := &Services{}
 
 	t.Run("GET掩码", func(t *testing.T) {
-		_, resp := s.auditBodies(newCtx(), secretPath, "kuboard", "login.kuboard.cn", "user-key-secret", "get")
+		_, resp := s.auditBodies(newCtx(), secretPath, "kubuddy", "login.kubuddy.cn", "user-key-secret", "get")
 		body := string(resp)
 		if !strings.Contains(body, "\"secret\":\"<encrpyted>\"") { //nolint:misspell // 原版 typo 占位串
 			t.Errorf("secret 未掩码: %s", body)
@@ -314,13 +314,13 @@ func TestAuditBodiesMasksUserKeySecret(t *testing.T) {
 		}
 	})
 	t.Run("list动词不掩码", func(t *testing.T) {
-		_, resp := s.auditBodies(newCtx(), "/api/login.kuboard.cn/v4/user-key-secret", "kuboard", "login.kuboard.cn", "user-key-secret", "list")
+		_, resp := s.auditBodies(newCtx(), "/api/login.kubuddy.cn/v4/user-key-secret", "kubuddy", "login.kubuddy.cn", "user-key-secret", "list")
 		if !strings.Contains(string(resp), "REALSECRET") {
 			t.Errorf("原版仅掩 get 动词, list 应原样: %s", resp)
 		}
 	})
 	t.Run("其它路径不动", func(t *testing.T) {
-		_, resp := s.auditBodies(newCtx(), "/api/other.kuboard.cn/v4/thing", "kuboard", "other.kuboard.cn", "thing", "get")
+		_, resp := s.auditBodies(newCtx(), "/api/other.kubuddy.cn/v4/thing", "kubuddy", "other.kubuddy.cn", "thing", "get")
 		if !strings.Contains(string(resp), "REALSECRET") {
 			t.Errorf("无关路径不应被改写: %s", resp)
 		}

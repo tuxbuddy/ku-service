@@ -16,7 +16,7 @@ package service
 //  4. 集群不存在 ⇒ **200 + data=0**（原版 v4.3.7.1 有 null 守卫，见下）。
 
 // ⚠️ 2026-12-02 订正第 4 条：此前钉的是「集群不存在 ⇒ 500 白标 NPE」。
-// 上游 v4.3.7.1 的 deleteClusterById（cn/kuboard/cluster/ClusterService.java:482-506）
+// 上游 v4.3.7.1 的 deleteClusterById（cn/kubuddy/cluster/ClusterService.java:482-506）
 // 在 evict 名字缓存前有 null 守卫：
 //
 //	ClusterEntity clusterEntity = (ClusterEntity)this.clusterMapper.selectById(uid);
@@ -39,9 +39,9 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // clusterDeleteDBSeq 给每个用例一份独立的内存库。
@@ -68,7 +68,7 @@ func newClusterDeleteServices(t *testing.T) *Services {
 func newClusterDeleteCtx() *app.RequestContext {
 	c := app.NewContext(0)
 	c.Request.SetMethod("DELETE")
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster")
 	return c
 }
 

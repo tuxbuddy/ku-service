@@ -16,7 +16,7 @@ func _apiMw() []app.HandlerFunc {
 	return nil
 }
 
-func _license_kuboard_cnMw() []app.HandlerFunc {
+func _license_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

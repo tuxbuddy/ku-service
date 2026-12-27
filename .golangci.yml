@@ -83,7 +83,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/yi-nology/kubuddy-service
+        - github.com/tuxbuddy/kubuddy-service
 
 issues:
   max-issues-per-linter: 0

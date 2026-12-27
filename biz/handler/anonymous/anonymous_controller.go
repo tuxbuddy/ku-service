@@ -5,15 +5,16 @@ package anonymous
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	anonymous "github.com/yi-nology/kubuddy-service/model/anonymous"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	anonymous "github.com/tuxbuddy/kubuddy-service/model/anonymous"
 )
 
 // AnonymousControllerGetConfigBranding .
-// @router /api/anonymous.kuboard.cn/v4/branding [GET]
+// @router /api/anonymous.kubuddy.cn/v4/branding [GET]
 func AnonymousControllerGetConfigBranding(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req anonymous.AnonymousControllerGetConfigBrandingReq
@@ -35,7 +36,7 @@ func AnonymousControllerGetConfigBranding(ctx context.Context, c *app.RequestCon
 }
 
 // AnonymousControllerGetLoginConfig .
-// @router /api/anonymous.kuboard.cn/v4/login-config [GET]
+// @router /api/anonymous.kubuddy.cn/v4/login-config [GET]
 func AnonymousControllerGetLoginConfig(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req anonymous.AnonymousControllerGetLoginConfigReq

@@ -22,11 +22,11 @@ func signed(ts, salt, hash string) string {
 	return ts + "#" + md5HexString(ts+salt) + "#" + hash
 }
 
-// 三条拒绝文案钉死逐字（原版 KuboardUserAuthorityFactory 抛出的字符串，
+// 三条拒绝文案钉死逐字（原版 KubuddyUserAuthorityFactory 抛出的字符串，
 // CustomAccessDeniedHandler 据 BAD_REQUEST 前缀渲染 400）。
 func TestAuthTimeMessagesVerbatim(t *testing.T) {
-	wantFormat := "BAD_REQUEST 请求头中的 Kb-Auth-Time 格式不合法，正确的格式为 2024-02-14T09:30:08.000+08:00#{signData}#{hash}，请使用 /api/auth.kuboard.cn/v4/menu 接口返回的 .authTimeAndSign"
-	wantSign := "BAD_REQUEST 请求头中的 Kb-Auth-Time 签名不合法，请刷新页面，或使用 /api/auth.kuboard.cn/v4/menu 接口返回的 .authTimeAndSign"
+	wantFormat := "BAD_REQUEST 请求头中的 Kb-Auth-Time 格式不合法，正确的格式为 2024-02-14T09:30:08.000+08:00#{signData}#{hash}，请使用 /api/auth.kubuddy.cn/v4/menu 接口返回的 .authTimeAndSign"
+	wantSign := "BAD_REQUEST 请求头中的 Kb-Auth-Time 签名不合法，请刷新页面，或使用 /api/auth.kubuddy.cn/v4/menu 接口返回的 .authTimeAndSign"
 	wantChanged := "BAD_REQUEST 您的授权信息已发生变化，请刷新页面，或重新获取接口请求头中的 Kb-Auth-Time"
 	if authTimeMsgFormat != wantFormat {
 		t.Errorf("格式文案漂移:\n got %q\nwant %q", authTimeMsgFormat, wantFormat)

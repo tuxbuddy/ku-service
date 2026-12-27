@@ -1,4 +1,4 @@
-// Package config 承载 Kuboard 的运行期配置。
+// Package config 承载 Kubuddy 的运行期配置。
 //
 // 配置文件统一位置：etc/config.yaml（仓库根目录；与 oekit LoadBootstrap 及同族
 // 项目约定一致）。亦可经 -config 指定任意路径。
@@ -90,8 +90,8 @@ type Config struct {
 	// Server
 	Port        int           `default:"9090" env:"SERVER_PORT"`
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
-	SwaggerOn   bool          `env:"KUBOARD_SWAGGER_ENABLED"`
-	RequestIdle time.Duration `default:"30m" env:"KUBOARD_REQUEST_IDLE"`
+	SwaggerOn   bool          `env:"KUBUDDY_SWAGGER_ENABLED"`
+	RequestIdle time.Duration `default:"30m" env:"KUBUDDY_REQUEST_IDLE"`
 	// Timezone 是响应时间戳时区（原 TZ 环境变量，默认 Asia/Shanghai 对齐原版
 	// spring.jackson.time-zone）。
 	Timezone string `default:"Asia/Shanghai" env:"TZ"`
@@ -101,8 +101,8 @@ type Config struct {
 	// ⚠ env 名沿用 logx 的 LOG_LEVEL（logx 自己读它）⇒ 本字段与日志门面读的是
 	// **同一个** env，不会出现「配置说 info、日志门面说 debug」的分叉。
 	LogLevel string `env:"LOG_LEVEL"`
-	// AccessLog 是访问日志开关（原 KUBOARD_ACCESS_LOG 环境变量；默认开）。
-	AccessLog Toggle `default:"on" env:"KUBOARD_ACCESS_LOG"`
+	// AccessLog 是访问日志开关（原 KUBUDDY_ACCESS_LOG 环境变量；默认开）。
+	AccessLog Toggle `default:"on" env:"KUBUDDY_ACCESS_LOG"`
 	// LogStreamPort 是独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）。
 	//
 	// ⚠ env 名沿用既有的 LOGSTREAM_PORT（原实现直接读 env）⇒ 行为不变，
@@ -111,7 +111,7 @@ type Config struct {
 	// RPCPort 是 Kitex RPC 端点的监听端口（issue #14）。
 	//
 	// ⚠ **为什么不是 9090**（issue 原文写「Kitex server 落 9090」）：本仓的 HTTP
-	// 主端口**就是 9090** —— SERVER_PORT 默认值、部署清单（deploy/k8s-home/10-kuboard.yaml
+	// 主端口**就是 9090** —— SERVER_PORT 默认值、部署清单（deploy/k8s-home/10-kubuddy.yaml
 	// 的 containerPort/Service targetPort）、探针口径与 819 例黄金对拍矩阵全部锚在
 	// 9090 ⇒ 同进程不能在 9090 再起第二个 listener（端口独占）。
 	// ⇒ RPC 落**独立端口**（默认 9091，可用 SERVER_RPC_PORT 覆盖）：主端口路由与
@@ -122,20 +122,20 @@ type Config struct {
 	// Database
 	SQLMode    SQLMode
 	DBDriver   string        `default:"mysql" env:"DB_DRIVER"`
-	DBURL      string        `default:"jdbc:mysql://localhost:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8" env:"DB_URL"`
-	DBUser     string        `default:"kuboard" env:"DB_USERNAME"`
-	DBPassword string        `default:"Kuboard123" env:"DB_PASSWORD"`
+	DBURL      string        `default:"jdbc:mysql://localhost:3306/kubuddy?serverTimezone=GMT%2B8&characterEncoding=UTF-8" env:"DB_URL"`
+	DBUser     string        `default:"kubuddy" env:"DB_USERNAME"`
+	DBPassword string        `env:"DB_PASSWORD"`
 	DBMaxOpen  int           `default:"50" env:"DB_MAX_OPEN_CONNS"`
 	DBMaxIdle  int           `default:"10" env:"DB_MAX_IDLE_CONNS"`
 	DBMaxLife  time.Duration `default:"1h" env:"DB_MAX_LIFETIME"`
 
 	// Cache
-	CacheProvider string   `default:"caffeine" env:"KUBOARD_CACHE_PROVIDER"`
-	RedisMode     string   `default:"standalone" env:"KUBOARD_CACHE_REDIS_MODE"`
-	RedisNodes    []string `default:"localhost:6379" env:"KUBOARD_CACHE_REDIS_NODES"`
-	RedisMaster   string   `default:"master" env:"KUBOARD_CACHE_REDIS_SENTINEL_MASTER"`
-	RedisPassword string   `env:"KUBOARD_CACHE_REDIS_PASSWORD"`
-	RedisDB       int      `env:"KUBOARD_CACHE_REDIS_DATABASE"`
+	CacheProvider string   `default:"caffeine" env:"KUBUDDY_CACHE_PROVIDER"`
+	RedisMode     string   `default:"standalone" env:"KUBUDDY_CACHE_REDIS_MODE"`
+	RedisNodes    []string `default:"localhost:6379" env:"KUBUDDY_CACHE_REDIS_NODES"`
+	RedisMaster   string   `default:"master" env:"KUBUDDY_CACHE_REDIS_SENTINEL_MASTER"`
+	RedisPassword string   `env:"KUBUDDY_CACHE_REDIS_PASSWORD"`
+	RedisDB       int      `env:"KUBUDDY_CACHE_REDIS_DATABASE"`
 
 	// 出站 apiserver 调用的可配置参数（issue #30 判据 4）。
 	//
@@ -145,32 +145,32 @@ type Config struct {
 	// 默认值与 pkg/cluster.DefaultOutboundOptions() **逐条一致**（由 pkg/cluster 的
 	// TestOutboundDefaultsMatchConfigLayer 钉住 ⇒ 两层不会各改一处而漂移）。
 	//
-	//   · KUBOARD_OUTBOUND_RETRY_MAX=0 ⇒ 关闭只读重试（0 是合法值，不是「未配置」）；
-	//   · KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST=0 ⇒ 每 host 不限连接数。
-	OutboundMaxIdleConnsPerHost   int           `default:"10" env:"KUBOARD_OUTBOUND_MAX_IDLE_CONNS_PER_HOST"`
-	OutboundMaxConnsPerHost       int           `default:"0" env:"KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST"`
-	OutboundIdleConnTimeout       time.Duration `default:"90s" env:"KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT"`
-	OutboundConnectTimeout        time.Duration `default:"10s" env:"KUBOARD_OUTBOUND_CONNECT_TIMEOUT"`
-	OutboundResponseHeaderTimeout time.Duration `default:"60s" env:"KUBOARD_OUTBOUND_RESPONSE_HEADER_TIMEOUT"`
-	OutboundRetryMax              int           `default:"1" env:"KUBOARD_OUTBOUND_RETRY_MAX"`
-	OutboundRetryBackoff          time.Duration `default:"200ms" env:"KUBOARD_OUTBOUND_RETRY_BACKOFF"`
+	//   · KUBUDDY_OUTBOUND_RETRY_MAX=0 ⇒ 关闭只读重试（0 是合法值，不是「未配置」）；
+	//   · KUBUDDY_OUTBOUND_MAX_CONNS_PER_HOST=0 ⇒ 每 host 不限连接数。
+	OutboundMaxIdleConnsPerHost   int           `default:"10" env:"KUBUDDY_OUTBOUND_MAX_IDLE_CONNS_PER_HOST"`
+	OutboundMaxConnsPerHost       int           `default:"0" env:"KUBUDDY_OUTBOUND_MAX_CONNS_PER_HOST"`
+	OutboundIdleConnTimeout       time.Duration `default:"90s" env:"KUBUDDY_OUTBOUND_IDLE_CONN_TIMEOUT"`
+	OutboundConnectTimeout        time.Duration `default:"10s" env:"KUBUDDY_OUTBOUND_CONNECT_TIMEOUT"`
+	OutboundResponseHeaderTimeout time.Duration `default:"60s" env:"KUBUDDY_OUTBOUND_RESPONSE_HEADER_TIMEOUT"`
+	OutboundRetryMax              int           `default:"1" env:"KUBUDDY_OUTBOUND_RETRY_MAX"`
+	OutboundRetryBackoff          time.Duration `default:"200ms" env:"KUBUDDY_OUTBOUND_RETRY_BACKOFF"`
 
 	// OTel 链路（issue #17）。
 	//
 	// ⚠ **默认不启用**：OtelEndpoint 为空 ⇒ 不装 provider、不连 collector ⇒
 	// 本地开发零开销（全局 tracer/propagator 仍是 noop ⇒ 出站 span 不产生、
 	// traceparent 不注入）。
-	OtelEndpoint string `env:"KUBOARD_OTEL_ENDPOINT"`
+	OtelEndpoint string `env:"KUBUDDY_OTEL_ENDPOINT"`
 	// OtelInsecure 是否跳过 TLS（本地开发 true，生产 false）。
-	OtelInsecure bool `default:"true" env:"KUBOARD_OTEL_INSECURE"`
+	OtelInsecure bool `default:"true" env:"KUBUDDY_OTEL_INSECURE"`
 	// OtelSampleRate 是采样率（0~1；1 = 全量）。
-	OtelSampleRate float64 `default:"1" env:"KUBOARD_OTEL_SAMPLE_RATE"`
+	OtelSampleRate float64 `default:"1" env:"KUBUDDY_OTEL_SAMPLE_RATE"`
 	// OtelServiceName 是 resource 的 service.name（平台按它聚合链路）。
-	OtelServiceName string `default:"kubuddy" env:"KUBOARD_OTEL_SERVICE_NAME"`
+	OtelServiceName string `default:"kubuddy" env:"KUBUDDY_OTEL_SERVICE_NAME"`
 
 	// MCP
-	MCPEnabled bool `default:"true" env:"KUBOARD_MCP_ENABLED"`
-	MCPPort    int  `default:"9090" env:"KUBOARD_MCP_PORT"`
+	MCPEnabled bool `default:"true" env:"KUBUDDY_MCP_ENABLED"`
+	MCPPort    int  `default:"9090" env:"KUBUDDY_MCP_PORT"`
 
 	// Nacos 是服务注册与发现（NNS）的接入配置（issue #15）。
 	//
@@ -211,14 +211,13 @@ type Config struct {
 	// server.max-http-request-header-size（默认 32KB）——
 	// 上游 DiagnosticsService.parseMaxHttpRequestHeaderSize 用它算出诊断快照里的
 	// maxRequestHeaderBytes（DataSize.parse → 字节数）。
-	MaxHTTPRequestHeaderSize string `default:"32KB" env:"KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE"`
-	// Sync 对应原 application.yaml 的 kuboard.sync.* 段（不在 kb_system_config 里）。
-	// SyncDeletedDataTTLDays 即原 @Value("${kuboard.sync.deleted-data-ttl-days:30}")，
+	MaxHTTPRequestHeaderSize string `default:"32KB" env:"KUBUDDY_MAX_HTTP_REQUEST_HEADER_SIZE"`
+	// Sync 对应原 application.yaml 的 kubuddy.sync.* 段（不在 kb_system_config 里）。
+	// SyncDeletedDataTTLDays 即原 @Value("${kubuddy.sync.deleted-data-ttl-days:30}")，
 	// 决定 kb_cluster_sync_data_deleted 的保留天数。
-	SyncDeletedDataTTLDays int `default:"30" env:"KUBOARD_SYNC_DELETED_DATA_TTL_DAYS"`
-	// AdminDefaultPassword 是内置 admin 初始密码（原 KUBOARD_ADMIN_DEFAULT_PASSWORD
-	// 环境变量；空/空白 = 跳过，不报错）。
-	AdminDefaultPassword string `env:"KUBOARD_ADMIN_DEFAULT_PASSWORD"`
+	SyncDeletedDataTTLDays int `default:"30" env:"KUBUDDY_SYNC_DELETED_DATA_TTL_DAYS"`
+	// AdminDefaultPassword 仅在独立空库创建管理员时使用，之后重启时忽略。
+	AdminDefaultPassword string `env:"KUBUDDY_ADMIN_DEFAULT_PASSWORD"`
 	// HelmStateDir 是 Helm 仓库清单与索引缓存根目录（原 HELM_STATE_DIR 环境变量；
 	// 空 = os.TempDir()）。
 	HelmStateDir string `env:"HELM_STATE_DIR"`
@@ -281,7 +280,7 @@ func (c *Config) NacosRPCBootstrap() (nacospkg.Bootstrap, bool) {
 // 两个历史行为由 core/config 的对应能力承接（此前 Batch A 曾因此阻断采纳，
 // 现版本已补齐：core#50 的环境 overlay + WithLenientEnv）：
 //
-//   - KUBOARD_MCP_ENABLED=false 必须压过默认 true —— ApplyEnvOverlay「env 命中
+//   - KUBUDDY_MCP_ENABLED=false 必须压过默认 true —— ApplyEnvOverlay「env 命中
 //     即覆盖（含显式零值）」；ApplyEnv 的「只填零值」语义做不到这一点。
 //   - SERVER_PORT=abc 不得阻断启动 —— WithLenientEnv：非法 env 值 WARN 后跳过，
 //     保留文件/默认值（对齐 Spring ${ENV:default} 的宽松回退）。
@@ -321,7 +320,7 @@ type fileConfig struct {
 	OTel     *fileOTel     `yaml:"otel"`
 	MCP      *fileMCP      `yaml:"mcp"`
 	Nacos    *fileNacos    `yaml:"nacos"`
-	Kuboard  *fileKuboard  `yaml:"kuboard"`
+	Kubuddy  *fileKubuddy  `yaml:"kubuddy"`
 	Helm     *fileHelm     `yaml:"helm"`
 	Auth     *fileAuth     `yaml:"auth"`
 }
@@ -399,7 +398,7 @@ type fileNacos struct {
 	Password       *string `yaml:"password"`
 }
 
-type fileKuboard struct {
+type fileKubuddy struct {
 	Docs                 *fileDocs `yaml:"docs"`
 	Sync                 *fileSync `yaml:"sync"`
 	AdminDefaultPassword *string   `yaml:"admin_default_password"`
@@ -582,7 +581,7 @@ func (fc *fileConfig) applyTo(c *Config) {
 			c.NacosPassword = *n.Password
 		}
 	}
-	if k := fc.Kuboard; k != nil {
+	if k := fc.Kubuddy; k != nil {
 		if k.Docs != nil && k.Docs.EnableSwagger != nil {
 			c.SwaggerOn = *k.Docs.EnableSwagger
 		}

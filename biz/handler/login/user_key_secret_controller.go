@@ -5,15 +5,16 @@ package login
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	login "github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	login "github.com/tuxbuddy/kubuddy-service/model/login"
 )
 
 // UserKeySecretControllerCreateUserKeySecret .
-// @router /api/login.kuboard.cn/v4/user-key-secret [POST]
+// @router /api/login.kubuddy.cn/v4/user-key-secret [POST]
 func UserKeySecretControllerCreateUserKeySecret(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.UserKeySecretControllerCreateUserKeySecretReq
@@ -35,7 +36,7 @@ func UserKeySecretControllerCreateUserKeySecret(ctx context.Context, c *app.Requ
 }
 
 // UserKeySecretControllerListUserKeySecret .
-// @router /api/login.kuboard.cn/v4/user-key-secret [GET]
+// @router /api/login.kubuddy.cn/v4/user-key-secret [GET]
 func UserKeySecretControllerListUserKeySecret(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.UserKeySecretControllerListUserKeySecretReq
@@ -57,7 +58,7 @@ func UserKeySecretControllerListUserKeySecret(ctx context.Context, c *app.Reques
 }
 
 // UserKeySecretControllerGetUserKeySecretByUid .
-// @router /api/login.kuboard.cn/v4/user-key-secret/:uid [GET]
+// @router /api/login.kubuddy.cn/v4/user-key-secret/:uid [GET]
 func UserKeySecretControllerGetUserKeySecretByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.UserKeySecretControllerGetUserKeySecretByUidReq
@@ -79,7 +80,7 @@ func UserKeySecretControllerGetUserKeySecretByUid(ctx context.Context, c *app.Re
 }
 
 // UserKeySecretControllerUpdateUserKeySecret .
-// @router /api/login.kuboard.cn/v4/user-key-secret/:uid [PUT]
+// @router /api/login.kubuddy.cn/v4/user-key-secret/:uid [PUT]
 func UserKeySecretControllerUpdateUserKeySecret(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.UserKeySecretControllerUpdateUserKeySecretReq
@@ -101,7 +102,7 @@ func UserKeySecretControllerUpdateUserKeySecret(ctx context.Context, c *app.Requ
 }
 
 // UserKeySecretControllerUpdateUserKeySecretStatus .
-// @router /api/login.kuboard.cn/v4/user-key-secret/:uid/status [PUT]
+// @router /api/login.kubuddy.cn/v4/user-key-secret/:uid/status [PUT]
 func UserKeySecretControllerUpdateUserKeySecretStatus(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.UserKeySecretControllerUpdateUserKeySecretStatusReq
@@ -123,7 +124,7 @@ func UserKeySecretControllerUpdateUserKeySecretStatus(ctx context.Context, c *ap
 }
 
 // UserKeySecretControllerDeleteUserKeySecretByUid .
-// @router /api/login.kuboard.cn/v4/user-key-secret [DELETE]
+// @router /api/login.kubuddy.cn/v4/user-key-secret [DELETE]
 func UserKeySecretControllerDeleteUserKeySecretByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.UserKeySecretControllerDeleteUserKeySecretByUidReq

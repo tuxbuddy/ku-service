@@ -5,15 +5,16 @@ package systemconfig
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	systemconfig "github.com/yi-nology/kubuddy-service/model/systemconfig"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	systemconfig "github.com/tuxbuddy/kubuddy-service/model/systemconfig"
 )
 
 // K8sResourceControllerGetDisableable .
-// @router /api/system-config.kuboard.cn/v4/k8s-resources/disableable [GET]
+// @router /api/system-config.kubuddy.cn/v4/k8s-resources/disableable [GET]
 func K8sResourceControllerGetDisableable(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req systemconfig.K8sResourceControllerGetDisableableReq
@@ -35,7 +36,7 @@ func K8sResourceControllerGetDisableable(ctx context.Context, c *app.RequestCont
 }
 
 // K8sResourceControllerGetMenuTree .
-// @router /api/system-config.kuboard.cn/v4/k8s-resources/menu-tree [GET]
+// @router /api/system-config.kubuddy.cn/v4/k8s-resources/menu-tree [GET]
 func K8sResourceControllerGetMenuTree(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req systemconfig.K8sResourceControllerGetMenuTreeReq
@@ -57,7 +58,7 @@ func K8sResourceControllerGetMenuTree(ctx context.Context, c *app.RequestContext
 }
 
 // K8sResourceControllerUpdateDisabled .
-// @router /api/system-config.kuboard.cn/v4/k8s-resources/disabled [PUT]
+// @router /api/system-config.kubuddy.cn/v4/k8s-resources/disabled [PUT]
 func K8sResourceControllerUpdateDisabled(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req systemconfig.K8sResourceControllerUpdateDisabledReq

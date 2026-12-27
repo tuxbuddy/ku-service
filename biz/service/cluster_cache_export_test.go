@@ -12,11 +12,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // exportDBSeq 给每个用例一份独立的内存库。
@@ -107,7 +107,7 @@ func seedExportPod(t *testing.T, s *Services, clusterID, namespace, name, phase 
 func newExportCtx(body string) *app.RequestContext {
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodPost)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/export")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/export")
 	c.Request.Header.SetContentTypeBytes([]byte("application/json"))
 	if body != "" {
 		c.Request.SetBody([]byte(body))
@@ -517,19 +517,19 @@ func TestExportResponseHeaders(t *testing.T) {
 		t.Fatalf("content-type = %q, want text/csv;charset=UTF-8", ct)
 	}
 	header := &c.Response.Header
-	if got := header.Get("X-Kuboard-Exported-Rows"); got != "1" {
-		t.Fatalf("X-Kuboard-Exported-Rows = %q, want 1", got)
+	if got := header.Get("X-Kubuddy-Exported-Rows"); got != "1" {
+		t.Fatalf("X-Kubuddy-Exported-Rows = %q, want 1", got)
 	}
-	if got := header.Get("X-Kuboard-Truncated"); got != "false" {
-		t.Fatalf("X-Kuboard-Truncated = %q, want false", got)
+	if got := header.Get("X-Kubuddy-Truncated"); got != "false" {
+		t.Fatalf("X-Kubuddy-Truncated = %q, want false", got)
 	}
-	if got := header.Get("X-Kuboard-Skipped-Scopes"); got != "0" {
-		t.Fatalf("X-Kuboard-Skipped-Scopes = %q, want 0", got)
+	if got := header.Get("X-Kubuddy-Skipped-Scopes"); got != "0" {
+		t.Fatalf("X-Kubuddy-Skipped-Scopes = %q, want 0", got)
 	}
 	if got := header.Get("Content-Disposition"); !strings.HasPrefix(got, "attachment; filename*=UTF-8''pods-") {
 		t.Fatalf("Content-Disposition = %q", got)
 	}
-	if got := header.Get("Access-Control-Expose-Headers"); !strings.Contains(got, "X-Kuboard-Exported-Rows") {
+	if got := header.Get("Access-Control-Expose-Headers"); !strings.Contains(got, "X-Kubuddy-Exported-Rows") {
 		t.Fatalf("Access-Control-Expose-Headers = %q", got)
 	}
 	body := string(c.Response.Body())

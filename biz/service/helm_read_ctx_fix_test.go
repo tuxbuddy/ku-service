@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestHelmClusterGetHonorsContext 钉住 #108：helmClusterGet 绑定调用方 ctx。
@@ -53,9 +53,9 @@ func TestHelmGetReleaseResourcesRejectsInvalidReleaseName(t *testing.T) {
 	fixInsertCluster(t, d, "c1", "cluster-one", srv.URL)
 
 	s := &Services{DB: d, Cfg: &config.Config{}}
-	c := newFixCtx(http.MethodGet, "/api/helm.kuboard.cn/v4/c1/namespaces/ns/releases/x%26watch=true/resources")
+	c := newFixCtx(http.MethodGet, "/api/helm.kubuddy.cn/v4/c1/namespaces/ns/releases/x%26watch=true/resources")
 	s.helmGetReleaseResources(context.Background(), c,
-		&helm.HelmControllerGetReleaseResourcesReq{ClusterId: "c1", Ns: "ns", Name: "x&watch=true"})
+		&helm.HelmControllerGetReleaseResourcesReq{ClusterId: "c1", Namespace: "ns", Name: "x&watch=true"})
 	if c.Response.StatusCode() != http.StatusBadRequest {
 		t.Fatalf("非法 release 名状态码 = %d, want 400 (body=%s)", c.Response.StatusCode(), string(c.Response.Body()))
 	}

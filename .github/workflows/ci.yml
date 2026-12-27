@@ -41,16 +41,20 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(make -s print-golangci-version)"
-          curl -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/${VERSION}/install.sh" \
-            | sh -s -- -b "$(go env GOPATH)/bin" "${VERSION}"
+          installer="$(mktemp)"
+          curl --retry 4 --retry-delay 3 --retry-all-errors -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/${VERSION}/install.sh" -o "$installer"
+          sh "$installer" -b "$(go env GOPATH)/bin" "${VERSION}"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      # make check = vet + test + fmt + lint + version-check + diff-gate
+      # make check = vet + test + fmt + lint + version-check + contract-check
       - name: Run gates
         run: make check
 
-      - name: Verify CHANGELOG is in sync with tags
+      - name: Verify CHANGELOG matches release notes
         run: ./scripts/gen-changelog.sh --check
+
+      - name: Verify release and deployment contracts
+        run: ./scripts/release-smoke.sh
 
       - name: Build
         run: make build

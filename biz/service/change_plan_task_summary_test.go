@@ -3,7 +3,7 @@ package service
 // 变更计划「任务分组摘要」端点单测（上游 v4.3.7.1 新增）：
 //
 //	· 未登录 ⇒ 401（无信封，与仓内其它 change-plan 端点同款）
-//	· 返回**裸 JSON 数组**（不套 KuboardResponse 信封）
+//	· 返回**裸 JSON 数组**（不套 KubuddyResponse 信封）
 //	· 分组统计：pendingCount / approvedCount / activeCount / conflictCount
 //	· 排序：有待批的分组排前、未分组排后、最早过期时间升序
 //	· 冲突计数：**有冲突的 plan 数**（只有「比它更新的 plan」才算冲突）
@@ -20,11 +20,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newTaskSummaryServices 起一套内存库服务集合（sqlite）。
@@ -114,7 +114,7 @@ func TestTaskSummaryUnauthenticated(t *testing.T) {
 		t.Errorf("error = %v, want unauthorized", body["error"])
 	}
 	if _, ok := body["code"]; ok {
-		t.Error("该端点不套 KuboardResponse 信封，不应有 code 字段")
+		t.Error("该端点不套 KubuddyResponse 信封，不应有 code 字段")
 	}
 }
 

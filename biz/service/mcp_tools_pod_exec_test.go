@@ -1,7 +1,7 @@
 package service
 
-// MCP Pod exec 工具单测（对应原版 cn.kuboard.mcp.tool.exec.PodExecPolicy
-// 与 cn.kuboard.mcp.tool.PodExecTools）。
+// MCP Pod exec 工具单测（对应原版 cn.kubuddy.mcp.tool.exec.PodExecPolicy
+// 与 cn.kubuddy.mcp.tool.PodExecTools）。
 //
 // 覆盖：
 //   - 只读策略的**每一条拒绝分支**（超长 / 元字符 / 换行 / 拒绝名单 /
@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---- 并发闸（podExecConcurrentGate）----

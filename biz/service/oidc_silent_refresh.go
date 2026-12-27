@@ -2,10 +2,10 @@ package service
 
 // OIDC 静默续期 / 登出域（需 JWT）的两条路由：
 //
-//	POST /api/auth.kuboard.cn/v4/oidc/silent-refresh
-//	POST /api/auth.kuboard.cn/v4/oidc/logout
+//	POST /api/auth.kubuddy.cn/v4/oidc/silent-refresh
+//	POST /api/auth.kubuddy.cn/v4/oidc/logout
 //
-// 对齐原版 cn.kuboard.auth.oidc.OidcSilentRefreshController。
+// 对齐原版 cn.kubuddy.auth.oidc.OidcSilentRefreshController。
 //
 // 黄金实测（本机未配置 OIDC IdP，原版 127.0.0.1:19080 实测，带 admin 令牌）：
 //
@@ -27,10 +27,10 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // oidcLogoutResult 对齐原版 OidcLoginController.OidcLogoutResult（record）。
@@ -53,14 +53,14 @@ func init() {
 	})
 }
 
-// oidcSilentRefresh 实现 POST /api/auth.kuboard.cn/v4/oidc/silent-refresh。
+// oidcSilentRefresh 实现 POST /api/auth.kubuddy.cn/v4/oidc/silent-refresh。
 //
-// 原版语义：用 IdP refresh_token 换新 id_token 并重签 Kuboard JWT；
+// 原版语义：用 IdP refresh_token 换新 id_token 并重签 Kubuddy JWT；
 // **无法续期时 data=null，不报错**。
 func (s *Services) oidcSilentRefresh(ctx context.Context, c *app.RequestContext, req any) {
 	u := auth.FromContext(ctx)
 	if u == nil || u.Source != auth.SourceOIDC {
-		// 原版：reader == null 或 reader.getSource() != oidc ⇒ KuboardResponse.success(null)
+		// 原版：reader == null 或 reader.getSource() != oidc ⇒ KubuddyResponse.success(null)
 		// ⇒ data 为 null ⇒ NON_NULL 下 data 键不出现。
 		response.OK(c, nil)
 		return
@@ -166,7 +166,7 @@ func (s *Services) oidcSilentRefresh(ctx context.Context, c *app.RequestContext,
 	}
 	token, err := s.issueToken(user.ID, username, "oidc", newJti, false, policy)
 	if err != nil {
-		logx.Warn("OIDC silent refresh: 签发 Kuboard JWT 失败", "jti", u.TokenID, "err", err)
+		logx.Warn("OIDC silent refresh: 签发 Kubuddy JWT 失败", "jti", u.TokenID, "err", err)
 		response.OK(c, nil)
 		return
 	}
@@ -186,7 +186,7 @@ func (s *Services) oidcSilentRefresh(ctx context.Context, c *app.RequestContext,
 	})
 }
 
-// oidcLogout 实现 POST /api/auth.kuboard.cn/v4/oidc/logout。
+// oidcLogout 实现 POST /api/auth.kubuddy.cn/v4/oidc/logout。
 //
 // 对齐原版 OidcLogoutService#logout 的顺序与分支：
 //
@@ -252,7 +252,7 @@ func (s *Services) oidcLogout(ctx context.Context, c *app.RequestContext, req an
 // oidcPersistSession 落一行 OIDC 会话（对齐原版 OidcSessionService#saveSession 的
 // toEntity 列语义，由 OidcLoginController#persistSession 在登录成功点调用）：
 //
-//	id                     = jti（本次签发的 Kuboard tokenId）
+//	id                     = jti（本次签发的 Kubuddy tokenId）
 //	user_id                = 用户 ID
 //	idp_id_token           = encrypt(本次 IdP id_token)——logout 的 id_token_hint 来源
 //	idp_refresh_token      = encrypt(refresh_token)（IdP 未给 ⇒ NULL）

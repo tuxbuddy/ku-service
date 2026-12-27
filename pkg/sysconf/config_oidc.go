@@ -4,7 +4,7 @@ import "context"
 
 // OIDC 字段加密配置（ConfigOidc）。
 //
-// 对应原实现的 cn.kuboard.systemconfig.config.ConfigOidc。
+// 对应原实现的 cn.kubuddy.systemconfig.config.ConfigOidc。
 //
 // ⚠️ cipherKey 是**随机生成**的（32 字节 Base64）：
 // 轮换该值会导致存量 OIDC 会话 / clientSecret 密文不可解密。

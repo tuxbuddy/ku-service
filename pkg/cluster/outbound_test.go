@@ -14,8 +14,8 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ── 测试脚手架 ────────────────────────────────────────────────────────────
@@ -154,13 +154,13 @@ func TestOutboundOptionsFallback(t *testing.T) {
 func TestOutboundDefaultsMatchConfigLayer(t *testing.T) {
 	// 清掉可能污染的环境变量（env 命中即覆盖，含显式 0）。
 	for _, k := range []string{
-		"KUBOARD_OUTBOUND_MAX_IDLE_CONNS_PER_HOST",
-		"KUBOARD_OUTBOUND_MAX_CONNS_PER_HOST",
-		"KUBOARD_OUTBOUND_IDLE_CONN_TIMEOUT",
-		"KUBOARD_OUTBOUND_CONNECT_TIMEOUT",
-		"KUBOARD_OUTBOUND_RESPONSE_HEADER_TIMEOUT",
-		"KUBOARD_OUTBOUND_RETRY_MAX",
-		"KUBOARD_OUTBOUND_RETRY_BACKOFF",
+		"KUBUDDY_OUTBOUND_MAX_IDLE_CONNS_PER_HOST",
+		"KUBUDDY_OUTBOUND_MAX_CONNS_PER_HOST",
+		"KUBUDDY_OUTBOUND_IDLE_CONN_TIMEOUT",
+		"KUBUDDY_OUTBOUND_CONNECT_TIMEOUT",
+		"KUBUDDY_OUTBOUND_RESPONSE_HEADER_TIMEOUT",
+		"KUBUDDY_OUTBOUND_RETRY_MAX",
+		"KUBUDDY_OUTBOUND_RETRY_BACKOFF",
 	} {
 		if v, ok := os.LookupEnv(k); ok {
 			t.Cleanup(func() { _ = os.Setenv(k, v) })

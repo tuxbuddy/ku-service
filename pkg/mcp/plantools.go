@@ -1,11 +1,11 @@
 package mcp
 
 // PlanToolNames 是原版 PlanToolRegistry 的工具集合
-// （cn/kuboard/mcp/tool/PlanToolRegistry.java:6，逐字照搬）。
+// （cn/kubuddy/mcp/tool/PlanToolRegistry.java:6，逐字照搬）。
 //
 // 用途：requireApprovalForAgentWrites=false（审批门关闭）时，
 // 原版把**写工具**放进 tools/list、把 **plan 工具**藏起来
-// （KuboardScopedToolCallbackProvider:204-213）：
+// （KubuddyScopedToolCallbackProvider:204-213）：
 //
 //	approvalGateOn  && isWriteTool(tool) ⇒ 隐藏
 //	!approvalGateOn && isPlanTool(tool)  ⇒ 隐藏

@@ -2,7 +2,7 @@ package service
 
 // 认证域（auth）后端路由实现。
 //
-// 对齐原版 cn.kuboard.auth 包下的 5 个控制器（共 28 条路由）：
+// 对齐原版 cn.kubuddy.auth 包下的 5 个控制器（共 28 条路由）：
 //
 //	UserController(10)  GroupController(6)  RoleController(5)
 //	UserGroupController(4)  GroupRoleController(3)
@@ -11,13 +11,14 @@ package service
 //
 // 关键语义（与原版逐条对齐）：
 //   - Jackson 全局 NON_NULL ⇒ null 字段不出现，""/0/false 照常出现
-//   - 响应信封 = KuboardResponse{code,message,exception,data,timestamp}
+//   - 响应信封 = KubuddyResponse{code,message,exception,data,timestamp}
 //   - 框架层错误（参数缺失 / 请求体非法）= RFC 7807 ProblemDetail
-//   - 业务异常 = KuboardResponse + 对应的 HTTP 状态码
+//   - 业务异常 = KubuddyResponse + 对应的 HTTP 状态码
 
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -37,12 +38,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	pkauth "github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册认证域的全部路由。
@@ -146,7 +147,7 @@ func init() {
 // 枚举与常量
 // ---------------------------------------------------------------------------
 
-// 用户来源（对齐 cn.kuboard.security.KuboardAuthenticationReader.KuboardUserSourceEnum）。
+// 用户来源（对齐 cn.kubuddy.security.KubuddyAuthenticationReader.KubuddyUserSourceEnum）。
 const (
 	authSourceDAO     = "dao"
 	authSourceWebhook = "webhook"
@@ -166,7 +167,7 @@ const authMsgNotSystemObject = "不允许修改或删除系统保留的资源对
 const authMsgUpdateConflict = "有可能是其他人更新了此对象，或者对象已被删除，请刷新页面后，基于最新的数据进行更新。"
 
 // authMsgNullResourceVersion 是原版在 metadata.resourceVersion 为 null 时抛出的 NPE 文案。
-const authMsgNullResourceVersion = "Cannot invoke \"java.lang.Long.longValue()\" because the return value of \"cn.kuboard.model.KuboardMetadata.getResourceVersion()\" is null"
+const authMsgNullResourceVersion = "Cannot invoke \"java.lang.Long.longValue()\" because the return value of \"cn.kubuddy.model.KubuddyMetadata.getResourceVersion()\" is null"
 
 // authMinValidLoginTimeMs 是 lastLoginTime 的下界（1980-01-01）。
 //
@@ -178,11 +179,11 @@ const authDateLayout = "2006-01-02T15:04:05.000Z07:00"
 
 // authScopeTypeOrder 返回授权作用域枚举的**声明序号**。
 //
-// 原版用 Java 枚举的 compareTo 排序 ⇒ 按声明顺序（kuboard, cluster, namespace），
+// 原版用 Java 枚举的 compareTo 排序 ⇒ 按声明顺序（kubuddy, cluster, namespace），
 // 而不是按名字的字典序。
 func authScopeTypeOrder(scopeType string) int {
 	switch scopeType {
-	case "kuboard":
+	case "kubuddy":
 		return 0
 	case "cluster":
 		return 1
@@ -203,7 +204,7 @@ type authBodyCheck int
 const (
 	// authBodyOK：校验通过。
 	authBodyOK authBodyCheck = iota
-	// authBodyInvalid：@Valid 校验失败 ⇒ 400 KuboardResponse 信封 + Spring 校验 message
+	// authBodyInvalid：@Valid 校验失败 ⇒ 400 KubuddyResponse 信封 + Spring 校验 message
 	// （原版 handleMethodArgumentNotValid 的覆写渲染；ProblemDetail 的
 	// "Invalid request content." 是 getDetail() 路径，原版 advice 不走它）
 	authBodyInvalid
@@ -302,7 +303,7 @@ func authDateField(body any, path ...string) (*time.Time, bool, bool) {
 // authWriteBodyCheck 把校验结果写成对应的 HTTP 响应。
 //
 // generic/index/fields 只在 authBodyInvalid（Bean 校验层）时使用：按原版
-// handleMethodArgumentNotValid 写 400 + KuboardResponse 信封 + Spring 校验
+// handleMethodArgumentNotValid 写 400 + KubuddyResponse 信封 + Spring 校验
 // message；Jackson 层（authBodyUnreadable）保持 ProblemDetail 不动。
 func authWriteBodyCheck(c *app.RequestContext, check authBodyCheck,
 	generic string, index int, fields []authValidField) bool {
@@ -318,12 +319,12 @@ func authWriteBodyCheck(c *app.RequestContext, check authBodyCheck,
 }
 
 // ---------------------------------------------------------------------------
-// @Valid 校验失败：400 + KuboardResponse 信封（Spring 校验 message）
+// @Valid 校验失败：400 + KubuddyResponse 信封（Spring 校验 message）
 // ---------------------------------------------------------------------------
 //
 // 原版 Bean 校验失败抛 MethodArgumentNotValidException，由
-// KuboardExceptionHandler.handleMethodArgumentNotValid（exception/
-// KuboardExceptionHandler.java:169-186）覆写渲染成 **400 + KuboardResponse
+// KubuddyExceptionHandler.handleMethodArgumentNotValid（exception/
+// KubuddyExceptionHandler.java:169-186）覆写渲染成 **400 + KubuddyResponse
 // 信封**（message = 异常 getMessage()），不是 RFC 7807 ProblemDetail——
 // 原版全仓没有 "Invalid request content. 字样。本组辅助按 Spring 6.1 源码
 // 逐段重建该 message（做法同 docs/ISSUES.md ISSUE-045 第 2 条的 CD 面）。
@@ -385,7 +386,7 @@ func (f authValidField) fieldError() string {
 	// codes 段（DefaultMessageCodesResolver，实测 spring-webmvc 6.2.17）：
 	// 扁平字段四段 code.objectName.field / code.field / code.fieldType / code；
 	// 嵌套字段（spec.email）在中间多一段「去掉首段前缀的属性名码」code.email
-	// （实测 NotBlank.kuboardUser.spec.email,NotBlank.spec.email,NotBlank.email,...）。
+	// （实测 NotBlank.kubuddyUser.spec.email,NotBlank.spec.email,NotBlank.email,...）。
 	codes := kind + "." + f.obj + "." + f.field + "," +
 		kind + "." + f.field
 	if i := strings.IndexByte(f.field, '.'); i >= 0 {
@@ -433,7 +434,7 @@ func authValidationMessage(generic string, index int, fields []authValidField) s
 //
 // ⚠️ ISSUE-053 订正（2026-11-23）——**本条推翻 ISSUE-051 的结论**：
 // ISSUE-051 当初按反编译源码推断「原版 handleMethodArgumentNotValid 覆写成
-// KuboardResponse + Spring 校验 message」；真原版容器（kb-orig@19080）**实测不成立**，
+// KubuddyResponse + Spring 校验 message」；真原版容器（kb-orig@19080）**实测不成立**，
 // 请求体校验失败一律是 ProblemDetail。本轮逐端点实测过的调用面：
 //
 //	login / role create+update / user create+update / reset-mfa / prebind-oidc /
@@ -442,7 +443,7 @@ func authValidationMessage(generic string, index int, fields []authValidField) s
 //	change-plan reject / ping-apiserver(spec 空)
 //
 // **查询参数校验路径不受影响**（ISSUE-053 特别警告，勿一起改）：那些走
-// authParse*Param / cdCheckNotBlank，原版两侧同为 KuboardResponse 且 message
+// authParse*Param / cdCheckNotBlank，原版两侧同为 KubuddyResponse 且 message
 // 逐字一致（如 `listRole.pageNum: must be greater than or equal to 1`）。
 //
 // 为什么仍计算 Spring message：ProblemDetail 的 detail 是**固定串**、不带字段级
@@ -553,57 +554,57 @@ func authValidRejected(body any, field string) string {
 // 形态：public <返回类型> <声明类>.<方法>(<参数类型，逗号无空格>)）。
 // 形态用 javac/java 17 实测对拍：嵌套类参数类型用 $ 分隔、泛型返回类型带实参。
 const (
-	authGenericLogin = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardLoginResponse>" +
-		" cn.kuboard.login.LoginController.login(cn.kuboard.auth.model.KuboardLoginRequest)"
-	authGenericMfaPostEnroll = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.mfa.MfaEnrollmentResponse>" +
-		" cn.kuboard.login.LoginControllerMfa.postEnroll(cn.kuboard.login.LoginControllerMfa$MfaEnrollRequest)"
-	authGenericMfaDeleteEnroll = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.LoginControllerMfa.deleteEnroll(cn.kuboard.login.LoginControllerMfa$MfaUnbindRequest)"
-	authGenericMfaRegenerate = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.mfa.MfaRecoveryCodesResponse>" +
-		" cn.kuboard.login.LoginControllerMfa.postLoginMfaRecoveryCodesRegenerate(cn.kuboard.auth.mfa.RegenerateRecoveryCodesRequest)"
-	authGenericResetMfa = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.AdminResetMfaResult>" +
-		" cn.kuboard.auth.UserController.resetMfa(java.lang.String,cn.kuboard.auth.AdminResetMfaRequest)"
-	authGenericCreateUser = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.UserController.createUser(cn.kuboard.auth.model.KuboardUser)"
-	authGenericUpdateUser = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.UserController.updateUser(java.lang.String,cn.kuboard.auth.model.KuboardUser)"
-	authGenericPrebindOidcUser = "public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardUser>" +
-		" cn.kuboard.auth.UserController.prebindOidcUser(cn.kuboard.auth.model.KuboardOidcPrebindRequest)"
-	authGenericCreateGroup = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.GroupController.createGroup(cn.kuboard.auth.model.KuboardGroup)"
-	authGenericUpdateGroup = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.GroupController.updateGroup(java.lang.String,cn.kuboard.auth.model.KuboardGroup)"
-	authGenericCreateRole = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.RoleController.createRole(cn.kuboard.auth.model.KuboardRole)"
-	authGenericUpdateRole = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.auth.RoleController.updateRole(java.lang.String,cn.kuboard.auth.model.KuboardRole)"
-	authGenericCreateUserGroup = "public cn.kuboard.model.KuboardResponse<java.lang.Integer>" +
-		" cn.kuboard.auth.UserGroupController.createUserGroup(java.util.List<cn.kuboard.auth.model.KuboardUserGroupCreate>)"
-	authGenericUpdateUserGroup = "public cn.kuboard.model.KuboardResponse<java.lang.Integer>" +
-		" cn.kuboard.auth.UserGroupController.updateUserGroup(java.lang.String,cn.kuboard.auth.model.KuboardUserGroup)"
-	authGenericCreateGroupRole = "public cn.kuboard.model.KuboardResponse<java.lang.Integer>" +
-		" cn.kuboard.auth.GroupRoleController.createGroupRole(java.util.List<cn.kuboard.auth.model.KuboardGroupRoleCreate>)"
-	authGenericCreateUserKeySecret = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.UserKeySecretController.createUserKeySecret(cn.kuboard.login.model.KuboardUserKeySecret)"
-	authGenericUpdateUserKeySecret = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.UserKeySecretController.updateUserKeySecret(java.lang.String,cn.kuboard.login.model.KuboardUserKeySecret)"
-	authGenericUpdateUserKeySecretStatus = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.UserKeySecretController.updateUserKeySecretStatus(java.lang.String,cn.kuboard.login.model.KuboardUserKeySecretStatus)"
-	authGenericUpdateUserProfile = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.LoginController.updateUserProfile(cn.kuboard.auth.model.KuboardUser)"
-	authGenericHelmCreateRepo = "public org.springframework.http.ResponseEntity<cn.kuboard.model.KuboardResponse<cn.kuboard.helm.market.model.HelmChartRepo>>" +
-		" cn.kuboard.helm.market.controller.HelmMarketController.createRepo(cn.kuboard.helm.market.model.HelmCreateRepoRequest)"
+	authGenericLogin = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.model.KubuddyLoginResponse>" +
+		" cn.kubuddy.login.LoginController.login(cn.kubuddy.auth.model.KubuddyLoginRequest)"
+	authGenericMfaPostEnroll = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.mfa.MfaEnrollmentResponse>" +
+		" cn.kubuddy.login.LoginControllerMfa.postEnroll(cn.kubuddy.login.LoginControllerMfa$MfaEnrollRequest)"
+	authGenericMfaDeleteEnroll = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.LoginControllerMfa.deleteEnroll(cn.kubuddy.login.LoginControllerMfa$MfaUnbindRequest)"
+	authGenericMfaRegenerate = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.mfa.MfaRecoveryCodesResponse>" +
+		" cn.kubuddy.login.LoginControllerMfa.postLoginMfaRecoveryCodesRegenerate(cn.kubuddy.auth.mfa.RegenerateRecoveryCodesRequest)"
+	authGenericResetMfa = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.AdminResetMfaResult>" +
+		" cn.kubuddy.auth.UserController.resetMfa(java.lang.String,cn.kubuddy.auth.AdminResetMfaRequest)"
+	authGenericCreateUser = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.UserController.createUser(cn.kubuddy.auth.model.KubuddyUser)"
+	authGenericUpdateUser = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.UserController.updateUser(java.lang.String,cn.kubuddy.auth.model.KubuddyUser)"
+	authGenericPrebindOidcUser = "public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.model.KubuddyUser>" +
+		" cn.kubuddy.auth.UserController.prebindOidcUser(cn.kubuddy.auth.model.KubuddyOidcPrebindRequest)"
+	authGenericCreateGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.GroupController.createGroup(cn.kubuddy.auth.model.KubuddyGroup)"
+	authGenericUpdateGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.GroupController.updateGroup(java.lang.String,cn.kubuddy.auth.model.KubuddyGroup)"
+	authGenericCreateRole = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.RoleController.createRole(cn.kubuddy.auth.model.KubuddyRole)"
+	authGenericUpdateRole = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.auth.RoleController.updateRole(java.lang.String,cn.kubuddy.auth.model.KubuddyRole)"
+	authGenericCreateUserGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.Integer>" +
+		" cn.kubuddy.auth.UserGroupController.createUserGroup(java.util.List<cn.kubuddy.auth.model.KubuddyUserGroupCreate>)"
+	authGenericUpdateUserGroup = "public cn.kubuddy.model.KubuddyResponse<java.lang.Integer>" +
+		" cn.kubuddy.auth.UserGroupController.updateUserGroup(java.lang.String,cn.kubuddy.auth.model.KubuddyUserGroup)"
+	authGenericCreateGroupRole = "public cn.kubuddy.model.KubuddyResponse<java.lang.Integer>" +
+		" cn.kubuddy.auth.GroupRoleController.createGroupRole(java.util.List<cn.kubuddy.auth.model.KubuddyGroupRoleCreate>)"
+	authGenericCreateUserKeySecret = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.UserKeySecretController.createUserKeySecret(cn.kubuddy.login.model.KubuddyUserKeySecret)"
+	authGenericUpdateUserKeySecret = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.UserKeySecretController.updateUserKeySecret(java.lang.String,cn.kubuddy.login.model.KubuddyUserKeySecret)"
+	authGenericUpdateUserKeySecretStatus = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.UserKeySecretController.updateUserKeySecretStatus(java.lang.String,cn.kubuddy.login.model.KubuddyUserKeySecretStatus)"
+	authGenericUpdateUserProfile = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.LoginController.updateUserProfile(cn.kubuddy.auth.model.KubuddyUser)"
+	authGenericHelmCreateRepo = "public org.springframework.http.ResponseEntity<cn.kubuddy.model.KubuddyResponse<cn.kubuddy.helm.market.model.HelmChartRepo>>" +
+		" cn.kubuddy.helm.market.controller.HelmMarketController.createRepo(cn.kubuddy.helm.market.model.HelmCreateRepoRequest)"
 	authGenericRejectPlan = "public java.util.Map<java.lang.String, java.lang.Object>" +
-		" cn.kuboard.mcp.plan.ChangePlanController.rejectPlan(java.lang.String,cn.kuboard.mcp.plan.ChangePlanController$RejectRequest)"
-	authGenericImportCluster = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.cluster.ClusterController.importCluster(cn.kuboard.cluster.model.KuboardCluster)"
-	authGenericUpdateCluster = "public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.cluster.ClusterController.updateCluster(java.lang.String,cn.kuboard.cluster.model.KuboardCluster)"
-	authGenericPingApiServer = "public cn.kuboard.model.KuboardResponse<java.util.Map<java.lang.String, java.lang.Object>>" +
-		" cn.kuboard.cluster.ClusterController.pingApiServer(java.lang.String,cn.kuboard.cluster.model.KuboardCluster)"
+		" cn.kubuddy.mcp.plan.ChangePlanController.rejectPlan(java.lang.String,cn.kubuddy.mcp.plan.ChangePlanController$RejectRequest)"
+	authGenericImportCluster = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.cluster.ClusterController.importCluster(cn.kubuddy.cluster.model.KubuddyCluster)"
+	authGenericUpdateCluster = "public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.cluster.ClusterController.updateCluster(java.lang.String,cn.kubuddy.cluster.model.KubuddyCluster)"
+	authGenericPingApiServer = "public cn.kubuddy.model.KubuddyResponse<java.util.Map<java.lang.String, java.lang.Object>>" +
+		" cn.kubuddy.cluster.ClusterController.pingApiServer(java.lang.String,cn.kubuddy.cluster.model.KubuddyCluster)"
 )
 
-// authCheckUserBody 校验 KuboardUser 请求体（Default + OnCreate 两组），
+// authCheckUserBody 校验 KubuddyUser 请求体（Default + OnCreate 两组），
 // 返回 (结局, Bean 校验违规字段)。
 //
 // 对齐原版参数绑定的两段式顺序：**先 Jackson 解析**（形状/枚举/日期非法 ⇒
@@ -612,7 +613,7 @@ const (
 //
 // 本函数是 **Default + OnCreate 两组** 的口径，对应上游
 // `UserController.createUser(@Validated({Default.class, OnCreate.class}) ...)`：
-//   - metadata / spec / status：@NotNull（KuboardObject:9-15，Default 组）
+//   - metadata / spec / status：@NotNull（KubuddyObject:9-15，Default 组）
 //   - spec 缺失时 Java 侧保留构造默认实例 ⇒ OnCreate 组级联出 spec 的 4 条 @NotNull
 //     （fullName/email/source/userExpiryDate，都带自定义 message）
 //   - spec 显式 null ⇒ 只有 spec @NotNull 一条
@@ -623,13 +624,13 @@ func authCheckUserBody(body any) (authBodyCheck, []authValidField) {
 	return authCheckUserBodyGroups(body, true)
 }
 
-// authCheckUserBodyDefault 只按 **Default 组** 校验 KuboardUser 请求体。
+// authCheckUserBodyDefault 只按 **Default 组** 校验 KubuddyUser 请求体。
 //
-// 用于上游只标 `@Valid @RequestBody KuboardUser`（不带 groups）的端点 —— 典型是
+// 用于上游只标 `@Valid @RequestBody KubuddyUser`（不带 groups）的端点 —— 典型是
 // LoginController.updateUserProfile（LoginController.java:129）。关键事实：
-// KuboardUserSpec 的 4 条 @NotNull 全在 KuboardUserValidationGroups.OnCreate 组
-// （KuboardUserSpec.java:11-46），Default 组**不生效** ⇒ 缺 spec、`spec:{}` 都不算违规；
-// 而 KuboardObject 的 metadata/spec/status 三条 @NotNull 属 Default 组 ⇒ 只有显式 null 违规。
+// KubuddyUserSpec 的 4 条 @NotNull 全在 KubuddyUserValidationGroups.OnCreate 组
+// （KubuddyUserSpec.java:11-46），Default 组**不生效** ⇒ 缺 spec、`spec:{}` 都不算违规；
+// 而 KubuddyObject 的 metadata/spec/status 三条 @NotNull 属 Default 组 ⇒ 只有显式 null 违规。
 //
 // 实测背书（上游 30896 / 复刻 30893 同批探针）：`{}`、`{"__probe__":true}`、`{"spec":{}}`、
 // `{"metadata":{}}` 一律 403「只能修改当前登录用户自己的个人信息」；`{"metadata":null}`、
@@ -640,7 +641,7 @@ func authCheckUserBodyDefault(body any) (authBodyCheck, []authValidField) {
 
 // authCheckUserBodyGroups 是两组的共同实现。
 //
-// specOnCreate 决定 KuboardUserSpec 的 4 条 @NotNull 是否参与校验：
+// specOnCreate 决定 KubuddyUserSpec 的 4 条 @NotNull 是否参与校验：
 // true = Default + OnCreate（createUser），false = 仅 Default（updateUserProfile）。
 // Jackson 层与组的划分无关，两条路径共用。
 func authCheckUserBodyGroups(body any, specOnCreate bool) (authBodyCheck, []authValidField) {
@@ -668,15 +669,15 @@ func authCheckUserBodyGroups(body any, specOnCreate bool) (authBodyCheck, []auth
 	var errs []authValidField
 	if authFieldNull(body, "metadata") {
 		errs = append(errs, authValidField{
-			obj: "kuboardUser", field: "metadata", kind: authValidNotNull,
-			javaType: "cn.kuboard.model.KuboardMetadata", rejected: "null",
+			obj: "kubuddyUser", field: "metadata", kind: authValidNotNull,
+			javaType: "cn.kubuddy.model.KubuddyMetadata", rejected: "null",
 		})
 	}
 	switch {
 	case authFieldNull(body, "spec"):
 		errs = append(errs, authValidField{
-			obj: "kuboardUser", field: "spec", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardUserSpec", rejected: "null",
+			obj: "kubuddyUser", field: "spec", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyUserSpec", rejected: "null",
 		})
 	case authFieldMissing(body, "spec"):
 		// 缺键 ⇒ Jackson 保留构造默认实例 ⇒ Default 组只看 @NotNull（通过）；
@@ -691,8 +692,8 @@ func authCheckUserBodyGroups(body any, specOnCreate bool) (authBodyCheck, []auth
 	}
 	if authFieldNull(body, "status") {
 		errs = append(errs, authValidField{
-			obj: "kuboardUser", field: "status", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardUserStatus", rejected: "null",
+			obj: "kubuddyUser", field: "status", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyUserStatus", rejected: "null",
 		})
 	}
 	if len(errs) > 0 {
@@ -721,17 +722,17 @@ func authFieldShapeBad(body any, names ...string) bool {
 }
 
 // authUserSpecNotNullFields 返回 spec 键缺失时默认实例级联出的 4 条 @NotNull
-// （KuboardUserSpec 声明序：fullName, email, source, userExpiryDate；均带自定义 message）。
+// （KubuddyUserSpec 声明序：fullName, email, source, userExpiryDate；均带自定义 message）。
 func authUserSpecNotNullFields() []authValidField {
 	return []authValidField{
-		{obj: "kuboardUser", field: "spec.fullName", kind: authValidNotNull,
+		{obj: "kubuddyUser", field: "spec.fullName", kind: authValidNotNull,
 			javaType: "java.lang.String", rejected: "null", msg: "fullName 不能为空"},
-		{obj: "kuboardUser", field: "spec.email", kind: authValidNotNull,
+		{obj: "kubuddyUser", field: "spec.email", kind: authValidNotNull,
 			javaType: "java.lang.String", rejected: "null", msg: "email 不能为空"},
-		{obj: "kuboardUser", field: "spec.source", kind: authValidNotNull,
-			javaType: "cn.kuboard.security.KuboardAuthenticationReader$KuboardUserSourceEnum",
+		{obj: "kubuddyUser", field: "spec.source", kind: authValidNotNull,
+			javaType: "cn.kubuddy.security.KubuddyAuthenticationReader$KubuddyUserSourceEnum",
 			rejected: "null", msg: "source 不能为空"},
-		{obj: "kuboardUser", field: "spec.userExpiryDate", kind: authValidNotNull,
+		{obj: "kubuddyUser", field: "spec.userExpiryDate", kind: authValidNotNull,
 			javaType: "java.util.Date", rejected: "null", msg: "userExpiryDate 不能为空"},
 	}
 }
@@ -748,11 +749,11 @@ func authUserSpecViolations(body any) []authValidField {
 	return errs
 }
 
-// authCheckGroupBody 校验 KuboardGroup 请求体（返回结局 + Bean 违规字段）。
+// authCheckGroupBody 校验 KubuddyGroup 请求体（返回结局 + Bean 违规字段）。
 //
-// KuboardGroupSpec 没有约束；KuboardObject.metadata 没有 @Valid
+// KubuddyGroupSpec 没有约束；KubuddyObject.metadata 没有 @Valid
 // ⇒ metadata.name 为 null 也能通过校验（随后在 INSERT 时被数据库拒绝）。
-// 违规只有 KuboardObject 的三条 @NotNull（显式 null 才触发）。
+// 违规只有 KubuddyObject 的三条 @NotNull（显式 null 才触发）。
 func authCheckGroupBody(body any) (authBodyCheck, []authValidField) {
 	if !authJSONObject(body) {
 		return authBodyUnreadable, nil
@@ -763,20 +764,20 @@ func authCheckGroupBody(body any) (authBodyCheck, []authValidField) {
 	var errs []authValidField
 	if authFieldNull(body, "metadata") {
 		errs = append(errs, authValidField{
-			obj: "kuboardGroup", field: "metadata", kind: authValidNotNull,
-			javaType: "cn.kuboard.model.KuboardMetadata", rejected: "null",
+			obj: "kubuddyGroup", field: "metadata", kind: authValidNotNull,
+			javaType: "cn.kubuddy.model.KubuddyMetadata", rejected: "null",
 		})
 	}
 	if authFieldNull(body, "spec") {
 		errs = append(errs, authValidField{
-			obj: "kuboardGroup", field: "spec", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardGroupSpec", rejected: "null",
+			obj: "kubuddyGroup", field: "spec", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyGroupSpec", rejected: "null",
 		})
 	}
 	if authFieldNull(body, "status") {
 		errs = append(errs, authValidField{
-			obj: "kuboardGroup", field: "status", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardGroupStatus", rejected: "null",
+			obj: "kubuddyGroup", field: "status", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyGroupStatus", rejected: "null",
 		})
 	}
 	if len(errs) > 0 {
@@ -785,11 +786,11 @@ func authCheckGroupBody(body any) (authBodyCheck, []authValidField) {
 	return authBodyOK, nil
 }
 
-// authCheckRoleBody 校验 KuboardRole 请求体（返回结局 + Bean 违规字段）。
+// authCheckRoleBody 校验 KubuddyRole 请求体（返回结局 + Bean 违规字段）。
 //
 // 先 Jackson（形状/枚举/verbs）再 Bean，违规按声明序
-// （KuboardObject.metadata → KuboardRoleSpec.description/scopeType/rules → status）。
-// 注意 rules 字段带默认值 new ArrayList<>()（KuboardRoleSpec:14）：
+// （KubuddyObject.metadata → KubuddyRoleSpec.description/scopeType/rules → status）。
+// 注意 rules 字段带默认值 new ArrayList<>()（KubuddyRoleSpec:14）：
 // **键缺失 ⇒ 默认实例非 null ⇒ 不违规**；显式 null 才是 @NotNull 违规。
 func authCheckRoleBody(body any) (authBodyCheck, []authValidField) {
 	if !authJSONObject(body) {
@@ -805,7 +806,7 @@ func authCheckRoleBody(body any) (authBodyCheck, []authValidField) {
 			return authBodyUnreadable, nil
 		}
 	}
-	// rules[].verbs 必须是合法动词枚举（对齐 KuboardRoleSpecRuleVerbEnum 的
+	// rules[].verbs 必须是合法动词枚举（对齐 KubuddyRoleSpecRuleVerbEnum 的
 	// @JsonCreator：常量 get/list/create/update/delete + 别名 apply/patch→update、
 	// deletecollection→delete；非法值 Jackson 在反序列化阶段抛 ⇒ 400
 	// Failed to read request）。rules 缺失/null 不在此拦（分别走默认实例与 Bean 层）。
@@ -818,49 +819,49 @@ func authCheckRoleBody(body any) (authBodyCheck, []authValidField) {
 	var errs []authValidField
 	if authFieldNull(body, "metadata") {
 		errs = append(errs, authValidField{
-			obj: "kuboardRole", field: "metadata", kind: authValidNotNull,
-			javaType: "cn.kuboard.model.KuboardMetadata", rejected: "null",
+			obj: "kubuddyRole", field: "metadata", kind: authValidNotNull,
+			javaType: "cn.kubuddy.model.KubuddyMetadata", rejected: "null",
 		})
 	}
 	switch {
 	case authFieldMissing(body, "spec"):
-		// spec 键缺失 ⇒ 默认 KuboardRoleSpec 实例：description/scopeType 为 null、
+		// spec 键缺失 ⇒ 默认 KubuddyRoleSpec 实例：description/scopeType 为 null、
 		// rules 是默认 ArrayList ⇒ 只出 description 与 scopeType 两条（声明序）
 		errs = append(errs,
-			authValidField{obj: "kuboardRole", field: "spec.description", kind: authValidNotNull,
+			authValidField{obj: "kubuddyRole", field: "spec.description", kind: authValidNotNull,
 				javaType: "java.lang.String", rejected: "null"},
-			authValidField{obj: "kuboardRole", field: "spec.scopeType", kind: authValidNotNull,
-				javaType: "cn.kuboard.auth.model.KuboardAuthScopeTypeEnum", rejected: "null"})
+			authValidField{obj: "kubuddyRole", field: "spec.scopeType", kind: authValidNotNull,
+				javaType: "cn.kubuddy.auth.model.KubuddyAuthScopeTypeEnum", rejected: "null"})
 	case authFieldNull(body, "spec"):
 		errs = append(errs, authValidField{
-			obj: "kuboardRole", field: "spec", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardRoleSpec", rejected: "null",
+			obj: "kubuddyRole", field: "spec", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyRoleSpec", rejected: "null",
 		})
 	default:
 		if authFieldMissing(body, "spec", "description") || authFieldNull(body, "spec", "description") {
 			errs = append(errs, authValidField{
-				obj: "kuboardRole", field: "spec.description", kind: authValidNotNull,
+				obj: "kubuddyRole", field: "spec.description", kind: authValidNotNull,
 				javaType: "java.lang.String", rejected: "null",
 			})
 		}
 		if authFieldMissing(body, "spec", "scopeType") || authFieldNull(body, "spec", "scopeType") {
 			errs = append(errs, authValidField{
-				obj: "kuboardRole", field: "spec.scopeType", kind: authValidNotNull,
-				javaType: "cn.kuboard.auth.model.KuboardAuthScopeTypeEnum", rejected: "null",
+				obj: "kubuddyRole", field: "spec.scopeType", kind: authValidNotNull,
+				javaType: "cn.kubuddy.auth.model.KubuddyAuthScopeTypeEnum", rejected: "null",
 			})
 		}
 		// rules 键缺失走默认 ArrayList（不违规）；显式 null 才违规
 		if authFieldNull(body, "spec", "rules") {
 			errs = append(errs, authValidField{
-				obj: "kuboardRole", field: "spec.rules", kind: authValidNotNull,
+				obj: "kubuddyRole", field: "spec.rules", kind: authValidNotNull,
 				javaType: "java.util.List", rejected: "null",
 			})
 		}
 	}
 	if authFieldNull(body, "status") {
 		errs = append(errs, authValidField{
-			obj: "kuboardRole", field: "status", kind: authValidNotNull,
-			javaType: "cn.kuboard.model.KuboardStatus", rejected: "null",
+			obj: "kubuddyRole", field: "status", kind: authValidNotNull,
+			javaType: "cn.kubuddy.model.KubuddyStatus", rejected: "null",
 		})
 	}
 	if len(errs) > 0 {
@@ -870,7 +871,7 @@ func authCheckRoleBody(body any) (authBodyCheck, []authValidField) {
 }
 
 // authRoleRulesVerbsValid 校验 spec.rules[] 里出现的每个 verbs 元素都是
-// KuboardRoleSpecRuleVerbEnum 接受的取值。
+// KubuddyRoleSpecRuleVerbEnum 接受的取值。
 func authRoleRulesVerbsValid(body any) bool {
 	raw, ok := authField(body, "spec", "rules")
 	if !ok {
@@ -909,9 +910,9 @@ func authRoleRulesVerbsValid(body any) bool {
 	return true
 }
 
-// authCheckUserGroupBody 校验 KuboardUserGroup 请求体（PUT user-group）。
+// authCheckUserGroupBody 校验 KubuddyUserGroup 请求体（PUT user-group）。
 //
-// KuboardUserGroup 的 @NotNull 字段（KuboardUserGroup:9-35 声明序）：
+// KubuddyUserGroup 的 @NotNull 字段（KubuddyUserGroup:9-35 声明序）：
 // id / kbUserSource / kbUserId / kbGroupId / status / createTime / updateTime /
 // expiryDate / username / groupName / userStatus / groupStatus（12 条，扁平字段）。
 // 先 Jackson（形状/枚举/日期）再 Bean，违规按声明序收集。
@@ -945,23 +946,23 @@ func authCheckUserGroupBody(body any) (authBodyCheck, []authValidField) {
 		javaType string
 	}{
 		{"id", "java.lang.String"},
-		{"kbUserSource", "cn.kuboard.security.KuboardAuthenticationReader$KuboardUserSourceEnum"},
+		{"kbUserSource", "cn.kubuddy.security.KubuddyAuthenticationReader$KubuddyUserSourceEnum"},
 		{"kbUserId", "java.lang.String"},
 		{"kbGroupId", "java.lang.String"},
-		{"status", "cn.kuboard.auth.model.KuboardUserGroupStatusEnum"},
+		{"status", "cn.kubuddy.auth.model.KubuddyUserGroupStatusEnum"},
 		{"createTime", "java.util.Date"},
 		{"updateTime", "java.util.Date"},
 		{"expiryDate", "java.util.Date"},
 		{"username", "java.lang.String"},
 		{"groupName", "java.lang.String"},
-		{"userStatus", "cn.kuboard.auth.model.KuboardUserStatusEnum"},
-		{"groupStatus", "cn.kuboard.auth.model.KuboardGroupStatusEnum"},
+		{"userStatus", "cn.kubuddy.auth.model.KubuddyUserStatusEnum"},
+		{"groupStatus", "cn.kubuddy.auth.model.KubuddyGroupStatusEnum"},
 	}
 	var errs []authValidField
 	for _, f := range required {
 		if authFieldMissing(body, f.field) || authFieldNull(body, f.field) {
 			errs = append(errs, authValidField{
-				obj: "kuboardUserGroup", field: f.field, kind: authValidNotNull,
+				obj: "kubuddyUserGroup", field: f.field, kind: authValidNotNull,
 				javaType: f.javaType, rejected: "null",
 			})
 		}
@@ -1058,7 +1059,7 @@ func authParseDateParam(c *app.RequestContext, name string) (*time.Time, bool) {
 
 // authParsePaging 解析分页参数并校验 @Min/@Max 约束。
 //
-// 约束失败 ⇒ 400 KuboardResponse（Spring 的 ConstraintViolationException 文案）。
+// 约束失败 ⇒ 400 KubuddyResponse（Spring 的 ConstraintViolationException 文案）。
 func authParsePaging(c *app.RequestContext, method string) (int, int, bool) {
 	num, size := 1, 10
 	if authQueryPresent(c, "pageNum") {
@@ -1198,9 +1199,9 @@ func authPutDateTimeNoMillis(m *orderedmap.Map, key string, v *time.Time) {
 	m.Put(key, authDBTime(*v).In(response.Location).Format("2006-01-02T15:04:05Z07:00"))
 }
 
-// authMetadataOut 构造 KuboardMetadata。
+// authMetadataOut 构造 KubuddyMetadata。
 //
-// 字段顺序 = KuboardMetadata 的声明顺序。
+// 字段顺序 = KubuddyMetadata 的声明顺序。
 func authMetadataOut(name *string, uid string, resourceVersion int64,
 	createTime, updateTime *time.Time) *orderedmap.Map {
 
@@ -1213,7 +1214,7 @@ func authMetadataOut(name *string, uid string, resourceVersion int64,
 	return meta
 }
 
-// authUserOut 构造 KuboardUser（对齐 UserService.populateUser）。
+// authUserOut 构造 KubuddyUser（对齐 UserService.populateUser）。
 func (s *Services) authUserOut(u *db.TableUser) *orderedmap.Map {
 	meta := authMetadataOut(u.Username, u.ID, u.ResourceVer, &u.CreateTime, &u.UpdateTime)
 
@@ -1254,7 +1255,7 @@ func (s *Services) authUserOut(u *db.TableUser) *orderedmap.Map {
 	out.Put("spec", spec)
 	out.Put("status", status)
 	out.Put("kind", "User")
-	out.Put("apiVersion", "auth.kuboard.cn/v4")
+	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
 }
 
@@ -1371,7 +1372,7 @@ func (s *Services) authAccessStateOf(u *db.TableUser, now time.Time) (string, *o
 	return "enabled", nil
 }
 
-// authGroupOut 构造 KuboardGroup。
+// authGroupOut 构造 KubuddyGroup。
 func authGroupOut(g *db.TableGroup) *orderedmap.Map {
 	meta := authMetadataOut(&g.Name, g.ID, g.ResourceVer, &g.CreateTime, &g.UpdateTime)
 
@@ -1386,11 +1387,11 @@ func authGroupOut(g *db.TableGroup) *orderedmap.Map {
 	out.Put("spec", spec)
 	out.Put("status", status)
 	out.Put("kind", "Group")
-	out.Put("apiVersion", "auth.kuboard.cn/v4")
+	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
 }
 
-// authRoleOut 构造 KuboardRole。
+// authRoleOut 构造 KubuddyRole。
 func authRoleOut(r *db.TableRole) *orderedmap.Map {
 	meta := authMetadataOut(&r.Name, r.ID, r.ResourceVer, &r.CreateTime, &r.UpdateTime)
 
@@ -1409,7 +1410,7 @@ func authRoleOut(r *db.TableRole) *orderedmap.Map {
 	out.Put("spec", spec)
 	out.Put("status", status)
 	out.Put("kind", "Role")
-	out.Put("apiVersion", "auth.kuboard.cn/v4")
+	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
 }
 
@@ -1444,7 +1445,7 @@ func authParseRoleRules(raw string) []any {
 	return out
 }
 
-// authPageOut 构造 KuboardPage。
+// authPageOut 构造 KubuddyPage。
 func authPageOut(list any, pageNum, pageSize, total int64) *response.Page {
 	return &response.Page{List: list, PageNum: pageNum, PageSize: pageSize, Total: total}
 }
@@ -1453,7 +1454,7 @@ func authPageOut(list any, pageNum, pageSize, total int64) *response.Page {
 // UserController
 // ---------------------------------------------------------------------------
 
-// listUser 实现 GET /api/auth.kuboard.cn/v4/users。
+// listUser 实现 GET /api/auth.kubuddy.cn/v4/users。
 func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.UserControllerListUserReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -1628,7 +1629,7 @@ func (s *Services) listUser(ctx context.Context, c *app.RequestContext, req any)
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
 }
 
-// getUserByUid 实现 GET /api/auth.kuboard.cn/v4/users/{uid}。
+// getUserByUid 实现 GET /api/auth.kubuddy.cn/v4/users/{uid}。
 func (s *Services) getUserByUid(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerGetUserByUidReq)
 	if !ok {
@@ -1653,7 +1654,7 @@ func (s *Services) getUserByUid(ctx context.Context, c *app.RequestContext, req 
 	var user db.TableUser
 	if err := s.DB.Where("id = ?", r.UID).First(&user).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			response.Fail(c, http.StatusNotFound, "auth.kuboard.cn/v4/User/"+r.UID+" is not found.")
+			response.Fail(c, http.StatusNotFound, "auth.kubuddy.cn/v4/User/"+r.UID+" is not found.")
 			return
 		}
 		response.Fail(c, http.StatusInternalServerError, "查询用户失败")
@@ -1704,7 +1705,7 @@ func (s *Services) authWebhookUserOut(uid string) *orderedmap.Map {
 	meta.Put("name", username)
 	meta.Put("uid", uid)
 
-	// spec 字段序 = KuboardUserSpec 声明序（fullName, email, password, source；
+	// spec 字段序 = KubuddyUserSpec 声明序（fullName, email, password, source；
 	// 原版 NON_NULL ⇒ 空值省略）
 	spec := orderedmap.New()
 	if fullName != "" {
@@ -1716,7 +1717,7 @@ func (s *Services) authWebhookUserOut(uid string) *orderedmap.Map {
 	spec.Put("password", "******")
 	spec.Put("source", authSourceWebhook)
 
-	// status 字段序 = KuboardUserStatus 声明序（superclass status 字段不设置 ⇒ 省略）
+	// status 字段序 = KubuddyUserStatus 声明序（superclass status 字段不设置 ⇒ 省略）
 	status := orderedmap.New()
 	if externalGroups != nil {
 		status.Put("externalGroups", externalGroups)
@@ -1733,7 +1734,7 @@ func (s *Services) authWebhookUserOut(uid string) *orderedmap.Map {
 	out.Put("spec", spec)
 	out.Put("status", status)
 	out.Put("kind", "User")
-	out.Put("apiVersion", "auth.kuboard.cn/v4")
+	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
 }
 
@@ -1759,7 +1760,7 @@ func (s *Services) authWebhookListUserOut(details *webhookUser, existing db.Tabl
 	spec.Put("password", "******")
 	spec.Put("source", authSourceWebhook)
 
-	// 字段序 = KuboardUserStatus 声明序（superclass status 在前）；
+	// 字段序 = KubuddyUserStatus 声明序（superclass status 在前）；
 	// passwordTryCount/accountLocked/mfaEnabled/两个 Remaining 是 primitive ⇒ 常驻
 	status := orderedmap.New()
 	if hasLocal {
@@ -1803,11 +1804,11 @@ func (s *Services) authWebhookListUserOut(details *webhookUser, existing db.Tabl
 	out.Put("spec", spec)
 	out.Put("status", status)
 	out.Put("kind", "User")
-	out.Put("apiVersion", "auth.kuboard.cn/v4")
+	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
 }
 
-// createUser 实现 POST /api/auth.kuboard.cn/v4/users。
+// createUser 实现 POST /api/auth.kubuddy.cn/v4/users。
 func (s *Services) createUser(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerCreateUserReq)
 	if !ok {
@@ -1827,13 +1828,13 @@ func (s *Services) createUser(ctx context.Context, c *app.RequestContext, req an
 	if r.Spec == nil {
 		// 防御分支：raw 校验已过而 typed spec 仍为 null（原版 spec @NotNull ⇒ 信封）
 		authValidationFail(c, authGenericCreateUser, 0, []authValidField{{
-			obj: "kuboardUser", field: "spec", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardUserSpec", rejected: "null",
+			obj: "kubuddyUser", field: "spec", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyUserSpec", rejected: "null",
 		}})
 		return
 	}
 
-	password := "Kuboard123"
+	password := rand.Text()
 	if strings.TrimSpace(r.Spec.Password) != "" {
 		decoded, err := base64.StdEncoding.DecodeString(r.Spec.Password)
 		if err != nil {
@@ -1882,7 +1883,7 @@ func (s *Services) createUser(ctx context.Context, c *app.RequestContext, req an
 	response.OK(c, user.ID)
 }
 
-// updateUser 实现 PUT /api/auth.kuboard.cn/v4/users/{uid}。
+// updateUser 实现 PUT /api/auth.kubuddy.cn/v4/users/{uid}。
 func (s *Services) updateUser(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerUpdateUserReq)
 	if !ok {
@@ -1895,9 +1896,9 @@ func (s *Services) updateUser(ctx context.Context, c *app.RequestContext, req an
 		return
 	}
 	body := authRawBody(c)
-	// 上游 UserController.updateUser 是 `@Valid @RequestBody KuboardUser`
+	// 上游 UserController.updateUser 是 `@Valid @RequestBody KubuddyUser`
 	// （UserController.java:116）—— **不带 groups** ⇒ 只用 Default 组；
-	// KuboardUserSpec 的 4 条 @NotNull 全在 OnCreate 组 ⇒ Default 组**不生效**
+	// KubuddyUserSpec 的 4 条 @NotNull 全在 OnCreate 组 ⇒ Default 组**不生效**
 	// ⇒ 缺 spec / spec 为空对象 / 未知键都不算违规，请求要进方法体再撞
 	// KbAssert.MetadataUid（400「请求路径中的 uid 与请求报文体中的 .metadata.uid
 	// 字段不匹配」）。
@@ -1975,7 +1976,7 @@ func (s *Services) updateUser(ctx context.Context, c *app.RequestContext, req an
 	response.OK(c, "success")
 }
 
-// deleteUserByUid 实现 DELETE /api/auth.kuboard.cn/v4/users。
+// deleteUserByUid 实现 DELETE /api/auth.kubuddy.cn/v4/users。
 // ISSUE-079（事务回滚）+ ISSUE-080（物理删除）说明（2026-11-29 第十一轮盘点）：
 //
 // 原版这批删除方法都带 @Transactional ⇒ 方法内任何异常 ⇒ 全部写操作回滚。
@@ -2031,7 +2032,7 @@ func (s *Services) deleteUserByUid(ctx context.Context, c *app.RequestContext, r
 	response.OK(c, count)
 }
 
-// unlockUser 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/unlock。
+// unlockUser 实现 POST /api/auth.kubuddy.cn/v4/users/{uid}/unlock。
 func (s *Services) unlockUser(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerUnlockReq)
 	if !ok {
@@ -2063,39 +2064,19 @@ func operatorID(ctx context.Context) string {
 	return ""
 }
 
-// resetUserPassword 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/reset-password。
+// resetUserPassword 实现 POST /api/auth.kubuddy.cn/v4/users/{uid}/reset-password。
 func (s *Services) resetUserPassword(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerResetUserPasswordReq)
 	if !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	hashed, err := bcrypt.GenerateFromPassword([]byte("Kuboard123"), bcrypt.DefaultCost)
-	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, "密码加密失败")
-		return
+	if s.setUserPassword(c, r.UID, r.Password, true) {
+		logx.Warn("管理员重置他人密码", "target", r.UID, "operator", operatorID(ctx))
 	}
-	res := s.DB.Model(&db.TableUser{}).Where("id = ?", r.UID).Updates(map[string]any{
-		"password":             string(hashed),
-		"password_try_count":   0,
-		"password_try_time":    nil,
-		"password_expiry_date": s.authPasswordExpiry(),
-		"update_time":          time.Now(),
-	})
-	if res.Error != nil {
-		response.Fail(c, http.StatusInternalServerError, res.Error.Error())
-		return
-	}
-	if res.RowsAffected == 0 {
-		response.Fail(c, http.StatusNotFound, " 用户 ID "+r.UID+" 未找到，重置密码失败")
-		return
-	}
-	// 管理员敏感操作：记录操作者与目标（**不打新口令**）。
-	logx.Warn("管理员重置他人密码", "target", r.UID, "operator", operatorID(ctx))
-	response.OK(c, "Password is reset to Kuboard123")
 }
 
-// resetMfa 实现 POST /api/auth.kuboard.cn/v4/users/{uid}/reset-mfa。
+// resetMfa 实现 POST /api/auth.kubuddy.cn/v4/users/{uid}/reset-mfa。
 func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerResetMfaReq)
 	if !ok {
@@ -2110,7 +2091,7 @@ func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any)
 	}
 	body := authRawBody(c)
 	// ---- @Valid AdminResetMfaRequest：reason @NotEmpty @Size(max=500)、issueRecoveryCodes @NotNull ----
-	// 任一失败 ⇒ MethodArgumentNotValidException ⇒ 400 + KuboardResponse 信封
+	// 任一失败 ⇒ MethodArgumentNotValidException ⇒ 400 + KubuddyResponse 信封
 	// （Spring 校验 message），不进 Controller 主体（原版 AdminResetMfaRequest.java:12-16）。
 	errs := make([]authValidField, 0, 2)
 	reason, reasonIsStr := authStringField(body, "reason")
@@ -2144,8 +2125,8 @@ func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any)
 		return
 	}
 	// Bean 校验通过后走业务判定（MfaEnrollmentService.adminResetMfa）：
-	// 空白串（如 "   "）能过 @NotEmpty ⇒ 业务 trim 判空 ⇒ KuboardResponse 400
-	//（原版 KuboardException(BAD_REQUEST, "重置原因不能为空")，不是 ProblemDetail）。
+	// 空白串（如 "   "）能过 @NotEmpty ⇒ 业务 trim 判空 ⇒ KubuddyResponse 400
+	//（原版 KubuddyException(BAD_REQUEST, "重置原因不能为空")，不是 ProblemDetail）。
 	if strings.TrimSpace(reason) == "" {
 		response.Fail(c, http.StatusBadRequest, "重置原因不能为空")
 		return
@@ -2196,11 +2177,11 @@ func (s *Services) resetMfa(ctx context.Context, c *app.RequestContext, req any)
 	detail := "Admin reset MFA for uid=" + r.UID + ", reason='" + reason +
 		"', issueRecoveryCodes=" + strconv.FormatBool(r.IssueRecoveryCodes) +
 		", emergencyCodesCount=" + strconv.Itoa(len(codes))
-	s.auditWriteMfaEvent(ctx, "auth.kuboard.cn", "users", "create", detail)
+	s.auditWriteMfaEvent(ctx, "auth.kubuddy.cn", "users", "create", detail)
 	response.OK(c, result)
 }
 
-// prebindOidcUser 实现 POST /api/auth.kuboard.cn/v4/users/prebind-oidc。
+// prebindOidcUser 实现 POST /api/auth.kubuddy.cn/v4/users/prebind-oidc。
 func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.UserControllerPrebindOidcUserReq)
 	if !ok {
@@ -2208,14 +2189,14 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 	body := authRawBody(c)
-	// @Valid KuboardOidcPrebindRequest：email @NotBlank @Size(max=180) @Email。
+	// @Valid KubuddyOidcPrebindRequest：email @NotBlank @Size(max=180) @Email。
 	// 缺失/null/空白 ⇒ handleMethodArgumentNotValid ⇒ 400 信封（NotBlank 违规）。
 	// 注：空白串（如 "  "）原版还会并列一条 @Email 违规，但其 arguments 含
 	// Pattern$Flag 数组的 JVM identity hash（实测每次运行都变），无法逐字重建
 	// ⇒ 只渲染 NotBlank 一条（记档差异）。@Email 格式错（非空白）本仓不在此拦
 	// （既有行为），记档。
 	blankField := authValidField{
-		obj: "kuboardOidcPrebindRequest", field: "email", kind: authValidNotBlank,
+		obj: "kubuddyOidcPrebindRequest", field: "email", kind: authValidNotBlank,
 		javaType: "java.lang.String",
 	}
 	v, exists := authField(body, "email")
@@ -2242,7 +2223,7 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 	// 051 记档差异保持不变）。
 	if !authEmailValid(email) {
 		authValidationFail(c, authGenericPrebindOidcUser, 0, []authValidField{{
-			obj: "kuboardOidcPrebindRequest", field: "email", kind: authValidEmail,
+			obj: "kubuddyOidcPrebindRequest", field: "email", kind: authValidEmail,
 			javaType: "java.lang.String", rejected: email,
 		}})
 		return
@@ -2289,7 +2270,7 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 	} else if errors.Is(err, gorm.ErrRecordNotFound) {
 		user = db.TableUser{
 			ID: authNextUid(),
-			// 上游占位行 **username = NULL**（KuboardOidcPrebindRequest 的语义：
+			// 上游占位行 **username = NULL**（KubuddyOidcPrebindRequest 的语义：
 			// 「提前建占位行，用户首次 OIDC 登录后按 email 合并到本行」）。
 			// ⚠️ 不能拿 email 当 username：上游 OidcUserProvisioningService 的
 			// pickEmailMergeTarget **只认 username 为空的 oidc 行**（占位行首选）
@@ -2316,7 +2297,7 @@ func (s *Services) prebindOidcUser(ctx context.Context, c *app.RequestContext, r
 // GroupController
 // ---------------------------------------------------------------------------
 
-// listGroup 实现 GET /api/auth.kuboard.cn/v4/group。
+// listGroup 实现 GET /api/auth.kubuddy.cn/v4/group。
 func (s *Services) listGroup(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.GroupControllerListGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -2396,7 +2377,7 @@ func (s *Services) listGroup(ctx context.Context, c *app.RequestContext, req any
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
 }
 
-// getGroupByUid 实现 GET /api/auth.kuboard.cn/v4/group/{uid}。
+// getGroupByUid 实现 GET /api/auth.kubuddy.cn/v4/group/{uid}。
 func (s *Services) getGroupByUid(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.GroupControllerGetGroupByUidReq)
 	if !ok {
@@ -2406,7 +2387,7 @@ func (s *Services) getGroupByUid(ctx context.Context, c *app.RequestContext, req
 	var group db.TableGroup
 	if err := s.DB.Where("id = ?", r.UID).First(&group).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			response.Fail(c, http.StatusNotFound, "auth.kuboard.cn/v4/Group/"+r.UID+" is not found.")
+			response.Fail(c, http.StatusNotFound, "auth.kubuddy.cn/v4/Group/"+r.UID+" is not found.")
 			return
 		}
 		response.Fail(c, http.StatusInternalServerError, "查询用户组失败")
@@ -2415,7 +2396,7 @@ func (s *Services) getGroupByUid(ctx context.Context, c *app.RequestContext, req
 	response.OK(c, authGroupOut(&group))
 }
 
-// createGroup 实现 POST /api/auth.kuboard.cn/v4/group。
+// createGroup 实现 POST /api/auth.kubuddy.cn/v4/group。
 func (s *Services) createGroup(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.GroupControllerCreateGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -2490,7 +2471,7 @@ func (s *Services) createGroup(ctx context.Context, c *app.RequestContext, req a
 	response.OK(c, group.ID)
 }
 
-// updateGroup 实现 PUT /api/auth.kuboard.cn/v4/group/{uid}。
+// updateGroup 实现 PUT /api/auth.kubuddy.cn/v4/group/{uid}。
 func (s *Services) updateGroup(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.GroupControllerUpdateGroupReq)
 	if !ok {
@@ -2563,7 +2544,7 @@ func (s *Services) updateGroup(ctx context.Context, c *app.RequestContext, req a
 	response.OK(c, "success")
 }
 
-// deleteGroupByUid 实现 DELETE /api/auth.kuboard.cn/v4/group。
+// deleteGroupByUid 实现 DELETE /api/auth.kubuddy.cn/v4/group。
 // ISSUE-079（事务回滚）+ ISSUE-080（物理删除）说明（2026-11-29 第十一轮盘点）：
 //
 // 原版这批删除方法都带 @Transactional ⇒ 方法内任何异常 ⇒ 全部写操作回滚。
@@ -2626,7 +2607,7 @@ func (s *Services) deleteGroupByUid(ctx context.Context, c *app.RequestContext, 
 // RoleController
 // ---------------------------------------------------------------------------
 
-// listRole 实现 GET /api/auth.kuboard.cn/v4/role。
+// listRole 实现 GET /api/auth.kubuddy.cn/v4/role。
 func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.RoleControllerListRoleReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -2638,7 +2619,7 @@ func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any)
 		return
 	}
 	scopeType, ok := authParseEnumParam(c, "scopeType",
-		[]string{"kuboard", "cluster", "namespace"})
+		[]string{"kubuddy", "cluster", "namespace"})
 	if !ok {
 		return
 	}
@@ -2682,7 +2663,7 @@ func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any)
 		response.Fail(c, http.StatusInternalServerError, "查询角色失败")
 		return
 	}
-	// 对齐原 RoleService.java:128-130（配合 cn/kuboard/utils/KbListSort.java:23-34）：
+	// 对齐原 RoleService.java:128-130（配合 cn/kubuddy/utils/KbListSort.java:23-34）：
 	//   sortBy 命中白名单 ⇒ ORDER BY <列> ASC|DESC, id ASC
 	//   sortBy 未命中（含空 / 非法值）⇒ ORDER BY name ASC, id ASC
 	q = applyRoleListSort(q, authQueryString(c, "sortBy"), authQueryString(c, "sortOrder"))
@@ -2700,7 +2681,7 @@ func (s *Services) listRole(ctx context.Context, c *app.RequestContext, req any)
 }
 
 // roleListSortableColumns 对齐原 RoleService.ROLE_LIST_SORTABLE_COLUMNS
-// （cn/kuboard/auth/RoleService.java:46-48）：参数名 → 真实列名。
+// （cn/kubuddy/auth/RoleService.java:46-48）：参数名 → 真实列名。
 var roleListSortableColumns = map[string]string{
 	"name":        "name",
 	"description": "description",
@@ -2711,13 +2692,13 @@ var roleListSortableColumns = map[string]string{
 
 // applyRoleListSort 对齐原 KbListSort.apply + RoleService 的默认排序。
 //
-// 上游口径（cn/kuboard/auth/RoleService.java:128-130）：
+// 上游口径（cn/kubuddy/auth/RoleService.java:128-130）：
 //
 //	sortBy 命中白名单 ⇒ ORDER BY <列> [ASC|DESC], id ASC
 //	sortBy 未命中/为空 ⇒ ORDER BY name ASC, id ASC
 //
 // 方向只有 sortOrder == "desc"（忽略大小写、去首尾空格）才是降序，其余
-// （含缺省）都是升序（cn/kuboard/utils/KbListSort.java:19-21）。
+// （含缺省）都是升序（cn/kubuddy/utils/KbListSort.java:19-21）。
 // 列名只取自上面的固定白名单 ⇒ 不存在注入面。
 func applyRoleListSort(q *gorm.DB, sortBy, sortOrder string) *gorm.DB {
 	col, ok := roleListSortColumn(sortBy)
@@ -2732,7 +2713,7 @@ func applyRoleListSort(q *gorm.DB, sortBy, sortOrder string) *gorm.DB {
 
 // roleListSortColumn 解析 sortBy ⇒ 真实列名。
 //
-// 对齐原 KbListSort.resolveColumn（cn/kuboard/utils/KbListSort.java:10-17）：
+// 对齐原 KbListSort.resolveColumn（cn/kubuddy/utils/KbListSort.java:10-17）：
 // sortBy 去首尾空格后查白名单，查不到（含空串）⇒ 未命中。
 func roleListSortColumn(sortBy string) (string, bool) {
 	col, ok := roleListSortableColumns[strings.TrimSpace(sortBy)]
@@ -2741,13 +2722,13 @@ func roleListSortColumn(sortBy string) (string, bool) {
 
 // roleListSortDesc 判断是否降序。
 //
-// 对齐原 KbListSort.isDescending（cn/kuboard/utils/KbListSort.java:19-21）：
+// 对齐原 KbListSort.isDescending（cn/kubuddy/utils/KbListSort.java:19-21）：
 // 只有 sortOrder == "desc"（忽略大小写、去首尾空格）才是降序。
 func roleListSortDesc(sortOrder string) bool {
 	return strings.EqualFold(strings.TrimSpace(sortOrder), "desc")
 }
 
-// getRoleByUid 实现 GET /api/auth.kuboard.cn/v4/role/{uid}。
+// getRoleByUid 实现 GET /api/auth.kubuddy.cn/v4/role/{uid}。
 func (s *Services) getRoleByUid(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.RoleControllerGetRoleByUidReq)
 	if !ok {
@@ -2757,7 +2738,7 @@ func (s *Services) getRoleByUid(ctx context.Context, c *app.RequestContext, req 
 	var role db.TableRole
 	if err := s.DB.Where("id = ?", r.UID).First(&role).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			response.Fail(c, http.StatusNotFound, "auth.kuboard.cn/v4/Role/"+r.UID+" is not found.")
+			response.Fail(c, http.StatusNotFound, "auth.kubuddy.cn/v4/Role/"+r.UID+" is not found.")
 			return
 		}
 		response.Fail(c, http.StatusInternalServerError, "查询角色失败")
@@ -2766,7 +2747,7 @@ func (s *Services) getRoleByUid(ctx context.Context, c *app.RequestContext, req 
 	response.OK(c, authRoleOut(&role))
 }
 
-// createRole 实现 POST /api/auth.kuboard.cn/v4/role。
+// createRole 实现 POST /api/auth.kubuddy.cn/v4/role。
 func (s *Services) createRole(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.RoleControllerCreateRoleReq)
 	if !ok {
@@ -2789,14 +2770,14 @@ func (s *Services) createRole(ctx context.Context, c *app.RequestContext, req an
 		var nilFields []authValidField
 		if r.Metadata == nil {
 			nilFields = append(nilFields, authValidField{
-				obj: "kuboardRole", field: "metadata", kind: authValidNotNull,
-				javaType: "cn.kuboard.model.KuboardMetadata", rejected: "null",
+				obj: "kubuddyRole", field: "metadata", kind: authValidNotNull,
+				javaType: "cn.kubuddy.model.KubuddyMetadata", rejected: "null",
 			})
 		}
 		if r.Spec == nil {
 			nilFields = append(nilFields, authValidField{
-				obj: "kuboardRole", field: "spec", kind: authValidNotNull,
-				javaType: "cn.kuboard.auth.model.KuboardRoleSpec", rejected: "null",
+				obj: "kubuddyRole", field: "spec", kind: authValidNotNull,
+				javaType: "cn.kubuddy.auth.model.KubuddyRoleSpec", rejected: "null",
 			})
 		}
 		authValidationFail(c, authGenericCreateRole, 0, nilFields)
@@ -2850,7 +2831,7 @@ func (s *Services) createRole(ctx context.Context, c *app.RequestContext, req an
 	response.OK(c, roleID)
 }
 
-// updateRole 实现 PUT /api/auth.kuboard.cn/v4/role/{uid}。
+// updateRole 实现 PUT /api/auth.kubuddy.cn/v4/role/{uid}。
 func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.RoleControllerUpdateRoleReq)
 	if !ok {
@@ -2900,8 +2881,8 @@ func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req an
 	if r.Spec == nil {
 		// 防御分支：原版 spec @NotNull ⇒ 信封
 		authValidationFail(c, authGenericUpdateRole, 1, []authValidField{{
-			obj: "kuboardRole", field: "spec", kind: authValidNotNull,
-			javaType: "cn.kuboard.auth.model.KuboardRoleSpec", rejected: "null",
+			obj: "kubuddyRole", field: "spec", kind: authValidNotNull,
+			javaType: "cn.kubuddy.auth.model.KubuddyRoleSpec", rejected: "null",
 		}})
 		return
 	}
@@ -2932,7 +2913,7 @@ func (s *Services) updateRole(ctx context.Context, c *app.RequestContext, req an
 	response.OK(c, "success")
 }
 
-// deleteRoleByUid 实现 DELETE /api/auth.kuboard.cn/v4/role。
+// deleteRoleByUid 实现 DELETE /api/auth.kubuddy.cn/v4/role。
 // ISSUE-079（事务回滚）+ ISSUE-080（物理删除）说明（2026-11-29 第十一轮盘点）：
 //
 // 原版这批删除方法都带 @Transactional ⇒ 方法内任何异常 ⇒ 全部写操作回滚。
@@ -3086,7 +3067,7 @@ type authUserGroupRow struct {
 	GroupStatus  *string
 }
 
-// authUserGroupOut 构造 KuboardUserGroup。
+// authUserGroupOut 构造 KubuddyUserGroup。
 func authUserGroupOut(row *authUserGroupRow) *orderedmap.Map {
 	out := orderedmap.New()
 	out.Put("id", row.ID)
@@ -3107,7 +3088,7 @@ func authUserGroupOut(row *authUserGroupRow) *orderedmap.Map {
 	return out
 }
 
-// listUserGroup 实现 GET /api/auth.kuboard.cn/v4/user-group。
+// listUserGroup 实现 GET /api/auth.kubuddy.cn/v4/user-group。
 func (s *Services) listUserGroup(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.UserGroupControllerListUserGroupReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -3200,15 +3181,15 @@ func (s *Services) listUserGroup(ctx context.Context, c *app.RequestContext, req
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
 }
 
-// createUserGroup 实现 POST /api/auth.kuboard.cn/v4/user-group。
+// createUserGroup 实现 POST /api/auth.kubuddy.cn/v4/user-group。
 //
-// 原版签名：createUserGroup(@Valid @RequestBody List<KuboardUserGroupCreate> userGroups)
+// 原版签名：createUserGroup(@Valid @RequestBody List<KubuddyUserGroupCreate> userGroups)
 // ⇒ body 是**顶层 JSON 数组**（不是 {"body":[...]} 包裹，包裹形态原版 400）。
 //
 // 三条与对象体不同的语义见 auth_list_body.go 的注释：
 //
 //	· Content-Type 门（415）
-//	· 元素级 @NotNull 违规 ⇒ **400 + KuboardResponse 信封**（不是 ProblemDetail）
+//	· 元素级 @NotNull 违规 ⇒ **400 + KubuddyResponse 信封**（不是 ProblemDetail）
 //	· Jackson 标量强转（number/boolean ⇒ 字符串）
 func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.UserGroupControllerCreateUserGroupReq); !ok {
@@ -3350,7 +3331,7 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 		if item.nullElem {
 			// 原版：服务层首次解引用即 NPE ⇒ 500 + 信封（JVM 文案，实测）
 			response.Fail(c, http.StatusInternalServerError,
-				authListNullElementMsg("KuboardUserGroupCreate", "getUserSource"))
+				authListNullElementMsg("KubuddyUserGroupCreate", "getUserSource"))
 			return
 		}
 		// 三个分支都会用查库结果覆盖 userID ⇒ 初值不可观测。
@@ -3409,7 +3390,7 @@ func (s *Services) createUserGroup(ctx context.Context, c *app.RequestContext, r
 	response.OK(c, count)
 }
 
-// updateUserGroup 实现 PUT /api/auth.kuboard.cn/v4/user-group/{uid}。
+// updateUserGroup 实现 PUT /api/auth.kubuddy.cn/v4/user-group/{uid}。
 //
 // 原版用的是**请求体里的 id**（不是路径里的 uid）。
 func (s *Services) updateUserGroup(ctx context.Context, c *app.RequestContext, req any) {
@@ -3455,7 +3436,7 @@ func (s *Services) updateUserGroup(ctx context.Context, c *app.RequestContext, r
 	response.OK(c, 1)
 }
 
-// deleteUserGroupByUid 实现 DELETE /api/auth.kuboard.cn/v4/user-group。
+// deleteUserGroupByUid 实现 DELETE /api/auth.kubuddy.cn/v4/user-group。
 // ISSUE-079（事务回滚）+ ISSUE-080（物理删除）说明（2026-11-29 第十一轮盘点）：
 //
 // 原版这批删除方法都带 @Transactional ⇒ 方法内任何异常 ⇒ 全部写操作回滚。
@@ -3516,7 +3497,7 @@ func (s *Services) deleteUserGroupByUid(ctx context.Context, c *app.RequestConte
 	if err != nil {
 		if errors.Is(err, errUserGroupBindingNotFound) {
 			response.Fail(c, http.StatusInternalServerError,
-				"Cannot invoke \"cn.kuboard.auth.entity.UserGroupEntity.getKbUserId()\" because \"ug\" is null")
+				"Cannot invoke \"cn.kubuddy.auth.entity.UserGroupEntity.getKbUserId()\" because \"ug\" is null")
 			return
 		}
 		response.Fail(c, http.StatusInternalServerError, err.Error())
@@ -3546,7 +3527,7 @@ type authGroupRoleRow struct {
 	ScopeType        *string
 }
 
-// authGroupRoleOut 构造 KuboardGroupRole。
+// authGroupRoleOut 构造 KubuddyGroupRole。
 func authGroupRoleOut(row *authGroupRoleRow) *orderedmap.Map {
 	out := orderedmap.New()
 	out.Put("id", row.ID)
@@ -3563,7 +3544,7 @@ func authGroupRoleOut(row *authGroupRoleRow) *orderedmap.Map {
 	return out
 }
 
-// listGroupRole 实现 GET /api/auth.kuboard.cn/v4/group-role。
+// listGroupRole 实现 GET /api/auth.kubuddy.cn/v4/group-role。
 func (s *Services) listGroupRole(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.GroupRoleControllerListGroupRoleReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -3637,9 +3618,9 @@ func (s *Services) listGroupRole(ctx context.Context, c *app.RequestContext, req
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
 }
 
-// createGroupRole 实现 POST /api/auth.kuboard.cn/v4/group-role。
+// createGroupRole 实现 POST /api/auth.kubuddy.cn/v4/group-role。
 //
-// 原版签名：createGroupRole(@Valid @RequestBody List<KuboardGroupRoleCreate> groupRole)
+// 原版签名：createGroupRole(@Valid @RequestBody List<KubuddyGroupRoleCreate> groupRole)
 // ⇒ body 是**顶层 JSON 数组**；语义差异见 auth_list_body.go 的注释。
 func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.GroupRoleControllerCreateGroupRoleReq); !ok {
@@ -3743,7 +3724,7 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 		if item.nullElem {
 			// 原版：服务层首次解引用即 NPE ⇒ 500 + 信封（JVM 文案）
 			response.Fail(c, http.StatusInternalServerError,
-				authListNullElementMsg("KuboardGroupRoleCreate", "getRoleId"))
+				authListNullElementMsg("KubuddyGroupRoleCreate", "getRoleId"))
 			return
 		}
 		role, ok := rolesByID[item.roleID]
@@ -3792,7 +3773,7 @@ func (s *Services) createGroupRole(ctx context.Context, c *app.RequestContext, r
 	response.OK(c, realCount)
 }
 
-// deleteGroupRoleByUid 实现 DELETE /api/auth.kuboard.cn/v4/group-role。
+// deleteGroupRoleByUid 实现 DELETE /api/auth.kubuddy.cn/v4/group-role。
 // ISSUE-079（事务回滚）+ ISSUE-080（物理删除）说明（2026-11-29 第十一轮盘点）：
 //
 // 原版这批删除方法都带 @Transactional ⇒ 方法内任何异常 ⇒ 全部写操作回滚。
@@ -3852,7 +3833,7 @@ func (s *Services) deleteGroupRoleByUid(ctx context.Context, c *app.RequestConte
 	if err != nil {
 		if errors.Is(err, errGroupRoleBindingNotFound) {
 			response.Fail(c, http.StatusInternalServerError,
-				"Cannot invoke \"cn.kuboard.auth.entity.GroupRoleEntity.getKbGroupId()\" because \"gr\" is null")
+				"Cannot invoke \"cn.kubuddy.auth.entity.GroupRoleEntity.getKbGroupId()\" because \"gr\" is null")
 			return
 		}
 		response.Fail(c, http.StatusInternalServerError, err.Error())
@@ -3925,8 +3906,8 @@ func authIsDuplicateKey(err error) bool {
 // 原版把数据库异常原样抛出，消息形如：
 //
 //	\n### Error updating database.  Cause: java.sql.SQLException: <原因>
-//	### The error may exist in cn/kuboard/auth/mapper/GroupMapper.java (best guess)
-//	### The error may involve cn.kuboard.auth.mapper.GroupMapper.insert-Inline
+//	### The error may exist in cn/kubuddy/auth/mapper/GroupMapper.java (best guess)
+//	### The error may involve cn.kubuddy.auth.mapper.GroupMapper.insert-Inline
 //	### The error occurred while setting parameters
 //	### SQL: <SQL>
 //	### Cause: java.sql.SQLException: <原因>
@@ -3939,8 +3920,8 @@ func authMybatisInsertMessage(err error, table string, fields []authInsertField)
 		return err.Error()
 	}
 	sql := authInsertSQL(table, fields)
-	mapper := "cn/kuboard/auth/mapper/" + authMapperName(table) + ".java"
-	involve := "cn.kuboard.auth.mapper." + authMapperName(table) + ".insert-Inline"
+	mapper := "cn/kubuddy/auth/mapper/" + authMapperName(table) + ".java"
+	involve := "cn.kubuddy.auth.mapper." + authMapperName(table) + ".insert-Inline"
 	return "\n### Error updating database.  Cause: java.sql.SQLException: " + cause +
 		"\n### The error may exist in " + mapper + " (best guess)" +
 		"\n### The error may involve " + involve +

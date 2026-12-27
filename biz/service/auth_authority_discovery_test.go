@@ -3,7 +3,7 @@ package service
 // ISSUE-099（2026-12-15 复测确认仍成立）：
 //
 // 原版 AuthorityOptionService 对 cluster / namespace 作用域会从集群 discovery
-// （/api/v1、/apis/、/apis/{groupVersion}）动态拼 KuboardAuthorityOption 列表；
+// （/api/v1、/apis/、/apis/{groupVersion}）动态拼 KubuddyAuthorityOption 列表；
 // 有 clusterIds 参数就用参数里的集群，否则从 cache_health_status='ready' 的集群里
 // 按 update_time DESC, id ASC 选模板（最多试 3 个），全不可达返回空 + warnings，
 // 全库无 ready 集群才回落 jar 内置 JSON 快照。
@@ -25,7 +25,7 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 var authDiscSeq atomic.Int64
@@ -189,7 +189,7 @@ func TestAuthAuthorityOptionsDynamicDiscovery(t *testing.T) {
 		t.Fatalf("gatewayclasses.categories = %v", gw.Resources[0].Categories)
 	}
 
-	// ---- namespace 作用域：只要 namespaced 资源 + 末尾追加 helm KUBOARD_NAMESPACED_RESOURCES ----
+	// ---- namespace 作用域：只要 namespaced 资源 + 末尾追加 helm KUBUDDY_NAMESPACED_RESOURCES ----
 	nsOpts, _, err := s.authAuthorityOptions(context.Background(), "namespace", true, []string{"disc-c1"})
 	if err != nil {
 		t.Fatalf("namespace options err: %v", err)
@@ -214,8 +214,8 @@ func TestAuthAuthorityOptionsDynamicDiscovery(t *testing.T) {
 		t.Fatalf("显式 clusterIds 分支不应改写 flowcontrol groupVersion：%+v", flow)
 	}
 	last := nsOpts[len(nsOpts)-1]
-	if last.Group != "helm.kuboard.cn" || len(last.Resources) == 0 || last.Resources[0].Name != "releases" {
-		t.Fatalf("namespace 末尾应追加 helm.kuboard.cn 资源：%+v", last)
+	if last.Group != "helm.kubuddy.cn" || len(last.Resources) == 0 || last.Resources[0].Name != "releases" {
+		t.Fatalf("namespace 末尾应追加 helm.kubuddy.cn 资源：%+v", last)
 	}
 }
 

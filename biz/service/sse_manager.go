@@ -1,6 +1,6 @@
 package service
 
-// plan SSE 连接管理（对齐原版 cn.kuboard.sse.SseManager 单例语义）：
+// plan SSE 连接管理（对齐原版 cn.kubuddy.sse.SseManager 单例语义）：
 //
 //	emitters       clientId → 连接（注册表）
 //	emittersByTopics topic → (clientId → 连接)（订阅路由表）

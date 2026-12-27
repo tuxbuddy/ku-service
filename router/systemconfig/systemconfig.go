@@ -5,7 +5,7 @@ package systemconfig
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	systemconfig "github.com/yi-nology/kubuddy-service/biz/handler/systemconfig"
+	systemconfig "github.com/tuxbuddy/kubuddy-service/biz/handler/systemconfig"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_config_kuboard_cn := _api.Group("/config.kuboard.cn", _config_kuboard_cnMw()...)
+			_config_kubuddy_cn := _api.Group("/config.kubuddy.cn", _config_kubuddy_cnMw()...)
 			{
-				_v4 := _config_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _config_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/system-config", append(_systemconfigcontrollerlistsystemconfigsMw(), systemconfig.SystemConfigControllerListSystemConfigs)...)
 				{
 					_system_config := _v4.Group("/system-config", _system_configMw()...)
@@ -33,9 +33,9 @@ func Register(r *server.Hertz) {
 			}
 		}
 		{
-			_system_config_kuboard_cn := _api.Group("/system-config.kuboard.cn", _system_config_kuboard_cnMw()...)
+			_system_config_kubuddy_cn := _api.Group("/system-config.kubuddy.cn", _system_config_kubuddy_cnMw()...)
 			{
-				_v40 := _system_config_kuboard_cn.Group("/v4", _v40Mw()...)
+				_v40 := _system_config_kubuddy_cn.Group("/v4", _v40Mw()...)
 				{
 					_k8s_resources := _v40.Group("/k8s-resources", _k8s_resourcesMw()...)
 					_k8s_resources.GET("/disableable", append(_k8sresourcecontrollergetdisableableMw(), systemconfig.K8sResourceControllerGetDisableable)...)

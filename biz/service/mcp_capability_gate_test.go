@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // setGateResolve 注入门的 resolve 接缝并在子测试结束还原。
@@ -191,7 +191,7 @@ func TestCallMCPToolCapabilityGateHidden(t *testing.T) {
 	if err != nil {
 		t.Fatalf("门隐藏不应是 JSON-RPC error: %v", err)
 	}
-	// 逐字对齐原版 KuboardScopedToolCallbackProvider.java:281 的返回串
+	// 逐字对齐原版 KubuddyScopedToolCallbackProvider.java:281 的返回串
 	const want = `{"success":false,"summary":"tool hidden by capability gate","data":null}`
 	if got := mcpContentText(out); got != want {
 		t.Errorf("门隐藏返回串 = %q, want 逐字 %q", got, want)
@@ -283,8 +283,8 @@ func TestMcpCapabilityCacheable(t *testing.T) {
 		t.Error("未配置 cacheResources 应为 false")
 	}
 
-	if err := s.Conf.Set("ConfigClusterSync", "cn.kuboard.systemconfig.config.ConfigClusterSync",
-		"kuboard-server", map[string]any{
+	if err := s.Conf.Set("ConfigClusterSync", "cn.kubuddy.systemconfig.config.ConfigClusterSync",
+		"kubuddy-server", map[string]any{
 			"cacheResources": []map[string]any{
 				{"apiGroup": "apps", "resource": "deployments", "syncType": "watch"},
 				{"apiGroup": "apps", "resource": "replicasets", "syncType": "polling"},

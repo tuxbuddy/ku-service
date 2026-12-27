@@ -16,9 +16,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 func TestAggregateTreeConsistencyAndCost(t *testing.T) {
@@ -108,9 +108,9 @@ func TestAggregateTreeConsistencyAndCost(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	scope := DeploymentScope{ClusterID: c.ID, APIServer: upstream.URL, Namespace: "work", Targets: map[string]string{"web": "app"}}
+	scope := DeploymentScope{ClusterID: c.ID, APIServer: upstream.URL, Namespace: "work", Targets: map[string]string{"web": "app"}, Resources: []string{"deployments"}}
 
-	scope.Resources = []string{"replicasets", "pods", "services", "events"}
+	scope.Resources = []string{"deployments", "replicasets", "pods", "services", "events"}
 	ctx := t.Context()
 	var counts []int32
 	checkpoint := func(label string, n int, err error) {
@@ -144,7 +144,7 @@ func TestAggregateTreeConsistencyAndCost(t *testing.T) {
 		t.Fatal("event identity lost")
 	}
 	onlyEvents := scope
-	onlyEvents.Resources = []string{"events"}
+	onlyEvents.Resources = []string{"deployments", "events"}
 	page, err := svc.ObserveWorkloadEvents(ctx, onlyEvents, "web")
 	if err != nil || page.DeploymentUID != "dep1" || len(page.Events) != 2 || page.Events[0].DeploymentUID != "dep1" || page.SyncedAt <= 0 || page.ObservedAt <= 0 {
 		t.Fatalf("scoped event identity: %v", err)

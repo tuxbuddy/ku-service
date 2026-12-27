@@ -5,7 +5,7 @@ package audit
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	audit "github.com/yi-nology/kubuddy-service/biz/handler/audit"
+	audit "github.com/tuxbuddy/kubuddy-service/biz/handler/audit"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_audit_kuboard_cn := _api.Group("/audit.kuboard.cn", _audit_kuboard_cnMw()...)
+			_audit_kubuddy_cn := _api.Group("/audit.kubuddy.cn", _audit_kubuddy_cnMw()...)
 			{
-				_v4 := _audit_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _audit_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/audit-event", append(_auditeventcontrollerlistauditeventMw(), audit.AuditEventControllerListAuditEvent)...)
 				_v4.GET("/revision-history", append(_auditeventcontrollerlistrevisionhistoryMw(), audit.AuditEventControllerListRevisionHistory)...)
 				{

@@ -24,12 +24,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	modelauth "github.com/yi-nology/kubuddy-service/model/auth"
-	modellogin "github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	modelauth "github.com/tuxbuddy/kubuddy-service/model/auth"
+	modellogin "github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // countDBStatements 用 GORM 回调统计 fn 期间执行的 SQL 语句数
@@ -154,7 +154,7 @@ func TestAuthAffectedHelpersBatchQueries(t *testing.T) {
 	seedBatchUser(t, s, "u3", "n3", "oidc", "o3@example.com")
 	seedBatchGroup(t, s, "g1")
 	seedBatchGroup(t, s, "g2")
-	seedBatchRole(t, s, "r1", "kuboard")
+	seedBatchRole(t, s, "r1", "kubuddy")
 	seedBatchUserGroup(t, s, "ug1", "u1", "dao", "g1")
 	seedBatchUserGroup(t, s, "ug2", "u2", "webhook", "g1")
 	seedBatchUserGroup(t, s, "ug3", "u1", "dao", "g2")
@@ -254,7 +254,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 				return ids
 			},
 			call: func(t *testing.T, s *Services, ids []string) (int, string) {
-				c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/users")
+				c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/users")
 				s.deleteUserByUid(context.Background(), c, &modelauth.UserControllerDeleteUserByUidReq{UID: ids})
 				code, msg := errMsgCap(c)
 				return code, msg
@@ -284,7 +284,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 				return ids
 			},
 			call: func(t *testing.T, s *Services, ids []string) (int, string) {
-				c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/group")
+				c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/group")
 				s.deleteGroupByUid(context.Background(), c, &modelauth.GroupControllerDeleteGroupByUidReq{UID: ids})
 				return errMsgCap(c)
 			},
@@ -305,12 +305,12 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 				for i := range n {
 					id := fmt.Sprintf("dr-%d", i)
 					ids = append(ids, id)
-					seedBatchRole(t, s, id, "kuboard")
+					seedBatchRole(t, s, id, "kubuddy")
 				}
 				return ids
 			},
 			call: func(t *testing.T, s *Services, ids []string) (int, string) {
-				c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/role")
+				c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/role")
 				s.deleteRoleByUid(context.Background(), c, &modelauth.RoleControllerDeleteRoleByUidReq{UID: ids})
 				return errMsgCap(c)
 			},
@@ -335,7 +335,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 				return ids
 			},
 			call: func(t *testing.T, s *Services, ids []string) (int, string) {
-				c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/user-group")
+				c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/user-group")
 				s.deleteUserGroupByUid(context.Background(), c, &modelauth.UserGroupControllerDeleteUserGroupByUidReq{UID: ids})
 				return errMsgCap(c)
 			},
@@ -359,7 +359,7 @@ func TestDeleteEntitiesBatchStatements(t *testing.T) {
 				return ids
 			},
 			call: func(t *testing.T, s *Services, ids []string) (int, string) {
-				c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/group-role")
+				c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/group-role")
 				s.deleteGroupRoleByUid(context.Background(), c, &modelauth.GroupRoleControllerDeleteGroupRoleByUidReq{UID: ids})
 				return errMsgCap(c)
 			},
@@ -406,11 +406,11 @@ func TestDeleteBindingMissingRollsBack(t *testing.T) {
 		s := newAuthBatchServices(t)
 		seedBatchUserGroup(t, s, "ug-ok", "u1", "dao", "g1")
 		seedBatchUserGroup(t, s, "ug-ok2", "u2", "dao", "g1")
-		c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/user-group")
+		c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/user-group")
 		s.deleteUserGroupByUid(context.Background(), c,
 			&modelauth.UserGroupControllerDeleteUserGroupByUidReq{UID: []string{"ug-ok", "ug-missing"}})
 		code, msg, _ := loginTestEnvelope(t, c)
-		want := "Cannot invoke \"cn.kuboard.auth.entity.UserGroupEntity.getKbUserId()\" because \"ug\" is null"
+		want := "Cannot invoke \"cn.kubuddy.auth.entity.UserGroupEntity.getKbUserId()\" because \"ug\" is null"
 		if code != http.StatusInternalServerError || msg != want {
 			t.Errorf("响应 = (%d, %q), want (500, %q)", code, msg, want)
 		}
@@ -423,11 +423,11 @@ func TestDeleteBindingMissingRollsBack(t *testing.T) {
 	t.Run("group-role", func(t *testing.T) {
 		s := newAuthBatchServices(t)
 		seedBatchGroupRole(t, s, "gr-ok", "g1", "r1", "", "")
-		c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/group-role")
+		c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/group-role")
 		s.deleteGroupRoleByUid(context.Background(), c,
 			&modelauth.GroupRoleControllerDeleteGroupRoleByUidReq{UID: []string{"gr-missing", "gr-ok"}})
 		code, msg, _ := loginTestEnvelope(t, c)
-		want := "Cannot invoke \"cn.kuboard.auth.entity.GroupRoleEntity.getKbGroupId()\" because \"gr\" is null"
+		want := "Cannot invoke \"cn.kubuddy.auth.entity.GroupRoleEntity.getKbGroupId()\" because \"gr\" is null"
 		if code != http.StatusInternalServerError || msg != want {
 			t.Errorf("响应 = (%d, %q), want (500, %q)", code, msg, want)
 		}
@@ -451,7 +451,7 @@ func TestDeleteUserKeySecretBatchLookup(t *testing.T) {
 	}
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "owner"})
 	call := func(ids []string) (*app.RequestContext, int) {
-		c := newFixCtx(http.MethodDelete, "/api/login.kuboard.cn/v4/user-key-secret")
+		c := newFixCtx(http.MethodDelete, "/api/login.kubuddy.cn/v4/user-key-secret")
 		stmts := countDBStatements(t, s.DB, func() {
 			s.deleteUserKeySecretByUid(ctx, c, &modellogin.UserKeySecretControllerDeleteUserKeySecretByUidReq{UID: ids})
 		})
@@ -518,7 +518,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 		for k := range (n + 2) / 3 {
 			seedBatchGroup(t, s, fmt.Sprintf("g-%d", k))
 		}
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/user-group")
 		fixJSONBody(c, body(n))
 		stmts := countDBStatements(t, s.DB, func() {
 			s.createUserGroup(authCtxWithUser("admin"), c, &modelauth.UserGroupControllerCreateUserGroupReq{})
@@ -562,7 +562,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 		s := newAuthBatchServices(t)
 		seedBatchUser(t, s, "u-ok", "okn", "dao", "")
 		seedBatchGroup(t, s, "g-ok")
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/user-group")
 		fixJSONBody(c, `[
 			{"userSource":"dao","userId":"u-ok","groupId":"g-ok","expiryDate":"2030-01-01T00:00:00.000Z"},
 			{"userSource":"dao","userId":"u-missing","groupId":"g-ok","expiryDate":"2030-01-01T00:00:00.000Z"}
@@ -581,7 +581,7 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 	t.Run("缺用户组文案", func(t *testing.T) {
 		s := newAuthBatchServices(t)
 		seedBatchUser(t, s, "u-ok", "okn", "dao", "")
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/user-group")
 		fixJSONBody(c, `[{"userSource":"dao","userId":"u-ok","groupId":"g-missing","expiryDate":"2030-01-01T00:00:00.000Z"}]`)
 		s.createUserGroup(authCtxWithUser("admin"), c, &modelauth.UserGroupControllerCreateUserGroupReq{})
 		code, msg, _ := loginTestEnvelope(t, c)
@@ -591,11 +591,11 @@ func TestCreateUserGroupBatchLookups(t *testing.T) {
 	})
 	t.Run("空来源元素仍 500 NPE 文案", func(t *testing.T) {
 		s := newAuthBatchServices(t)
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/user-group")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/user-group")
 		fixJSONBody(c, "[null]")
 		s.createUserGroup(authCtxWithUser("admin"), c, &modelauth.UserGroupControllerCreateUserGroupReq{})
 		code, msg, _ := loginTestEnvelope(t, c)
-		want := "Cannot invoke \"cn.kuboard.auth.model.KuboardUserGroupCreate.getUserSource()\" because \"create\" is null"
+		want := "Cannot invoke \"cn.kubuddy.auth.model.KubuddyUserGroupCreate.getUserSource()\" because \"create\" is null"
 		if code != http.StatusInternalServerError || msg != want {
 			t.Errorf("响应 = (%d, %q), want (500, %q)", code, msg, want)
 		}
@@ -617,11 +617,11 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 		t.Helper()
 		s := newAuthBatchServices(t)
 		for i := range n {
-			seedBatchRole(t, s, fmt.Sprintf("r-%d", i), "kuboard")
+			seedBatchRole(t, s, fmt.Sprintf("r-%d", i), "kubuddy")
 			seedBatchGroup(t, s, fmt.Sprintf("g-%d", i))
 			seedBatchUserGroup(t, s, fmt.Sprintf("ug-%d", i), fmt.Sprintf("u-%d", i), "dao", fmt.Sprintf("g-%d", i))
 		}
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/group-role")
 		fixJSONBody(c, body(n))
 		stmts := countDBStatements(t, s.DB, func() {
 			s.createGroupRole(authCtxWithUser("admin"), c, &modelauth.GroupRoleControllerCreateGroupRoleReq{})
@@ -651,7 +651,7 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 		s := newAuthBatchServices(t)
 		seedBatchRole(t, s, "r-ns", "namespace")
 		seedBatchGroup(t, s, "g-1")
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/group-role")
 		fixJSONBody(c, `[{"roleId":"r-ns","groupId":"g-1","scopeCluster":"c1","scopeNamespace":""}]`)
 		s.createGroupRole(authCtxWithUser("admin"), c, &modelauth.GroupRoleControllerCreateGroupRoleReq{})
 		code, msg, _ := loginTestEnvelope(t, c)
@@ -662,9 +662,9 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 	})
 	t.Run("后续项角色缺失时先前绑定保留", func(t *testing.T) {
 		s := newAuthBatchServices(t)
-		seedBatchRole(t, s, "r-ok", "kuboard")
+		seedBatchRole(t, s, "r-ok", "kubuddy")
 		seedBatchGroup(t, s, "g-1")
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/group-role")
 		fixJSONBody(c, `[
 			{"roleId":"r-ok","groupId":"g-1","scopeCluster":"","scopeNamespace":""},
 			{"roleId":"r-missing","groupId":"g-1","scopeCluster":"","scopeNamespace":""}
@@ -685,9 +685,9 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 		s := newAuthBatchServices(t)
 		seedBatchGroup(t, s, "g-cache")
 		// r-base 不含 delete；r-new 授予 delete ⇒ 新绑定写入后重算应出现 delete。
-		base := db.TableRole{ID: "r-base", Name: "r-base", Description: "d", ScopeType: "kuboard",
+		base := db.TableRole{ID: "r-base", Name: "r-base", Description: "d", ScopeType: "kubuddy",
 			Rules: `{"rules":[{"apiGroup":"","resource":"configmaps","verbs":["list"]}]}`}
-		fresh := db.TableRole{ID: "r-new", Name: "r-new", Description: "d", ScopeType: "kuboard",
+		fresh := db.TableRole{ID: "r-new", Name: "r-new", Description: "d", ScopeType: "kubuddy",
 			Rules: `{"rules":[{"apiGroup":"*","resource":"*","verbs":["delete"]}]}`}
 		for i := range []db.TableRole{base, fresh} {
 			role := []db.TableRole{base, fresh}[i]
@@ -707,7 +707,7 @@ func TestCreateGroupRoleBatchLookups(t *testing.T) {
 		}
 		// 第一项合法（写入 g-cache×r-new），第二项角色缺失 ⇒ 400 返回；
 		// 返回前的 defer 驱逐必须已执行 ⇒ 重算后能看到新授予的 delete。
-		c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/group-role")
+		c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/group-role")
 		fixJSONBody(c, `[
 			{"roleId":"r-new","groupId":"g-cache","scopeCluster":"","scopeNamespace":""},
 			{"roleId":"r-gone","groupId":"g-cache","scopeCluster":"","scopeNamespace":""}

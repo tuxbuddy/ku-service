@@ -1,9 +1,9 @@
 package service
 
-// Helm 域后端：Helm Release 管理（对应原版 cn.kuboard.helm.controller.HelmController）。
+// Helm 域后端：Helm Release 管理（对应原版 cn.kubuddy.helm.controller.HelmController）。
 //
 // 原版的实现方式是**调用 helm CLI**：把当前用户的 JWT 写进临时 kubeconfig，
-// kubeconfig 的 server 指向 Kuboard 自己的 /k8s-api/{clusterId} 代理，
+// kubeconfig 的 server 指向 Kubuddy 自己的 /k8s-api/{clusterId} 代理，
 // 于是 helm 以「当前用户」的身份访问集群（保留用户维度的 RBAC）。
 //
 // 这里改用 Helm SDK（helm.sh/helm/v3/pkg/action + k8s.io/client-go），
@@ -13,7 +13,7 @@ package service
 //   · rest.Config.BearerToken = 当前请求的 JWT
 //
 // ⚠️ 关于「集群不可达」时的错误文案：
-// 原版 helm CLI 连到 Kuboard 的 /k8s-api 代理，集群不存在时代理返回 404，
+// 原版 helm CLI 连到 Kubuddy 的 /k8s-api 代理，集群不存在时代理返回 404，
 // helm 于是报 "Kubernetes cluster unreachable: the server could not find the requested resource"。
 // 本实现在拿不到集群登记信息时直接返回同样的错误，保证对外契约一致；
 // 例外是三读接口（values/manifest/notes）：原版实测对不存在集群返回**空串**
@@ -55,12 +55,12 @@ import (
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 	"sigs.k8s.io/yaml"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册 Helm Release 管理相关路由。
@@ -116,7 +116,7 @@ func init() {
 // 输出模型（对齐原版 Jackson NON_NULL 语义：null 字段不出现）
 // ---------------------------------------------------------------------------
 
-// helmReleaseSummaryOut 对应原 cn.kuboard.helm.model.HelmReleaseSummary。
+// helmReleaseSummaryOut 对应原 cn.kubuddy.helm.model.HelmReleaseSummary。
 //
 // 原版所有字段都由 asString/asInt 赋值（null ⇒ ""），因此除 chartVersion 外
 // 都是「必定出现」；chartVersion 只有 chart 里带版本号时才被赋值。
@@ -132,7 +132,7 @@ type helmReleaseSummaryOut struct {
 	Updated      string  `json:"updated"`
 }
 
-// helmReleaseDetailOut 对应原 cn.kuboard.helm.model.HelmReleaseDetail。
+// helmReleaseDetailOut 对应原 cn.kubuddy.helm.model.HelmReleaseDetail。
 //
 // 原版的 HelmReleaseDetail 失败时是 `new HelmReleaseDetail()`：只有 revision
 // 是原始 int（⇒ 必定出现，值为 0），其余字段都是 null（⇒ 不出现）。
@@ -149,7 +149,7 @@ type helmReleaseDetailOut struct {
 	Description  *string `json:"description,omitempty"`
 }
 
-// helmReleaseRevisionOut 对应原 cn.kuboard.helm.model.HelmReleaseRevision。
+// helmReleaseRevisionOut 对应原 cn.kubuddy.helm.model.HelmReleaseRevision。
 type helmReleaseRevisionOut struct {
 	Revision    int    `json:"revision"`
 	Updated     string `json:"updated"`
@@ -158,7 +158,7 @@ type helmReleaseRevisionOut struct {
 	Description string `json:"description"`
 }
 
-// helmResourceStatusOut 对应原 cn.kuboard.helm.model.HelmResourceStatus。
+// helmResourceStatusOut 对应原 cn.kubuddy.helm.model.HelmResourceStatus。
 type helmResourceStatusOut struct {
 	Kind          string `json:"kind"`
 	Name          string `json:"name"`
@@ -169,7 +169,7 @@ type helmResourceStatusOut struct {
 	Replicas      int    `json:"replicas"`
 }
 
-// helmManagedResourceOut 对应原 cn.kuboard.helm.model.HelmManagedResource。
+// helmManagedResourceOut 对应原 cn.kubuddy.helm.model.HelmManagedResource。
 type helmManagedResourceOut struct {
 	Kind              string `json:"kind"`
 	Name              string `json:"name"`
@@ -184,7 +184,7 @@ type helmManagedResourceOut struct {
 	Resource          string `json:"resource"`
 }
 
-// helmCancelResponseOut 对应原 cn.kuboard.helm.model.CancelResponse。
+// helmCancelResponseOut 对应原 cn.kubuddy.helm.model.CancelResponse。
 type helmCancelResponseOut struct {
 	SessionID  string `json:"sessionId,omitempty"`
 	Canceled   bool   `json:"canceled"`
@@ -203,10 +203,10 @@ type helmChartUploadResultOut struct {
 }
 
 // ---------------------------------------------------------------------------
-// 会话注册表（对应原 cn.kuboard.helm.config.HelmSessionRegistry）
+// 会话注册表（对应原 cn.kubuddy.helm.config.HelmSessionRegistry）
 // ---------------------------------------------------------------------------
 
-// helmEvent 对应原 cn.kuboard.helm.model.KuboardHelmEvent。
+// helmEvent 对应原 cn.kubuddy.helm.model.KubuddyHelmEvent。
 type helmEvent struct {
 	SessionID      string                  `json:"sessionId"`
 	ReleaseName    string                  `json:"releaseName"`
@@ -242,13 +242,13 @@ func helmShortUID() string {
 
 // errHelmClusterUnreachable 是「集群不可达」的标准错误。
 //
-// 对齐原版：helm CLI 连 Kuboard 的 /k8s-api/{clusterId} 代理，集群不存在时
+// 对齐原版：helm CLI 连 Kubuddy 的 /k8s-api/{clusterId} 代理，集群不存在时
 // 代理返回 404，helm 报 "Kubernetes cluster unreachable: the server could not
 // find the requested resource"。
 var errHelmClusterUnreachable = errors.New("Kubernetes cluster unreachable: the server could not find the requested resource")
 
 // helmRESTClientGetter 实现 genericclioptions.RESTClientGetter，
-// 把 helm / client-go 的请求导向 Kuboard 自己的 /k8s-api/{clusterId} 代理，
+// 把 helm / client-go 的请求导向 Kubuddy 自己的 /k8s-api/{clusterId} 代理，
 // 并用当前用户的 JWT 作为 Bearer 令牌（保持用户维度的 RBAC）。
 type helmRESTClientGetter struct {
 	host      string
@@ -314,7 +314,7 @@ func (g *helmRESTClientGetter) ToRawKubeConfigLoader() clientcmd.ClientConfig {
 	return clientcmd.NewDefaultClientConfig(clientcmdapi.Config{}, &clientcmd.ConfigOverrides{})
 }
 
-// helmProxyURL 返回 Kuboard 自己的 k8s-api 代理地址。
+// helmProxyURL 返回 Kubuddy 自己的 k8s-api 代理地址。
 //
 // 对应原版 HelmKubeconfigFactory：server = http://localhost:{SERVER_PORT}/k8s-api/{clusterId}。
 func (s *Services) helmProxyURL(clusterID string) string {
@@ -403,7 +403,7 @@ func helmReleaseReadError(err error) string {
 // 读接口
 // ---------------------------------------------------------------------------
 
-// helmListReleases 实现 GET /api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases。
+// helmListReleases 实现 GET /api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases。
 //
 // 对应原 HelmService.listReleases：helm list 失败 ⇒ 返回空数组。
 func (s *Services) helmListReleases(ctx context.Context, c *app.RequestContext, req any) {
@@ -414,7 +414,7 @@ func (s *Services) helmListReleases(ctx context.Context, c *app.RequestContext, 
 	}
 	jwt := helmRequestToken(c)
 
-	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Ns)
+	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Namespace)
 	if err != nil {
 		response.OK(c, []helmReleaseSummaryOut{})
 		return
@@ -422,7 +422,7 @@ func (s *Services) helmListReleases(ctx context.Context, c *app.RequestContext, 
 	act := action.NewList(cfg)
 	releases, err := act.Run()
 	if err != nil {
-		logx.Warn("helm list 失败", "cluster", r.ClusterId, "ns", r.Ns, "err", err)
+		logx.Warn("helm list 失败", "cluster", r.ClusterId, "ns", r.Namespace, "err", err)
 		response.OK(c, []helmReleaseSummaryOut{})
 		return
 	}
@@ -517,7 +517,7 @@ func (s *Services) helmGetRelease(ctx context.Context, c *app.RequestContext, re
 	}
 	jwt := helmRequestToken(c)
 
-	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Ns)
+	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Namespace)
 	if err != nil {
 		response.OK(c, &helmReleaseDetailOut{})
 		return
@@ -525,7 +525,7 @@ func (s *Services) helmGetRelease(ctx context.Context, c *app.RequestContext, re
 	act := action.NewStatus(cfg)
 	rel, err := act.Run(r.Name)
 	if err != nil {
-		logx.Warn("helm status 失败", "cluster", r.ClusterId, "ns", r.Ns, "name", r.Name, "err", err)
+		logx.Warn("helm status 失败", "cluster", r.ClusterId, "ns", r.Namespace, "name", r.Name, "err", err)
 		response.OK(c, &helmReleaseDetailOut{})
 		return
 	}
@@ -580,7 +580,7 @@ func (s *Services) helmGetReleaseResources(ctx context.Context, c *app.RequestCo
 		response.Fail(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	statuses := s.helmPollResourceStatus(ctx, r.ClusterId, r.Ns, r.Name)
+	statuses := s.helmPollResourceStatus(ctx, r.ClusterId, r.Namespace, r.Name)
 	response.OK(c, statuses)
 }
 
@@ -792,12 +792,12 @@ func (s *Services) helmGetManagedResources(ctx context.Context, c *app.RequestCo
 		response.OK(c, out)
 		return
 	}
-	manifest, err := s.helmManifest(r.ClusterId, r.Ns, r.Name, 0, jwt)
+	manifest, err := s.helmManifest(r.ClusterId, r.Namespace, r.Name, 0, jwt)
 	if err != nil || strings.TrimSpace(manifest) == "" {
 		response.OK(c, out)
 		return
 	}
-	refs := helmParseManifestObjects(manifest, r.Ns)
+	refs := helmParseManifestObjects(manifest, r.Namespace)
 	out = fetchHelmManagedResources(refs, func(url string) (string, error) {
 		return helmClusterGet(ctx, client, url)
 	})
@@ -1054,7 +1054,7 @@ func (s *Services) helmListRevisions(ctx context.Context, c *app.RequestContext,
 	}
 	jwt := helmRequestToken(c)
 
-	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Ns)
+	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Namespace)
 	if err != nil {
 		response.OK(c, []helmReleaseRevisionOut{})
 		return
@@ -1063,7 +1063,7 @@ func (s *Services) helmListRevisions(ctx context.Context, c *app.RequestContext,
 	act.Max = 255
 	revisions, err := act.Run(r.Name)
 	if err != nil {
-		logx.Warn("helm history 失败", "cluster", r.ClusterId, "ns", r.Ns, "name", r.Name, "err", err)
+		logx.Warn("helm history 失败", "cluster", r.ClusterId, "ns", r.Namespace, "name", r.Name, "err", err)
 		response.OK(c, []helmReleaseRevisionOut{})
 		return
 	}
@@ -1093,7 +1093,7 @@ func (s *Services) helmGetValues(ctx context.Context, c *app.RequestContext, req
 	}
 	jwt := helmRequestToken(c)
 
-	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Ns)
+	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Namespace)
 	if err != nil {
 		response.OK(c, helmReleaseReadError(err))
 		return
@@ -1123,7 +1123,7 @@ func (s *Services) helmGetManifest(ctx context.Context, c *app.RequestContext, r
 	}
 	jwt := helmRequestToken(c)
 
-	manifest, err := s.helmManifest(r.ClusterId, r.Ns, r.Name, int(r.Revision), jwt)
+	manifest, err := s.helmManifest(r.ClusterId, r.Namespace, r.Name, int(r.Revision), jwt)
 	if err != nil {
 		response.OK(c, helmReleaseReadError(err))
 		return
@@ -1155,7 +1155,7 @@ func (s *Services) helmGetNotes(ctx context.Context, c *app.RequestContext, req 
 	}
 	jwt := helmRequestToken(c)
 
-	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Ns)
+	cfg, err := s.helmActionConfig(r.ClusterId, jwt, r.Namespace)
 	if err != nil {
 		response.OK(c, helmReleaseReadError(err))
 		return
@@ -1238,7 +1238,7 @@ func (s *Services) helmStreamEvents(ctx context.Context, c *app.RequestContext, 
 	}
 
 	session := helmSessions.lookup(r.SessionId)
-	if !session.matches(helmCurrentUserID(ctx), r.ClusterId, r.Ns, r.Name) {
+	if !session.matches(helmCurrentUserID(ctx), r.ClusterId, r.Namespace, r.Name) {
 		_ = w.WriteEvent("", "error", []byte("Session not found: "+r.SessionId))
 		return
 	}
@@ -1311,7 +1311,7 @@ var helmRFC1123 = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`)
 
 // helmSubmitResponse 输出「已提交」类响应。
 //
-// 对应原版：KuboardResponse.success(data) 后 setCode(202)+setMessage(...)，
+// 对应原版：KubuddyResponse.success(data) 后 setCode(202)+setMessage(...)，
 // HTTP 状态码仍是 200。
 func helmSubmitResponse(c *app.RequestContext, message string, sessionID, eventStreamURL string) {
 	data := newOrderedMap().
@@ -1328,7 +1328,7 @@ func helmSubmitResponse(c *app.RequestContext, message string, sessionID, eventS
 
 // helmEventStreamURL 拼出某个 release 的 SSE 地址。
 func helmEventStreamURL(clusterID, namespace, name string) string {
-	return "/api/helm.kuboard.cn/v4/" + clusterID + "/namespaces/" + namespace + "/releases/" + name + "/events"
+	return "/api/helm.kubuddy.cn/v4/" + clusterID + "/namespaces/" + namespace + "/releases/" + name + "/events"
 }
 
 // helmInstall 实现 POST .../releases。
@@ -1347,15 +1347,15 @@ func (s *Services) helmInstall(ctx context.Context, c *app.RequestContext, req a
 
 	if r.DryRun {
 		// 原版 dryRun 只是做一次 helm template 校验，不建会话。
-		if err := s.helmDryRun(r.ClusterId, r.Ns, r, jwt, userID, false); err != nil {
+		if err := s.helmDryRun(r.ClusterId, r.Namespace, r, jwt, userID, false); err != nil {
 			helmDryRunFail(c, err)
 			return
 		}
-		helmSubmitResponse(c, "Helm install 已提交，事件通过 SSE 推送", helmShortUID(), helmEventStreamURL(r.ClusterId, r.Ns, r.Name))
+		helmSubmitResponse(c, "Helm install 已提交，事件通过 SSE 推送", helmShortUID(), helmEventStreamURL(r.ClusterId, r.Namespace, r.Name))
 		return
 	}
 
-	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "install")
+	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Namespace, "install")
 	if session == nil {
 		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
 		return
@@ -1367,7 +1367,7 @@ func (s *Services) helmInstall(ctx context.Context, c *app.RequestContext, req a
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	helmSubmitResponse(c, "Helm install 已提交，事件通过 SSE 推送", session.sessionID, helmEventStreamURL(r.ClusterId, r.Ns, r.Name))
+	helmSubmitResponse(c, "Helm install 已提交，事件通过 SSE 推送", session.sessionID, helmEventStreamURL(r.ClusterId, r.Namespace, r.Name))
 }
 
 // helmUpgrade 实现 PUT .../releases/{name}。
@@ -1385,18 +1385,18 @@ func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req a
 	userID := helmCurrentUserID(ctx)
 
 	if r.DryRun {
-		if err := s.helmDryRun(r.ClusterId, r.Ns, &helm.HelmControllerInstallReq{
-			ClusterId: r.ClusterId, Namespace: r.Ns, Name: r.Name, Chart: r.Chart,
+		if err := s.helmDryRun(r.ClusterId, r.Namespace, &helm.HelmControllerInstallReq{
+			ClusterId: r.ClusterId, Namespace: r.Namespace, Name: r.Name, Chart: r.Chart,
 			Version: r.Version, Values: r.Values, Timeout: r.Timeout, ChartUploadId: r.ChartUploadId,
 		}, jwt, userID, true); err != nil {
 			helmDryRunFail(c, err)
 			return
 		}
-		helmSubmitResponse(c, "Helm upgrade 已提交，事件通过 SSE 推送", helmShortUID(), helmEventStreamURL(r.ClusterId, r.Ns, r.Name))
+		helmSubmitResponse(c, "Helm upgrade 已提交，事件通过 SSE 推送", helmShortUID(), helmEventStreamURL(r.ClusterId, r.Namespace, r.Name))
 		return
 	}
 
-	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "upgrade")
+	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Namespace, "upgrade")
 	if session == nil {
 		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
 		return
@@ -1406,7 +1406,7 @@ func (s *Services) helmUpgrade(ctx context.Context, c *app.RequestContext, req a
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	helmSubmitResponse(c, "Helm upgrade 已提交，事件通过 SSE 推送", session.sessionID, helmEventStreamURL(r.ClusterId, r.Ns, r.Name))
+	helmSubmitResponse(c, "Helm upgrade 已提交，事件通过 SSE 推送", session.sessionID, helmEventStreamURL(r.ClusterId, r.Namespace, r.Name))
 }
 
 // helmRollback 实现 POST .../releases/{name}/rollback。
@@ -1419,7 +1419,7 @@ func (s *Services) helmRollback(ctx context.Context, c *app.RequestContext, req 
 	jwt := helmRequestToken(c)
 	userID := helmCurrentUserID(ctx)
 
-	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "rollback")
+	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Namespace, "rollback")
 	if session == nil {
 		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
 		return
@@ -1429,7 +1429,7 @@ func (s *Services) helmRollback(ctx context.Context, c *app.RequestContext, req 
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	helmSubmitResponse(c, "Rollback 已提交", session.sessionID, helmEventStreamURL(r.ClusterId, r.Ns, r.Name))
+	helmSubmitResponse(c, "Rollback 已提交", session.sessionID, helmEventStreamURL(r.ClusterId, r.Namespace, r.Name))
 }
 
 // helmUninstall 实现 DELETE .../releases/{name}。
@@ -1442,7 +1442,7 @@ func (s *Services) helmUninstall(ctx context.Context, c *app.RequestContext, req
 	jwt := helmRequestToken(c)
 	userID := helmCurrentUserID(ctx)
 
-	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Ns, "uninstall")
+	session := helmSessions.create(userID, r.ClusterId, r.Name, r.Namespace, "uninstall")
 	if session == nil {
 		response.Fail(c, http.StatusServiceUnavailable, "Helm 会话暂时不可用，操作未提交")
 		return
@@ -1452,7 +1452,7 @@ func (s *Services) helmUninstall(ctx context.Context, c *app.RequestContext, req
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	helmSubmitResponse(c, "Uninstall 已提交", session.sessionID, helmEventStreamURL(r.ClusterId, r.Ns, r.Name))
+	helmSubmitResponse(c, "Uninstall 已提交", session.sessionID, helmEventStreamURL(r.ClusterId, r.Namespace, r.Name))
 }
 
 // helmCancelRejection 是取消被拒的原因（对齐原版 cancel 的 40401/40901 分支）。
@@ -1515,7 +1515,7 @@ func (s *Services) helmCancel(ctx context.Context, c *app.RequestContext, req an
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	data, rejection := s.helmCancelOperation(helmCurrentUserID(ctx), r.ClusterId, r.Ns, r.Name, r.SessionId)
+	data, rejection := s.helmCancelOperation(helmCurrentUserID(ctx), r.ClusterId, r.Namespace, r.Name, r.SessionId)
 	if rejection != nil {
 		helmFail(c, rejection.status, rejection.code, rejection.message, rejection.data)
 		return
@@ -1529,7 +1529,7 @@ func (s *Services) helmCancel(ctx context.Context, c *app.RequestContext, req an
 	})
 }
 
-// helmFail 输出带业务 code 的错误响应（原版的 KuboardException 支持 code≠HTTP 状态）。
+// helmFail 输出带业务 code 的错误响应（原版的 KubuddyException 支持 code≠HTTP 状态）。
 func helmFail(c *app.RequestContext, httpStatus, code int, message string, data any) {
 	msg := message
 	c.JSON(httpStatus, response.Response{
@@ -1807,7 +1807,7 @@ var helmAuditInsertHook func(s *Services, e *db.TableAuditEvent)
 
 // helmAuditRecord 写一条 helm 操作级审计，对齐原版 HelmAuditRecorder.record →
 // AuditEventService.recordAuditEvent（HelmService.java:640-675）：
-// appName=helm、hostName=kuboard-server、apiGroup=helm.kuboard.cn、
+// appName=helm、hostName=kubuddy-server、apiGroup=helm.kubuddy.cn、
 // resource=releases、scopeType=namespace、status=200、duration=0；
 // 未知 action 回退 verb=create 并告警。写失败仅记日志（原版 catch Exception）。
 func (s *Services) helmAuditRecord(userID, clusterID, instance, action string) {
@@ -1823,11 +1823,11 @@ func (s *Services) helmAuditRecord(userID, clusterID, instance, action string) {
 		ID:        authNextUid(),
 		RequestID: response.NewRequestID(),
 		AppName:   "helm",
-		HostName:  strPtr("kuboard-server"),
+		HostName:  strPtr("kubuddy-server"),
 		UserID:    strPtr(userID),
 		ClusterID: strPtr(clusterID),
 		Instance:  strPtr(instance),
-		APIGroup:  strPtr("helm.kuboard.cn"),
+		APIGroup:  strPtr("helm.kubuddy.cn"),
 		Resource:  strPtr("releases"),
 		Verb:      strPtr(verb),
 		ScopeType: strPtr("namespace"),
@@ -1858,7 +1858,7 @@ func (s *Services) helmPushEvent(session *helmSession, ev *helmEvent) {
 func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerInstallReq, jwt string) {
 	const actionName = "install"
 	s.helmPushEvent(session, &helmEvent{
-		SessionID: session.sessionID, ReleaseName: r.Name, Namespace: r.Ns,
+		SessionID: session.sessionID, ReleaseName: r.Name, Namespace: r.Namespace,
 		Action: actionName, Type: "STARTED", LogLine: "Helm install started",
 	})
 
@@ -1911,7 +1911,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 		return
 	}
 	logFn := func(line string) { s.helmPushLogLine(session, actionName, line) }
-	cfg, err := s.helmActionConfigCtx(opCtx, r.ClusterId, jwt, r.Ns, logFn)
+	cfg, err := s.helmActionConfigCtx(opCtx, r.ClusterId, jwt, r.Namespace, logFn)
 	if err != nil {
 		fail(err)
 		return
@@ -1920,7 +1920,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 	out, err := helmAwaitOp(opCtx, deadline, func(ctx context.Context) (string, error) {
 		act := action.NewInstall(cfg)
 		act.ReleaseName = r.Name
-		act.Namespace = r.Ns
+		act.Namespace = r.Namespace
 		act.CreateNamespace = r.CreateNamespace
 		act.Wait = r.Wait
 		act.Version = r.Version
@@ -1949,7 +1949,7 @@ func (s *Services) helmRunInstall(session *helmSession, r *helm.HelmControllerIn
 func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUpgradeReq, jwt string) {
 	const actionName = "upgrade"
 	s.helmPushEvent(session, &helmEvent{
-		SessionID: session.sessionID, ReleaseName: r.Name, Namespace: r.Ns,
+		SessionID: session.sessionID, ReleaseName: r.Name, Namespace: r.Namespace,
 		Action: actionName, Type: "STARTED", LogLine: "Helm upgrade started",
 	})
 
@@ -1982,7 +1982,7 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 	}
 
 	// 原版升级请求体不带 chart ⇒ chart 为空时从存量 release 推导（见 helmUpgradeChartRef）。
-	chartRef, err := s.helmUpgradeChartRef(r.ClusterId, r.Ns, r, jwt, session.userID)
+	chartRef, err := s.helmUpgradeChartRef(r.ClusterId, r.Namespace, r, jwt, session.userID)
 	if err != nil {
 		fail(err)
 		return
@@ -2000,7 +2000,7 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 		return
 	}
 	logFn := func(line string) { s.helmPushLogLine(session, actionName, line) }
-	cfg, err := s.helmActionConfigCtx(opCtx, r.ClusterId, jwt, r.Ns, logFn)
+	cfg, err := s.helmActionConfigCtx(opCtx, r.ClusterId, jwt, r.Namespace, logFn)
 	if err != nil {
 		fail(err)
 		return
@@ -2008,7 +2008,7 @@ func (s *Services) helmRunUpgrade(session *helmSession, r *helm.HelmControllerUp
 
 	out, err := helmAwaitOp(opCtx, deadline, func(ctx context.Context) (string, error) {
 		act := action.NewUpgrade(cfg)
-		act.Namespace = r.Ns
+		act.Namespace = r.Namespace
 		act.Version = r.Version
 		act.Wait = r.Wait
 		act.Timeout = time.Duration(r.Timeout) * time.Second
@@ -2186,7 +2186,7 @@ func helmParseValues(raw string) (map[string]any, error) {
 }
 
 // helmDryRunFail 输出 dry-run 失败响应：解析类错误（helmHTTPError）按原版
-// KuboardException 的状态码原样上抛（400/404/403），其余统一 422（对齐原版
+// KubuddyException 的状态码原样上抛（400/404/403），其余统一 422（对齐原版
 // dryRunCheck 的 UNPROCESSABLE_ENTITY 分支）。
 func helmDryRunFail(c *app.RequestContext, err error) {
 	if he, ok := errors.AsType[*helmHTTPError](err); ok {
@@ -2423,7 +2423,7 @@ func (s *Services) helmUploadChart(ctx context.Context, c *app.RequestContext, r
 	})
 }
 
-// helmHTTPError 是携带 HTTP 状态的业务错误（对齐原版 KuboardException 的
+// helmHTTPError 是携带 HTTP 状态的业务错误（对齐原版 KubuddyException 的
 // status+message；dry-run 同步路径按状态码原样上抛，异步路径作为 FAILED 文案）。
 type helmHTTPError struct {
 	status  int
@@ -2531,7 +2531,7 @@ const (
 //
 // 为什么必须有后台清扫：Load/Resolve/Consume 都是**按 ID 访问**才触发过期
 // 判定 ⇒ 用户上传 Chart 后放弃表单（不再引用该 uploadID）时，那 60min TTL
-// 永不触发，/tmp 里的 kuboard-helm-upload-*.tgz（单个上限 50MB）会永久堆积。
+// 永不触发，/tmp 里的 kubuddy-helm-upload-*.tgz（单个上限 50MB）会永久堆积。
 func (s *helmChartUploadStore) sweepExpired(ttl time.Duration) int {
 	type victim struct{ id, path string }
 	s.mu.Lock()
@@ -2688,7 +2688,7 @@ type helmChartMeta struct {
 
 // helmStoreUploadedChart 把上传内容落盘到临时文件。
 func helmStoreUploadedChart(src io.Reader) (string, error) {
-	out, err := os.CreateTemp("", "kuboard-helm-upload-*.tgz")
+	out, err := os.CreateTemp("", "kubuddy-helm-upload-*.tgz")
 	if err != nil {
 		return "", err
 	}

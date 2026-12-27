@@ -54,7 +54,7 @@ func TestInitRegistersLegacyAndNewMetrics(t *testing.T) {
 
 	// ⚠ Vec 型指标在没有标签取值时**不出现在 Gather 结果里**（Prometheus 语义）
 	// ⇒ 先打点再采集，否则会误判「没注册」。
-	ObserveRequest("GET", "/api/kuboard.cn/v4/clusters", 200, time.Millisecond)
+	ObserveRequest("GET", "/api/kubuddy.cn/v4/clusters", 200, time.Millisecond)
 	SetDBPool(1, 1, 50, 0)
 	SetRedisPool(1, 1, 0)
 	SetClusterSyncWatermark(map[string]int{"ready": 1})
@@ -92,8 +92,8 @@ func TestInitRegistersLegacyAndNewMetrics(t *testing.T) {
 func TestObserveRequest(t *testing.T) {
 	Init()
 	before := counterValue(t, "kubuddy_http_requests_total")
-	ObserveRequest("GET", "/api/kuboard.cn/v4/clusters", 200, 30*time.Millisecond)
-	ObserveRequest("GET", "/api/kuboard.cn/v4/clusters", 500, 30*time.Millisecond)
+	ObserveRequest("GET", "/api/kubuddy.cn/v4/clusters", 200, 30*time.Millisecond)
+	ObserveRequest("GET", "/api/kubuddy.cn/v4/clusters", 500, 30*time.Millisecond)
 	after := counterValue(t, "kubuddy_http_requests_total")
 	if after-before != 2 {
 		t.Fatalf("请求计数应 +2，实际 %v → %v", before, after)

@@ -5,7 +5,7 @@
 enabled=false ⇒ "默认关闭"的 MCP 开关实际形同虚设：/mcp 完整可用
 （tools/list + tools/call + 资源订阅）。
 
-原版语义（cn/kuboard/mcp/security/McpAuthenticationFilter.java:103-121 与 :296-299）：
+原版语义（cn/kubuddy/mcp/security/McpAuthenticationFilter.java:103-121 与 :296-299）：
   · 未启用 ⇒ 404 + {"jsonrpc":"2.0","id":null,"error":{"code":-32001,
     "message":"MCP endpoint is disabled"}}（**排在凭据校验之前**）
   · 启用   ⇒ 进凭据校验（无凭据 ⇒ 401 "Authentication required: …"）
@@ -20,6 +20,7 @@ enabled=false ⇒ "默认关闭"的 MCP 开关实际形同虚设：/mcp 完整�
     # BASE_URL 默认 http://127.0.0.1:19090
     # 依赖：admin 可登录，且 kb_system_config 存在 ConfigMcp 行（uid 00000001000）。
 """
+import os
 import base64
 import json
 import sys
@@ -28,7 +29,7 @@ import urllib.request
 
 BASE = "http://127.0.0.1:19090"
 MCP_UID = "00000001000"
-PASS_B64 = base64.b64encode(b"Kuboard123").decode()
+PASS_B64 = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
 FAIL = []
 
 
@@ -46,7 +47,7 @@ def call(method, path, body=None, token=None):
 
 
 def login(user):
-    st, body = call("POST", "/api/login.kuboard.cn/v4/login",
+    st, body = call("POST", "/api/login.kubuddy.cn/v4/login",
                     {"username": user, "password": PASS_B64, "userSource": "dao"})
     if st != 200:
         return None
@@ -54,7 +55,7 @@ def login(user):
 
 
 def get_cfg(token):
-    st, body = call("GET", "/api/config.kuboard.cn/v4/system-config/" + MCP_UID, token=token)
+    st, body = call("GET", "/api/config.kubuddy.cn/v4/system-config/" + MCP_UID, token=token)
     if st != 200:
         raise RuntimeError("读 ConfigMcp 失败: %s %s" % (st, body[:200]))
     return json.loads(body)["data"]["spec"]["data"]
@@ -67,7 +68,7 @@ def get_cfg_full(token):
     "Cannot invoke String.startsWith(String) because \"name\" is null"），
     只传 uid 写不进去 ⇒ 写路径必须带回原对象除 data 以外的全部字段。
     """
-    st, body = call("GET", "/api/config.kuboard.cn/v4/system-config/" + MCP_UID, token=token)
+    st, body = call("GET", "/api/config.kubuddy.cn/v4/system-config/" + MCP_UID, token=token)
     if st != 200:
         raise RuntimeError("读 ConfigMcp 失败: %s %s" % (st, body[:200]))
     return json.loads(body)["data"]
@@ -87,9 +88,9 @@ def put_cfg(token, cfg_full, data):
             "inject": spec.get("inject", False),
         },
         "kind": cfg_full.get("kind", "SystemConfig"),
-        "apiVersion": cfg_full.get("apiVersion", "config.kuboard.cn/v4"),
+        "apiVersion": cfg_full.get("apiVersion", "config.kubuddy.cn/v4"),
     }
-    st, body = call("PUT", "/api/config.kuboard.cn/v4/system-config/" + MCP_UID,
+    st, body = call("PUT", "/api/config.kubuddy.cn/v4/system-config/" + MCP_UID,
                     payload, token=token)
     if st != 200:
         raise RuntimeError("写 ConfigMcp 失败: %s %s" % (st, body[:300]))

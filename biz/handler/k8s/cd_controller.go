@@ -5,14 +5,15 @@ package k8s
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	k8s "github.com/yi-nology/kubuddy-service/model/k8s"
+	k8s "github.com/tuxbuddy/kubuddy-service/model/k8s"
 )
 
 // CdControllerUpdateImageTag .
-// @router /api/cd.kuboard.cn/v4/update-image-tag [POST]
+// @router /api/cd.kubuddy.cn/v4/update-image-tag [POST]
 func CdControllerUpdateImageTag(ctx context.Context, c *app.RequestContext) {
 	// 原版顺序：AuditFilter（先读体，读体失败/缺字段 ⇒ 500 白标）
 	// → 消息转换器 CT 门（415）→ Jackson 解析（400 Failed to read request）。
@@ -22,7 +23,7 @@ func CdControllerUpdateImageTag(ctx context.Context, c *app.RequestContext) {
 }
 
 // CdControllerRestartWorkload .
-// @router /api/cd.kuboard.cn/v4/restart-workload [POST]
+// @router /api/cd.kubuddy.cn/v4/restart-workload [POST]
 func CdControllerRestartWorkload(ctx context.Context, c *app.RequestContext) {
 	// 原版顺序：AuditFilter（先读体，读体失败/缺字段 ⇒ 500 白标）
 	// → 消息转换器 CT 门（415）→ Jackson 解析（400 Failed to read request）。

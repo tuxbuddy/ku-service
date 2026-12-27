@@ -2,7 +2,7 @@ package service
 
 // MFA 面修复钉测（审计项 1-MFA 三处 + 项5 的三条业务审计）：
 //
-//   - postEnroll/deleteEnroll/regenerate 的 @Valid 失败 ⇒ 400 KuboardResponse
+//   - postEnroll/deleteEnroll/regenerate 的 @Valid 失败 ⇒ 400 KubuddyResponse
 //     信封 + Spring 校验 message（含嵌套类 $ 参数类型）
 //   - 绑定 / 解绑 / 重生成恢复码各落一条 kb_audit_event（原版
 //     MfaEnrollmentService.writeAuditEvent 的三个调用点）
@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // mfaFixCtx 带已认证用户的请求上下文。
@@ -83,7 +83,7 @@ func mfaFixAssertAudit(t *testing.T, row mfaAuditRow, wantGroup, wantResource, w
 	check("resource", row.Resource, wantResource)
 	check("verb", row.Verb, wantVerb)
 	check("method", row.Method, wantVerb) // 原版 method = verb.name()
-	check("scope_type", row.ScopeType, "kuboard")
+	check("scope_type", row.ScopeType, "kubuddy")
 	check("instance", row.Instance, wantInstance)
 	check("user_id", row.UserID, wantUserID)
 	if row.Status == nil || *row.Status != http.StatusOK {
@@ -96,13 +96,13 @@ func mfaFixAssertAudit(t *testing.T, row mfaAuditRow, wantGroup, wantResource, w
 // TestMfaEnrollValidationMessage postEnroll 的 totpCode @NotEmpty。
 func TestMfaEnrollValidationMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/enroll")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"totpCode":""}`)
 	s.mfaPostEnroll(mfaFixCtx("u1", "alice", "dao"), c,
 		&login.LoginControllerMfaPostEnrollReq{})
 
-	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.mfa.MfaEnrollmentResponse>" +
-		" cn.kuboard.login.LoginControllerMfa.postEnroll(cn.kuboard.login.LoginControllerMfa$MfaEnrollRequest): " +
+	want := "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.mfa.MfaEnrollmentResponse>" +
+		" cn.kubuddy.login.LoginControllerMfa.postEnroll(cn.kubuddy.login.LoginControllerMfa$MfaEnrollRequest): " +
 		"[Field error in object 'mfaEnrollRequest' on field 'totpCode': rejected value []; " +
 		"codes [NotEmpty.mfaEnrollRequest.totpCode,NotEmpty.totpCode,NotEmpty.java.lang.String,NotEmpty]; " +
 		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [mfaEnrollRequest.totpCode,totpCode]; arguments []; default message [totpCode]]; " +
@@ -114,13 +114,13 @@ func TestMfaEnrollValidationMessage(t *testing.T) {
 // TestMfaUnbindValidationMessage deleteEnroll 的 currentPassword @NotEmpty。
 func TestMfaUnbindValidationMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodDelete, "/api/login.kuboard.cn/v4/login-mfa/enroll")
+	c := newFixCtx(http.MethodDelete, "/api/login.kubuddy.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"currentPassword":""}`)
 	s.mfaDeleteEnroll(mfaFixCtx("u1", "alice", "dao"), c,
 		&login.LoginControllerMfaDeleteEnrollReq{})
 
-	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<java.lang.String>" +
-		" cn.kuboard.login.LoginControllerMfa.deleteEnroll(cn.kuboard.login.LoginControllerMfa$MfaUnbindRequest): " +
+	want := "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<java.lang.String>" +
+		" cn.kubuddy.login.LoginControllerMfa.deleteEnroll(cn.kubuddy.login.LoginControllerMfa$MfaUnbindRequest): " +
 		"[Field error in object 'mfaUnbindRequest' on field 'currentPassword': rejected value []; " +
 		"codes [NotEmpty.mfaUnbindRequest.currentPassword,NotEmpty.currentPassword,NotEmpty.java.lang.String,NotEmpty]; " +
 		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [mfaUnbindRequest.currentPassword,currentPassword]; arguments []; default message [currentPassword]]; " +
@@ -132,13 +132,13 @@ func TestMfaUnbindValidationMessage(t *testing.T) {
 // TestMfaRegenerateValidationMessage regenerate 的 authCode @NotEmpty。
 func TestMfaRegenerateValidationMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-mfa/recovery-codes/regenerate")
 	fixJSONBody(c, `{"authCode":""}`)
 	s.mfaRegenerateRecoveryCodes(mfaFixCtx("u1", "alice", "dao"), c,
 		&login.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq{})
 
-	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.mfa.MfaRecoveryCodesResponse>" +
-		" cn.kuboard.login.LoginControllerMfa.postLoginMfaRecoveryCodesRegenerate(cn.kuboard.auth.mfa.RegenerateRecoveryCodesRequest): " +
+	want := "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.mfa.MfaRecoveryCodesResponse>" +
+		" cn.kubuddy.login.LoginControllerMfa.postLoginMfaRecoveryCodesRegenerate(cn.kubuddy.auth.mfa.RegenerateRecoveryCodesRequest): " +
 		"[Field error in object 'regenerateRecoveryCodesRequest' on field 'authCode': rejected value []; " +
 		"codes [NotEmpty.regenerateRecoveryCodesRequest.authCode,NotEmpty.authCode,NotEmpty.java.lang.String,NotEmpty]; " +
 		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [regenerateRecoveryCodesRequest.authCode,authCode]; arguments []; default message [authCode]]; " +
@@ -167,7 +167,7 @@ func TestMfaEnrollWritesAuditEvent(t *testing.T) {
 	mfaPendingSet("u-mfa", secret)
 	code := mfaFixCurrentCode(t, secret)
 
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/enroll")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"totpCode":"`+code+`"}`)
 	s.mfaPostEnroll(mfaFixCtx("u-mfa", "alice", "dao"), c,
 		&login.LoginControllerMfaPostEnrollReq{TotpCode: code})
@@ -176,7 +176,7 @@ func TestMfaEnrollWritesAuditEvent(t *testing.T) {
 		t.Fatalf("绑定失败 code=%d message=%s", st, msg)
 	}
 	row := mfaFixAuditRow(t, s, "MFA enrolled")
-	mfaFixAssertAudit(t, row, "login.kuboard.cn", "mfa-enroll", "create", "MFA enrolled", "u-mfa")
+	mfaFixAssertAudit(t, row, "login.kubuddy.cn", "mfa-enroll", "create", "MFA enrolled", "u-mfa")
 	if row.UserName == nil || *row.UserName != "alice" || row.UserSource == nil || *row.UserSource != "dao" {
 		t.Fatalf("user 三元组不符: name=%v source=%v", row.UserName, row.UserSource)
 	}
@@ -196,7 +196,7 @@ func TestMfaUnbindWritesAuditEvent(t *testing.T) {
 		t.Fatalf("插入用户失败: %v", err)
 	}
 
-	c := newFixCtx(http.MethodDelete, "/api/login.kuboard.cn/v4/login-mfa/enroll")
+	c := newFixCtx(http.MethodDelete, "/api/login.kubuddy.cn/v4/login-mfa/enroll")
 	fixJSONBody(c, `{"currentPassword":"whatever"}`)
 	// webhook 用户跳过密码二次确认（原版同款）
 	s.mfaDeleteEnroll(mfaFixCtx("u-unbind", "bob", "webhook"), c,
@@ -206,7 +206,7 @@ func TestMfaUnbindWritesAuditEvent(t *testing.T) {
 		t.Fatalf("解绑失败 code=%d message=%s", st, msg)
 	}
 	row := mfaFixAuditRow(t, s, "MFA unbound")
-	mfaFixAssertAudit(t, row, "login.kuboard.cn", "mfa-enroll", "delete", "MFA unbound", "u-unbind")
+	mfaFixAssertAudit(t, row, "login.kubuddy.cn", "mfa-enroll", "delete", "MFA unbound", "u-unbind")
 }
 
 // TestMfaRegenerateWritesAuditEvent 重生成恢复码 ⇒ instance="User regenerated MFA recovery codes"。
@@ -227,7 +227,7 @@ func TestMfaRegenerateWritesAuditEvent(t *testing.T) {
 	}
 	code := mfaFixCurrentCode(t, secret)
 
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-mfa/recovery-codes/regenerate")
 	fixJSONBody(c, `{"authCode":"`+code+`"}`)
 	s.mfaRegenerateRecoveryCodes(mfaFixCtx("u-re", "carol", "dao"), c,
 		&login.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq{AuthCode: code})
@@ -236,6 +236,6 @@ func TestMfaRegenerateWritesAuditEvent(t *testing.T) {
 		t.Fatalf("重生成失败 code=%d message=%s", st, msg)
 	}
 	row := mfaFixAuditRow(t, s, "User regenerated MFA recovery codes")
-	mfaFixAssertAudit(t, row, "login.kuboard.cn", "mfa", "update",
+	mfaFixAssertAudit(t, row, "login.kubuddy.cn", "mfa", "update",
 		"User regenerated MFA recovery codes", "u-re")
 }

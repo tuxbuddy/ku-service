@@ -19,9 +19,9 @@ func TestRedactNeverLeaksPassword(t *testing.T) {
 	}{
 		{
 			name: "MySQL JDBC 形态",
-			cfg: &Config{SQLMode: SQLModeMySQL, DBDriver: "mysql", DBUser: "kuboard",
-				DBPassword: "S3cret@Pass:word", DBURL: "jdbc:mysql://db-host:3306/kuboard"},
-			keep: []string{"db-host:3306", "kuboard", "***"},
+			cfg: &Config{SQLMode: SQLModeMySQL, DBDriver: "mysql", DBUser: "kubuddy",
+				DBPassword: "S3cret@Pass:word", DBURL: "jdbc:mysql://db-host:3306/kubuddy"},
+			keep: []string{"db-host:3306", "kubuddy", "***"},
 		},
 		{
 			name: "MySQL 原生 DSN 直通",
@@ -44,7 +44,7 @@ func TestRedactNeverLeaksPassword(t *testing.T) {
 		{
 			name: "口令与库名同字（掩码会波及库名，但绝不能漏）",
 			cfg: &Config{SQLMode: SQLModeMySQL, DBDriver: "mysql", DBUser: "u",
-				DBPassword: "kuboard", DBURL: "jdbc:mysql://h:3306/kuboard"},
+				DBPassword: "kubuddy", DBURL: "jdbc:mysql://h:3306/kubuddy"},
 			keep: []string{"h:3306", "***"},
 		},
 	}

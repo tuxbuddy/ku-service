@@ -1,7 +1,7 @@
 package service
 
-// MCP Pod exec 工具（对应原版 cn.kuboard.mcp.tool.PodExecTools 与
-// cn.kuboard.mcp.tool.exec.PodExecPolicy）。
+// MCP Pod exec 工具（对应原版 cn.kubuddy.mcp.tool.PodExecTools 与
+// cn.kubuddy.mcp.tool.exec.PodExecPolicy）。
 //
 // 两条工具：
 //   - exec_pod       —— **只读**诊断命令，直接暴露（不在 WriteToolRegistry 里）。
@@ -36,10 +36,10 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ---------- 策略常量（对应 PodExecPolicy.java） ----------

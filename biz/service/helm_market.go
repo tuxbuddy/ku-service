@@ -1,13 +1,13 @@
 package service
 
 // Helm Chart 市场：仓库登记与 Chart 浏览（对应原版
-// cn.kuboard.helm.market.controller.HelmMarketController）。
+// cn.kubuddy.helm.market.controller.HelmMarketController）。
 //
 // 数据落在 kb_helm_chart_repo 表；Chart 的检索/详情走 Helm SDK
 // （helm.sh/helm/v3/pkg/repo + downloader + chartutil）。
 //
 // ⚠️ 关于 repositories.yaml：
-// 原版把仓库清单写在 /tmp/kuboard-helm-repos.yaml，并通过
+// 原版把仓库清单写在 /tmp/kubuddy-helm-repos.yaml，并通过
 // HELM_REPOSITORY_CONFIG 环境变量让 helm CLI 使用它。
 // 这里用同一套约定：SDK 的 settings.RepositoryFile 指向同一个文件。
 
@@ -38,9 +38,9 @@ import (
 	"helm.sh/helm/v3/pkg/repo"
 	"sigs.k8s.io/yaml"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册 Helm Chart 市场相关路由。
@@ -84,7 +84,7 @@ func init() {
 // 输出模型
 // ---------------------------------------------------------------------------
 
-// helmChartRepoOut 对应原 cn.kuboard.helm.market.model.HelmChartRepo。
+// helmChartRepoOut 对应原 cn.kubuddy.helm.market.model.HelmChartRepo。
 type helmChartRepoOut struct {
 	ID                    string  `json:"id"`
 	Name                  string  `json:"name"`
@@ -101,7 +101,7 @@ type helmChartRepoOut struct {
 	ResourceVersion       *int64  `json:"resourceVersion,omitempty"`
 }
 
-// helmChartSummaryOut 对应原 cn.kuboard.helm.market.model.HelmChartSummary。
+// helmChartSummaryOut 对应原 cn.kubuddy.helm.market.model.HelmChartSummary。
 type helmChartSummaryOut struct {
 	Name        string   `json:"name,omitempty"`
 	Chart       string   `json:"chart,omitempty"`
@@ -113,7 +113,7 @@ type helmChartSummaryOut struct {
 	Home        string   `json:"home,omitempty"`
 }
 
-// helmChartVersionOut 对应原 cn.kuboard.helm.market.model.HelmChartVersion。
+// helmChartVersionOut 对应原 cn.kubuddy.helm.market.model.HelmChartVersion。
 type helmChartVersionOut struct {
 	Version     string `json:"version,omitempty"`
 	AppVersion  string `json:"appVersion,omitempty"`
@@ -139,7 +139,7 @@ type helmChartDependencyOut struct {
 	Alias      string   `json:"alias,omitempty"`
 }
 
-// helmChartInfoOut 对应原 cn.kuboard.helm.market.model.HelmChartInfo。
+// helmChartInfoOut 对应原 cn.kubuddy.helm.market.model.HelmChartInfo。
 type helmChartInfoOut struct {
 	APIVersion   string                   `json:"apiVersion,omitempty"`
 	Name         string                   `json:"name,omitempty"`
@@ -170,7 +170,7 @@ func helmHeaderValue(c *app.RequestContext, name string) string {
 	return ""
 }
 
-// helmMarketListRepos 实现 GET /api/helm.kuboard.cn/v4/chart-repos。
+// helmMarketListRepos 实现 GET /api/helm.kubuddy.cn/v4/chart-repos。
 //
 // 对应原 HelmMarketController.listRepos：普通用户（X-User-Role: regular）
 // 只能看到 status=ready 的仓库。
@@ -206,7 +206,7 @@ func (s *Services) helmMarketListRepos(ctx context.Context, c *app.RequestContex
 	response.OK(c, out)
 }
 
-// helmMarketCreateRepo 实现 POST /api/helm.kuboard.cn/v4/chart-repos。
+// helmMarketCreateRepo 实现 POST /api/helm.kubuddy.cn/v4/chart-repos。
 //
 // 对应原 HelmMarketController.createRepo：同名仓库直接返回已有记录；
 // 否则插入一条 status=pending 的记录，再执行 helm repo add/update。
@@ -218,7 +218,7 @@ func (s *Services) helmMarketCreateRepo(ctx context.Context, c *app.RequestConte
 	}
 	if strings.TrimSpace(r.Name) == "" || strings.TrimSpace(r.URL) == "" {
 		// @Valid HelmCreateRepoRequest：name/url @NotBlank（声明序 name → url）⇒
-		// handleMethodArgumentNotValid ⇒ 400 KuboardResponse 信封 + Spring 校验 message。
+		// handleMethodArgumentNotValid ⇒ 400 KubuddyResponse 信封 + Spring 校验 message。
 		body := authRawBody(c)
 		var errs []authValidField
 		if strings.TrimSpace(r.Name) == "" {
@@ -310,7 +310,7 @@ func (s *Services) helmMarketFinalizeRepoAfterInsert(row *db.TableHelmChartRepo)
 	s.helmMarketSaveRepo(row, false)
 }
 
-// helmMarketUpdateRepo 实现 PUT /api/helm.kuboard.cn/v4/chart-repos/{id}。
+// helmMarketUpdateRepo 实现 PUT /api/helm.kubuddy.cn/v4/chart-repos/{id}。
 func (s *Services) helmMarketUpdateRepo(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*helm.HelmMarketControllerUpdateRepoReq)
 	if !ok {
@@ -342,7 +342,7 @@ func (s *Services) helmMarketUpdateRepo(ctx context.Context, c *app.RequestConte
 		helmRepoToModel(row, helmRepoModelOpts{CreateTime: true, ResourceVersion: true}))
 }
 
-// helmMarketDeleteRepo 实现 DELETE /api/helm.kuboard.cn/v4/chart-repos/{id}。
+// helmMarketDeleteRepo 实现 DELETE /api/helm.kubuddy.cn/v4/chart-repos/{id}。
 func (s *Services) helmMarketDeleteRepo(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*helm.HelmMarketControllerDeleteRepoReq)
 	if !ok {
@@ -364,7 +364,7 @@ func (s *Services) helmMarketDeleteRepo(ctx context.Context, c *app.RequestConte
 	helmMarketOK(c, http.StatusOK, "Chart repo deleted", map[string]any{})
 }
 
-// helmMarketRefreshRepo 实现 PUT /api/helm.kuboard.cn/v4/chart-repos/{id}/refresh。
+// helmMarketRefreshRepo 实现 PUT /api/helm.kubuddy.cn/v4/chart-repos/{id}/refresh。
 //
 // 对应原版：先置 status=refreshing 并落库，再异步 helm repo update。
 func (s *Services) helmMarketRefreshRepo(ctx context.Context, c *app.RequestContext, req any) {
@@ -596,7 +596,7 @@ func helmMarketOK(c *app.RequestContext, httpStatus int, message string, data an
 // Chart 检索
 // ---------------------------------------------------------------------------
 
-// helmMarketListCharts 实现 GET /api/helm.kuboard.cn/v4/charts。
+// helmMarketListCharts 实现 GET /api/helm.kubuddy.cn/v4/charts。
 //
 // 对应原 HelmMarketController.listCharts：没有 ready 仓库 ⇒ 空数组。
 func (s *Services) helmMarketListCharts(ctx context.Context, c *app.RequestContext, req any) {
@@ -637,7 +637,7 @@ func helmFilterChartsByKeyword(charts []helmChartSummaryOut, keyword string) []h
 	return out
 }
 
-// helmMarketListVersions 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions。
+// helmMarketListVersions 实现 GET /api/helm.kubuddy.cn/v4/charts/{repo}/{name}/versions。
 func (s *Services) helmMarketListVersions(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*helm.HelmMarketControllerListVersionsReq)
 	if !ok {
@@ -663,7 +663,7 @@ func (s *Services) helmMarketListVersions(ctx context.Context, c *app.RequestCon
 	response.OK(c, out)
 }
 
-// helmMarketReadMe 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme。
+// helmMarketReadMe 实现 GET /api/helm.kubuddy.cn/v4/charts/{repo}/{name}/readme。
 func (s *Services) helmMarketReadMe(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*helm.HelmMarketControllerReadMeReq)
 	if !ok {
@@ -685,7 +685,7 @@ func (s *Services) helmMarketReadMe(ctx context.Context, c *app.RequestContext, 
 	response.OK(c, readme)
 }
 
-// helmMarketValues 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/values。
+// helmMarketValues 实现 GET /api/helm.kubuddy.cn/v4/charts/{repo}/{name}/values。
 func (s *Services) helmMarketValues(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*helm.HelmMarketControllerValuesReq)
 	if !ok {
@@ -762,7 +762,7 @@ func helmLooksLikeJSONSchema(text string) bool {
 	return ok
 }
 
-// helmMarketChartInfo 实现 GET /api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info。
+// helmMarketChartInfo 实现 GET /api/helm.kubuddy.cn/v4/charts/{repo}/{name}/chart-info。
 func (s *Services) helmMarketChartInfo(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*helm.HelmMarketControllerChartInfoReq)
 	if !ok {
@@ -855,7 +855,7 @@ func SetHelmStateDir(dir string) { helmStateDirOverride.Store(dir) }
 // ⚠️ 默认值与原版一致（os.TempDir()），但**容器里 /tmp 不在 PVC 上** ⇒ 每次 Pod
 // 重启都会丢仓库清单与索引，线上表现为「Helm 市场：暂无 Chart」，且刷新报
 //
-//	couldn't load repositories file (/tmp/kuboard-helm-repos.yaml): no such file or directory
+//	couldn't load repositories file (/tmp/kubuddy-helm-repos.yaml): no such file or directory
 //
 // 部署时用 helm.state_dir（或旧环境变量 HELM_STATE_DIR）指到 PVC 目录即可持久化
 // （43 环境：/app/helm-state）。
@@ -866,16 +866,16 @@ func helmStateDir() string {
 	return os.TempDir()
 }
 
-// helmReposFilePath 是仓库清单文件（原版固定为 /tmp/kuboard-helm-repos.yaml）。
+// helmReposFilePath 是仓库清单文件（原版固定为 /tmp/kubuddy-helm-repos.yaml）。
 func helmReposFilePath() string {
-	return filepath.Join(helmStateDir(), "kuboard-helm-repos.yaml")
+	return filepath.Join(helmStateDir(), "kubuddy-helm-repos.yaml")
 }
 
 // helmSettings 返回 Helm SDK 的运行环境配置。
 func helmSettings() *cli.EnvSettings {
 	settings := cli.New()
 	settings.RepositoryConfig = helmReposFilePath()
-	settings.RepositoryCache = filepath.Join(helmStateDir(), "kuboard-helm-cache", "repository")
+	settings.RepositoryCache = filepath.Join(helmStateDir(), "kubuddy-helm-cache", "repository")
 	return settings
 }
 

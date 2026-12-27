@@ -1,32 +1,7 @@
 #!/usr/bin/env bash
-# release-smoke.sh —— 发布链路冒烟/回归脚本（把 2026-12-12 这次审计的手工步骤固化成可重复跑）。
-#
-# 覆盖链路分段：
-#   1) 触发/版本门禁：发布 tag 必须存在、必须与构建提交一致、不得覆盖既有 Release
-#   2) 构建/制品：产物必须带 commit/buildTime（链接器保命）、必须有逐产物 sha256 清单
-#   3) 部署/交付：解包失败必须非零退出、不得把半截产物推上线、必须比对实际生效指纹
-#   4) 验收：只 pong 不算成功；旧 Pod 仍在服务必须判失败
-#   5) 现网只读对账（--live）：PVC 指纹、发布清单、残留堆积、Harbor 制品可追溯性
-#
-# 用法:
-#   bash scripts/release-smoke.sh            # 静态契约 + 沙箱回归（不碰现网、不需要网络）
-#   bash scripts/release-smoke.sh --live     # 追加现网只读对账（kubectl，需 prod-home context）
-#   HARBOR_AUTH=$(base64 user:pass) bash scripts/release-smoke.sh --live --harbor
+# Offline release gates; never targets an existing cluster or registry.
 set -uo pipefail
-
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
-
-LIVE=0
-HARBOR=0
-for a in "$@"; do
-  case "$a" in
-    --live) LIVE=1 ;;
-    --harbor) HARBOR=1 ;;
-    *) echo "未知参数: $a" >&2; exit 2 ;;
-  esac
-done
-
+cd "$(dirname "$0")/.."
 PASS=0
 FAIL=0
 ok()   { PASS=$((PASS+1)); printf '  ✓ %s\n' "$*"; }
@@ -52,18 +27,17 @@ if ./scripts/check-version-consistency.sh >/dev/null 2>&1; then
 else
   bad "本地开发态门禁误报"
 fi
-LATEST_TAG=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)
-if [ -n "$LATEST_TAG" ]; then
-  if EXPECT_VERSION="$LATEST_TAG" ./scripts/check-version-consistency.sh >/dev/null 2>&1; then
-    ok "真实 tag（${LATEST_TAG}）通过"
+if latest="$(git describe --tags --exact-match HEAD 2>/dev/null)" && [ -n "$latest" ]; then
+  if EXPECT_VERSION="$latest" ./scripts/check-version-consistency.sh >/dev/null; then
+    ok "HEAD tag matches source"
   else
-    bad "真实 tag（${LATEST_TAG}）被误拦"
+    bad "HEAD tag differs from release metadata"
   fi
 fi
 if ./scripts/gen-changelog.sh --check >/dev/null 2>&1; then
-  ok "CHANGELOG 与 git 历史一致"
+  ok "CHANGELOG 与 发布说明一致"
 else
-  bad "CHANGELOG 与 git 历史不一致（跑 ./scripts/gen-changelog.sh）"
+  bad "CHANGELOG 与 发布说明不一致（跑 ./scripts/gen-changelog.sh）"
 fi
 
 sec "1b) Bash 3.2 变量语法（变量后紧跟全角标点必须加花括号）"
@@ -117,7 +91,7 @@ for field in 'GIT_COMMIT=' 'org\.opencontainers\.image\.revision=' 'COMMIT: '; d
   has "$WFF" "${field}.*needs\\.resolve\\.outputs\\.commit" "镜像元数据 $field 使用同一提交"
 done
 hasnt "$WFF" 'github\.sha' "镜像版本信息不取手动触发时的分支提交"
-has "$WFF" 'dist/deploy/kuboard-%s\.yaml' "摘要中给出制品里的实际清单路径"
+has "$WFF" 'dist/deploy/kubuddy-%s\.yaml' "摘要中给出制品里的实际清单路径"
 hasnt "$WFF" 'created = os\.environ\.get\("BUILD_TIME"' "不再保留未注入的 BUILD_TIME 死读取"
 
 sec "3) 产物元数据保命（链接器会删掉没被引用的包级变量）"
@@ -125,89 +99,26 @@ has main.go 'version\.Commit\(\)' "main.go 引用 version.Commit()（否则 -X c
 has main.go 'version\.BuildTime\(\)' "main.go 引用 version.BuildTime()"
 has tools/templates/main.go.tmpl 'version\.Commit\(\)' "main.go 模板同步（避免重新生成后回退）"
 
-sec "4) 交付脚本契约（部署段：失败必须停、半截产物不得上线）"
-for f in deploy/k8s-home/deliver_vben.sh deploy/k8s-home/deploy_vben.sh; do
-  has "$f" 'set -euo pipefail' "$f 打开 errexit"
-  hasnt "$f" "grep -q '\(\^\|/\)bin/'" "$f 不再用 BRE 写法的 bin 判据（永不命中的死代码）"
-  has "$f" 'stage-' "$f 先解到 staging 再换装"
-  has "$f" '落地自证' "$f 有落地自证（解包后校验内容）"
-  has "$f" 'index.html 指纹' "$f 验收比对实际生效的前端指纹"
-  has "$f" 'rollout status' "$f 检查 rollout 结果"
-done
-has deploy/k8s-home/deliver_vben.sh 'SKIP_EXTERNAL_CHECK' "外部自检可判定（不再无条件打印成功标记）"
-has deploy/k8s-home/deliver_vben.sh 'release-manifest.json' "投递后写发布清单（版本↔内容凭据）"
-
-sec "5) 沙箱行为回归（不碰现网）"
-SMOKE=tools/release-smoke
-if [ -x "$SMOKE/sandbox-case.sh" ]; then
-  TMPROOT=$(mktemp -d)
-  trap 'rm -rf "$TMPROOT"' EXIT
-  for c in corrupt-tar good-bundle stale-view no-tunnel; do
-    if SANDBOX_ROOT="$TMPROOT/$c" bash "$SMOKE/sandbox-case.sh" deploy/k8s-home/deliver_vben.sh "$c" >/dev/null 2>&1; then
-      ok "沙箱用例 $c 符合预期"
-    else
-      bad "沙箱用例 $c 不符合预期（跑：SANDBOX_ROOT=$TMPROOT/$c bash $SMOKE/sandbox-case.sh deploy/k8s-home/deliver_vben.sh ${c}）"
-    fi
-  done
+sec "4) 镜像与部署清单"
+has "$WFF" 'scripts/fetch-console.sh' "打包匹配的控制台"
+has Dockerfile 'COPY --from=builder /src/public /app/public' "控制台静态资源随镜像分发"
+out="$(mktemp -d)"
+trap 'rm -rf "$out"' EXIT
+digest="sha256:$(printf '%064d' 0)"
+render=./scripts/render-deploy-manifest.sh
+if "$render" v0.6.0 "$digest" "$out/kubuddy.yaml" >/dev/null; then
+  has "$out/kubuddy.yaml" "image: ghcr.io/tuxbuddy/kubuddy-service:v0.6.0@$digest" "镜像按摘要固定"
+  has "$out/kubuddy.yaml" "name: kubuddy-install" "初始化凭据由外部 Secret 注入"
+  has "$out/kubuddy.yaml" 'path: /readyz' "就绪探针"
+  has "$out/kubuddy.yaml" 'name: kubuddy-rpc' "内部 RPC 服务"
 else
-  bad "缺少 $SMOKE/sandbox-case.sh"
+  bad "部署清单渲染失败"
 fi
-
-if [ "$LIVE" = "1" ]; then
-  sec "6) 现网只读对账（--live，kube context=prod-home）"
-  CTX="${CTX:-prod-home}"
-  NS=kuboard
-  if command -v kubectl >/dev/null 2>&1 && kubectl --context "$CTX" get ns >/dev/null 2>&1; then
-    ok "kubectl context $CTX 可用"
-    POD=$(kubectl --context "$CTX" -n "$NS" get pod -l app=kubuddy-service -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
-    if [ -n "$POD" ]; then
-      ok "kubuddy-service Pod：$POD"
-      if kubectl --context "$CTX" -n "$NS" exec "$POD" -- wget -qO- http://127.0.0.1:9090/ping 2>/dev/null | grep -q pong; then
-        ok "/ping → pong（注意：pong 只证明有进程在应答，不证明版本对）"
-      else
-        bad "/ping 未返回 pong"
-      fi
-      if kubectl --context "$CTX" -n "$NS" exec "$POD" -- test -f /app/.release-manifest.json >/dev/null 2>&1; then
-        ok "现网存在发布清单 /app/.release-manifest.json"
-        kubectl --context "$CTX" -n "$NS" exec "$POD" -- cat /app/.release-manifest.json 2>/dev/null | sed 's/^/      /'
-      else
-        bad "现网没有发布清单（版本↔内容凭据缺失；本轮修复后新交付才有）"
-      fi
-      LEG=$(kubectl --context "$CTX" -n "$NS" exec "$POD" -- sh -c 'ls -d /app/public.legacy.bak-* 2>/dev/null | wc -l' 2>/dev/null | tr -d ' \r')
-      USE=$(kubectl --context "$CTX" -n "$NS" exec "$POD" -- sh -c 'du -sm /app 2>/dev/null | cut -f1' 2>/dev/null | tr -d ' \r')
-      echo "      残留 legacy 备份目录数=${LEG}，/app 用量=${USE:-?}MB"
-      if [ -n "$LEG" ] && [ "$LEG" -gt 2 ]; then
-        bad "残留备份目录 $LEG 个（PVC 容量有限，需要人工确认后清理）"
-      else
-        ok "残留备份目录在可接受范围"
-      fi
-    else
-      bad "找不到 kubuddy-service Pod"
-    fi
-  else
-    bad "kubectl context $CTX 不可用（跳过现网对账）"
-  fi
-
-  if [ "$HARBOR" = "1" ]; then
-    sec "7) Harbor 制品可追溯性（--harbor，需要 HARBOR_AUTH）"
-    if [ -z "${HARBOR_AUTH:-}" ]; then
-      bad "未提供 HARBOR_AUTH（base64 后的 user:pass）"
-    else
-      REG=${HARBOR_REGISTRY:-http://10.10.10.253:50080}
-      for repo in "$@"; do :; done
-      for repo in fuxi/engine enjoydream-dev/user enjoydream-dev/sso; do
-        TAGS=$(curl -s -m 20 -u "${HARBOR_AUTH}" "$REG/v2/${repo}/tags/list" | python3 -c "import sys,json;print(' '.join((json.load(sys.stdin) or {}).get('tags') or []))" 2>/dev/null)
-        n=$(printf '%s' "$TAGS" | wc -w | tr -d ' ')
-        tmp=$(printf '%s' "$TAGS" | tr ' ' '\n' | grep -c '^fuxi-deploy_' || true)
-        echo "      ${repo}: tag 数=${n}，其中 fuxi-deploy_* 残留=${tmp}"
-        if [ "${tmp:-0}" -gt 0 ]; then
-          bad "${repo} 仍有 ${tmp} 个 fuxi-deploy_* 临时 tag 残留（清理需用户确认）"
-        fi
-      done
-    fi
-  fi
+if "$render" v0.6.0 sha256:bad "$out/bad.yaml" || "$render" v123 "$digest" "$out/bad.yaml" ||
+   "$render" v0.6.0 "$digest" "$out/bad.yaml" "image|invalid" || [ -f "$out/bad.yaml" ]; then
+  bad "错误输入不应产出部署文件"
+else
+  ok "已拒绝非法版本、摘要和仓库"
 fi
-
-printf '\n========================================\n'
-printf "release-smoke: 通过 ${PASS} / 失败 ${FAIL}\n"
-[ "$FAIL" -eq 0 ] || exit 1
+printf '%s passed, %s failed\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ]

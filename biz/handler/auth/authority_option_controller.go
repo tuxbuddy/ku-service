@@ -5,15 +5,16 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // AuthorityOptionControllerGetAuthorityOptions .
-// @router /api/auth.kuboard.cn/v4/authority-option [GET]
+// @router /api/auth.kubuddy.cn/v4/authority-option [GET]
 func AuthorityOptionControllerGetAuthorityOptions(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.AuthorityOptionControllerGetAuthorityOptionsReq
@@ -45,7 +46,7 @@ func AuthorityOptionControllerGetAuthorityOptions(ctx context.Context, c *app.Re
 }
 
 // AuthorityOptionControllerGetAuthorityCatalog .
-// @router /api/auth.kuboard.cn/v4/authority-option/catalog [GET]
+// @router /api/auth.kubuddy.cn/v4/authority-option/catalog [GET]
 func AuthorityOptionControllerGetAuthorityCatalog(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.AuthorityOptionControllerGetAuthorityCatalogReq

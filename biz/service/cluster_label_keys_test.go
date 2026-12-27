@@ -12,11 +12,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // labelKeysDBSeq 给每个用例一份独立的内存库。
@@ -132,7 +132,7 @@ func TestLabelKeysPrefixFilter(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "tester"})
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodGet)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/label-keys?prefix=app")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/label-keys?prefix=app")
 	s.labelKeys(ctx, c, &cluster.ClusterCacheControllerLabelKeysReq{Resource: "nodes", Prefix: "app"})
 
 	keys := labelKeysEnvelope(t, c)
@@ -152,7 +152,7 @@ func TestLabelKeysAllKeysSorted(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u2", Username: "tester"})
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodGet)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/label-keys")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/label-keys")
 	s.labelKeys(ctx, c, &cluster.ClusterCacheControllerLabelKeysReq{Resource: "nodes"})
 
 	keys := labelKeysEnvelope(t, c)
@@ -176,7 +176,7 @@ func TestLabelKeysNoAuthority(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u-none", Username: "nobody"})
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodGet)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/label-keys")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/label-keys")
 	s.labelKeys(ctx, c, &cluster.ClusterCacheControllerLabelKeysReq{Resource: "nodes"})
 
 	keys := labelKeysEnvelope(t, c)

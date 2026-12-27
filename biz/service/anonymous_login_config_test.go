@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestGetLoginConfigOmitsUnsetWebhookURL 未配置时该键必须不出现。
@@ -25,7 +25,7 @@ func TestGetLoginConfigOmitsUnsetWebhookURL(t *testing.T) {
 		cfg.UserRepositoryWebhookURL = ""
 	})
 
-	c := newFixCtx(http.MethodGet, "/api/anonymous.kuboard.cn/v4/login-config")
+	c := newFixCtx(http.MethodGet, "/api/anonymous.kubuddy.cn/v4/login-config")
 	s.getLoginConfig(context.Background(), c)
 
 	body := string(c.Response.Body())
@@ -42,7 +42,7 @@ func TestGetLoginConfigIncludesConfiguredWebhookURL(t *testing.T) {
 		cfg.UserRepositoryWebhookURL = hook
 	})
 
-	c := newFixCtx(http.MethodGet, "/api/anonymous.kuboard.cn/v4/login-config")
+	c := newFixCtx(http.MethodGet, "/api/anonymous.kubuddy.cn/v4/login-config")
 	s.getLoginConfig(context.Background(), c)
 
 	body := string(c.Response.Body())

@@ -1,9 +1,9 @@
 package service
 
 // MCP plan 事件落库 / 读取 / 清理 / 等待者配额
-// （对应上游 cn.kuboard.mcp.plan.event 包 + PlanWaitSubscriptionManager 的配额面）。
+// （对应上游 cn.kubuddy.mcp.plan.event 包 + PlanWaitSubscriptionManager 的配额面）。
 //
-// 上游真相源（只读，/Users/zhangyi/kuboard/work/latest-image/server-src）：
+// 上游真相源（只读，/Users/zhangyi/kubuddy/work/latest-image/server-src）：
 //
 //   - PlanEventVisibility.java:8-25    —— 可见性规则（不落库 / 流可见）；
 //   - PlanEventLogService.java:60-96   —— append 的重试与退避；
@@ -52,8 +52,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 const (

@@ -2,14 +2,14 @@ package service
 
 // UserKeySecretController（访问密钥）的 6 条路由实现。
 //
-// 对齐原版 cn.kuboard.login.UserKeySecretController + UserKeySecretService：
+// 对齐原版 cn.kubuddy.login.UserKeySecretController + UserKeySecretService：
 //
-//   - createUserKeySecret          POST   /api/login.kuboard.cn/v4/user-key-secret
-//   - listUserKeySecret            GET    /api/login.kuboard.cn/v4/user-key-secret
-//   - getUserKeySecretByUid        GET    /api/login.kuboard.cn/v4/user-key-secret/{uid}
-//   - updateUserKeySecret          PUT    /api/login.kuboard.cn/v4/user-key-secret/{uid}
-//   - updateUserKeySecretStatus    PUT    /api/login.kuboard.cn/v4/user-key-secret/{uid}/status
-//   - deleteUserKeySecretByUid     DELETE /api/login.kuboard.cn/v4/user-key-secret?uid=...
+//   - createUserKeySecret          POST   /api/login.kubuddy.cn/v4/user-key-secret
+//   - listUserKeySecret            GET    /api/login.kubuddy.cn/v4/user-key-secret
+//   - getUserKeySecretByUid        GET    /api/login.kubuddy.cn/v4/user-key-secret/{uid}
+//   - updateUserKeySecret          PUT    /api/login.kubuddy.cn/v4/user-key-secret/{uid}
+//   - updateUserKeySecretStatus    PUT    /api/login.kubuddy.cn/v4/user-key-secret/{uid}/status
+//   - deleteUserKeySecretByUid     DELETE /api/login.kubuddy.cn/v4/user-key-secret?uid=...
 //
 // 关键语义（全部实测自原版）：
 //   - 表 kb_u_key_secret **没有 deleted 列** ⇒ 删除是物理删除。
@@ -19,7 +19,7 @@ package service
 //     spec.key 而不是路径里的 uid（实测：spec.key 指向别的行时按那行的版本号判定冲突）。
 //   - 请求体里的日期必须匹配 spring.jackson.date-format
 //     （yyyy-MM-dd'T'HH:mm:ss.SSSXXX），否则 400 "Failed to read request"。
-//   - Bean 校验失败 ⇒ 400 KuboardResponse 信封 + Spring 校验 message
+//   - Bean 校验失败 ⇒ 400 KubuddyResponse 信封 + Spring 校验 message
 //     （handleMethodArgumentNotValid 的覆写渲染；ProblemDetail 形态不对）。
 //   - 记录不存在时原版是 Java NPE ⇒ 500，且文案里带变量名（keySecretEntity / entity）。
 
@@ -40,12 +40,12 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册访问密钥的 6 条路由。
@@ -74,7 +74,7 @@ func init() {
 // 常量
 // ---------------------------------------------------------------------------
 
-// uksecStatusValues 是 KuboardUserKeySecretStatusEnum 的合法取值（声明顺序）。
+// uksecStatusValues 是 KubuddyUserKeySecretStatusEnum 的合法取值（声明顺序）。
 var uksecStatusValues = []string{"expired", "active", "disabled"}
 
 // uksecSecretAlphabet 是 RandomStringUtils.secure().nextAlphabetic 使用的字母表。
@@ -88,9 +88,9 @@ var uksecDateRe = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.(\
 // 原版在「记录不存在」时抛 Java NPE，500 的文案里带 Java 变量名。
 const (
 	// uksecNPEMsgKeySecretEntity 对应 updateUserKeySecret 里的局部变量 keySecretEntity。
-	uksecNPEMsgKeySecretEntity = `Cannot invoke "cn.kuboard.login.entity.UserKeySecretEntity.getKbUserId()" because "keySecretEntity" is null`
+	uksecNPEMsgKeySecretEntity = `Cannot invoke "cn.kubuddy.login.entity.UserKeySecretEntity.getKbUserId()" because "keySecretEntity" is null`
 	// uksecNPEMsgEntity 对应 updateUserKeySecretStatus / deleteUserKeySecretByUid 里的局部变量 entity。
-	uksecNPEMsgEntity = `Cannot invoke "cn.kuboard.login.entity.UserKeySecretEntity.getKbUserId()" because "entity" is null`
+	uksecNPEMsgEntity = `Cannot invoke "cn.kubuddy.login.entity.UserKeySecretEntity.getKbUserId()" because "entity" is null`
 )
 
 // ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ func uksecParseDate(s string) (time.Time, bool) {
 	return t, true
 }
 
-// uksecValidStatus 判断是否是合法的 KuboardUserKeySecretStatusEnum 取值。
+// uksecValidStatus 判断是否是合法的 KubuddyUserKeySecretStatusEnum 取值。
 func uksecValidStatus(s string) bool {
 	return slices.Contains(uksecStatusValues, s)
 }
@@ -169,14 +169,14 @@ func uksecStringField(body any, path ...string) (string, bool) {
 	return s, ok
 }
 
-// uksecCheckBody 校验 KuboardUserKeySecret 请求体。
+// uksecCheckBody 校验 KubuddyUserKeySecret 请求体。
 //
-// 对齐原版 `@Valid @RequestBody KuboardUserKeySecret`（返回结局 + Bean 违规字段）：
+// 对齐原版 `@Valid @RequestBody KubuddyUserKeySecret`（返回结局 + Bean 违规字段）：
 //   - **先 Jackson 解析**（形状/日期/枚举非法 ⇒ "Failed to read request" ProblemDetail，
 //     形态保持不动）
-//   - **再 Bean 校验**（⇒ 400 KuboardResponse 信封 + Spring 校验 message）
+//   - **再 Bean 校验**（⇒ 400 KubuddyResponse 信封 + Spring 校验 message）
 //
-// Bean 约束（KuboardObject 的级联规则，声明序 metadata → spec → status）：
+// Bean 约束（KubuddyObject 的级联规则，声明序 metadata → spec → status）：
 //   - metadata / status：@NotNull，但**没有** @Valid ⇒ 显式 null 才失败，缺省用默认实例。
 //   - spec：@NotNull @Valid ⇒ userId @NotBlank、description @NotBlank、expiryDate @NotNull；
 //     spec 键缺失时默认实例级联出这 3 条（实测 3 errors），显式 null 只有 spec @NotNull。
@@ -217,30 +217,30 @@ func uksecCheckBody(body any) (authBodyCheck, []authValidField) {
 	var errs []authValidField
 	if authFieldNull(body, "metadata") {
 		errs = append(errs, authValidField{
-			obj: "kuboardUserKeySecret", field: "metadata", kind: authValidNotNull,
-			javaType: "cn.kuboard.model.KuboardMetadata", rejected: "null",
+			obj: "kubuddyUserKeySecret", field: "metadata", kind: authValidNotNull,
+			javaType: "cn.kubuddy.model.KubuddyMetadata", rejected: "null",
 		})
 	}
 	switch {
 	case authFieldMissing(body, "spec"):
-		// spec 键缺失 ⇒ 默认 KuboardUserKeySecretSpec 实例的 3 个受约束字段全 null
+		// spec 键缺失 ⇒ 默认 KubuddyUserKeySecretSpec 实例的 3 个受约束字段全 null
 		errs = append(errs,
-			authValidField{obj: "kuboardUserKeySecret", field: "spec.userId", kind: authValidNotBlank,
+			authValidField{obj: "kubuddyUserKeySecret", field: "spec.userId", kind: authValidNotBlank,
 				javaType: "java.lang.String", rejected: "null"},
-			authValidField{obj: "kuboardUserKeySecret", field: "spec.description", kind: authValidNotBlank,
+			authValidField{obj: "kubuddyUserKeySecret", field: "spec.description", kind: authValidNotBlank,
 				javaType: "java.lang.String", rejected: "null"},
-			authValidField{obj: "kuboardUserKeySecret", field: "spec.expiryDate", kind: authValidNotNull,
+			authValidField{obj: "kubuddyUserKeySecret", field: "spec.expiryDate", kind: authValidNotNull,
 				javaType: "java.util.Date", rejected: "null"})
 	case authFieldNull(body, "spec"):
 		errs = append(errs, authValidField{
-			obj: "kuboardUserKeySecret", field: "spec", kind: authValidNotNull,
-			javaType: "cn.kuboard.login.model.KuboardUserKeySecretSpec", rejected: "null",
+			obj: "kubuddyUserKeySecret", field: "spec", kind: authValidNotNull,
+			javaType: "cn.kubuddy.login.model.KubuddyUserKeySecretSpec", rejected: "null",
 		})
 	default:
 		for _, name := range []string{"userId", "description"} {
 			if authFieldMissing(body, "spec", name) || authFieldNull(body, "spec", name) {
 				errs = append(errs, authValidField{
-					obj: "kuboardUserKeySecret", field: "spec." + name, kind: authValidNotBlank,
+					obj: "kubuddyUserKeySecret", field: "spec." + name, kind: authValidNotBlank,
 					javaType: "java.lang.String", rejected: "null",
 				})
 				continue
@@ -252,22 +252,22 @@ func uksecCheckBody(body any) (authBodyCheck, []authValidField) {
 			}
 			if strings.TrimSpace(s) == "" {
 				errs = append(errs, authValidField{
-					obj: "kuboardUserKeySecret", field: "spec." + name, kind: authValidNotBlank,
+					obj: "kubuddyUserKeySecret", field: "spec." + name, kind: authValidNotBlank,
 					javaType: "java.lang.String", rejected: s,
 				})
 			}
 		}
 		if authFieldMissing(body, "spec", "expiryDate") || authFieldNull(body, "spec", "expiryDate") {
 			errs = append(errs, authValidField{
-				obj: "kuboardUserKeySecret", field: "spec.expiryDate", kind: authValidNotNull,
+				obj: "kubuddyUserKeySecret", field: "spec.expiryDate", kind: authValidNotNull,
 				javaType: "java.util.Date", rejected: "null",
 			})
 		}
 	}
 	if authFieldNull(body, "status") {
 		errs = append(errs, authValidField{
-			obj: "kuboardUserKeySecret", field: "status", kind: authValidNotNull,
-			javaType: "cn.kuboard.login.model.KuboardUserKeySecretStatus", rejected: "null",
+			obj: "kubuddyUserKeySecret", field: "status", kind: authValidNotNull,
+			javaType: "cn.kubuddy.login.model.KubuddyUserKeySecretStatus", rejected: "null",
 		})
 	}
 	if len(errs) > 0 {
@@ -293,7 +293,7 @@ func uksecDateField(body any, path ...string) (*time.Time, bool, bool) {
 	return &t, true, true
 }
 
-// uksecOut 构造 KuboardUserKeySecret（对齐原版 UserKeySecretService.populateUserKeySecret）。
+// uksecOut 构造 KubuddyUserKeySecret（对齐原版 UserKeySecretService.populateUserKeySecret）。
 func uksecOut(e *db.TableUserKeySecret) *orderedmap.Map {
 	meta := orderedmap.New().
 		Put("name", e.ID).
@@ -316,7 +316,7 @@ func uksecOut(e *db.TableUserKeySecret) *orderedmap.Map {
 	out.Put("spec", spec)
 	out.Put("status", status)
 	out.Put("kind", "UserKeySecret")
-	out.Put("apiVersion", "auth.kuboard.cn/v4")
+	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
 }
 
@@ -332,7 +332,7 @@ func uksecEffectiveStatus(e *db.TableUserKeySecret) string {
 // 处理器
 // ---------------------------------------------------------------------------
 
-// createUserKeySecret 实现 POST /api/login.kuboard.cn/v4/user-key-secret。
+// createUserKeySecret 实现 POST /api/login.kubuddy.cn/v4/user-key-secret。
 //
 // 对齐原版 UserKeySecretService.createUserKeySecret：
 //  1. 只能给自己建（spec.userId 必须等于当前登录用户）⇒ 否则 400
@@ -394,7 +394,7 @@ func (s *Services) createUserKeySecret(ctx context.Context, c *app.RequestContex
 	response.OK(c, entity.ID)
 }
 
-// listUserKeySecret 实现 GET /api/login.kuboard.cn/v4/user-key-secret。
+// listUserKeySecret 实现 GET /api/login.kubuddy.cn/v4/user-key-secret。
 //
 // 对齐原版 UserKeySecretService.listUserKeySecret：
 //   - 恒定按 kb_user_id = 当前登录用户过滤
@@ -447,7 +447,7 @@ func (s *Services) listUserKeySecret(ctx context.Context, c *app.RequestContext,
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
 }
 
-// getUserKeySecretByUid 实现 GET /api/login.kuboard.cn/v4/user-key-secret/{uid}。
+// getUserKeySecretByUid 实现 GET /api/login.kubuddy.cn/v4/user-key-secret/{uid}。
 func (s *Services) getUserKeySecretByUid(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*login.UserKeySecretControllerGetUserKeySecretByUidReq)
 	if !ok {
@@ -477,7 +477,7 @@ func (s *Services) getUserKeySecretByUid(ctx context.Context, c *app.RequestCont
 	response.OK(c, uksecOut(&entity))
 }
 
-// updateUserKeySecret 实现 PUT /api/login.kuboard.cn/v4/user-key-secret/{uid}。
+// updateUserKeySecret 实现 PUT /api/login.kubuddy.cn/v4/user-key-secret/{uid}。
 //
 // 对齐原版：
 //  1. KbAssert.MetadataUid：路径 uid 必须等于 body.metadata.uid，否则 400
@@ -579,7 +579,7 @@ func (s *Services) updateUserKeySecret(ctx context.Context, c *app.RequestContex
 	response.OK(c, "success")
 }
 
-// updateUserKeySecretStatus 实现 PUT /api/login.kuboard.cn/v4/user-key-secret/{uid}/status。
+// updateUserKeySecretStatus 实现 PUT /api/login.kubuddy.cn/v4/user-key-secret/{uid}/status。
 func (s *Services) updateUserKeySecretStatus(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*login.UserKeySecretControllerUpdateUserKeySecretStatusReq)
 	if !ok {
@@ -592,14 +592,14 @@ func (s *Services) updateUserKeySecretStatus(ctx context.Context, c *app.Request
 		return
 	}
 	body := authRawBody(c)
-	// @Valid KuboardUserKeySecretStatus：status @NotNull（KuboardStatus:7-8）。
+	// @Valid KubuddyUserKeySecretStatus：status @NotNull（KubuddyStatus:7-8）。
 	// 缺失/null ⇒ handleMethodArgumentNotValid ⇒ 400 信封；
 	// 非字符串形状/非法枚举 ⇒ Jackson 层 ⇒ "Failed to read request"（形态不动）。
 	statusValue, exists := authField(body, "status")
 	if !exists || statusValue == nil {
 		authValidationFail(c, authGenericUpdateUserKeySecretStatus, 1, []authValidField{{
-			obj: "kuboardUserKeySecretStatus", field: "status", kind: authValidNotNull,
-			javaType: "cn.kuboard.login.model.KuboardUserKeySecretStatusEnum", rejected: "null",
+			obj: "kubuddyUserKeySecretStatus", field: "status", kind: authValidNotNull,
+			javaType: "cn.kubuddy.login.model.KubuddyUserKeySecretStatusEnum", rejected: "null",
 		}})
 		return
 	}
@@ -657,7 +657,7 @@ func (s *Services) updateUserKeySecretStatus(ctx context.Context, c *app.Request
 	response.OK(c, "success")
 }
 
-// deleteUserKeySecretByUid 实现 DELETE /api/login.kuboard.cn/v4/user-key-secret?uid=...
+// deleteUserKeySecretByUid 实现 DELETE /api/login.kubuddy.cn/v4/user-key-secret?uid=...
 //
 // 表 kb_u_key_secret 没有 deleted 列 ⇒ 物理删除；返回值是删除的行数。
 func (s *Services) deleteUserKeySecretByUid(ctx context.Context, c *app.RequestContext, req any) {

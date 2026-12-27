@@ -1,15 +1,15 @@
 package service
 
-// GET /api/auth.kuboard.cn/v4/role 的列表排序口径单测。
+// GET /api/auth.kubuddy.cn/v4/role 的列表排序口径单测。
 //
 // 上游真相源：
-//   - cn/kuboard/auth/RoleController.java:59-60（接受 sortBy / sortOrder 参数）；
-//   - cn/kuboard/auth/RoleService.java:46-48（ROLE_LIST_SORTABLE_COLUMNS 白名单：
+//   - cn/kubuddy/auth/RoleController.java:59-60（接受 sortBy / sortOrder 参数）；
+//   - cn/kubuddy/auth/RoleService.java:46-48（ROLE_LIST_SORTABLE_COLUMNS 白名单：
 //     name→name、description→description、scopeType→scope_type、
 //     createTime→create_time、updateTime→update_time）；
-//   - cn/kuboard/auth/RoleService.java:128-130
+//   - cn/kubuddy/auth/RoleService.java:128-130
 //     （KbListSort.apply 命中 ⇒ 按该列排序 + id 兜底；未命中 ⇒ name ASC, id ASC）；
-//   - cn/kuboard/utils/KbListSort.java:10-17（resolveColumn：trim 后查白名单，
+//   - cn/kubuddy/utils/KbListSort.java:10-17（resolveColumn：trim 后查白名单，
 //     查不到/空串 ⇒ 未命中）、:19-21（isDescending：只有 "desc" 是降序）。
 
 import "testing"

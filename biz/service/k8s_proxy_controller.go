@@ -1,8 +1,8 @@
 package service
 
-// KuboardProxyController 的 6 条路由实现。
+// KubuddyProxyController 的 6 条路由实现。
 //
-// 对应原实现的 cn.kuboard.k8s.proxy.KuboardProxyController：
+// 对应原实现的 cn.kubuddy.k8s.proxy.KubuddyProxyController：
 //
 //	proxyDiscover  GET    /k8s-proxy/{clusterId}/api/v1/namespaces/{ns}/{res}/{name}/proxy-discover/{port}
 //	get            GET    /k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{ns}/{res}/{protocol}:{name}:{port}/proxy/{*path}
@@ -13,7 +13,7 @@ package service
 //
 // ⚠️ **响应形态**：
 //
-//   - proxyDiscover 直接返回 KuboardProxyDiscoveryResult（**无 KuboardResponse 信封**，
+//   - proxyDiscover 直接返回 KubuddyProxyDiscoveryResult（**无 KubuddyResponse 信封**，
 //     原版是 @RestController 方法直接返回对象）。
 //   - get/post/patch/delete/put 是**字节流透传**：原样回写上游状态码与响应体，
 //     **不加信封**（对齐 biz/service/k8s_proxy.go 的既有做法）。
@@ -41,12 +41,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func init() {
@@ -81,7 +81,7 @@ const proxyTTLLayout = "2006-01-02_15:04:05"
 // proxyHTMLRewriteMaxSize 对齐原 HTML_REWRITE_MAX_SIZE。
 const proxyHTMLRewriteMaxSize = 1048576
 
-// proxyClusterIDByName 对齐原 cn.kuboard.k8s.api.ClusterNameCache.getClusterIdByName：
+// proxyClusterIDByName 对齐原 cn.kubuddy.k8s.api.ClusterNameCache.getClusterIdByName：
 //
 //	命中 1 个 ⇒ 返回它的 id
 //	命中多个 ⇒ 409 "Found N cluster named X."
@@ -107,12 +107,12 @@ func (s *Services) proxyClusterIDByName(name string) (string, int, string) {
 // proxyClusterClient 按 clusterId 取集群客户端。
 //
 // 集群不存在时对齐原 ClusterBuilderCacheSupport 的
-// KbAssert.Exists(KuboardCluster.class, …) ⇒ 404
-// "cluster.kuboard.cn/v4/Cluster/{id} is not found."。
+// KbAssert.Exists(KubuddyCluster.class, …) ⇒ 404
+// "cluster.kubuddy.cn/v4/Cluster/{id} is not found."。
 func (s *Services) proxyClusterClient(clusterID string) (*cluster.Client, int, string) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
-		return nil, http.StatusNotFound, "cluster.kuboard.cn/v4/Cluster/" + clusterID + " is not found."
+		return nil, http.StatusNotFound, "cluster.kubuddy.cn/v4/Cluster/" + clusterID + " is not found."
 	}
 	cl, err := cluster.BuildClient(&row)
 	if err != nil {
@@ -121,7 +121,7 @@ func (s *Services) proxyClusterClient(clusterID string) (*cluster.Client, int, s
 	return cl, 0, ""
 }
 
-// proxyHasAuthority 对齐原 KuboardProxyController.hasAuthority：
+// proxyHasAuthority 对齐原 KubuddyProxyController.hasAuthority：
 //
 //	scopeType=namespace、group=""（evaluate 里转成 "api"）、
 //	resource={resource}/proxy、containsUid=true、verb 由 HTTP 方法决定。
@@ -146,7 +146,7 @@ func (s *Services) proxyHasAuthority(ctx context.Context, clusterID, namespace, 
 	})
 }
 
-// proxyVerbForMethod 对齐原 KuboardProxyController.verbForMethod。
+// proxyVerbForMethod 对齐原 KubuddyProxyController.verbForMethod。
 func proxyVerbForMethod(method string) authz.Verb {
 	switch method {
 	case http.MethodGet, http.MethodHead, http.MethodOptions:
@@ -171,9 +171,9 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	// 对齐原 hasAuthority → authorityCache.getKuboardUserAuthority()：缓存重建时的
+	// 对齐原 hasAuthority → authorityCache.getKubuddyUserAuthority()：缓存重建时的
 	// [StaleLogin]/[AccountExpired] 在控制器内抛出 ⇒ 500 形态（先于鉴权 401 与集群 404）；
-	// missing-row 是 KbAssert 的 KuboardException ⇒ @ExceptionHandler ⇒ 401 + code 401。
+	// missing-row 是 KbAssert 的 KubuddyException ⇒ @ExceptionHandler ⇒ 401 + code 401。
 	if err := auth.CheckAuthority(s.DB, auth.FromContext(ctx)); err != nil {
 		if _, ok := errors.AsType[*auth.UserRowMissingError](err); ok {
 			response.Fail(c, http.StatusUnauthorized, err.Error())
@@ -226,7 +226,7 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 		logx.Warn("proxy-discover 上游返回错误", "cluster", r.ClusterId, "namespace", r.Namespace,
 			"resource", r.Resource, "name", r.Name, "port", r.Port, "status", resp.StatusCode)
 		// 原版 proxyDiscover 的 .retrieve() 不 catch ⇒ HttpClientErrorException ⇒
-		// 502 + "<状态行> targetUrl: <请求URI> response: <响应体>"（KuboardExceptionHandler:
+		// 502 + "<状态行> targetUrl: <请求URI> response: <响应体>"（KubuddyExceptionHandler:
 		// 87-89 渲染时注入 targetUrl）；HttpServerErrorException ⇒ Exception handler ⇒
 		// 500 + 仅状态行（getMessage() 不含响应体）。分型与文案同源复用
 		// nodeInfoFailUpstream（node_info 上轮已按原版核过口径）。
@@ -248,13 +248,13 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 			}
 		}
 	}
-	userHeader := annotations["proxy.kuboard.cn/auth-header-user-"+r.Port]
-	groupsHeader := annotations["proxy.kuboard.cn/auth-header-groups-"+r.Port]
-	cookieTTLStr := annotations["proxy.kuboard.cn/cookie-ttl-"+r.Port]
+	userHeader := annotations["proxy.kubuddy.cn/auth-header-user-"+r.Port]
+	groupsHeader := annotations["proxy.kubuddy.cn/auth-header-groups-"+r.Port]
+	cookieTTLStr := annotations["proxy.kubuddy.cn/cookie-ttl-"+r.Port]
 	if cookieTTLStr == "" {
 		cookieTTLStr = "3600"
 	}
-	disableRebase := annotations["proxy.kuboard.cn/disable-rebase-"+r.Port]
+	disableRebase := annotations["proxy.kubuddy.cn/disable-rebase-"+r.Port]
 	if disableRebase == "" {
 		disableRebase = "false"
 	}
@@ -278,7 +278,7 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 
 	salt, err := s.Keys.AuthTimeSalt()
 	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, "KuboardProxy signing key is not configured (authTimeSalt)")
+		response.Fail(c, http.StatusInternalServerError, "KubuddyProxy signing key is not configured (authTimeSalt)")
 		return
 	}
 	encoded := base64.StdEncoding.EncodeToString([]byte(clusterIP))
@@ -286,7 +286,7 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 	hash := auth.SignHex(data, salt)
 	sign := base64.StdEncoding.EncodeToString([]byte(data + "." + hash))
 
-	// 原版 KuboardProxyDiscoveryResult 的字段顺序：
+	// 原版 KubuddyProxyDiscoveryResult 的字段顺序：
 	// service / sign / cookieTTL / clusterIP / userHeader / groupsHeader / disableRebase / clusterName
 	out := newOrderedMap().
 		Put("service", json.RawMessage(raw)).
@@ -363,7 +363,7 @@ func kubuddyProxyExtract(req any) (kubuddyProxyReq, bool) {
 // proxyHasCookieHeader 判定请求是否带 Cookie 头（哪怕值为空）。
 //
 // 区分「无 Cookie 头」（原版 getCookies() 返回 null ⇒ NPE ⇒ 500）与
-// 「有 Cookie 头但无 KuboardProxy cookie」（400）。
+// 「有 Cookie 头但无 KubuddyProxy cookie」（400）。
 func proxyHasCookieHeader(c *app.RequestContext) bool {
 	found := false
 	c.Request.Header.VisitAll(func(k, v []byte) {
@@ -383,10 +383,10 @@ func proxyNoStaticResource(c *app.RequestContext) {
 
 // kubuddyProxy 实现 get/post/patch/delete/put 五条同形路由。
 //
-// 流程（对齐原 KuboardProxyController.proxy）：
+// 流程（对齐原 KubuddyProxyController.proxy）：
 //  1. 名字 ⇒ 集群 id（ClusterNameCache）
 //  2. 命名空间级鉴权（resource/proxy + 方法对应 verb）
-//  3. 校验 KuboardProxy Cookie（6 段 base64，内含 HMAC 签名与 TTL）
+//  3. 校验 KubuddyProxy Cookie（6 段 base64，内含 HMAC 签名与 TTL）
 //  4. 转发到集群 apiserver，原样回写状态码/响应体
 func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req any, method string) {
 	pr, ok := kubuddyProxyExtract(req)
@@ -420,46 +420,46 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 		url = url + "?" + qs
 	}
 
-	// ---- KuboardProxy Cookie 校验 ----
+	// ---- KubuddyProxy Cookie 校验 ----
 	//
 	// 原版 request.getCookies() 在**完全没有 Cookie 头**时返回 null，
-	// for-each 抛 NPE ⇒ 500（KuboardResponse，message 为 JVM 的 helpful NPE 文案）；
-	// 有 Cookie 头但没有 KuboardProxy cookie ⇒ 400。
-	cookieValue := string(c.Request.Header.Cookie("KuboardProxy"))
+	// for-each 抛 NPE ⇒ 500（KubuddyResponse，message 为 JVM 的 helpful NPE 文案）；
+	// 有 Cookie 头但没有 KubuddyProxy cookie ⇒ 400。
+	cookieValue := string(c.Request.Header.Cookie("KubuddyProxy"))
 	if cookieValue == "" {
 		if !proxyHasCookieHeader(c) {
 			emitErrorBody(c, http.StatusInternalServerError, http.StatusInternalServerError,
 				`Cannot read the array length because "<local18>" is null`)
 			return
 		}
-		response.Fail(c, http.StatusBadRequest, "KuboardProxy Cookie is not found in the request")
+		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie is not found in the request")
 		return
 	}
 	cdBytes, err := proxyBase64Decode(cookieValue)
 	if err != nil {
-		response.Fail(c, http.StatusBadRequest, "KuboardProxy Cookie is not valid in the request")
+		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie is not valid in the request")
 		return
 	}
 	cd := string(cdBytes)
 	discover := strings.Split(cd, ".")
 	if len(discover) != 6 {
-		response.Fail(c, http.StatusBadRequest, "KuboardProxy Cookie structure is not valid in the request")
+		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie structure is not valid in the request")
 		return
 	}
 	if _, err := proxyBase64Decode(discover[3]); err != nil {
-		response.Fail(c, http.StatusBadRequest, "KuboardProxy Cookie [ClusterIP] is not valid in the request")
+		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie [ClusterIP] is not valid in the request")
 		return
 	}
 
 	salt, err := s.Keys.AuthTimeSalt()
 	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, "KuboardProxy signing key is not configured (authTimeSalt)")
+		response.Fail(c, http.StatusInternalServerError, "KubuddyProxy signing key is not configured (authTimeSalt)")
 		return
 	}
 	signData := discover[0] + "." + discover[1] + "." + discover[2] + "." + discover[3] + "." + discover[4]
 	hash := auth.SignHex(signData, salt)
 	if !auth.ConstantTimeEqualsHex(hash, discover[5]) {
-		response.Fail(c, http.StatusBadRequest, "KuboardProxy Cookie is tampered")
+		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie is tampered")
 		return
 	}
 	ttl, err := time.Parse(proxyTTLLayout, discover[2])
@@ -523,7 +523,7 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 
 	resp, err := cl.HTTP.Do(req2)
 	if err != nil {
-		logx.Warn("Kuboard 代理转发失败", "cluster", clusterID, "method", method, "subPath", url,
+		logx.Warn("Kubuddy 代理转发失败", "cluster", clusterID, "method", method, "subPath", url,
 			"status", 0, "err", err)
 		response.Fail(c, http.StatusBadGateway, "Failed to invoke upstream: "+err.Error())
 		return
@@ -551,11 +551,11 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 		}
 	}
 	c.Response.Header.Set("Kb-Cluster-Name", proxyClusterName(s, clusterID))
-	c.Response.Header.Set("Kuboard-Proxy-Status", "Success")
+	c.Response.Header.Set("Kubuddy-Proxy-Status", "Success")
 
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
-		logx.Warn("Kuboard 代理读上游响应失败", "cluster", clusterID, "method", method, "subPath", url,
+		logx.Warn("Kubuddy 代理读上游响应失败", "cluster", clusterID, "method", method, "subPath", url,
 			"status", resp.StatusCode, "err", err)
 		response.Fail(c, http.StatusInternalServerError, "FailedToWriteResponse")
 		return

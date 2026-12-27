@@ -1,6 +1,6 @@
-// Package response 实现 Kuboard 的统一响应信封。
+// Package response 实现 Kubuddy 的统一响应信封。
 //
-// 原实现（Java）：cn.kuboard.model.KuboardResponse
+// 原实现（Java）：cn.kubuddy.model.KubuddyResponse
 //
 //	{ code: int, message: string?, exception: string?, data: T?, timestamp: Date }
 //
@@ -57,9 +57,9 @@ func SetTimezone(name string) {
 // AuditRespBodyKey 是审计响应体旁路捕获的上下文键（Emit 写出时存储）。
 const AuditRespBodyKey = "kb-audit-resp-body"
 
-// Response 是 KuboardResponse<T> 的 Go 形态。
+// Response 是 KubuddyResponse<T> 的 Go 形态。
 //
-// ⚠️ 字段序对齐原版 KuboardResponse 声明序（Jackson 按声明序序列化）：
+// ⚠️ 字段序对齐原版 KubuddyResponse 声明序（Jackson 按声明序序列化）：
 // message, exception, code, data, timestamp。
 // 错误体 ⇒ {"message":…,"code":…,"timestamp":…}；
 // 成功体 message/exception 为 null 被省略 ⇒ {"code":200,"data":…,"timestamp":…}
@@ -72,14 +72,14 @@ type Response struct {
 	Code      int     `json:"code"`
 	Data      any     `json:"data,omitempty"`
 	Timestamp string  `json:"timestamp"`
-	// Warnings 对齐原版 KuboardResponse.warnings
-	// （cn/kuboard/model/KuboardResponse.java:19，声明在 timestamp **之后**
+	// Warnings 对齐原版 KubuddyResponse.warnings
+	// （cn/kubuddy/model/KubuddyResponse.java:19，声明在 timestamp **之后**
 	//  ⇒ Jackson 序列化序里 warnings 是最后一个键）。
 	//
 	// ⚠️ 必须是**指针**：原版 Jackson 全局 NON_NULL ⇒ 只有显式 setWarnings 的
 	// 端点才有这个键；而 AuthorityOptionController.java:63 传的是
-	// KuboardAuthorityOptionResult.getWarnings()（默认空 ArrayList，
-	// cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9）
+	// KubuddyAuthorityOptionResult.getWarnings()（默认空 ArrayList，
+	// cn/kubuddy/auth/model/KubuddyAuthorityOptionResult.java:9）
 	// ⇒ 该端点必须出现 "warnings":[]。
 	//
 	// Go 的 omitempty 对**空切片**会整个省略 ⇒ 用指针 + omitempty 才是
@@ -87,7 +87,7 @@ type Response struct {
 	Warnings *[]string `json:"warnings,omitempty"`
 }
 
-// Page 是 KuboardPage<T> 的 Go 形态（分页信封）。
+// Page 是 KubuddyPage<T> 的 Go 形态（分页信封）。
 type Page struct {
 	List     any   `json:"list"`
 	PageNum  int64 `json:"pageNum"`
@@ -95,12 +95,12 @@ type Page struct {
 	Total    int64 `json:"total"`
 }
 
-// Now 返回按 Kuboard 格式渲染的当前时间戳。
+// Now 返回按 Kubuddy 格式渲染的当前时间戳。
 func Now() string {
 	return time.Now().In(Location).Format(TimeLayout)
 }
 
-// FormatTime 把时间按 Kuboard 格式渲染。
+// FormatTime 把时间按 Kubuddy 格式渲染。
 func FormatTime(t time.Time) string {
 	return t.In(Location).Format(TimeLayout)
 }
@@ -110,7 +110,7 @@ func Success(data any) Response {
 	return Response{Code: consts.StatusOK, Data: data, Timestamp: Now()}
 }
 
-// Error 构造错误响应（对齐 KuboardResponse.error(code, message)）。
+// Error 构造错误响应（对齐 KubuddyResponse.error(code, message)）。
 func Error(code int, message string) Response {
 	msg := message
 	return Response{Code: code, Message: &msg, Timestamp: Now()}
@@ -118,9 +118,9 @@ func Error(code int, message string) Response {
 
 // OK 把成功响应写回 Hertz 上下文。
 //
-// 头形态对齐原版 KuboardResponse（Jackson 序列化 + 全局过滤器）：
+// 头形态对齐原版 KubuddyResponse（Jackson 序列化 + 全局过滤器）：
 // 安全 6 头 + vary: accept-encoding + content-type: application/json;charset=UTF-8
-// + Transfer-Encoding: chunked（黄金 GET /api/cluster.kuboard.cn/v4/cluster [token] 逐字段钉死）。
+// + Transfer-Encoding: chunked（黄金 GET /api/cluster.kubuddy.cn/v4/cluster [token] 逐字段钉死）。
 func OK(c *app.RequestContext, data any) {
 	writeEnvelope(c, consts.StatusOK, Success(data), "application/json;charset=UTF-8")
 }
@@ -131,8 +131,8 @@ func OK(c *app.RequestContext, data any) {
 //
 //	response.setWarnings(result.getWarnings());
 //
-// warnings 为 nil 时按**空数组**落键（上游 KuboardAuthorityOptionResult.warnings
-// 的默认值就是空 ArrayList，cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9），
+// warnings 为 nil 时按**空数组**落键（上游 KubuddyAuthorityOptionResult.warnings
+// 的默认值就是空 ArrayList，cn/kubuddy/auth/model/KubuddyAuthorityOptionResult.java:9），
 // 即 "warnings":[] 必须出现，不能整个键缺席。
 func SuccessWithWarnings(data any, warnings []string) Response {
 	w := warnings
@@ -152,11 +152,11 @@ func OKWithWarnings(c *app.RequestContext, data any, warnings []string) {
 
 // Fail 把错误响应写回 Hertz 上下文。
 //
-// 原实现：KuboardExceptionHandler 返回 ResponseEntity，HTTP 状态码与 body.code 一致。
+// 原实现：KubuddyExceptionHandler 返回 ResponseEntity，HTTP 状态码与 body.code 一致。
 // 前端拦截器读的是 body.code，但 HTTP 状态同样要正确。
 //
 // ⚠️ **头形态与成功响应不同族**（黄金矩阵实测）：
-// 原版 KuboardExceptionHandler 用 `ResponseEntity.status(..).contentType(MediaType.APPLICATION_JSON)`
+// 原版 KubuddyExceptionHandler 用 `ResponseEntity.status(..).contentType(MediaType.APPLICATION_JSON)`
 // ⇒ Content-Type 是 **application/json（无 charset）** + `vary: accept-encoding` + chunked；
 // 而成功响应（OK）走 Jackson ⇒ `application/json;charset=UTF-8`。
 func Fail(c *app.RequestContext, code int, message string) {
@@ -179,7 +179,7 @@ func FailNoContentType(c *app.RequestContext, code int, message string) {
 // FailData 把带 data 的错误响应写回上下文。
 //
 // 对齐 LoginService.java:143 的 MfaRequiredException.setData({mfaRequired:true})：
-// KuboardExceptionHandler 渲染 KuboardResponse.error(..) 后再 setData ⇒
+// KubuddyExceptionHandler 渲染 KubuddyResponse.error(..) 后再 setData ⇒
 // 错误体 {"message":…,"code":…,"data":{…},"timestamp":…}。
 func FailData(c *app.RequestContext, code int, message string, data any) {
 	r := Error(code, message)
@@ -187,7 +187,7 @@ func FailData(c *app.RequestContext, code int, message string, data any) {
 	writeEnvelope(c, code, r, "application/json")
 }
 
-// writeEnvelope 以原版 KuboardResponse 线上形态交付业务 JSON。
+// writeEnvelope 以原版 KubuddyResponse 线上形态交付业务 JSON。
 //
 // ⚠️ 必须用 json.Encoder + SetEscapeHTML(false) 而非 json.Marshal：
 // json.Marshal 的 compact 步骤会对自定义 MarshalJSON 的输出**重新**做 HTML 转义
@@ -224,7 +224,7 @@ func writeEnvelope(c *app.RequestContext, status int, payload Response, ct strin
 	})
 }
 
-// envelopeMode 复刻 KuboardResponse（业务信封）的交付形态与 Vary 口径。
+// envelopeMode 复刻 KubuddyResponse（业务信封）的交付形态与 Vary 口径。
 //
 // 与 ProblemDetail 同一条规则（见 pkg/problem.emitMode），但**多一条 Vary 口径**：
 //
@@ -234,7 +234,7 @@ func writeEnvelope(c *app.RequestContext, status int, payload Response, ct strin
 //
 // 依据（43 集群对照原版 kb-orig v4.3.7.1 实测，2026-12-07）：
 //
-//	· POST /api/login.kuboard.cn/v4/login 的业务错误（口令错 / 口令非 base64 /
+//	· POST /api/login.kubuddy.cn/v4/login 的业务错误（口令错 / 口令非 base64 /
 //	  userSource 非法）⇒ 原版「Content-Length + 无 vary」；
 //	· 同一个端点的 GET 侧（login-config 200、oidc 503）⇒ 原版「chunked + vary」。
 //	⇒ 差异是**方法/路径族**决定的，不是状态码决定的（GET 的 503 也带 vary）。

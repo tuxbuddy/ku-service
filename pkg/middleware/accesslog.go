@@ -11,7 +11,7 @@
 //   - 每请求一行结构化日志；panic 也不吞（保持原有传播语义，Recovery 在内层兜底）。
 //   - **绝不打印** Authorization / Cookie / 请求体 / 响应体 / query 的**值**。
 //     query 只打**键名**（升序去重）—— 这些位置可能带 JWT、AK.SK、口令、kubeconfig。
-//   - 开关：配置项 log.access_log（etc/config.yaml，env KUBOARD_ACCESS_LOG 注入，
+//   - 开关：配置项 log.access_log（etc/config.yaml，env KUBUDDY_ACCESS_LOG 注入，
 //     off|0|false|no 关闭，默认开启）。启动时由 main 经 SetAccessLogEnabled 注入。
 //
 // 挂载位置（main.go）：紧跟 RequestID 之后、Recovery 之前 ——
@@ -34,7 +34,7 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/stringx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 const (
@@ -50,7 +50,7 @@ var accessLogEnabled atomic.Bool
 func init() { accessLogEnabled.Store(true) }
 
 // SetAccessLogEnabled 由启动装配按配置设置访问日志开关（etc/config.yaml 的
-// log.access_log，环境变量 KUBOARD_ACCESS_LOG 经 pkg/config 统一解析）。
+// log.access_log，环境变量 KUBUDDY_ACCESS_LOG 经 pkg/config 统一解析）。
 func SetAccessLogEnabled(enabled bool) { accessLogEnabled.Store(enabled) }
 
 // staticExts 是「静态资源」判定的扩展名白名单。
@@ -199,7 +199,7 @@ func accessLogQueryKeys(c *app.RequestContext) string {
 // isStaticAssetPath 判定路径是否静态资源。
 //
 // 契约域名前缀（/api/、/k8s-api/、/k8s-proxy/、/mcp）一律不算 —— 它们的路径段里
-// 带点（*.kuboard.cn）但那是 API 契约，不是静态文件。
+// 带点（*.kubuddy.cn）但那是 API 契约，不是静态文件。
 func isStaticAssetPath(path string) bool {
 	if strings.HasPrefix(path, "/api/") ||
 		strings.HasPrefix(path, "/k8s-api/") ||

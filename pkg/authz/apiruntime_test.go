@@ -3,13 +3,13 @@ package authz
 import "testing"
 
 // TestAnalyzeK8sApi 钉住 /api/ 域的 URL 分析口径
-// （对齐原版 KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime 的 /api/ 分支）。
+// （对齐原版 KubuddyUrlAnalyzeUtil.analyzePathPatternAtRuntime 的 /api/ 分支）。
 //
 // 逐条对应原版语义：
 //   - 段数 < 5 ⇒ acceptable=false（免抛）
-//   - mcp.kuboard.cn + change-plans ⇒ group=mcp.kuboard.cn / resource=plans，
+//   - mcp.kubuddy.cn + change-plans ⇒ group=mcp.kubuddy.cn / resource=plans，
 //     且动词口径与通用分支**不同**（POST 带 uid ⇒ update，不带 ⇒ create）
-//   - 资源名 cluster-cache ⇒ group 改写为 cluster.kuboard.cn / verb=list
+//   - 资源名 cluster-cache ⇒ group 改写为 cluster.kubuddy.cn / verb=list
 //   - 通用分支：group=第 3 段、resource=第 5 段（段数 >6 时拼 "/第7段"）、
 //     containsUid=段数>5 ⇒ GET 带 uid 是 get、不带是 list
 func TestAnalyzeK8sApi(t *testing.T) {
@@ -27,35 +27,37 @@ func TestAnalyzeK8sApi(t *testing.T) {
 		{"段数不足", "GET", "/api/zzz", false, ScopeKubuddy, "", "", false, ""},
 		{"段数不足-四段", "GET", "/api/a/b", false, ScopeKubuddy, "", "", false, ""},
 		// 恰好 5 段：原版判 length < 5 才置 unacceptable ⇒ 5 段走通用分支
-		{"恰好五段-走通用分支", "GET", "/api/a/b/c", true, ScopeKubuddy, "a", "c", false, VerbList},
-		{"通用-列表", "GET", "/api/auth.kuboard.cn/v4/users", true, ScopeKubuddy,
-			"auth.kuboard.cn", "users", false, VerbList},
-		{"通用-带uid", "GET", "/api/auth.kuboard.cn/v4/users/00000000100", true, ScopeKubuddy,
-			"auth.kuboard.cn", "users", true, VerbGet},
-		{"通用-子资源", "GET", "/api/auth.kuboard.cn/v4/users/00000000100/xxx", true, ScopeKubuddy,
-			"auth.kuboard.cn", "users/xxx", true, VerbGet},
-		{"通用-写", "POST", "/api/auth.kuboard.cn/v4/users", true, ScopeKubuddy,
-			"auth.kuboard.cn", "users", false, VerbCreate},
-		{"通用-改", "PUT", "/api/auth.kuboard.cn/v4/users/00000000100", true, ScopeKubuddy,
-			"auth.kuboard.cn", "users", true, VerbUpdate},
-		{"通用-删", "DELETE", "/api/auth.kuboard.cn/v4/users/00000000100", true, ScopeKubuddy,
-			"auth.kuboard.cn", "users", true, VerbDelete},
-		{"cluster-cache特例", "GET", "/api/cluster.kuboard.cn/v4/cluster-cache", true, ScopeKubuddy,
-			"cluster.kuboard.cn", "cluster-cache", false, VerbList},
-		{"cluster-cache特例-分组被改写", "GET", "/api/other.kuboard.cn/v4/cluster-cache", true, ScopeKubuddy,
-			"cluster.kuboard.cn", "cluster-cache", false, VerbList},
-		{"mcp特例-列表", "GET", "/api/mcp.kuboard.cn/v4/change-plans", true, ScopeKubuddy,
-			"mcp.kuboard.cn", "plans", false, VerbList},
-		{"mcp特例-带uid", "GET", "/api/mcp.kuboard.cn/v4/change-plans/abc", true, ScopeKubuddy,
-			"mcp.kuboard.cn", "plans", true, VerbGet},
-		{"mcp特例-创建", "POST", "/api/mcp.kuboard.cn/v4/change-plans", true, ScopeKubuddy,
-			"mcp.kuboard.cn", "plans", false, VerbCreate},
-		{"mcp特例-带uid更新", "POST", "/api/mcp.kuboard.cn/v4/change-plans/abc", true, ScopeKubuddy,
-			"mcp.kuboard.cn", "plans", true, VerbUpdate},
-		{"mcp特例-删除", "DELETE", "/api/mcp.kuboard.cn/v4/change-plans/abc", true, ScopeKubuddy,
-			"mcp.kuboard.cn", "plans", true, VerbDelete},
-		{"mcp特例-改", "PUT", "/api/mcp.kuboard.cn/v4/change-plans/abc", true, ScopeKubuddy,
-			"mcp.kuboard.cn", "plans", true, VerbUpdate},
+		{"foreign group", "GET", "/api/a/b/c", false, ScopeKubuddy, "", "", false, ""},
+		{"retired group", "GET", "/api/auth.kuboard.cn/v4/users", false, ScopeKubuddy, "", "", false, ""},
+		{"unsupported version", "GET", "/api/auth.kubuddy.cn/v3/users", false, ScopeKubuddy, "", "", false, ""},
+		{"通用-列表", "GET", "/api/auth.kubuddy.cn/v4/users", true, ScopeKubuddy,
+			"auth.kubuddy.cn", "users", false, VerbList},
+		{"通用-带uid", "GET", "/api/auth.kubuddy.cn/v4/users/00000000100", true, ScopeKubuddy,
+			"auth.kubuddy.cn", "users", true, VerbGet},
+		{"通用-子资源", "GET", "/api/auth.kubuddy.cn/v4/users/00000000100/xxx", true, ScopeKubuddy,
+			"auth.kubuddy.cn", "users/xxx", true, VerbGet},
+		{"通用-写", "POST", "/api/auth.kubuddy.cn/v4/users", true, ScopeKubuddy,
+			"auth.kubuddy.cn", "users", false, VerbCreate},
+		{"通用-改", "PUT", "/api/auth.kubuddy.cn/v4/users/00000000100", true, ScopeKubuddy,
+			"auth.kubuddy.cn", "users", true, VerbUpdate},
+		{"通用-删", "DELETE", "/api/auth.kubuddy.cn/v4/users/00000000100", true, ScopeKubuddy,
+			"auth.kubuddy.cn", "users", true, VerbDelete},
+		{"cluster-cache特例", "GET", "/api/cluster.kubuddy.cn/v4/cluster-cache", true, ScopeKubuddy,
+			"cluster.kubuddy.cn", "cluster-cache", false, VerbList},
+		{"cluster-cache特例-分组被改写", "GET", "/api/other.kubuddy.cn/v4/cluster-cache", true, ScopeKubuddy,
+			"cluster.kubuddy.cn", "cluster-cache", false, VerbList},
+		{"mcp特例-列表", "GET", "/api/mcp.kubuddy.cn/v4/change-plans", true, ScopeKubuddy,
+			"mcp.kubuddy.cn", "plans", false, VerbList},
+		{"mcp特例-带uid", "GET", "/api/mcp.kubuddy.cn/v4/change-plans/abc", true, ScopeKubuddy,
+			"mcp.kubuddy.cn", "plans", true, VerbGet},
+		{"mcp特例-创建", "POST", "/api/mcp.kubuddy.cn/v4/change-plans", true, ScopeKubuddy,
+			"mcp.kubuddy.cn", "plans", false, VerbCreate},
+		{"mcp特例-带uid更新", "POST", "/api/mcp.kubuddy.cn/v4/change-plans/abc", true, ScopeKubuddy,
+			"mcp.kubuddy.cn", "plans", true, VerbUpdate},
+		{"mcp特例-删除", "DELETE", "/api/mcp.kubuddy.cn/v4/change-plans/abc", true, ScopeKubuddy,
+			"mcp.kubuddy.cn", "plans", true, VerbDelete},
+		{"mcp特例-改", "PUT", "/api/mcp.kubuddy.cn/v4/change-plans/abc", true, ScopeKubuddy,
+			"mcp.kubuddy.cn", "plans", true, VerbUpdate},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -90,7 +92,7 @@ func TestAnalyzeK8sApi(t *testing.T) {
 // TestAnalyzeK8sApiUnsupportedMethod 不支持的方法必须走"分析器抛 ⇒ 500 白标"的
 // 错误路径（对齐原版 catch (Throwable) 的统一文案）。
 func TestAnalyzeK8sApiUnsupportedMethod(t *testing.T) {
-	if _, err := AnalyzeK8sApi("OPTIONS", "/api/mcp.kuboard.cn/v4/change-plans"); err == nil {
+	if _, err := AnalyzeK8sApi("OPTIONS", "/api/mcp.kubuddy.cn/v4/change-plans"); err == nil {
 		t.Fatal("OPTIONS 应返回错误（原版抛 ⇒ 500 白标）")
 	}
 }

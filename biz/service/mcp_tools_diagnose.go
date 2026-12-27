@@ -1,7 +1,7 @@
 package service
 
-// MCP diagnose_workload（对应原版 cn.kuboard.mcp.tool.DiagnoseTools 与
-// cn.kuboard.mcp.tool.diagnose.*）。
+// MCP diagnose_workload（对应原版 cn.kubuddy.mcp.tool.DiagnoseTools 与
+// cn.kubuddy.mcp.tool.diagnose.*）。
 //
 // 语义（上游 DiagnoseTools.java:79-139）：
 //   - 必填校验：clusterId / namespace / name 缺一即 "invalid argument: X is required"；
@@ -26,10 +26,10 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------- 常量（对应上游 DiagnoseTools / DiagnoseEvidenceAssembler） ----------

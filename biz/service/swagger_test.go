@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/idl"
+	"github.com/tuxbuddy/kubuddy-service/idl"
 )
 
 // Swagger/OpenAPI 生成器的契约 —— 对齐原版 springdoc 的三个端点（见 swagger.go 顶部注释）。
@@ -105,9 +105,9 @@ func TestSwaggerParametersCarryTypesAndRequired(t *testing.T) {
 	var target map[string]any
 	var src swaggerRoute
 	for _, r := range meta.Routes {
-		if r.HertzPath == "/api/audit.kuboard.cn/v4/audit-event" && strings.EqualFold(r.HTTPMethod, "GET") {
+		if r.HertzPath == "/api/audit.kubuddy.cn/v4/audit-event" && strings.EqualFold(r.HTTPMethod, "GET") {
 			src = r
-			target, _ = paths["/api/audit.kuboard.cn/v4/audit-event"].(map[string]any)
+			target, _ = paths["/api/audit.kubuddy.cn/v4/audit-event"].(map[string]any)
 			break
 		}
 	}
@@ -152,7 +152,7 @@ func TestSwaggerJSONBindingGoesToRequestBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	paths := all["paths"].(map[string]any)
-	item, ok := paths["/api/health.kuboard.cn/v4/diagnostics/actions"].(map[string]any)
+	item, ok := paths["/api/health.kubuddy.cn/v4/diagnostics/actions"].(map[string]any)
 	if !ok {
 		t.Skip("该接口不在元数据里")
 	}
@@ -195,9 +195,9 @@ func TestSwaggerOperationIDsUnique(t *testing.T) {
 }
 
 func TestSwaggerResponseUsesEnvelope(t *testing.T) {
-	sch := responseSchema("KuboardResponse<String>")
+	sch := responseSchema("KubuddyResponse<String>")
 	if sch == nil {
-		t.Fatal("KuboardResponse 应生成 schema")
+		t.Fatal("KubuddyResponse 应生成 schema")
 	}
 	props, _ := sch["properties"].(map[string]any)
 	// 信封字段必须与 pkg/response 的 json tag 全量对齐：曾漏掉 exception / warnings，
@@ -230,7 +230,7 @@ func TestJavaSchemaMapping(t *testing.T) {
 		"List<String>":        "array",
 		"Set<String>":         "array",
 		"Map<String, Object>": "object",
-		"KuboardUserSpec":     "object",
+		"KubuddyUserSpec":     "object",
 		"WorkloadKindEnum":    "string",
 	}
 	for in, want := range cases {
@@ -315,15 +315,15 @@ func TestBuildSwaggerRejectsBadMeta(t *testing.T) {
 
 func TestOpenAPIPathAndGroupOf(t *testing.T) {
 	cases := map[string]string{
-		"/api/cluster.kuboard.cn/v4/cluster/:clusterId": "/api/cluster.kuboard.cn/v4/cluster/{clusterId}",
-		"/api/login.kuboard.cn/v4/login":                "/api/login.kuboard.cn/v4/login",
+		"/api/cluster.kubuddy.cn/v4/cluster/:clusterId": "/api/cluster.kubuddy.cn/v4/cluster/{clusterId}",
+		"/api/login.kubuddy.cn/v4/login":                "/api/login.kubuddy.cn/v4/login",
 	}
 	for in, want := range cases {
 		if got := openAPIPath(in); got != want {
 			t.Fatalf("openAPIPath(%q) = %q, 期望 %q", in, got, want)
 		}
 	}
-	if got := groupOf("/api/cluster.kuboard.cn/v4/cluster"); got != "cluster" {
+	if got := groupOf("/api/cluster.kubuddy.cn/v4/cluster"); got != "cluster" {
 		t.Fatalf("groupOf 解析错误: %q", got)
 	}
 	if got := groupOf("/ping"); got != "misc" {

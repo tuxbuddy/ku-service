@@ -30,9 +30,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------- 公共脚手架 ----------
@@ -319,7 +319,7 @@ func TestHelmCancelOperationTrulyAborts(t *testing.T) {
 		t.Fatalf("应落 1 条审计，实际 %d", len(*audits))
 	}
 	e := (*audits)[0]
-	if e.AppName != "helm" || derefStr(e.APIGroup) != "helm.kuboard.cn" ||
+	if e.AppName != "helm" || derefStr(e.APIGroup) != "helm.kubuddy.cn" ||
 		derefStr(e.Resource) != "releases" || derefStr(e.Verb) != "delete" ||
 		derefStr(e.ClusterID) != "c1" || derefStr(e.Instance) != "rel1" ||
 		derefStr(e.UserID) != "alice" || derefStr(e.ScopeType) != "namespace" {
@@ -495,7 +495,7 @@ func TestHelmRunInstallUploadPath(t *testing.T) {
 
 	session := helmSessions.create("anonymous", "c1", "demo", "default", "install")
 	req := &helm.HelmControllerInstallReq{
-		ClusterId: "c1", Ns: "default", Namespace: "default", Name: "demo",
+		ClusterId: "c1", Namespace: "default", Name: "demo",
 		ChartUploadId: "upl-fix-run", Timeout: 30,
 	}
 	// 直接同步执行（worker 池语义另有用例）。
@@ -700,10 +700,10 @@ func TestHelmAuditRecordFields(t *testing.T) {
 		if e.AppName != "helm" {
 			t.Errorf("[%d] app_name 应为 helm，实际 %q", i, e.AppName)
 		}
-		if derefStr(e.HostName) != "kuboard-server" {
-			t.Errorf("[%d] host_name 应为 kuboard-server，实际 %q", i, derefStr(e.HostName))
+		if derefStr(e.HostName) != "kubuddy-server" {
+			t.Errorf("[%d] host_name 应为 kubuddy-server，实际 %q", i, derefStr(e.HostName))
 		}
-		if derefStr(e.APIGroup) != "helm.kuboard.cn" || derefStr(e.Resource) != "releases" {
+		if derefStr(e.APIGroup) != "helm.kubuddy.cn" || derefStr(e.Resource) != "releases" {
 			t.Errorf("[%d] apiGroup/resource 不符: %q/%q", i, derefStr(e.APIGroup), derefStr(e.Resource))
 		}
 		if derefStr(e.ScopeType) != "namespace" {
@@ -797,7 +797,7 @@ func TestHelmDryRunUsesClusterKubeVersion(t *testing.T) {
 
 	// 集群 v1.27.0 ⇒ 通过。
 	req := &helm.HelmControllerInstallReq{
-		ClusterId: "c-dry", Ns: "default", Namespace: "default",
+		ClusterId: "c-dry", Namespace: "default",
 		Name: "demo", Chart: chartDir, Timeout: 30,
 	}
 	if err := s.helmDryRun("c-dry", "default", req, "jwt", "alice", false); err != nil {
@@ -854,14 +854,14 @@ func TestHelmMarketRepoMutationAudits(t *testing.T) {
 	}
 
 	// updateRepo ⇒ verb=update、instance=id、cluster=global。
-	c1 := newHelmFixCtx("PUT", "/api/helm.kuboard.cn/v4/chart-repos/repo-1")
+	c1 := newHelmFixCtx("PUT", "/api/helm.kubuddy.cn/v4/chart-repos/repo-1")
 	s.helmMarketUpdateRepo(context.Background(), c1, &helm.HelmMarketControllerUpdateRepoReq{ID: "repo-1"})
 	if c1.Response.StatusCode() != 200 {
 		t.Fatalf("updateRepo 应 200，实际 %d", c1.Response.StatusCode())
 	}
 
 	// deleteRepo ⇒ verb=delete、instance=id、cluster=global。
-	c2 := newHelmFixCtx("DELETE", "/api/helm.kuboard.cn/v4/chart-repos/repo-2")
+	c2 := newHelmFixCtx("DELETE", "/api/helm.kubuddy.cn/v4/chart-repos/repo-2")
 	s.helmMarketDeleteRepo(context.Background(), c2, &helm.HelmMarketControllerDeleteRepoReq{ID: "repo-2"})
 	if c2.Response.StatusCode() != 200 {
 		t.Fatalf("deleteRepo 应 200，实际 %d", c2.Response.StatusCode())

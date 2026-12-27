@@ -18,8 +18,8 @@ import (
 
 	sqlitedrv "github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // newAuthorityTestDB 每个用例一份独立内存库（sqlite shared-cache ⇒ 名字必须唯一）。
@@ -100,7 +100,7 @@ func TestCheckAuthorityFallsBackToWebhookRow(t *testing.T) {
 }
 
 // TestCheckAuthorityWebhookDisabled 钉住原版独立于 dao 分支的 webhook 禁用判定
-// （KuboardUserAuthorityCacheSupport.java:96-101）：webhook 行 status=disabled
+// （KubuddyUserAuthorityCacheSupport.java:96-101）：webhook 行 status=disabled
 // ⇒ [AccountDisabled]；status=enabled ⇒ 放行；oidc 不判。
 func TestCheckAuthorityWebhookDisabled(t *testing.T) {
 	d := newAuthorityTestDB(t)
@@ -253,7 +253,7 @@ func TestAuthorityCacheTTLAndCapacity(t *testing.T) {
 
 // TestGetAuthorityServesCachedRules 钉住 ISSUE-119 的核心语义：
 //
-// 上游 @Cacheable("KuboardUserAuthority") 缓存的是**整个权限对象**（三张规则表）
+// 上游 @Cacheable("KubuddyUserAuthority") 缓存的是**整个权限对象**（三张规则表）
 // ⇒ 授权判定读的是**写入时刻的规则**，而不是当前库的规则；
 // 且 cluster 删除（ClusterService.java:492-494 直接删 kb_u_group_role 行）
 // **不驱逐**这个缓存 ⇒ 被删掉的权限在缓存过期 / 被驱逐前**仍然生效**。
@@ -277,7 +277,7 @@ func TestGetAuthorityServesCachedRules(t *testing.T) {
 	}
 	rules := `{"rules":[{"apiGroup":"*","resource":"*","verbs":["list","get","create","update","delete"]}]}`
 	if err := d.Create(&db.TableRole{
-		ID: "r1", Name: "admin-kuboard", Description: "d", ScopeType: "kuboard", Rules: rules,
+		ID: "r1", Name: "admin-kubuddy", Description: "d", ScopeType: "kubuddy", Rules: rules,
 	}).Error; err != nil {
 		t.Fatalf("插入角色失败: %v", err)
 	}
@@ -296,7 +296,7 @@ func TestGetAuthorityServesCachedRules(t *testing.T) {
 		t.Fatalf("装配权限失败: %v", err)
 	}
 	if !granted(a1) {
-		t.Fatalf("首次装配应含 kuboard 域 delete 规则: %+v", a1.Kubuddy)
+		t.Fatalf("首次装配应含 kubuddy 域 delete 规则: %+v", a1.Kubuddy)
 	}
 
 	// 删掉绑定（等价上游 deleteClusterById 删 scope_cluster='' 的行）：
@@ -312,7 +312,7 @@ func TestGetAuthorityServesCachedRules(t *testing.T) {
 		t.Fatal("缓存命中 ⇒ 必须仍返回写入时刻的规则（上游语义）")
 	}
 
-	// 显式驱逐（对齐上游 evictCachedKuboardUserAuthority）⇒ 重算 ⇒ 规则消失。
+	// 显式驱逐（对齐上游 evictCachedKubuddyUserAuthority）⇒ 重算 ⇒ 规则消失。
 	EvictAuthority(SourceDAO, "u1")
 	a3, err := GetAuthority(d, SourceDAO, "u1")
 	if err != nil {
@@ -351,7 +351,7 @@ func TestAuthorityCacheLoadCoalesces(t *testing.T) {
 	}
 }
 
-// TestConfigureAuthorityCache 钉住 ConfigCache.kuboardUserAuthority 的接入口：
+// TestConfigureAuthorityCache 钉住 ConfigCache.kubuddyUserAuthority 的接入口：
 // 正参数生效、非正值回退默认、换实例即丢旧条目（对齐上游 registerCustomCache）。
 func TestConfigureAuthorityCache(t *testing.T) {
 	old := defaultAuthorityCache.Load()

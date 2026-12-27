@@ -1,7 +1,7 @@
 package service
 
 // MCP plan 等待 / 事件工具单测（落库事件流，对应原版
-// cn.kuboard.mcp.plan.event 包 + cn.kuboard.mcp.tool.PlanToolset 的
+// cn.kubuddy.mcp.plan.event 包 + cn.kubuddy.mcp.tool.PlanToolset 的
 // await_plan_result / await_plan_results / list_plan_events /
 // await_plan_events / apply_plan_after_approval）。
 //
@@ -25,11 +25,11 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newPlanEventServices 起一套内存库服务集合（不依赖其它测试文件的脚手架）。
@@ -64,8 +64,8 @@ func newPlanEventServices(t *testing.T) *Services {
 // planEventSetMcpConf 落一份 ConfigMcp（LoadMcp 读它）。
 func planEventSetMcpConf(t *testing.T, s *Services, cfg *sysconf.ConfigMcp) {
 	t.Helper()
-	if err := s.Conf.Set("ConfigMcp", "cn.kuboard.systemconfig.config.ConfigMcp",
-		"kuboard-server", cfg); err != nil {
+	if err := s.Conf.Set("ConfigMcp", "cn.kubuddy.systemconfig.config.ConfigMcp",
+		"kubuddy-server", cfg); err != nil {
 		t.Fatalf("写 ConfigMcp 失败: %v", err)
 	}
 }

@@ -18,16 +18,16 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	pkgauth "github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkgauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // softDeleteUserByUid 走真实删除路径软删一个用户并断言 200。
 func softDeleteUserByUid(t *testing.T, s *Services, uid string) {
 	t.Helper()
-	c := newFixCtx(http.MethodDelete, "/api/auth.kuboard.cn/v4/users")
+	c := newFixCtx(http.MethodDelete, "/api/auth.kubuddy.cn/v4/users")
 	s.deleteUserByUid(context.Background(), c, &auth.UserControllerDeleteUserByUidReq{UID: []string{uid}})
 	code, msg, _ := loginTestEnvelope(t, c)
 	if code != http.StatusOK {
@@ -131,7 +131,7 @@ func TestPrebindRecreateAfterSoftDelete(t *testing.T) {
 	})
 	email := "recreate@example.com"
 
-	c1 := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c1 := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	c1.Request.SetBody([]byte("{\"email\":\"" + email + "\"}"))
 	s.prebindOidcUser(context.Background(), c1, &auth.UserControllerPrebindOidcUserReq{Email: email})
 	if code, msg, _ := loginTestEnvelope(t, c1); code != http.StatusOK {
@@ -144,7 +144,7 @@ func TestPrebindRecreateAfterSoftDelete(t *testing.T) {
 	}
 	softDeleteUserByUid(t, s, first.ID)
 
-	c2 := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c2 := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	c2.Request.SetBody([]byte("{\"email\":\"" + email + "\"}"))
 	s.prebindOidcUser(context.Background(), c2, &auth.UserControllerPrebindOidcUserReq{Email: email})
 	code, msg, _ := loginTestEnvelope(t, c2)

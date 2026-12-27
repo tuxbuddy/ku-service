@@ -6,11 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------
-// Prometheus 响应归一化（逐字对齐上游 cn/kuboard/mcp/tool/prometheus/
+// Prometheus 响应归一化（逐字对齐上游 cn/kubuddy/mcp/tool/prometheus/
 // PrometheusResponseNormalizer.java）
 //
 // 上游要点（三条都影响前端能否画出线）：

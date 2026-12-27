@@ -7,7 +7,7 @@ import (
 )
 
 // TestDefaultConfigLoginMatchesJavaFieldInitializers 钉住 ConfigLogin 的默认值
-// 与原版 cn.kuboard.systemconfig.config.ConfigLogin 的**字段初始值**逐字一致。
+// 与原版 cn.kubuddy.systemconfig.config.ConfigLogin 的**字段初始值**逐字一致。
 //
 // 为什么重要：读路径按目标类型反序列化（对齐原 SystemConfigService.populate）时，
 // 存储 JSON 里缺失的字段就是用这些初始值补齐的 ⇒ 默认值错了，响应体的键值就错了。

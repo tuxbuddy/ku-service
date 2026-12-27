@@ -9,7 +9,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // ---------------------------------------------------------------------------
@@ -17,14 +17,14 @@ import (
 //
 // 原版只有两个端点用列表体（2026-11-29 实测钉死）：
 //
-//	POST /api/auth.kuboard.cn/v4/user-group  （List<KuboardUserGroupCreate>）
-//	POST /api/auth.kuboard.cn/v4/group-role  （List<KuboardGroupRoleCreate>）
+//	POST /api/auth.kubuddy.cn/v4/user-group  （List<KubuddyUserGroupCreate>）
+//	POST /api/auth.kubuddy.cn/v4/group-role  （List<KubuddyGroupRoleCreate>）
 //
 // 列表体与「对象体」有**三条不同**的语义（全部实测，勿与对象体混用）：
 //
 //  1. body 必须是**顶层 JSON 数组**。{"body":[...]} 包裹形态原版 400
 //     "Failed to read request"（Jackson 只能把数组读进 List<T>）。
-//  2. 元素级 @NotNull 违规 ⇒ **400 + KuboardResponse 信封**（不是 ProblemDetail
+//  2. 元素级 @NotNull 违规 ⇒ **400 + KubuddyResponse 信封**（不是 ProblemDetail
 //     "Invalid request content."）。⇒ 数组体走的是**方法级校验**
 //     （jakarta ConstraintViolationException），对象体走 MVC 级校验
 //     （MethodArgumentNotValidException）——**两条不同的失败路径**。
@@ -137,7 +137,7 @@ var authListDateLayouts = []string{
 	authDateLayout,
 }
 
-// authListParseDate 解析 ISO-8601 日期串，**归一化**成 Kuboard 的日期格式。
+// authListParseDate 解析 ISO-8601 日期串，**归一化**成 Kubuddy 的日期格式。
 //
 // 归一化是必需的：下游 authParseDateOrZero 只认 authDateLayout（带毫秒），
 // 而 Jackson 接受不带毫秒的形态（"2030-01-01T00:00:00Z"）⇒ 不归一化会退化成零值时间。
@@ -150,14 +150,14 @@ func authListParseDate(v string) (string, bool) {
 	return "", false
 }
 
-// authListEpochMillis 把 epoch 毫秒渲染成 Kuboard 的日期格式。
+// authListEpochMillis 把 epoch 毫秒渲染成 Kubuddy 的日期格式。
 func authListEpochMillis(ms int64) string {
 	return time.UnixMilli(ms).In(response.Location).Format(authDateLayout)
 }
 
-// authListNotNullFail 输出列表体的 @NotNull 校验失败（400 + KuboardResponse 信封）。
+// authListNotNullFail 输出列表体的 @NotNull 校验失败（400 + KubuddyResponse 信封）。
 //
-// 原版：数组体走方法级校验 ⇒ KuboardExceptionHandler.handleConstraintViolationException
+// 原版：数组体走方法级校验 ⇒ KubuddyExceptionHandler.handleConstraintViolationException
 // ⇒ 400 + 信封，message = "<方法名>.<参数名>[i].<字段>: must not be null"。
 func authListNotNullFail(c *app.RequestContext, method, param string, violations []string) {
 	response.Fail(c, 400, strings.Join(violations, ", "))
@@ -171,8 +171,8 @@ func authListViolation(method, param string, index int, field string) string {
 // authListNullElementMsg 复刻原版「元素为 null ⇒ 服务层解引用 NPE ⇒ 500」。
 //
 // 原版数组体里出现 null 元素时：校验阶段跳过（HV 忽略 null 元素）⇒ 进入服务层
-// ⇒ 首次解引用即 NPE ⇒ 500 + KuboardResponse 信封（message 为 JVM 的 NPE 文案）。
+// ⇒ 首次解引用即 NPE ⇒ 500 + KubuddyResponse 信封（message 为 JVM 的 NPE 文案）。
 func authListNullElementMsg(dto, getter string) string {
-	return "Cannot invoke \"cn.kuboard.auth.model." + dto + "." + getter +
+	return "Cannot invoke \"cn.kubuddy.auth.model." + dto + "." + getter +
 		"()\" because \"create\" is null"
 }

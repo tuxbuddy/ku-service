@@ -12,7 +12,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/idl"
+	"github.com/tuxbuddy/kubuddy-service/idl"
 )
 
 // Swagger / OpenAPI —— 对齐原版（Java springdoc）暴露的三个端点：
@@ -22,7 +22,7 @@ import (
 //	GET /v3/api-docs/swagger-config  分组配置（urls 指向各分组文档）
 //
 // 原版由 springdoc 反射注解生成；复刻没有注解体系，改由 **IDL 路由元数据**生成
-// （idl/routes.meta.json，185 条，tools/gen_thrift_idl.py 产出）。元数据里带了
+// （idl/routes.meta.json，184 条）。元数据里带了
 // java_type / binding(query|path|header|json) / required_query / return_type，
 // 足以把「参数类型、必填性、请求体、响应信封」都表达出来。
 //
@@ -200,15 +200,15 @@ func javaSchemaKnown(javaType string, known map[string]bool) map[string]any {
 		}
 	}
 	t := strings.TrimSpace(javaType)
-	// 分页包装：原版 springdoc 会把 KuboardPage<T> 实例化成独立具名 schema
-	// （KuboardPageKuboardCluster…）并让响应 data 引用它 ⇒ 这里同样给 $ref。
-	if body, ok := genericBody(t, "KuboardPage"); ok {
+	// 分页包装：原版 springdoc 会把 KubuddyPage<T> 实例化成独立具名 schema
+	// （KubuddyPageKubuddyCluster…）并让响应 data 引用它 ⇒ 这里同样给 $ref。
+	if body, ok := genericBody(t, "KubuddyPage"); ok {
 		if name, ok := generatedSchemaName("KubuddyPage", body, known); ok {
 			return map[string]any{"$ref": "#/components/schemas/" + name}
 		}
 		return map[string]any{"type": "object", "description": t}
 	}
-	if body, ok := genericBody(t, "KuboardContinuePage"); ok {
+	if body, ok := genericBody(t, "KubuddyContinuePage"); ok {
 		if name, ok := generatedSchemaName("KubuddyContinuePage", body, known); ok {
 			return map[string]any{"$ref": "#/components/schemas/" + name}
 		}
@@ -282,7 +282,7 @@ func pageSchema(items map[string]any) map[string]any {
 	}
 }
 
-// continuePageSchema 是续页信封（KuboardContinuePage<T>）：list + continueToken + limit。
+// continuePageSchema 是续页信封（KubuddyContinuePage<T>）：list + continueToken + limit。
 func continuePageSchema(items map[string]any) map[string]any {
 	return map[string]any{
 		"type": "object",
@@ -308,7 +308,7 @@ func collectPageSchemas(typ string, known map[string]bool, out map[string]any, s
 	outer := strings.TrimSpace(t[:i])
 	parts := splitTypeArgs(t[i+1 : len(t)-1])
 	switch outer {
-	case "KuboardPage":
+	case "KubuddyPage":
 		if len(parts) != 1 {
 			return
 		}
@@ -320,7 +320,7 @@ func collectPageSchemas(typ string, known map[string]bool, out map[string]any, s
 			out[name] = pageSchema(javaSchemaKnown(inner, known))
 		}
 		collectPageSchemas(inner, known, out, seen)
-	case "KuboardContinuePage":
+	case "KubuddyContinuePage":
 		if len(parts) != 1 {
 			return
 		}
@@ -405,7 +405,7 @@ func responseSchema(returnType string) map[string]any {
 
 // envelopeSchema 是本仓统一响应信封（见 pkg/response）。
 //
-// 字段与原版 springdoc 反射出来的 KuboardResponse 完全一致：
+// 字段与原版 springdoc 反射出来的 KubuddyResponse 完全一致：
 // message / exception / code / data / timestamp / warnings，
 // required = [code, data, message, timestamp]。少写 exception、warnings 会让文档
 // 比真实响应少字段（本层曾漏过这两个），所以按 pkg/response 的 json tag 逐个钉住。
@@ -429,8 +429,8 @@ func envelopeSchema(dataSchema map[string]any) map[string]any {
 
 // responseSchemaNamed 返回 (响应体 schema, 信封 schema 名, 信封 schema)。
 //
-// 原版 springdoc 把 KuboardResponse<T> 实例化成一个**具名** components schema
-// （KuboardResponseString / KuboardResponseMapStringObject / KuboardResponseKuboardUser…），
+// 原版 springdoc 把 KubuddyResponse<T> 实例化成一个**具名** components schema
+// （KubuddyResponseString / KubuddyResponseMapStringObject / KubuddyResponseKubuddyUser…），
 // 响应体只放 $ref。这里按同一规则生成 KubuddyResponse<T>（品牌名随仓改），由调用方
 // 注册进 components.schemas；known 为 nil（无 DTO 上下文）时退回内联信封，避免产出
 // 指向不存在 schema 的 $ref。
@@ -448,7 +448,7 @@ func responseSchemaNamed(returnType string, known map[string]bool) (map[string]a
 			}
 		}
 	}
-	if inner, ok := typeArg(t, "KuboardResponse"); ok {
+	if inner, ok := typeArg(t, "KubuddyResponse"); ok {
 		wrap := envelopeSchema(responseDataSchema(inner, known))
 		if known == nil {
 			return wrap, "", nil
@@ -479,7 +479,7 @@ func responseDataSchema(inner string, known map[string]bool) map[string]any {
 //
 //	Map<String, Object>            ⇒ MapStringObject
 //	List<HelmChartRepo>            ⇒ ListHelmChartRepo
-//	KuboardPage<KuboardCluster>    ⇒ KubuddyPageKubuddyCluster（品牌随仓改）
+//	KubuddyPage<KubuddyCluster>    ⇒ KubuddyPageKubuddyCluster（品牌随仓改）
 //
 // 名字要与 components.schemas 的 key 对得上，所以 DTO 走 IDL 里的实名。
 func flattenJavaTypeName(javaType string, known map[string]bool) string {
@@ -492,7 +492,7 @@ func flattenJavaTypeName(javaType string, known map[string]bool) string {
 			return flattenJavaTypeName(inner, known)
 		}
 	}
-	if body, ok := genericBody(t, "KuboardResponse"); ok {
+	if body, ok := genericBody(t, "KubuddyResponse"); ok {
 		return "KubuddyResponse" + flattenJavaTypeName(body, known)
 	}
 	if i := strings.Index(t, "<"); i > 0 && strings.HasSuffix(t, ">") {
@@ -517,7 +517,7 @@ func flattenSimpleName(name string) string {
 	if name == "void" {
 		return "Void"
 	}
-	return strings.ReplaceAll(name, "Kuboard", "Kubuddy")
+	return name
 }
 
 // requestBodySchema 由 binding=json 的字段生成请求体 schema。
@@ -902,7 +902,7 @@ var swaggerTagOrder = []string{
 	"ClusterCacheExport",
 	"OIDC Back-Channel Logout",
 	"OIDC",
-	"ClusterKuboardProxy",
+	"ClusterKubuddyProxy",
 	"SystemConfig",
 	"Role",
 	"Diagnostics",
@@ -964,7 +964,7 @@ func appendUniq(list []string, v string) []string {
 
 // swaggerContent 还原原版 springdoc 的 content 形态（实测）：
 //
-//   - 信封响应（KuboardResponse<T>）⇒ 两种 charset 写法各一份，内容相同
+//   - 信封响应（KubuddyResponse<T>）⇒ 两种 charset 写法各一份，内容相同
 //     （"application/json;charset=UTF-8" 与 "application/json; charset=UTF-8"）
 //   - 其余（流 / 字节 / Map 直出）  ⇒ "*/*"
 //

@@ -1,4 +1,4 @@
-// 集群健康检查后台 worker —— 对齐原版 cn.kuboard.cluster.task.health.ClusterHealthChecker。
+// 集群健康检查后台 worker —— 对齐原版 cn.kubuddy.cluster.task.health.ClusterHealthChecker。
 //
 // 语义（逐条对照 Java 实现）：
 //   - @Scheduled(fixedRate=30s)：每 30 秒一轮（不重叠执行）；单实例部署
@@ -17,7 +17,7 @@
 //     与原版实测库值逐字一致。
 //   - 健康检查请求自身也走熔断拦截（Java 经 buildClusterRestClient）：
 //     熔断打开期间每轮 fast-fail 并把上述文案写进 reason，5 分钟后放行重试。
-//   - 原版 ready 时还会 evict KuboardMenu 缓存 key "0000001"；复刻侧菜单每请求
+//   - 原版 ready 时还会 evict KubuddyMenu 缓存 key "0000001"；复刻侧菜单每请求
 //     现算（无该缓存），无需等价物。
 //
 // kb_cluster 的 error 状态写入还可能来自熔断「刚刚打开」（OnCircuitJustOpened 钩子，
@@ -41,8 +41,8 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const healthCheckInterval = 30 * time.Second
@@ -191,7 +191,7 @@ func (s *Services) checkOneCluster(ctx context.Context, row *db.TableCluster) {
 	if body == "ok" {
 		s.writeClusterHealth(row.ID, "ready", "ok", time.Now())
 		// 对齐原版 ClusterHealthChecker.java:93-97：写 ready 后无条件
-		// evict KuboardMenu 缓存（CRD 自定义资源菜单只取 ready 集群
+		// evict KubuddyMenu 缓存（CRD 自定义资源菜单只取 ready 集群
 		// ⇒ 不驱逐则集群恢复后其菜单要等全量同步才出现）。
 		evictKubuddyMenuCache()
 		logx.Debug("检查集群健康状态 success", "cluster", row.ID)

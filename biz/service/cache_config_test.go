@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestConfigureMenuCacheReplacesInstance 钉住换实例语义：对齐上游
@@ -42,7 +42,7 @@ func TestEvictKubuddyMenuCache(t *testing.T) {
 }
 
 // TestApplyRuntimeCacheConfig 钉住 ConfigCache → 两个缓存的映射：
-//   - 缺行 ⇒ canonical 默认（kuboardUserAuthority 30m/500）；
+//   - 缺行 ⇒ canonical 默认（kubuddyUserAuthority 30m/500）；
 //   - 行存在 ⇒ 按行值生效（2m/7），且菜单缓存换新实例。
 func TestApplyRuntimeCacheConfig(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
@@ -58,9 +58,9 @@ func TestApplyRuntimeCacheConfig(t *testing.T) {
 		t.Fatalf("缺行应取 canonical 默认: ttl=%v max=%d", ttl, max)
 	}
 
-	if err := s.Conf.Set("ConfigCache", "cn.kuboard.systemconfig.config.ConfigCache", "kuboard-server", map[string]any{
-		"kuboardUserAuthority": map[string]any{"initialCapacity": 50, "maximumSize": 7, "expireAfterWrite": 2},
-		"kuboardMenu":          map[string]any{"initialCapacity": 1, "maximumSize": 3, "expireAfterWrite": 1},
+	if err := s.Conf.Set("ConfigCache", "cn.kubuddy.systemconfig.config.ConfigCache", "kubuddy-server", map[string]any{
+		"kubuddyUserAuthority": map[string]any{"initialCapacity": 50, "maximumSize": 7, "expireAfterWrite": 2},
+		"kubuddyMenu":          map[string]any{"initialCapacity": 1, "maximumSize": 3, "expireAfterWrite": 1},
 		"systemConfig":         map[string]any{"initialCapacity": 1, "maximumSize": 9, "expireAfterWrite": 4},
 	}); err != nil {
 		t.Fatalf("写入 ConfigCache: %v", err)

@@ -4,7 +4,7 @@ package service
 //
 // 实测证据（openjdk@27 + 原版 fat jar BOOT-INF/classes + spring-webmvc 6.2.17
 // + HV 8.0.3，探针 work/probe-tails/ProbeEmail(.java)/ProbeEmailBatch/ProbeQuoted）：
-//   - codes = Email.kuboardOidcPrebindRequest.email,Email.email,Email.java.lang.String,Email
+//   - codes = Email.kubuddyOidcPrebindRequest.email,Email.email,Email.java.lang.String,Email
 //     （扁平字段四段，ProbeEmail 实测）；
 //   - arguments = [resolvable, Pattern$Flag[] identity hash, regexp 默认 .*]；
 //     Flag[] 哈希两轮实测不同（@39dcf4b0 / @74e47444）⇒ 原版自身不可复现，
@@ -18,23 +18,23 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestPrebindEmailInvalidFormatEnvelope 钉住非法格式 email ⇒ 400 信封整串
 // （ProbeEmail MSG 实测逐字，仅 Flag[] identity hash 换固定占位）。
 func TestPrebindEmailInvalidFormatEnvelope(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"abc@"}`)
 	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "abc@"})
 
 	want := "Validation failed for argument [0] in " + gnPrebind + ": " +
-		"[Field error in object 'kuboardOidcPrebindRequest' on field 'email': rejected value [abc@]; " +
-		"codes [Email.kuboardOidcPrebindRequest.email,Email.email,Email.java.lang.String,Email]; " +
+		"[Field error in object 'kubuddyOidcPrebindRequest' on field 'email': rejected value [abc@]; " +
+		"codes [Email.kubuddyOidcPrebindRequest.email,Email.email,Email.java.lang.String,Email]; " +
 		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: " +
-		"codes [kuboardOidcPrebindRequest.email,email]; arguments []; default message [email]," +
+		"codes [kubuddyOidcPrebindRequest.email,email]; arguments []; default message [email]," +
 		"[Ljakarta.validation.constraints.Pattern$Flag;@00000000,.*]; " +
 		"default message [must be a well-formed email address]] "
 	validFixAssertEnvelope(t, c, want)
@@ -45,7 +45,7 @@ func TestPrebindEmailInvalidFormatEnvelope(t *testing.T) {
 // @Valid 在参数绑定阶段先于控制器主体），不得落到 OIDC_NOT_ENABLED。
 func TestPrebindEmailInvalidBeatsOidcPolicy(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"x"}`)
 	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "x"})
 
@@ -60,7 +60,7 @@ func TestPrebindEmailInvalidBeatsOidcPolicy(t *testing.T) {
 // Validation failed 字样——证明格式判定没有把合法地址误杀。
 func TestPrebindEmailValidPassesValidation(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, `{"email":"user@example.com"}`)
 	s.prebindOidcUser(context.Background(), c, &auth.UserControllerPrebindOidcUserReq{Email: "user@example.com"})
 

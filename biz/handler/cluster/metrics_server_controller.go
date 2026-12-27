@@ -5,15 +5,16 @@ package cluster
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // MetricsServerControllerNodes .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/metrics-server/nodes [GET]
 func MetricsServerControllerNodes(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.MetricsServerControllerNodesReq
@@ -45,7 +46,7 @@ func MetricsServerControllerNodes(ctx context.Context, c *app.RequestContext) {
 }
 
 // MetricsServerControllerPods .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/metrics-server/pods [GET]
 func MetricsServerControllerPods(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.MetricsServerControllerPodsReq
@@ -77,7 +78,7 @@ func MetricsServerControllerPods(ctx context.Context, c *app.RequestContext) {
 }
 
 // MetricsServerControllerDashboard .
-// @router /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard [GET]
+// @router /api/cluster.kubuddy.cn/v4/cluster-cache/metrics-server/dashboard [GET]
 func MetricsServerControllerDashboard(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req cluster.MetricsServerControllerDashboardReq

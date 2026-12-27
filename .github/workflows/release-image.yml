@@ -104,6 +104,12 @@ jobs:
           ref: ${{ needs.resolve.outputs.commit }}
           persist-credentials: false
 
+      - name: Verify and install the matching KuBuddy console
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONSOLE_TAG: ${{ needs.resolve.outputs.tag }}
+        run: ./scripts/fetch-console.sh "$CONSOLE_TAG"
+
       - name: Resolve build time
         id: buildtime
         run: echo "value=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
@@ -135,7 +141,7 @@ jobs:
             org.opencontainers.image.revision=${{ needs.resolve.outputs.commit }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.tag }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.title=KuBuddy Server
+            org.opencontainers.image.title=KuBuddy
             org.opencontainers.image.created=${{ steps.buildtime.outputs.value }}
 
   merge:
@@ -220,7 +226,7 @@ jobs:
           DIGEST: ${{ steps.manifest.outputs.digest }}
         run: |
           set -euo pipefail
-          ./scripts/render-deploy-manifest.sh "${TAG}" "${DIGEST}" "dist/deploy/kuboard-${TAG}.yaml" "ghcr.io/${{ github.repository }}"
+          ./scripts/render-deploy-manifest.sh "${TAG}" "${DIGEST}" "dist/deploy/kubuddy-${TAG}.yaml" "ghcr.io/${{ github.repository }}"
 
       - name: Verify image manifest
         run: python3 scripts/check-image-manifest.py image-manifest.json
@@ -245,5 +251,5 @@ jobs:
             printf '%s\n' '### 镜像已发布' ''
             printf -- "- 镜像 \`%s:%s\`\n" "$REPOSITORY" "$TAG"
             printf -- "- 摘要 \`%s\`\n" "$DIGEST"
-            printf -- "- 部署清单位于 \`kubuddy-image\` 的 \`dist/deploy/kuboard-%s.yaml\`\n" "$TAG"
+            printf -- "- 部署清单位于 \`kubuddy-image\` 的 \`dist/deploy/kubuddy-%s.yaml\`\n" "$TAG"
           } >> "$GITHUB_STEP_SUMMARY"

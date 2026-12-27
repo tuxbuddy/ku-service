@@ -16,15 +16,15 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // MCP 写工具实现（**不进 tools/list**，只能经 plan 审批流调用）。
 //
-// 逐条对齐原版 cn.kuboard.mcp.tool.{K8sResourceTools,NodeTools,WorkloadExtTools}：
+// 逐条对齐原版 cn.kubuddy.mcp.tool.{K8sResourceTools,NodeTools,WorkloadExtTools}：
 //   - 参数校验 → 授权判定 → apiserver 写操作；
 //   - dryRun=true 时透传 ?dryRun=All；
 //   - summary/data 形态逐字对齐。

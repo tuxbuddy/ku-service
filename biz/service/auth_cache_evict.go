@@ -2,7 +2,7 @@ package service
 
 // RBAC 写路径的权限缓存驱逐 —— 对齐上游 @CacheEvict 的位置。
 //
-// 上游的权限缓存（KuboardUserAuthorityCacheSupport.evictCachedKuboardUserAuthority）
+// 上游的权限缓存（KubuddyUserAuthorityCacheSupport.evictCachedKubuddyUserAuthority）
 // 在下列写路径上被**逐用户**驱逐：
 //
 //	UserGroupService  create(137) / delete(350) / update(367)
@@ -23,8 +23,8 @@ package service
 // 就查不到成员了。
 
 import (
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // authAffectedGroupUsers 收集某组下全部成员的权限缓存引用。
@@ -89,7 +89,7 @@ func (s *Services) authAffectedGroupRoleUsers(bindingIDs ...string) []auth.Autho
 	return s.authAffectedGroupUsers(groupIDs...)
 }
 
-// authEvictUsers 逐个驱逐权限缓存（上游 evictCachedKuboardUserAuthority 的
+// authEvictUsers 逐个驱逐权限缓存（上游 evictCachedKubuddyUserAuthority 的
 // 逐用户调用形态）。
 func (s *Services) authEvictUsers(users []auth.AuthorityUserRef) {
 	auth.EvictAuthorities(users)

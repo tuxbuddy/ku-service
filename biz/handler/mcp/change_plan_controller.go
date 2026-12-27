@@ -5,15 +5,16 @@ package mcp
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	mcp "github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	mcp "github.com/tuxbuddy/kubuddy-service/model/mcp"
 )
 
 // ChangePlanControllerListPlans .
-// @router /api/mcp.kuboard.cn/v4/change-plans [GET]
+// @router /api/mcp.kubuddy.cn/v4/change-plans [GET]
 func ChangePlanControllerListPlans(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerListPlansReq
@@ -35,7 +36,7 @@ func ChangePlanControllerListPlans(ctx context.Context, c *app.RequestContext) {
 }
 
 // ChangePlanControllerTaskSummary .
-// @router /api/mcp.kuboard.cn/v4/change-plans/task-summary [GET]
+// @router /api/mcp.kubuddy.cn/v4/change-plans/task-summary [GET]
 func ChangePlanControllerTaskSummary(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerTaskSummaryReq
@@ -57,7 +58,7 @@ func ChangePlanControllerTaskSummary(ctx context.Context, c *app.RequestContext)
 }
 
 // ChangePlanControllerGetPlan .
-// @router /api/mcp.kuboard.cn/v4/change-plans/:planId [GET]
+// @router /api/mcp.kubuddy.cn/v4/change-plans/:planId [GET]
 func ChangePlanControllerGetPlan(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerGetPlanReq
@@ -79,7 +80,7 @@ func ChangePlanControllerGetPlan(ctx context.Context, c *app.RequestContext) {
 }
 
 // ChangePlanControllerApprovePlan .
-// @router /api/mcp.kuboard.cn/v4/change-plans/:planId/approve [POST]
+// @router /api/mcp.kubuddy.cn/v4/change-plans/:planId/approve [POST]
 func ChangePlanControllerApprovePlan(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerApprovePlanReq
@@ -101,7 +102,7 @@ func ChangePlanControllerApprovePlan(ctx context.Context, c *app.RequestContext)
 }
 
 // ChangePlanControllerRejectPlan .
-// @router /api/mcp.kuboard.cn/v4/change-plans/:planId/reject [POST]
+// @router /api/mcp.kubuddy.cn/v4/change-plans/:planId/reject [POST]
 func ChangePlanControllerRejectPlan(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerRejectPlanReq
@@ -123,7 +124,7 @@ func ChangePlanControllerRejectPlan(ctx context.Context, c *app.RequestContext) 
 }
 
 // ChangePlanControllerDeletePlan .
-// @router /api/mcp.kuboard.cn/v4/change-plans/:planId [DELETE]
+// @router /api/mcp.kubuddy.cn/v4/change-plans/:planId [DELETE]
 func ChangePlanControllerDeletePlan(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerDeletePlanReq
@@ -145,7 +146,7 @@ func ChangePlanControllerDeletePlan(ctx context.Context, c *app.RequestContext) 
 }
 
 // ChangePlanControllerRollbackPlan .
-// @router /api/mcp.kuboard.cn/v4/change-plans/:planId/rollback [POST]
+// @router /api/mcp.kubuddy.cn/v4/change-plans/:planId/rollback [POST]
 func ChangePlanControllerRollbackPlan(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req mcp.ChangePlanControllerRollbackPlanReq

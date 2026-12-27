@@ -17,11 +17,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/systemconfig"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newSystemConfigServices 起一套内存库上的服务集合。
@@ -48,8 +48,8 @@ func putSystemConfig(t *testing.T, s *Services, id, name, value string) {
 		Name:          name,
 		Value:         value,
 		IsCurrent:     true,
-		TargetType:    "cn.kuboard.systemconfig.config." + name,
-		TargetService: "kuboard-server",
+		TargetType:    "cn.kubuddy.systemconfig.config." + name,
+		TargetService: "kubuddy-server",
 		CreateTime:    now,
 		UpdateTime:    now,
 	}).Error; err != nil {
@@ -109,7 +109,7 @@ func TestUpdateSystemConfigRejectsOutOfRangePasswordDays(t *testing.T) {
 
 			body := "{\"metadata\":{\"uid\":\"00000000500\"},\"spec\":{\"data\":" + tc.data + "}}"
 			c := app.NewContext(0)
-			c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
+			c.Request.SetRequestURI("/api/config.kubuddy.cn/v4/system-config/00000000500")
 			fixJSONBody(c, body)
 
 			s.updateSystemConfigById(context.TODO(), c, &systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
@@ -160,7 +160,7 @@ func TestUpdateSystemConfigAcceptsPasswordDaysBoundary(t *testing.T) {
 
 			body := "{\"metadata\":{\"uid\":\"00000000500\"},\"spec\":{\"data\":" + tc.data + "}}"
 			c := app.NewContext(0)
-			c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
+			c.Request.SetRequestURI("/api/config.kubuddy.cn/v4/system-config/00000000500")
 			fixJSONBody(c, body)
 
 			s.updateSystemConfigById(context.TODO(), c, &systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})
@@ -200,7 +200,7 @@ func TestGetSystemConfigsByIdFillsDefaultValues(t *testing.T) {
 	putSystemConfig(t, s, "00000000500", "ConfigLogin", "{\"initPasswordValidDays\":7}")
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
+	c.Request.SetRequestURI("/api/config.kubuddy.cn/v4/system-config/00000000500")
 
 	s.getSystemConfigsById(context.TODO(), c, &systemconfig.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000500"})
 
@@ -253,7 +253,7 @@ func TestGetSystemConfigsByIdKeepsClientSecretCiphertext(t *testing.T) {
 		"{\"oidcClientSecret\":\"ENC:cipher-text\",\"initPasswordValidDays\":3}")
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
+	c.Request.SetRequestURI("/api/config.kubuddy.cn/v4/system-config/00000000500")
 
 	s.getSystemConfigsById(context.TODO(), c, &systemconfig.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000500"})
 
@@ -271,7 +271,7 @@ func TestGetSystemConfigsByIdMasksAuthToken(t *testing.T) {
 		"{\"jwtTokenPrivateKey\":\"priv\",\"jwtTokenPublicKey\":\"pub\",\"authTimeSalt\":\"salt\"}")
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000100")
+	c.Request.SetRequestURI("/api/config.kubuddy.cn/v4/system-config/00000000100")
 
 	s.getSystemConfigsById(context.TODO(), c, &systemconfig.SystemConfigControllerGetSystemConfigsByIdReq{UID: "00000000100"})
 

@@ -2,10 +2,10 @@ package service
 
 // LoginController.updateUserProfile 的**校验分组**回归（ISSUE-121 第 3 条）。
 //
-// 上游真相源：LoginController.java:129 是 `@Valid @RequestBody KuboardUser`（**不带
-// groups**）⇒ 只用 Default 组；而 KuboardUserSpec 的 4 条 @NotNull 全在
-// KuboardUserValidationGroups.OnCreate 组（KuboardUserSpec.java:11-46）⇒ Default 组
-// 只校验 KuboardObject 的 metadata / spec / status 三条 @NotNull（KuboardObject.java:9-15）。
+// 上游真相源：LoginController.java:129 是 `@Valid @RequestBody KubuddyUser`（**不带
+// groups**）⇒ 只用 Default 组；而 KubuddyUserSpec 的 4 条 @NotNull 全在
+// KubuddyUserValidationGroups.OnCreate 组（KubuddyUserSpec.java:11-46）⇒ Default 组
+// 只校验 KubuddyObject 的 metadata / spec / status 三条 @NotNull（KubuddyObject.java:9-15）。
 //
 // ⇒ 缺 spec、spec 为空对象、未知键都不算违规，请求要进方法体再撞 uid 归属校验（403）。
 // 复用 createUser 的 Default+OnCreate 口径会让这些体全部退回 400（原缺陷形态）。
@@ -20,8 +20,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // TestUpdateUserProfileDefaultGroupForbidden 钉住「Default 组不校验 spec 字段」：
@@ -31,7 +31,7 @@ func TestUpdateUserProfileDefaultGroupForbidden(t *testing.T) {
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "00000000001", Username: "admin"})
 	bodies := []string{`{}`, `{"__probe__":true}`, `{"spec":{}}`, `{"metadata":{}}`}
 	for _, body := range bodies {
-		c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-update-profile")
+		c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-update-profile")
 		fixJSONBody(c, body)
 		s.updateUserProfile(ctx, c, &login.LoginControllerUpdateUserProfileReq{})
 		if got := c.Response.StatusCode(); got != http.StatusForbidden {
@@ -44,12 +44,12 @@ func TestUpdateUserProfileDefaultGroupForbidden(t *testing.T) {
 }
 
 // TestUpdateUserProfileDefaultGroupNullStillInvalid 钉住 Default 组仍然生效的一面：
-// metadata / spec / status 显式 null ⇒ KuboardObject 的 @NotNull ⇒ 400 ProblemDetail。
+// metadata / spec / status 显式 null ⇒ KubuddyObject 的 @NotNull ⇒ 400 ProblemDetail。
 func TestUpdateUserProfileDefaultGroupNullStillInvalid(t *testing.T) {
 	s := newLoginTestServices(t)
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "00000000001", Username: "admin"})
 	for _, body := range []string{`{"metadata":null}`, `{"spec":null}`, `{"status":null}`} {
-		c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-update-profile")
+		c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-update-profile")
 		fixJSONBody(c, body)
 		s.updateUserProfile(ctx, c, &login.LoginControllerUpdateUserProfileReq{})
 		if got := c.Response.StatusCode(); got != http.StatusBadRequest {
@@ -66,7 +66,7 @@ func TestUpdateUserProfileUnreadableBody(t *testing.T) {
 	s := newLoginTestServices(t)
 	ctx := auth.WithUser(context.Background(), &auth.User{ID: "00000000001", Username: "admin"})
 	for _, body := range []string{`null`, `[]`, `{"metadata":1}`} {
-		c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login-update-profile")
+		c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login-update-profile")
 		fixJSONBody(c, body)
 		s.updateUserProfile(ctx, c, &login.LoginControllerUpdateUserProfileReq{})
 		if got := c.Response.StatusCode(); got != http.StatusBadRequest {

@@ -9,7 +9,7 @@ import (
 /**
  * 列表排序的统一实现（ISSUE-138）。
  *
- * 上游口径来自 cn/kuboard/utils/KbListSort.java：`sortBy` 去首尾空格后查**每个列表自己的
+ * 上游口径来自 cn/kubuddy/utils/KbListSort.java：`sortBy` 去首尾空格后查**每个列表自己的
  * 白名单**（参数名 → 真实列名），命中就 `ORDER BY <列> ASC|DESC`；只有 `sortOrder` 等于
  * `desc`（忽略大小写与首尾空格）才降序，其余（含缺省/非法）都是升序；未命中回到该列表的
  * 缺省排序。列名只取自固定 map ⇒ 没有注入面。

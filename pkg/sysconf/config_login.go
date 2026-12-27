@@ -6,7 +6,7 @@ import (
 )
 
 // ConfigLoginPasswordPolicy 对应原实现的
-// cn.kuboard.systemconfig.config.ConfigLoginPasswordPolicy。
+// cn.kubuddy.systemconfig.config.ConfigLoginPasswordPolicy。
 type ConfigLoginPasswordPolicy struct {
 	MinLength                            int  `json:"minLength" default:"6"`
 	MaxLength                            int  `json:"maxLength" default:"24"`
@@ -24,7 +24,7 @@ func DefaultPasswordPolicy() *ConfigLoginPasswordPolicy {
 	return mustDecodeDefaults(&ConfigLoginPasswordPolicy{}, nil, nil)
 }
 
-// ConfigLogin 对应原实现的 cn.kuboard.systemconfig.config.ConfigLogin。
+// ConfigLogin 对应原实现的 cn.kubuddy.systemconfig.config.ConfigLogin。
 //
 // 字段名与原版逐字一致（JSON 键名也一致）。
 type ConfigLogin struct {
@@ -73,7 +73,7 @@ type ConfigLogin struct {
 
 // DefaultConfigLogin 返回原实现的默认登录配置。
 //
-// ⚠️ 默认值必须与原版 cn.kuboard.systemconfig.config.ConfigLogin 的**字段初始值**
+// ⚠️ 默认值必须与原版 cn.kubuddy.systemconfig.config.ConfigLogin 的**字段初始值**
 // 逐字一致：读路径按目标类型反序列化时（对齐原 SystemConfigService.populate），
 // 存储 JSON 里缺失的字段就是用这些初始值补齐的 ⇒ 默认值错了，响应体的键值就错了。
 func DefaultConfigLogin() *ConfigLogin {
@@ -151,7 +151,7 @@ func DefaultTerminalTheme() *TerminalTheme {
 //
 // 字段顺序 = 原版 Jackson 的输出键序（按字段声明序）：
 //
-//	cn/kuboard/systemconfig/config/ConfigBranding.java:10-34
+//	cn/kubuddy/systemconfig/config/ConfigBranding.java:10-34
 //	  title / paletteId / productName / foot / favicon / terminalTheme / gaEnabled
 //
 // ⇒ Go 结构体必须按同一顺序声明（encoding/json 按声明序输出）。
@@ -159,12 +159,12 @@ func DefaultTerminalTheme() *TerminalTheme {
 // paletteId：原版 SPA **零使用**（bundle 里 grep 不到消费点），但匿名接口
 // 会把整个对象序列化出去（AnonymousController.java:43-49）⇒ 为了响应体键集合
 // 与上游一致，这里照实体字段搬回来，默认值取上游实测值（原版 19080 的
-// GET /api/anonymous.kuboard.cn/v4/branding 返回 "paletteId":"kuboard"）。
+// GET /api/anonymous.kubuddy.cn/v4/branding 返回 "paletteId":"kubuddy"）。
 type ConfigBranding struct {
 	Title         string         `json:"title" default:"KuBuddy"`
-	PaletteID     string         `json:"paletteId" default:"kuboard"`
+	PaletteID     string         `json:"paletteId" default:"kubuddy"`
 	ProductName   string         `json:"productName" default:"Kubernetes 多集群管理"`
-	Foot          string         `json:"foot" default:"https://yi-nology.github.io/kubuddy/"`
+	Foot          string         `json:"foot" default:"https://tuxbuddy.github.io/kubuddy/"`
 	Favicon       string         `json:"favicon"`
 	TerminalTheme *TerminalTheme `json:"terminalTheme"`
 	GaEnabled     *bool          `json:"gaEnabled"`
@@ -172,8 +172,8 @@ type ConfigBranding struct {
 
 // DefaultBranding 返回默认品牌配置（本项目品牌口径）。
 //
-// Title = KuBuddy；Foot = kubuddy 官网地址（上游默认是 kuboard.cn ⇒ 本轮按品牌统一改掉，
-// 否则页脚链接会把用户带到上游站点）；PaletteID 是调色板标识（协议字段，保持 kuboard）；
+// Title = KuBuddy；Foot = kubuddy 官网地址（上游默认是 kubuddy.cn ⇒ 本轮按品牌统一改掉，
+// 否则页脚链接会把用户带到上游站点）；PaletteID 是调色板标识（协议字段，保持 kubuddy）；
 // Favicon 留空 ⇒ 前端回落本地 KuBuddy 静态图标（store/branding.ts）。
 // Favicon 保持空串：原版由安装器把 data URI 写进 DB，复刻端不预置图片
 // ⇒ 前端在 favicon 为空时回落本地静态 logo（store/branding.ts 注释）。

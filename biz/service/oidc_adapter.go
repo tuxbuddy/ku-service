@@ -1,6 +1,6 @@
 package service
 
-// OIDC IdP 专属适配层（对齐原版 cn.kuboard.auth.oidc.adapter 包）。
+// OIDC IdP 专属适配层（对齐原版 cn.kubuddy.auth.oidc.adapter 包）。
 //
 // 原版 IdpFlavor 共 11 值（GENERIC + 10 个专属），adapter 类共 10 个：
 // 除 Generic 外有 9 个专属 adapter，其中只有两个注入了真实差异行为——
@@ -22,7 +22,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // oidcIdpFlavor 对齐原版枚举 IdpFlavor（provider/IdpFlavor.java，11 值）。

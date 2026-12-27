@@ -11,7 +11,7 @@ package service
 //	            id_token+access_token）→ JWKS 验签 + issuer/aud/nonce/exp 校验 →
 //	            ensureUser 落库（username 取 oidcUsernameClaim，默认 preferred_username）
 //	            → createJwtForUser(source=oidc) → 302 frontendOrigin+/login/oidc-callback#token=...
-//	finish：    同 callback 但返回 JSON（KuboardLoginResponse 形态，供 SPA 用）。
+//	finish：    同 callback 但返回 JSON（KubuddyLoginResponse 形态，供 SPA 用）。
 //
 // 与原版差异（记为近似）：① state 存储为进程内 map（原版有 Caffeine/Redis 双实现，
 // 单实例等价）；② IdP 专属适配层见 oidc_adapter.go（原版 adapter/ 包已按源码移植：
@@ -49,9 +49,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // oidcStateEntry 对齐 OidcAuthorizationService.StateEntry。
@@ -804,7 +804,7 @@ func oidcPickEmailMergeTarget(matches []db.TableUser, preferredUsername string) 
 	return nil
 }
 
-// oidcSubjectBoundElsewhere 判断已有 OIDC 会话记录里，该 Kuboard 用户是否绑定过其它 IdP 主体。
+// oidcSubjectBoundElsewhere 判断已有 OIDC 会话记录里，该 Kubuddy 用户是否绑定过其它 IdP 主体。
 // 同一本地账号不能被不同 sub 的 IdP 身份反复占用（Zeus 标准：以 (iss, sub) 作为账号身份）。
 // 会话表缺失/查询失败时按未绑定处理（与登录主链路的容错口径一致）。
 func (s *Services) oidcSubjectBoundElsewhere(userID, subject string) bool {
@@ -839,7 +839,7 @@ func oidcIsProtectedAccount(u *db.TableUser) bool {
 //
 //   - full_name / email 有变化就写；
 //   - username 为空 ⇒ 用 preferred_username 补上（claim 为空 ⇒ 400
-//     "OIDC preferred_username claim is empty"，上游 KuboardException(BAD_REQUEST)）。
+//     "OIDC preferred_username claim is empty"，上游 KubuddyException(BAD_REQUEST)）。
 func (s *Services) oidcBackfillUser(row *db.TableUser, claims *oidcClaims, email string) error {
 	upd := map[string]any{}
 	if claims.FullName != "" && (row.FullName == nil || *row.FullName != claims.FullName) {
@@ -873,7 +873,7 @@ func (s *Services) oidcBackfillUser(row *db.TableUser, claims *oidcClaims, email
 	return nil
 }
 
-// oidcBuildRedirectURI 对齐 buildRedirectUri：scheme://host/api/anonymous.kuboard.cn/v4/oidc/callback。
+// oidcBuildRedirectURI 对齐 buildRedirectUri：scheme://host/api/anonymous.kubuddy.cn/v4/oidc/callback。
 // host 优先 X-Forwarded-Host，其次 Host 头。
 func oidcBuildRedirectURI(c *app.RequestContext) string {
 	scheme := string(c.GetHeader("X-Forwarded-Proto"))
@@ -884,7 +884,7 @@ func oidcBuildRedirectURI(c *app.RequestContext) string {
 	if host == "" {
 		host = string(c.Request.Host())
 	}
-	return scheme + "://" + host + "/api/anonymous.kuboard.cn/v4/oidc/callback"
+	return scheme + "://" + host + "/api/anonymous.kubuddy.cn/v4/oidc/callback"
 }
 
 // oidcNormalizeOrigin 规整 origin：去空白 + 去尾部 "/"（落点后面还要拼 "/login/oidc-callback"，
@@ -932,7 +932,7 @@ func oidcHostOnly(host string) string {
 // oidcHostMatches 对齐原版 OidcLoginController#hostMatches：
 // origin 的主机名（不含端口）与 Host 头的主机名（去掉端口）相等即算同源，**大小写不敏感**。
 //
-// 为什么比主机名而不是整串：Host 头带端口（kuboard:19090），origin 也可能带端口，
+// 为什么比主机名而不是整串：Host 头带端口（kubuddy:19090），origin 也可能带端口，
 // 只要主机名一致就算同源；DNS 主机名大小写无关，所以比较不区分大小写。
 func oidcHostMatches(origin, hostHeader string) bool {
 	if origin == "" || hostHeader == "" {
@@ -1001,7 +1001,7 @@ func oidcResolveFrontendOrigin(c *app.RequestContext, originParam string) string
 //
 // ⚠️ 运维约束（fail-closed 的必然结果，不是本次改动引入的行为）：
 //
-//	白名单必须包含用户实际访问 Kuboard 的地址（主机名与 Host 头一致），
+//	白名单必须包含用户实际访问 Kubuddy 的地址（主机名与 Host 头一致），
 //	否则 OIDC 登录会被拒绝。原版同样 fail-closed —— OidcStartupValidator 明确宣告
 //	「oidcAllowedOrigins 未配置 ⇒ 所有 callback 将被拒绝」。
 func oidcSelectAllowedOrigin(allowed []string, candidate, hostHeader string) (string, bool) {
@@ -1204,7 +1204,7 @@ func oidcBuildAuthorizationURL(authEndpoint, clientID, redirectURI, scope, state
 	return u.String()
 }
 
-// oidcSendOIDCError 发 KuboardResponse 形态的 OIDC 错误（对齐原版抛 KuboardException 的分支）。
+// oidcSendOIDCError 发 KubuddyResponse 形态的 OIDC 错误（对齐原版抛 KubuddyException 的分支）。
 func oidcSendOIDCError(c *app.RequestContext, status int, msg string) {
 	response.Emit(c, response.Shape{
 		Status: status, CT: "application/json", Body: []byte(`{"code":` + strconv.Itoa(status) + `,"message":"` + msg + `","timestamp":"` + response.NowStamp() + `"}`),

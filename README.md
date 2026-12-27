@@ -6,6 +6,8 @@ KuBuddy 使用 Go、Hertz 和 Kitex 提供 Kubernetes 管理控制台、受控�
 
 ## 安装 v0.6.1
 
+> [空库安装与回切实测](docs/releases/installation-check.md) 覆盖 MySQL 与 PostgreSQL。0.6.0、0.6.1 暂限隔离可信环境试用。共享控制台需等服务端与 Web 同版修复出包后再验证命名空间隔离和会话失效。
+
 **此版本需要独立的空 MySQL 或 PostgreSQL 数据库。** 既有实例请保留原库并另外建立环境。首次启动会在数据库锁内建表并创建 `admin` 用户。此后启动只校验数据库版本和表结构，遇到不受支持或不完整的数据库会停止。`-skip-ddl` 同样要求结构校验通过。请重新登记集群、回调地址、用户组、权限和机器凭据。
 
 推荐使用 [Kubernetes 安装模板](deploy/k8s-home/README.md)。`ghcr.io/tuxbuddy/ku-service:v0.6.1` 包含同版本的控制台，支持 Linux amd64 和 arm64。部署时使用已验证的镜像摘要。不要用其他卷覆盖镜像内的 `/app/public`。

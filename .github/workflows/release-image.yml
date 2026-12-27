@@ -133,6 +133,7 @@ jobs:
           platforms: ${{ matrix.platform }}
           build-args: |
             VERSION=${{ needs.resolve.outputs.tag }}
+            GIT_BRANCH=main
             GIT_COMMIT=${{ needs.resolve.outputs.commit }}
             BUILD_TIME=${{ steps.buildtime.outputs.value }}
           # 临时 tag 带架构后缀 ⇒ 合并成单一版本 tag（一一对应的那个）。
@@ -141,7 +142,7 @@ jobs:
             org.opencontainers.image.revision=${{ needs.resolve.outputs.commit }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.tag }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.title=KuBuddy
+            org.opencontainers.image.title=KuBuddy Server
             org.opencontainers.image.created=${{ steps.buildtime.outputs.value }}
 
   merge:

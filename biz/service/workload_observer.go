@@ -40,6 +40,8 @@ type ReplicaSetObservation struct {
 // PodObservation 是目标 Deployment 名下 Pod 的脱敏视图。Image 只含策略里
 // 登记的目标容器；sidecar、env、volume、secret 引用一律不外送。
 type PodObservation struct {
+	ReplicaSetUID  string     `json:"replicaSetUID"`
+	DeploymentUID  string     `json:"deploymentUID"`
 	Kind           string     `json:"kind"`
 	ClusterID      string     `json:"clusterId"`
 	ClusterName    string     `json:"clusterName"`
@@ -58,6 +60,8 @@ type PodObservation struct {
 
 // EventObservation 是目标对象（Deployment/ReplicaSet/Pod）相关事件的脱敏视图。
 type EventObservation struct {
+	InvolvedUID    string     `json:"involvedUID"`
+	DeploymentUID  string     `json:"deploymentUID"`
 	Kind           string     `json:"kind"`
 	ClusterID      string     `json:"clusterId"`
 	ClusterName    string     `json:"clusterName"`
@@ -171,6 +175,7 @@ type workloadService struct {
 }
 
 type eventTarget struct {
+	DeploymentUID  string
 	Kind           string
 	Name           string
 	DeploymentName string
@@ -196,16 +201,20 @@ func (s *Services) ObserveReplicaSets(ctx context.Context, scope DeploymentScope
 	if err != nil {
 		return nil, err
 	}
+	return projectReplicaSets(row.ID, row.Name, sets), nil
+}
+
+func projectReplicaSets(clusterID, clusterName string, sets []*observedReplicaSet) []*ReplicaSetObservation {
 	out := make([]*ReplicaSetObservation, 0, len(sets))
 	for _, set := range sets {
 		out = append(out, &ReplicaSetObservation{
-			Kind: "ReplicaSet", ClusterID: row.ID, ClusterName: row.Name,
+			Kind: "ReplicaSet", ClusterID: clusterID, ClusterName: clusterName,
 			Name: set.Name, UID: set.UID, DeploymentName: set.DeploymentName, DeploymentUID: set.DeploymentUID,
 			Replicas: set.Replicas, ReadyReplicas: set.ReadyReplicas, AvailableReplicas: set.AvailableReplicas,
 			CreatedAt: set.CreatedAt, Deleting: set.Deleting,
 		})
 	}
-	return out, nil
+	return out
 }
 
 // ObservePods 返回目标 Deployment 名下（经 ReplicaSet 归属）的 Pod。
@@ -231,16 +240,20 @@ func (s *Services) ObservePods(ctx context.Context, scope DeploymentScope, name 
 	if err != nil {
 		return nil, err
 	}
+	return projectPods(row.ID, row.Name, pods), nil
+}
+
+func projectPods(clusterID, clusterName string, pods []*observedPodView) []*PodObservation {
 	out := make([]*PodObservation, 0, len(pods))
 	for _, pod := range pods {
 		out = append(out, &PodObservation{
-			Kind: "Pod", ClusterID: row.ID, ClusterName: row.Name,
+			DeploymentUID: pod.DeploymentUID, ReplicaSetUID: pod.ReplicaSetUID, Kind: "Pod", ClusterID: clusterID, ClusterName: clusterName,
 			Name: pod.Name, UID: pod.UID, DeploymentName: pod.DeploymentName, ReplicaSetName: pod.ReplicaSetName,
 			Phase: pod.Phase, NodeName: pod.NodeName, Image: pod.Image, Ready: pod.Ready, Restarts: pod.Restarts,
 			Deleting: pod.Deleting, CreatedAt: pod.CreatedAt,
 		})
 	}
-	return out, nil
+	return out
 }
 
 // ObserveServices 返回选择器只命中目标 Deployment 名下 Pod 的 Service。
@@ -271,6 +284,10 @@ func (s *Services) ObserveServices(ctx context.Context, scope DeploymentScope, n
 	if err != nil {
 		return nil, err
 	}
+	return projectServices(row.ID, row.Name, services), nil
+}
+
+func projectServices(clusterID, clusterName string, services []*observedService) []*ServiceObservation {
 	out := make([]*ServiceObservation, 0, len(services))
 	for _, item := range services {
 		ports := make([]ServicePortObservation, 0, len(item.Ports))
@@ -282,12 +299,12 @@ func (s *Services) ObserveServices(ctx context.Context, scope DeploymentScope, n
 			ports = append(ports, ServicePortObservation{Name: port.Name, Port: port.Port, Protocol: protocol})
 		}
 		out = append(out, &ServiceObservation{
-			Kind: "Service", ClusterID: row.ID, ClusterName: row.Name,
+			Kind: "Service", ClusterID: clusterID, ClusterName: clusterName,
 			Name: item.Name, UID: item.UID, DeploymentNames: item.DeploymentNames,
 			Type: item.Type, Ports: ports, CreatedAt: item.CreatedAt, Deleting: item.Deleting,
 		})
 	}
-	return out, nil
+	return out
 }
 
 // ObserveEvents 返回 involvedObject 落在目标 Deployment 归属树内的事件。
@@ -306,6 +323,10 @@ func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope, nam
 	if err != nil {
 		return nil, err
 	}
+	return readRelatedEvents(ctx, cli, scope, row.ID, row.Name, deployments, name)
+}
+
+func readRelatedEvents(ctx context.Context, cli *cluster.Client, scope DeploymentScope, clusterID, clusterName string, deployments map[string]string, name string) ([]*EventObservation, error) {
 	_, sets, err := observedReplicaSets(ctx, cli, scope.Namespace, deployments, "")
 	if err != nil {
 		return nil, err
@@ -316,13 +337,13 @@ func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope, nam
 	}
 	targets := make(map[string]eventTarget, len(deployments)+len(sets)+len(pods))
 	for uid, name := range deployments {
-		targets[uid] = eventTarget{Kind: "Deployment", Name: name, DeploymentName: name}
+		targets[uid] = eventTarget{DeploymentUID: uid, Kind: "Deployment", Name: name, DeploymentName: name}
 	}
 	for uid, set := range sets {
-		targets[uid] = eventTarget{Kind: "ReplicaSet", Name: set.Name, DeploymentName: set.DeploymentName}
+		targets[uid] = eventTarget{DeploymentUID: set.DeploymentUID, Kind: "ReplicaSet", Name: set.Name, DeploymentName: set.DeploymentName}
 	}
 	for _, pod := range pods {
-		targets[pod.UID] = eventTarget{Kind: "Pod", Name: pod.Name, DeploymentName: pod.DeploymentName}
+		targets[pod.UID] = eventTarget{DeploymentUID: pod.DeploymentUID, Kind: "Pod", Name: pod.Name, DeploymentName: pod.DeploymentName}
 	}
 	events, err := observedEvents(ctx, cli, scope.Namespace, targets, name)
 	if err != nil {
@@ -331,10 +352,10 @@ func (s *Services) ObserveEvents(ctx context.Context, scope DeploymentScope, nam
 	out := make([]*EventObservation, 0, len(events))
 	for _, event := range events {
 		out = append(out, &EventObservation{
-			Kind: "Event", ClusterID: row.ID, ClusterName: row.Name,
+			Kind: "Event", ClusterID: clusterID, ClusterName: clusterName,
 			Name: event.Name, UID: event.UID, Type: event.Type, Reason: event.Reason, Message: event.Message,
 			Count: event.Count, FirstTimestamp: event.FirstTimestamp, LastTimestamp: event.LastTimestamp,
-			InvolvedKind: event.InvolvedKind, InvolvedName: event.InvolvedName, DeploymentName: event.DeploymentName,
+			DeploymentUID: event.DeploymentUID, InvolvedUID: event.InvolvedUID, InvolvedKind: event.InvolvedKind, InvolvedName: event.InvolvedName, DeploymentName: event.DeploymentName,
 		})
 	}
 	return out, nil
@@ -509,6 +530,9 @@ func observedReplicaSets(ctx context.Context, cli *cluster.Client, ns string, de
 }
 
 type observedPodView struct {
+	ReplicaSetUID  string
+	DeploymentUID  string
+	Runtime        observedPod
 	Name           string
 	UID            string
 	DeploymentName string
@@ -523,6 +547,9 @@ type observedPodView struct {
 }
 
 func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets map[string]string, sets map[string]*observedReplicaSet, name string) ([]*observedPodView, error) {
+	return readObservedPods(ctx, cli, ns, targets, sets, name, nil)
+}
+func readObservedPods(ctx context.Context, cli *cluster.Client, ns string, targets map[string]string, sets map[string]*observedReplicaSet, name string, selectors *podSelectors) ([]*observedPodView, error) {
 	out := make([]*observedPodView, 0, len(sets))
 	counts := make(map[string]int, len(sets))
 	path := "/api/v1/namespaces/" + url.PathEscape(ns) + "/pods"
@@ -533,12 +560,11 @@ func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets m
 			if meta.Namespace != ns || meta.Name == "" {
 				return errObservation
 			}
-			owner := item.controller("ReplicaSet")
-			if owner == nil {
-				return nil
+			set := podSet(item, sets)
+			if selectors != nil {
+				selectors.add(item, set)
 			}
-			set := sets[owner.UID]
-			if set == nil || owner.Name != set.Name {
+			if set == nil {
 				return nil
 			}
 			container := targets[set.DeploymentName]
@@ -546,7 +572,12 @@ func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets m
 				return nil
 			}
 			view := item.pod(container)
+			if set.Deleting {
+				view.Terminating = true
+				view.Ready = false
+			}
 			out = append(out, &observedPodView{
+				DeploymentUID: set.DeploymentUID, ReplicaSetUID: set.UID, Runtime: view,
 				Name: meta.Name, UID: meta.UID, DeploymentName: set.DeploymentName, ReplicaSetName: set.Name,
 				Phase: item.Status.Phase, NodeName: item.Spec.NodeName, Image: view.Image, Ready: view.Ready,
 				Restarts: view.Restarts, Deleting: view.Terminating, CreatedAt: meta.CreationTimestamp,
@@ -573,6 +604,8 @@ func observedPods(ctx context.Context, cli *cluster.Client, ns string, targets m
 }
 
 type observedEvent struct {
+	DeploymentUID  string
+	InvolvedUID    string
 	Name           string
 	UID            string
 	Type           string
@@ -614,13 +647,34 @@ func selectorMatches(selector, labels map[string]string) bool {
 	return true
 }
 
-func observedServices(ctx context.Context, cli *cluster.Client, ns string, sets map[string]*observedReplicaSet, name string) ([]*observedService, error) {
-	type ownedPod struct {
-		deploymentName string
-		labels         map[string]string
+type ownedPod struct {
+	deploymentName string
+	labels         map[string]string
+}
+type podSelectors struct {
+	owned   []ownedPod
+	foreign []map[string]string
+}
+
+func podSet(item *runtimeItem, sets map[string]*observedReplicaSet) *observedReplicaSet {
+	if owner := item.controller("ReplicaSet"); owner != nil {
+		if set := sets[owner.UID]; set != nil && set.Name == owner.Name {
+			return set
+		}
 	}
-	var owned []ownedPod
-	var foreign []map[string]string
+	return nil
+}
+
+func (index *podSelectors) add(item *runtimeItem, set *observedReplicaSet) {
+	if set == nil {
+		index.foreign = append(index.foreign, item.Metadata.Labels)
+		return
+	}
+	index.owned = append(index.owned, ownedPod{deploymentName: set.DeploymentName, labels: item.Metadata.Labels})
+}
+
+func observedServices(ctx context.Context, cli *cluster.Client, ns string, sets map[string]*observedReplicaSet, name string) ([]*observedService, error) {
+	var index podSelectors
 	podPath := "/api/v1/namespaces/" + url.PathEscape(ns) + "/pods"
 	err := walkObjects[runtimeItem](ctx, cli, podPath, "PodList", "application/json",
 		func(item *runtimeItem) string { return item.Metadata.UID },
@@ -629,26 +683,20 @@ func observedServices(ctx context.Context, cli *cluster.Client, ns string, sets 
 			if meta.Namespace != ns || meta.Name == "" {
 				return errObservation
 			}
-			deploymentName := ""
-			if owner := item.controller("ReplicaSet"); owner != nil {
-				if set := sets[owner.UID]; set != nil && owner.Name == set.Name {
-					deploymentName = set.DeploymentName
-				}
-			}
-			if deploymentName == "" {
-				foreign = append(foreign, meta.Labels)
-				return nil
-			}
-			owned = append(owned, ownedPod{deploymentName: deploymentName, labels: meta.Labels})
+			index.add(item, podSet(item, sets))
 			return nil
 		})
 	if err != nil {
 		return nil, err
 	}
 
+	return servicesForPods(ctx, cli, ns, &index, name)
+}
+
+func servicesForPods(ctx context.Context, cli *cluster.Client, ns string, index *podSelectors, name string) ([]*observedService, error) {
 	out := make([]*observedService, 0, 8)
 	servicePath := "/api/v1/namespaces/" + url.PathEscape(ns) + "/services"
-	err = walkObjects[workloadService](ctx, cli, servicePath, "ServiceList", "application/json",
+	err := walkObjects[workloadService](ctx, cli, servicePath, "ServiceList", "application/json",
 		func(item *workloadService) string { return item.Metadata.UID },
 		func(item *workloadService) error {
 			meta := item.Metadata
@@ -663,7 +711,7 @@ func observedServices(ctx context.Context, cli *cluster.Client, ns string, sets 
 				return nil
 			}
 			matches := make(map[string]bool)
-			for _, pod := range owned {
+			for _, pod := range index.owned {
 				if selectorMatches(selector, pod.labels) {
 					matches[pod.deploymentName] = true
 				}
@@ -673,7 +721,7 @@ func observedServices(ctx context.Context, cli *cluster.Client, ns string, sets 
 			}
 			// 同一个选择器还命中非目标 Pod 时，它不属于目标 Deployment 独占的
 			// 资源树，保守地不返回。
-			for _, labels := range foreign {
+			for _, labels := range index.foreign {
 				if selectorMatches(selector, labels) {
 					return nil
 				}
@@ -736,7 +784,7 @@ func observedEvents(ctx context.Context, cli *cluster.Client, ns string, targets
 				Message: clipObservedText(item.Message, maxObservedEventMessage), Count: item.Count,
 				FirstTimestamp: eventTime(item.FirstTimestamp, item.EventTime),
 				LastTimestamp:  eventTime(item.LastTimestamp, item.EventTime),
-				InvolvedKind:   involved.Kind, InvolvedName: involved.Name, DeploymentName: target.DeploymentName,
+				DeploymentUID:  target.DeploymentUID, InvolvedUID: involved.UID, InvolvedKind: involved.Kind, InvolvedName: involved.Name, DeploymentName: target.DeploymentName,
 			})
 			if len(out) > MaxObserverRelatedItems {
 				return errObservation
@@ -782,9 +830,13 @@ func clipObservedText(text string, limit int) string {
 	if len(text) <= limit {
 		return text
 	}
-	cut := limit
+	const marker = "…"
+	if limit < len(marker) {
+		return ""
+	}
+	cut := limit - len(marker)
 	for cut > 0 && !utf8.RuneStart(text[cut]) {
 		cut--
 	}
-	return text[:cut] + "…"
+	return text[:cut] + marker
 }

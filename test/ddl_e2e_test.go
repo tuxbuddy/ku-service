@@ -3,6 +3,7 @@ package test
 import (
 	"context"
 	"os"
+	"slices"
 	"testing"
 	"time"
 
@@ -34,12 +35,23 @@ func TestDDLApply(t *testing.T) {
 			if err := db.Ping(ctx, d); err != nil {
 				t.Fatalf("探活失败: %v", err)
 			}
+			var before []struct{ ID, FullName, Status string }
+			if err := d.Table("kb_u_user").Select("id, full_name, status").Where("username = ?", "admin").Order("id").Scan(&before).Error; err != nil {
+				t.Fatal(err)
+			}
 			if err := ddl.Run(d, string(tc.cfg.SQLMode)); err != nil {
 				t.Fatalf("执行 DDL 失败: %v", err)
 			}
 			// 幂等：再跑一遍必须不报错
 			if err := ddl.Run(d, string(tc.cfg.SQLMode)); err != nil {
 				t.Fatalf("DDL 二次执行（幂等）失败: %v", err)
+			}
+			var after []struct{ ID, FullName, Status string }
+			if err := d.Table("kb_u_user").Select("id, full_name, status").Where("username = ?", "admin").Order("id").Scan(&after).Error; err != nil {
+				t.Fatal(err)
+			}
+			if len(before) > 0 && !slices.Equal(before, after) {
+				t.Fatal("seed replay changed existing administrator data")
 			}
 			assertTables(t, d, tc.cfg.SQLMode)
 		})

@@ -318,13 +318,11 @@ func (s *Services) approvePlanStepsAndHeader(plan *db.TableMCPChangePlan, steps 
 	return s.DB.Transaction(func(tx *gorm.DB) error {
 		for i := range steps {
 			st := &steps[i]
-			up := map[string]any{"approved": true}
-			if partial {
-				okStep := approvedSet[st.ID]
-				up["approved"] = okStep
-				if !okStep {
-					up["status"] = "SKIPPED"
-				}
+			// The schema uses TINYINT on MySQL and SMALLINT on PostgreSQL.
+			up := map[string]any{"approved": 1}
+			if partial && !approvedSet[st.ID] {
+				up["approved"] = 0
+				up["status"] = "SKIPPED"
 			}
 			if err := tx.Model(&db.TableMCPChangePlanStep{}).Where("id = ?", st.ID).Updates(up).Error; err != nil {
 				return err

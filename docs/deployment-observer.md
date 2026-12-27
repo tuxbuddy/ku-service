@@ -55,6 +55,21 @@
 
 [Go SDK](https://github.com/yi-nology/kubuddy-sdk/tree/main/go) 发出 `ListK8sObjects` 请求。Deployment 核对请求指定集群 ID、`apps`、`deployments`、第一页和每页 32 项；资源树按需再发 `apps`/`replicasets`、空组/`pods`、空组/`events`、空组/`services` 请求并按 `Total` 翻页。调用方通过本地配置再次检查集群名、命名空间和工作负载。对比结果仅用于诊断，发布审批、操作和回滚由调用方单独控制。
 
+## 按目标读取资源树和事件
+
+Go SDK `go/v0.9.0` 使用原有的 `ListK8sObjects` RPC。先升级全部服务端副本，再显式切换调用方。已发布的 `v0.5.5` 使用上面的单资源接口。切换后遇到 403、凭据轮换、数据不完整或超时时，停止本次读取，避免自动换用通用机器账号。
+
+| Go 调用 | `apiGroup` / `resource` | 策略 `resources` 必须包含 | 返回内容 |
+| --- | --- | --- | --- |
+| `GetWorkloadTree`、`GetWorkloadHealth` | `apps` / `workloadtrees` | `replicasets`、`pods`、`services` | 对应一个 Deployment 的同步缓存、实时根节点、关联的副本集、Pod 和 Service |
+| `GetWorkloadEvents` | `apps` / `workloadevents` | `events` | 本次采样的目标 UID 和事件，空结果也保留目标 UID |
+
+两项请求都传入策略固定的 `clusterId`，`name` 必须完整匹配已授权的 Deployment。`pageNum`、`pageSize` 均为 1，省略删除、排序等过滤条件。响应仅包含一项 `schema=1` 的 JSON，大小上限为 2 MiB。过大或无法完整读取时返回错误。不要将虚拟资源名写进 `scope.resources`，服务端会拒绝无法识别的授权。
+
+资源树复用同一请求内的列表。仅取一页时，读取 Deployment、ReplicaSet、Pod 和 Service 各一次，历史视图直接使用返回的副本集。展开事件时独立读取 Deployment、ReplicaSet、Pod、Event 各一次。分页、重试都会增加请求数。副本集只能反映 Kubernetes 保留的修订，发布记录应从发布系统读取。
+
+Kubernetes 不保证跨资源类型的全局原子快照。服务端校验缓存和实时对象的 UID，以及每条归属关系。SDK 分别返回同步时间和实时采样时间，默认同步上限 90 秒、采样上限 15 秒、时钟偏差 3 秒。调用方展示事件前还应比对本次事件的 `DeploymentUID` 和树根 UID。事件消息可能包含业务信息，项目视图可只展示类型、原因、次数、时间和归属名称。
+
 ## 轮换和撤销
 
 1. 为同一范围生成新令牌，先把新指纹追加到数组。等所有服务端实例读取到新策略。

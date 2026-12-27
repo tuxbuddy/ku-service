@@ -191,6 +191,14 @@ func TestObserverRelatedResourcesPolicy(t *testing.T) {
 		data []byte
 		req  *gen.ListK8sObjectsReq
 	}{
+		{"events require grant", makePolicy([]string{"pods", "services", "replicasets"}), request("workloadevents", "apps", "api", 1)},
+		{"events exact target", makePolicy([]string{"events"}), request("workloadevents", "apps", "ap", 1)},
+		{"events one page", makePolicy([]string{"events"}), request("workloadevents", "apps", "api", 2)},
+		{"tree needs all scopes", makePolicy([]string{"pods", "services"}), request("workloadtrees", "apps", "api", 1)},
+		{"tree exact name", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "apps", "ap", 1)},
+		{"tree nonblank name", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "apps", "", 1)},
+		{"tree group", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "", "api", 1)},
+		{"tree single page", makePolicy([]string{"replicasets", "pods", "services"}), request("workloadtrees", "apps", "api", 2)},
 		{"legacy policy rejects pods", makePolicy(nil), request("pods", "", "", 10)},
 		{"legacy policy rejects services", makePolicy(nil), request("services", "", "", 10)},
 		{"policy without events rejects events", makePolicy([]string{"pods"}), request("events", "", "", 10)},

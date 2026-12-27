@@ -4,13 +4,13 @@ KuBuddy 使用 Go、Hertz 和 Kitex 提供 Kubernetes 管理控制台、受控�
 
 [安装指南](https://tuxbuddy.github.io/ku/) · [控制台](https://github.com/tuxbuddy/ku-frontend) · [Go SDK](https://github.com/tuxbuddy/ku-sdk/tree/main/go) · [下载](https://github.com/tuxbuddy/ku-service/releases/latest)
 
-## 安装 v0.6.1
+## 安装 v0.6.2
 
-> [空库安装与回切实测](docs/installation-check.md) 覆盖 MySQL 与 PostgreSQL。0.6.0、0.6.1 暂限隔离可信环境试用。共享控制台需等服务端与 Web 同版修复出包后再验证命名空间隔离和会话失效。
+> 0.6.2 按当前用户的授权范围过滤缓存列表、总数和分页。必须同步升级控制台并重新登录，复核受限账号和撤权后的访问范围。[此前版本的安装与回切记录](docs/installation-check.md)
 
 **此版本需要独立的空 MySQL 或 PostgreSQL 数据库。** 既有实例请保留原库并另外建立环境。首次启动会在数据库锁内建表并创建 `admin` 用户。此后启动只校验数据库版本和表结构，遇到不受支持或不完整的数据库会停止。`-skip-ddl` 同样要求结构校验通过。请重新登记集群、回调地址、用户组、权限和机器凭据。
 
-推荐使用 [Kubernetes 安装模板](deploy/k8s-home/README.md)。`ghcr.io/tuxbuddy/ku-service:v0.6.1` 包含同版本的控制台，支持 Linux amd64 和 arm64。部署时使用已验证的镜像摘要。不要用其他卷覆盖镜像内的 `/app/public`。
+推荐使用 [Kubernetes 安装模板](deploy/k8s-home/README.md)。`ghcr.io/tuxbuddy/ku-service:v0.6.2` 包含同版本的控制台，支持 Linux amd64 和 arm64。部署时使用已验证的镜像摘要。不要用其他卷覆盖镜像内的 `/app/public`。
 
 如需本地构建，安装 [go.mod](go.mod) 指定的 Go 工具链。先用本地凭据管理器提供 `DB_USERNAME`、`DB_PASSWORD` 和首次启动所需的 `KUBUDDY_ADMIN_DEFAULT_PASSWORD`。管理员初始密码需非空且不超过 72 字节，确认能登录后可移除该环境变量。
 
@@ -18,7 +18,7 @@ KuBuddy 使用 Go、Hertz 和 Kitex 提供 Kubernetes 管理控制台、受控�
 export DB_DRIVER=mysql
 export DB_URL='jdbc:mysql://127.0.0.1:3306/kubuddy'
 # 若需要控制台，在干净的源码目录中下载并验证对应版本的静态文件。
-./scripts/fetch-console.sh v0.6.1
+./scripts/fetch-console.sh v0.6.2
 make build
 ./bin/kubuddy -config etc/config.yaml
 ```

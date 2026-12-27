@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/cloudwego/hertz/pkg/app"
+
 	"github.com/tuxbuddy/kubuddy-service/pkg/routemeta"
 )
 

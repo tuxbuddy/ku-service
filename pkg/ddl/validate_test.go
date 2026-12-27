@@ -49,7 +49,7 @@ func TestValidateChecksIdentityAndCompletenessWithoutWriting(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range strings.Fields(string(required)) {
+	for name := range strings.FieldsSeq(string(required)) {
 		if name != "kb_u_user" {
 			exec("CREATE TABLE " + name + " (id TEXT PRIMARY KEY)")
 		}

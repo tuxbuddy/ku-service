@@ -31,7 +31,8 @@ func Run(d *gorm.DB, sqlMode, initialPassword string) error {
 	if d == nil || d.Dialector == nil {
 		return errors.New("未连接数据库")
 	}
-	if !(target == "mysql" && d.Name() == "mysql" || target == "postgre" && d.Name() == "postgres") {
+	matchesDriver := (target == "mysql" && d.Name() == "mysql") || (target == "postgre" && d.Name() == "postgres")
+	if !matchesDriver {
 		return fmt.Errorf("数据库类型与安装脚本不一致: %q / %q", sqlMode, d.Name())
 	}
 	h := fnv.New64a()
@@ -138,7 +139,7 @@ func validateTables(d *gorm.DB, tables map[string]bool) error {
 	if err != nil {
 		return err
 	}
-	for _, name := range strings.Fields(string(required)) {
+	for name := range strings.FieldsSeq(string(required)) {
 		if !tables[name] {
 			return fmt.Errorf("%w: 缺少 %s", ErrSchema, name)
 		}

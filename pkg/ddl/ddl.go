@@ -5,7 +5,7 @@
 //  1. 读 /ddl/script-list.yaml（install 列表 + upgrade 列表，单层平铺）
 //  2. 按 sqlMode 选择目录：/ddl/{sqlMode}/{script}
 //  3. 逐文件切分 SQL 语句并执行
-//  4. 幂等处理：DuplicateKey 忽略；建表/建索引类语法错误（「已存在」）也忽略
+//  4. 执行器按 SQL 语句和方言处理已存在的对象，PostgreSQL 种子数据显式按主键跳过已有行
 //
 // 关键点：script-list.yaml 是 **单层平铺** 的，mysql / postgre 共用同一份列表，
 // 靠 sqlMode 前缀区分目录 —— 这也是 pkg/ddl/AGENTS.md 里强调的约定。

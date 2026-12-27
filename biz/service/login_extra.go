@@ -36,12 +36,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	model_login "github.com/tuxbuddy/kubuddy-service/model/login"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
-	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	model_login "github.com/tuxbuddy/ku-service/model/login"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/sysconf"
 )
 
 // init 注册 LoginController 的 4 条路由。

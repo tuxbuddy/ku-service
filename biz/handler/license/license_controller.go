@@ -5,12 +5,12 @@ package license
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	license "github.com/tuxbuddy/kubuddy-service/model/license"
+	license "github.com/tuxbuddy/ku-service/model/license"
 )
 
 // LicenseControllerListLicenses .

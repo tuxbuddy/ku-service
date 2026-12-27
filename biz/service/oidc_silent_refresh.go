@@ -27,10 +27,10 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
-	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/sysconf"
 )
 
 // oidcLogoutResult 对齐原版 OidcLoginController.OidcLogoutResult（record）。

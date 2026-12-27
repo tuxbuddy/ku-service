@@ -39,9 +39,9 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/kubuddy-service/model/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // clusterDeleteDBSeq 给每个用例一份独立的内存库。

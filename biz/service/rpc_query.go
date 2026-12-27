@@ -17,8 +17,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
 )
 
 // ErrClusterNotFound 表示集群不存在。

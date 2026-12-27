@@ -14,12 +14,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/kubuddy-service/model/cluster"
-	"github.com/tuxbuddy/kubuddy-service/model/model"
-	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/model/model"
+	pkgcluster "github.com/tuxbuddy/ku-service/pkg/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 // 集群缓存域里与「监控 / 组件能力」相关的 7 条路由。

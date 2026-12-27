@@ -14,7 +14,7 @@ import (
 	"github.com/oekit/tracing/gormotel"
 	"gorm.io/gorm/logger"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/config"
 )
 
 // New 打开数据库连接。

@@ -6,10 +6,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tuxbuddy/kubuddy-service/model/auth"
-	"github.com/tuxbuddy/kubuddy-service/model/backup"
-	"github.com/tuxbuddy/kubuddy-service/model/model"
-	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/ku-service/model/auth"
+	"github.com/tuxbuddy/ku-service/model/backup"
+	"github.com/tuxbuddy/ku-service/model/model"
+	"github.com/tuxbuddy/ku-service/model/systemconfig"
 )
 
 // cn.kubuddy.login.KubuddyMenu

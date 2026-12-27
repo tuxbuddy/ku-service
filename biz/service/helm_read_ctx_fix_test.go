@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/model/helm"
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/model/helm"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestHelmClusterGetHonorsContext 钉住 #108：helmClusterGet 绑定调用方 ctx。

@@ -28,8 +28,8 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // scopeDBSeq 给每个用例一份独立的内存库（sqlite shared-cache ⇒ 名字必须唯一）。

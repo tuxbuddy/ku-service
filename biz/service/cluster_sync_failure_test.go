@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
 )
 
 // syncFailureLogPtr 造一条失败日志（可空字段按需给）。

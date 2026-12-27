@@ -5,7 +5,7 @@ package diagnostics
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	diagnostics "github.com/tuxbuddy/kubuddy-service/biz/handler/diagnostics"
+	diagnostics "github.com/tuxbuddy/ku-service/biz/handler/diagnostics"
 )
 
 /*

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/idl"
+	"github.com/tuxbuddy/ku-service/idl"
 )
 
 // Swagger/OpenAPI 生成器的契约 —— 对齐原版 springdoc 的三个端点（见 swagger.go 顶部注释）。

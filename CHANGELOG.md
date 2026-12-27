@@ -1,16 +1,14 @@
 # Changelog
 
-## [v0.6.0] - 2026-12-27
+## [v0.6.1] - 2026-12-27
 
-### 全新安装
+### 发布与部署
 
-- 服务端与控制台一起升级到 v0.6.0。镜像地址为 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.0`，Go 模块地址为 `github.com/tuxbuddy/kubuddy-service`。
-- 本次包含破坏性变更。请为 KuBuddy 提供独立空库，首次启动前设置 `KUBUDDY_ADMIN_DEFAULT_PASSWORD`。已有部署请保留原库，另建实例。启动时检查数据库结构，不执行旧库升级、密码重置或会话回填。
-- API、OIDC 回调、权限组和快照统一使用 `kubuddy.cn`。重新配置登录回调和授权，移除旧域名路由与兼容入口。
-- 管理员重置密码须显式提供符合策略的新密码，个人改密与管理重置均通过 JSON 请求体传递。
+- 源码与 Go 模块统一使用 `github.com/tuxbuddy/ku-service`。从 `ghcr.io/tuxbuddy/ku-service:v0.6.1` 拉取 Linux AMD64 或 ARM64 镜像，其中已包含[同版控制台](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.1)。
+- 独立程序以 `ku-` 开头，提供 `ku-checksums.txt` 和 `build-manifest.json`。镜像部署请参阅[安装说明](https://github.com/tuxbuddy/ku-service/tree/v0.6.1/deploy/k8s-home)。
+- Kubernetes 模板使用 `ku-service` 作为工作负载名称，Nacos 的默认 HTTP 服务名同为 `ku-service`。切换已有实例时请核对服务发现和选择器，避免两个工作负载同时读写同一数据库。RPC 仍使用 `kubuddy-rpc`。
 
-### 服务接入
+### 数据与接入
 
-- Go 客户端使用 `github.com/tuxbuddy/kubuddy-sdk/go@v0.10.0`。观察策略只接受授权数组，每项资源必须明确包含 `deployments`。
-- 工作负载树和事件通过对象 UID 关联。调用方需拒绝缺少归属信息的响应。
-- [部署文档](https://tuxbuddy.github.io/kubuddy/) · [控制台](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.0)
+- 本次未改变 KuBuddy 的数据库结构版本。全新安装需独立空库并设置 `KUBUDDY_ADMIN_DEFAULT_PASSWORD`。已初始化的实例只校验版本和结构。旧产品数据库不支持原地升级。
+- 登录、回调、权限组及资源接口使用 `*.kubuddy.cn`。服务调用方改用 [Go SDK v0.10.1](https://github.com/tuxbuddy/ku-sdk/releases/tag/go/v0.10.1)，为观察凭据明确授权 `deployments` 及所需资源。

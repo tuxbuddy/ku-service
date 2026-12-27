@@ -5,12 +5,12 @@ package cluster
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	cluster "github.com/tuxbuddy/ku-service/model/cluster"
 )
 
 // MetricsServerControllerNodes .

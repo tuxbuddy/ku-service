@@ -91,7 +91,7 @@ for field in 'GIT_COMMIT=' 'org\.opencontainers\.image\.revision=' 'COMMIT: '; d
   has "$WFF" "${field}.*needs\\.resolve\\.outputs\\.commit" "镜像元数据 $field 使用同一提交"
 done
 hasnt "$WFF" 'github\.sha' "镜像版本信息不取手动触发时的分支提交"
-has "$WFF" 'dist/deploy/kubuddy-%s\.yaml' "摘要中给出制品里的实际清单路径"
+has "$WFF" 'dist/deploy/ku-%s\.yaml' "摘要中给出制品里的实际清单路径"
 hasnt "$WFF" 'created = os\.environ\.get\("BUILD_TIME"' "不再保留未注入的 BUILD_TIME 死读取"
 
 sec "3) 产物元数据保命（链接器会删掉没被引用的包级变量）"
@@ -106,16 +106,16 @@ out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 digest="sha256:$(printf '%064d' 0)"
 render=./scripts/render-deploy-manifest.sh
-if "$render" v0.6.0 "$digest" "$out/kubuddy.yaml" >/dev/null; then
-  has "$out/kubuddy.yaml" "image: ghcr.io/tuxbuddy/kubuddy-service:v0.6.0@$digest" "镜像按摘要固定"
+if "$render" v0.6.1 "$digest" "$out/kubuddy.yaml" >/dev/null; then
+  has "$out/kubuddy.yaml" "image: ghcr.io/tuxbuddy/ku-service:v0.6.1@$digest" "镜像按摘要固定"
   has "$out/kubuddy.yaml" "name: kubuddy-install" "初始化凭据由外部 Secret 注入"
   has "$out/kubuddy.yaml" 'path: /readyz' "就绪探针"
   has "$out/kubuddy.yaml" 'name: kubuddy-rpc' "内部 RPC 服务"
 else
   bad "部署清单渲染失败"
 fi
-if "$render" v0.6.0 sha256:bad "$out/bad.yaml" || "$render" v123 "$digest" "$out/bad.yaml" ||
-   "$render" v0.6.0 "$digest" "$out/bad.yaml" "image|invalid" || [ -f "$out/bad.yaml" ]; then
+if "$render" v0.6.1 sha256:bad "$out/bad.yaml" || "$render" v123 "$digest" "$out/bad.yaml" ||
+   "$render" v0.6.1 "$digest" "$out/bad.yaml" "image|invalid" || [ -f "$out/bad.yaml" ]; then
   bad "错误输入不应产出部署文件"
 else
   ok "已拒绝非法版本、摘要和仓库"

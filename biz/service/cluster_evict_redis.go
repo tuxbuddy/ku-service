@@ -21,7 +21,7 @@ import (
 	"github.com/oekit/logx"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/cluster"
 )
 
 // clusterEvictChannel 对齐原版 ClusterClientEvictPublisher.CHANNEL

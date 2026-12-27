@@ -5,12 +5,12 @@ package audit
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	audit "github.com/tuxbuddy/kubuddy-service/model/audit"
+	audit "github.com/tuxbuddy/ku-service/model/audit"
 )
 
 // AuditEventControllerListAuditEvent .

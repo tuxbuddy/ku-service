@@ -38,9 +38,9 @@ import (
 	"helm.sh/helm/v3/pkg/repo"
 	"sigs.k8s.io/yaml"
 
-	"github.com/tuxbuddy/kubuddy-service/model/helm"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/model/helm"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 // init 注册 Helm Chart 市场相关路由。

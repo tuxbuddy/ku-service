@@ -41,12 +41,12 @@ import (
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/kubuddy-service/model/k8s"
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
-	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/model/k8s"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/ku-service/pkg/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/response"
 )
 
 func init() {

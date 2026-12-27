@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // TestConfigureMenuCacheReplacesInstance 钉住换实例语义：对齐上游

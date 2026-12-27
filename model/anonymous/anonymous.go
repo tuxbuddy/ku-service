@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/ku-service/model/systemconfig"
 )
 
 // OidcBackchannelLogoutService.BackchannelLogoutResult

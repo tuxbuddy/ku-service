@@ -10,7 +10,7 @@ import (
 
 // manifestFileName 是入库的机器可读清单文件名（相对仓根）。
 //
-// 发布时按 tag 取：raw.githubusercontent.com/tuxbuddy/kubuddy-service/<tag>/docs/mcp-tools.json
+// 发布时按 tag 取：raw.githubusercontent.com/tuxbuddy/ku-service/<tag>/docs/mcp-tools.json
 const manifestFileName = "docs/mcp-tools.json"
 
 // repoRoot 从测试包目录向上找仓根（以 go.mod 为界）。

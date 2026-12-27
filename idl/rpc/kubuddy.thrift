@@ -4,14 +4,14 @@
 // HTTP 直连只能登记为集成面白名单（降级）。本契约是平台消费 kubuddy 能力的唯一 S2S 入口。
 //
 // 生成：
-//   kitex -module github.com/tuxbuddy/kubuddy-service idl/rpc/kubuddy.thrift
+//   kitex -module github.com/tuxbuddy/ku-service idl/rpc/kubuddy.thrift
 // 产物：kitex_gen/kubuddyrpc/{kubuddyrpc.go,k-*.go} + kitex_gen/kubuddyrpc/kubuddyrpcservice/{client,server}.go
 //
 // 端点与发现：
 //   · HTTP 主端口 9090（不变，819 例黄金对拍契约面锚在这个端口上）；
 //   · RPC 端口 9091（默认，可用 SERVER_RPC_PORT 覆盖）——**独立端口**，
 //     理由见 pkg/config/config.go 的 RPCPort 注释；
-//   · NNS 注册名 "kubuddy-rpc"（与 HTTP 服务名 "kubuddy-service" 分名注册，
+//   · NNS 注册名 "kubuddy-rpc"（与 HTTP 服务名 "ku-service" 分名注册，
 //     NNS 的 Instance 是单端口模型，两个端点各占一个名字）。
 //
 // 身份语义：

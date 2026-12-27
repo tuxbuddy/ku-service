@@ -12,9 +12,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/cluster"
+	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 const workloadDeployments = `{"kind":"DeploymentList","metadata":{"resourceVersion":"10"},"items":[

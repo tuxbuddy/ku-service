@@ -12,7 +12,7 @@ import (
 //   - cn/kubuddy/systemconfig/config/ConfigBranding.java:10-34（字段声明序 = 键序）；
 //   - 原版 19080 实测 GET /api/anonymous.kubuddy.cn/v4/branding：
 //     {"title":"Kubuddy","paletteId":"kubuddy","productName":"Kubernetes 多集群管理",
-//     "foot":"https://tuxbuddy.github.io/kubuddy/","favicon":"data:image/png;base64,...",
+//     "foot":"https://tuxbuddy.github.io/ku/","favicon":"data:image/png;base64,...",
 //     "terminalTheme":{...},"gaEnabled":true}
 //
 // 复刻端差异只有两处，且都是本项目口径：
@@ -29,7 +29,7 @@ func TestDefaultBrandingMatchesUpstream(t *testing.T) {
 	if cfg.ProductName != "Kubernetes 多集群管理" {
 		t.Errorf("productName = %q", cfg.ProductName)
 	}
-	if cfg.Foot != "https://tuxbuddy.github.io/kubuddy/" {
+	if cfg.Foot != "https://tuxbuddy.github.io/ku/" {
 		t.Errorf("foot = %q, want kubuddy 官网地址（品牌统一：页脚不得指向上游 kubuddy.cn）", cfg.Foot)
 	}
 	if cfg.Favicon != "" {

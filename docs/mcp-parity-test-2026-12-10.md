@@ -1,7 +1,7 @@
 # MCP 能力对比测试报告（kubuddy vs 原版 Kuboard）
 
 日期：2026-12-10
-被测版本：kubuddy-service 当前工作区（本地构建，端口 19090）
+被测版本：ku-service 当前工作区（本地构建，端口 19090）
 参照对象：集群内原版 Kuboard `kb-orig`（v4 系列，NodePort 30895），临时开启其 MCP 端点做同口径对照
 真实集群：k3s43（kubectl context k3s43，server https://10.60.226.43:6443）
 
@@ -13,7 +13,7 @@
 
 ## 二、测试方法
 
-- 本地编译 `kubuddy-service`，指向 e2e MySQL（kb-e2e-mysql:13307），通过 admin 管理 API 打开 `ConfigMcp.enabled`，签发访问密钥后打 `/mcp`。
+- 本地编译 `ku-service`，指向 e2e MySQL（kb-e2e-mysql:13307），通过 admin 管理 API 打开 `ConfigMcp.enabled`，签发访问密钥后打 `/mcp`。
 - 通过 `POST /api/cluster.kuboard.cn/v4/cluster`（importType=token）导入真实 k3s 集群，等 importStatus=success 后跑工具。
 - 同一套 MCP 调用（同一份 arguments）分别打到 kubuddy 与原版，逐项比对 success/summary 与集群侧实际结果（kubectl 核对）。
 - 测完恢复现场：原版 `ConfigMcp` 恢复 enabled=false / requireApprovalForAgentWrites=true，删除临时密钥，重启 `kb-orig`；删除测试 ConfigMap；本地删除临时访问密钥、导入的集群与测试计划；停止本地进程。
@@ -199,7 +199,7 @@ DeleteOptions/selector、scale 的 `/scale` + Content-Type）；`mcp_evict_apive
 本轮新增的 `/scale` merge-patch、eviction `deleteOptions`、集合删除 DeleteOptions 只有单测形态证据）。
 本报告早前列的两项 P2 已收口：
 
-- **前端「复制 MCP 配置」对话框**：已在 `kubuddy-frontend` 补齐（`f73ba88`）—— 工具栏入口 +
+- **前端「复制 MCP 配置」对话框**：已在 `ku-frontend` 补齐（`f73ba88`）—— 工具栏入口 +
   14 个 Agent（分 5 组）的模板，与上游 `index-B45zRMUi.js` 的清单逐条对齐；密钥按需拉取并
   Base64 解码、端点取 `window.location.origin + /mcp`；本地起前后端点验通过（弹窗渲染、
   Agent 切换、复制提示）。

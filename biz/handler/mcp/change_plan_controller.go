@@ -5,12 +5,12 @@ package mcp
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	mcp "github.com/tuxbuddy/kubuddy-service/model/mcp"
+	mcp "github.com/tuxbuddy/ku-service/model/mcp"
 )
 
 // ChangePlanControllerListPlans .

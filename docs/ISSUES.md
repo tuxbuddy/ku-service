@@ -140,7 +140,7 @@
 | ISSUE-109 | P1 | 后端 | **`apply_plan_after_approval` 没有 taskId 亲和性校验，且 `create_plan` / `apply_plan` 根本不接受 taskId** ⇒ 复刻端**没有 client_task_id 的写入口** ⇒ 上游「防跨会话误执行」能力整体缺失（上游 `create_plan` 的 `taskId`/`taskTitle` 参数、`apply_plan` 的 `taskId` 参数、`checkTaskAffinity` 校验） | ✅ 已收口（2026-12-18 第四轮复核：四项全部落地 —— `biz/service/plan_task_affinity.go`（归一化/开关/亲和性校验）＋ `create_plan` 落 `client_task_id`/`task_title` 并回显 ＋ `apply_plan` 校验 ＋ `apply_plan_after_approval` 接入（归一化在取 plan 之前、校验在任何状态分支之前）；`pkg/mcp/tools.go` 三个工具 schema 均含 `taskId`（`create_plan` 另含 `taskTitle`）；单测 `plan_task_affinity_test.go` + `mcp_tools_plan_events_test.go` 四个用例（Terminal/TaskMismatch/OwnerForbidden）全绿，`go test ./biz/service/`（-run 过滤 TaskAffinity、PlanNormalizeTask、ApplyAfterApproval）通过） |
 | ISSUE-110 | P2 | 后端 | **`exec_pod` 的子配置被硬编码成上游默认值**：`podExecCurrentConfig()` 原注释自承「复刻端 sysconf.ConfigMcp 没有 podExec 子配置」⇒ 管理员在配置页改 `ConfigMcp.podExec.policy` / `maxTimeoutSeconds` / `maxOutputBytes` / `maxConcurrentPerUser` **不生效**（A1 批次已把 `PodExec` 子配置补进 `sysconf.ConfigMcp`，但消费侧没跟上） | ✅ 已收口（2026-12-02 第十八轮：`podExecCurrentConfig()` 改为真读 `cfg.PodExec`（6 个字段逐项映射），保留 `podExecConfigOverride` 单测注入口） |
 | ISSUE-114 | P1 | 后端 | **上游 v4.3.7.1 的安全头集合变了**（主链新增 `Referrer-Policy: no-referrer`；主链前置的静态缓存过滤器让静态类路径**不再有** Pragma/Expires）⇒ 复刻端 `SecHeaders` 恒发旧版 6 头 ⇒ 819 契约「实时对实时」**598 处不匹配**（100% 含 referrer-policy） | ✅ 已收口（2026-12-02 第十八轮：`pkg/response/render.go` 的 `SecHeaders` 改「按路径判链」（主链带 Referrer-Policy ＋ 按上游 `resolveCacheControl` 决定三头；MCP 链无 Referrer-Policy 且三头齐写）＋ 新增 `pkg/response/render_headers_test.go`（22 条表驱动 ＋ 5 场景）；**变异验证**：删 Referrer-Policy 行 / 忽略 resolveCacheControl 规则 ⇒ 两处均变红；**819 对拍 598 ⇒ 0**；黄金基线同步刷新到 v4.3.7.1） |
-| ISSUE-115 | P1 | 前端 | **前端产物投递断链 ⇒ `kuboard-go/public/` 只有 css/js/jse、缺 `index.html`** ⇒ 复刻端 SPA 兜底**整体 404**（`GET /`、`/audit/event`、`/cluster/x` …；`HEAD /` 更怪：200 但一个头都没有）⇒ 819 的 18 个 SPA 例 ＋ 路由暴露面门同时变红 | ✅ 已收口（2026-12-02 第十八轮：根因＝`deploy_fe.sh` 默认投递目录是 `kubuddy-service/public`（本机仓名 `kuboard-go`）且缺 `KB_GO_DIR` ⇒ 图标注册门判红 ⇒ `set -e` 中断在投递前 ⇒ 补 `KB_GO_DIR` ＋ `KUBUDDY_SERVICE_DIR` 跑通 DEPLOY_OK ⇒ `public/index.html` 就位；SPA 18 例两侧状态码与头键集逐条一致，路由暴露面 14/14 一致） |
+| ISSUE-115 | P1 | 前端 | **前端产物投递断链 ⇒ `kuboard-go/public/` 只有 css/js/jse、缺 `index.html`** ⇒ 复刻端 SPA 兜底**整体 404**（`GET /`、`/audit/event`、`/cluster/x` …；`HEAD /` 更怪：200 但一个头都没有）⇒ 819 的 18 个 SPA 例 ＋ 路由暴露面门同时变红 | ✅ 已收口（2026-12-02 第十八轮：根因＝`deploy_fe.sh` 默认投递目录是 `ku-service/public`（本机仓名 `kuboard-go`）且缺 `KB_GO_DIR` ⇒ 图标注册门判红 ⇒ `set -e` 中断在投递前 ⇒ 补 `KB_GO_DIR` ＋ `KUBUDDY_SERVICE_DIR` 跑通 DEPLOY_OK ⇒ `public/index.html` 就位；SPA 18 例两侧状态码与头键集逐条一致，路由暴露面 14/14 一致） |
 | ISSUE-116 | P1 | 判据 | **生成链没有「路由元数据内嵌副本」的拷贝步骤** ⇒ `pkg/routemeta/routes.meta.json`（契约闸 `routemeta.Match` 的 `go:embed` 副本）冻结在 168 条，而真相源 `idl/routes.meta.json` 已 185 条 ⇒ **15 条上游新路由在副本里缺失**；契约闸 login 域分支（`contract.go:697`）以「`routemeta.Match` 命中且方法匹配」为**放行条件** ⇒ 未命中即按「非真路由」落 SPA/静态兜底 ⇒ **3 条新路由运行态 404**（`login-sync-degraded/mute`、`login-sync-failed/mute`、`login-sync-failed/status`） | ✅ 已收口（2026-12-02 第十八轮：`tools/gen.sh` 新增 3.96/4 拷贝步骤 ＋ `tools/gates_static.sh` 新增「内嵌副本 ⇄ 真相源逐字节一致」常驻门禁；复测 3 条路由 **200**（含真实体 `enabled/muted/failingResourceCount/todoVisible`）） |
 | ISSUE-117 | P1 | 后端 | **运行态 query 语义对拍的 15 处差异里 4 处是真缺陷**：`DELETE /cluster` 集群不存在返 500（上游 v4.3.7.1 已加 null 守卫 ⇒ 应 200+data=0）；`authority-option` 顶层缺 `warnings` 键（上游 `KuboardResponse.warnings`）；`cluster-cache/cache-status` 的 data 缺 `staleThresholdMinutes`；`list-nodes` 集群不存在返 404（上游 try/catch ⇒ **502**，且 kind 解析先于集群查找） | ✅ 已收口（2026-12-02 第十八轮：4 项逐条对齐上游 `ClusterService.java:495-498` / `KuboardResponse.java:19` / `ClusterCacheService.java:1396-1401` / `NodeInfoController.java:49,77-83`；新增 4 个 `*_query_semantics_test.go` ＋ 改写 `cluster_delete_test.go`；**逐项变异验证**（null 守卫 / warnings 指针 / Put 键 / 502 映射 / 次序）全部变红；第 5 项 group-role total 2 vs 3 经 SQL 证实为**活数据差异**，不改） |
 | ISSUE-118 | P2 | 后端 | **上游 v4.3.7.1 已把 `kb_u_role.rules` 改名 `role_rules`**（issue #691：`RULES` 是移动云/腾讯云 TXSQL 等 MySQL 兼容内核的**保留字** ⇒ 建表语句自身 ER 1064 失败 ⇒ 整站起不来）⇒ 复刻端 DDL/种子仍是 `rules` ⇒ 在该类内核上不可用 | ✅ 已收口（2026-12-02 第十九轮：建表基线＋种子列名改 `role_rules` ＋ 新增 `pkg/ddl/role_rules.go`（DDL 层判存在后改名，语义等价上游：改名早于种子写入、幂等、数据保留）＋ 实体/三处查询/INSERT 列/备份 `Updates` 键同步改名；**活库迁移实测**：复刻端 `kuboard` 库旧列已改名、种子重放正常、角色接口 200；**两库 schema 全量对比**：唯一实质差异已消除，其余仅列序/索引序与上游的 DDL 记账表 `kb_ddl_history`） |
@@ -193,8 +193,8 @@
 | ISSUE-164 | P3 | 前端 | **资源全景图自动「适应屏幕」的缩放比原版小约 2%**（43 同参数、1600×1000 视口：原版 `scale=0.860645`，复刻端 `scale=0.843882`；卡片逻辑尺寸两侧同为 260×80，屏幕投影 223.8×68.9 vs 219.4×67.5；分组框屏幕尺寸同样小 2%） | ✅ 已修（2026-12-16：`fitMetrics` 包围盒口径对齐原版；43 双侧 `tools/kb_rm_fit_ab.mjs` 复拍，复刻 `scale=0.860645` 与原版一致（提交 `1777f23`）） |
 | ISSUE-165 | P3 | 前端 | **资源全景图抽屉 YAML「复制」：① 非安全上下文（内网 http）下原版静默无反应，复刻弹「复制失败，请手动选择文本」；② 复制内容口径**（原版复制的是**完整对象**（含 `status`），不受「隐藏 ManagedFields / 隐藏 Status」开关影响；复刻此前复制的是裁剪后的显示文本） | ✅ 已修（2026-12-16：`copyText` 在无 `navigator.clipboard` 时直接返回；`copySelectedYaml` 复制完整对象 YAML。43 实测：`tools/kb_rm_drawer_ab2.mjs` / `tools/kb_tmp_copy7.mjs`；原版复制文本 == js-yaml 默认 dump 该对象，5493 B） |
 | ISSUE-167 | P3 | 前端 | **资源全景图详情抽屉「复制」按钮复制出的 YAML 文本格式与原版不同**（原版写进剪贴板的是 **js-yaml 默认 `dump`**：字符串单引号、长标量按 80 列折成 `>-`、末尾带换行；复刻此前沿用编辑器那份 `detailYaml`（双引号、块标量 `|`、不折行）） | ✅ 已修（2026-12-16：`apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts` 新增 `copyYaml()`（js-yaml 4.1.1 默认 `dump`）；`index.vue:copyNodeYaml` 改调 `copyYaml(node.kubeObject)` ⇒ 抽屉 YAML 页「复制」与右键「复制 YAML」共用。43 双侧 `tools/kb_rm_copy_ab.mjs`（注入假 `navigator.clipboard` 抓 `writeText` 实参）复拍：Pod `kb-image-import` **5493 == 5493 字节逐字符相同**、ConfigMap `kb-chartrepo` 3480 完全相同、Service `kb-chartrepo` 828 完全相同；两个开关（隐藏 ManagedFields / 隐藏 Status）取消后复制文本两侧都不变） |
-| ISSUE-168 | P3 | 前端 | **资源全景图详情抽屉「复制」YAML——剩余资源类型抽样 A/B（Deployment / Ingress / Secret / Node）** | 📝 已抽样（2026-12-16：Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc`（zeus）1735 == 1735、Secret `zeus-secrets`（zeus）1544 == 1544，**全部逐字节相同**；Node 原版界面不显示（见 ISSUE-169），改用缓存对象核验：复刻端复制文本 == js-yaml 默认 `dump` 该 Node 对象（13559 字符）逐字节相等，两侧 Node 缓存对象结构一致（仅 `resourceVersion`/`lastHeartbeatTime`/`bootID` 等心跳字段不同）⇒ 无需修复。2026-12-17 复核：键序模型改正后（见 ISSUE-170）重新双侧复拍，Deployment `kubuddy-service`（kuboard）4784 == 4784、Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc` 1735 == 1735、ServiceAccount `default` 201 == 201 **全部逐字节相同**） |
-| ISSUE-170 | P2 | 后端/前端 | **资源全景图抽屉「复制」YAML 键序：原版 = 真实 Java 8 `HashMap` 迭代序（桶升序 + 桶内插入序），不是「桶内按规范字段序」**（旧 ISSUE-166/163 的模型在 Deployment `kubuddy-service`、ServiceAccount 等对象上错序；且原版缓存对象有两种形态：全量 List 态（`kind`/`apiVersion` 在**末尾**）与 watch 态（`apiVersion`/`kind` 在**最前**）） | ✅ 已修（2026-12-17：后端 `cluster_object_content.go` 新增 `javaHashMapIterationOrder`（`hashMapTableSizeFor` + `javaSpread` + 扩容/尾插/迭代），metadata 有 `managedFields` 才重排、无则保原序；增量同步走 watch 形态（`clusterObjectContentWatch`）、全量同步走 List 形态；前端 `detailYaml.ts` 不再重排键序。43 实测：260 个共有对象顶层键序 0 差异、metadata 0 差异；UI「复制」文本 Deployment/Ingress/ServiceAccount/Node-Cache 逐字节相同；2026-12-17 16:05 再次复验（ISSUE-169 部署后）：260 个共有对象顶层/metadata 键序 0 差异，4 组复制文本 4784/3845/1735/201 逐字节相同） |
+| ISSUE-168 | P3 | 前端 | **资源全景图详情抽屉「复制」YAML——剩余资源类型抽样 A/B（Deployment / Ingress / Secret / Node）** | 📝 已抽样（2026-12-16：Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc`（zeus）1735 == 1735、Secret `zeus-secrets`（zeus）1544 == 1544，**全部逐字节相同**；Node 原版界面不显示（见 ISSUE-169），改用缓存对象核验：复刻端复制文本 == js-yaml 默认 `dump` 该 Node 对象（13559 字符）逐字节相等，两侧 Node 缓存对象结构一致（仅 `resourceVersion`/`lastHeartbeatTime`/`bootID` 等心跳字段不同）⇒ 无需修复。2026-12-17 复核：键序模型改正后（见 ISSUE-170）重新双侧复拍，Deployment `ku-service`（kuboard）4784 == 4784、Deployment `redis`（zeus）3845 == 3845、Ingress `zeus-oidc` 1735 == 1735、ServiceAccount `default` 201 == 201 **全部逐字节相同**） |
+| ISSUE-170 | P2 | 后端/前端 | **资源全景图抽屉「复制」YAML 键序：原版 = 真实 Java 8 `HashMap` 迭代序（桶升序 + 桶内插入序），不是「桶内按规范字段序」**（旧 ISSUE-166/163 的模型在 Deployment `ku-service`、ServiceAccount 等对象上错序；且原版缓存对象有两种形态：全量 List 态（`kind`/`apiVersion` 在**末尾**）与 watch 态（`apiVersion`/`kind` 在**最前**）） | ✅ 已修（2026-12-17：后端 `cluster_object_content.go` 新增 `javaHashMapIterationOrder`（`hashMapTableSizeFor` + `javaSpread` + 扩容/尾插/迭代），metadata 有 `managedFields` 才重排、无则保原序；增量同步走 watch 形态（`clusterObjectContentWatch`）、全量同步走 List 形态；前端 `detailYaml.ts` 不再重排键序。43 实测：260 个共有对象顶层键序 0 差异、metadata 0 差异；UI「复制」文本 Deployment/Ingress/ServiceAccount/Node-Cache 逐字节相同；2026-12-17 16:05 再次复验（ISSUE-169 部署后）：260 个共有对象顶层/metadata 键序 0 差异，4 组复制文本 4784/3845/1735/201 逐字节相同） |
 | ISSUE-169 | P2 | 前端 | **资源全景图：命名空间筛选未下推到 `cluster-cache`，集群级对象（节点 / 名称空间 / ClusterRole …）被画进图（原版带 `clusterIdNamespaces`，这类对象返回 0 条、不画）** | ✅ 已修（2026-12-17；前端 `c010bff`：命名空间筛选下推 + 集群级资源不做直连兜底 + 去掉 `visibleNodes` 逆向补偿；43 双侧 4 组深链节点数/kinds 完全一致） |
 
 | ISSUE-171 | P2 | 前端 | **顶部「主题设置」抽屉缺失**：复刻顶部只有 vben 的 ThemeToggle（aria-label=dark，仅切暗/亮），没有原版的 450px 主题抽屉 / 6 套调色板 / 自定义主色 / 暗色三态 / 重置品牌主题 / 界面 5 开关 / 页脚 | ✅ 已修（2026-12-17：新增 theme/kubuddyTheme.ts + components/KubuddyThemeSettings.vue（替换 ThemeToggle 插槽）+ components/KubuddyFooter.vue；6 套 palette 与 5 色×12 变量按原版算法（暗色混合目标通道等效 20.5）生成，350 个变量与原版快照 0 差异；kuboard-global / kuboard-brand-override 持久化，切换/自定义主色/暗色三态/重置/页脚开关均跨刷新生效；页脚默认显示 https://kuboard.cn 高 31px） |
@@ -599,7 +599,7 @@ name="provider", havingValue="redis")`）：`kuboard.cache.provider=redis`
 
 **残余（2 处，均非算法）**：
 1. 1/82 个 cc 组标题不同（`alert-platform-worker-processor` vs `alert-platform-api`）—— 代表节点规则一致（同权重取列表首个），差别是同权成员的数组顺序（DFS 发现顺序）。
-2. `kubuddy-service` 组徽标 15 vs 16 —— 该组落在 `kuboard` 命名空间，原版看到的是 kuboard 应用自己的 Pod、复刻看到的是 kubuddy 应用自己的 Pod。
+2. `ku-service` 组徽标 15 vs 16 —— 该组落在 `kuboard` 命名空间，原版看到的是 kuboard 应用自己的 Pod、复刻看到的是 kubuddy 应用自己的 Pod。
 
 **另修两个前端真缺陷**：折叠组 chips 溢出组框（`clipPath` 引用少了前缀 ⇒ 指向不存在的元素）、状态徽标配色做反（应为彩色实心盘 + 白字，位置在卡角）。
 
@@ -2544,7 +2544,7 @@ python3 /tmp/kb_menu_cmp2.py    # 两侧 login-menu 路径集合逐条比对
   原版编辑页用 `KbTimeZonePicker`（5 组折叠 `el-option-group`，未展开不渲染选项文案）；
   另 `timeRange.ts` 两处中文名与原版 zh 字典不一致：`Pacific/Honolulu`（檀香山 → 夏威夷）、
   `Atlantic/Azores`（亚速尔 → 亚速尔群岛）。
-- **修复（kubuddy-frontend `e828e1f`）**：`ClusterImportForm.vue` 删除本地 `TIME_ZONES`，改为
+- **修复（ku-frontend `e828e1f`）**：`ClusterImportForm.vue` 删除本地 `TIME_ZONES`，改为
   `<KbTimeZonePicker v-model="timeZone" />`（放在 `div.mr10.w-calc` 中，与有效值 `eff-val` 并排）；
   `views/k8s/resource/timeRange.ts` 校正上述两处标签。
 - **测试**：`views/cluster/clusters/__tests__/clusterImportTimezone.test.ts` 3 例（表单引用
@@ -5725,7 +5725,7 @@ selected-abc,def   orig=200 mine=200 SAME
 
 **根因（两层）**：
 
-1. **投递目标目录名错配**：kuboard-web-vben/tools/deploy_fe.sh 的默认投递目录是 ${WORKSPACE}/kubuddy-service/public，而本机后端仓目录名是 **kuboard-go** ⇒ 不显式传 KUBUDDY_SERVICE_DIR 就投不到复刻端的 public/；
+1. **投递目标目录名错配**：kuboard-web-vben/tools/deploy_fe.sh 的默认投递目录是 ${WORKSPACE}/ku-service/public，而本机后端仓目录名是 **kuboard-go** ⇒ 不显式传 KUBUDDY_SERVICE_DIR 就投不到复刻端的 public/；
 2. **脚本依赖 KB_GO_DIR 才能过图标注册门**：缺该变量时图标门判红（找不到后端菜单目录：…/kubuddy/pkg/resources/menu（用 KB_GO_DIR 指定后端仓根））⇒ set -euo pipefail **中断在构建之后、投递之前** ⇒ public/ 停在**半同步**状态（实测：只有 css/、js/、jse/，**没有** index.html、svg/、_app.config.js）。
 
 ⇒ **不是后端代码缺陷，是部署链断链**；但它让「819 契约 ＋ 路由暴露面」两门同时变红。
@@ -6626,7 +6626,7 @@ ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条
 ### 取证（上游 Java ＋ 原版 SPA，逐字）
 
 - 后端：`AnonymousController.getConfigBranding:43-49` 直接返回 `systemConfig.getSystemConfig(ConfigBranding.class)`（**未配置时 data 为 null**），只在 `gaEnabled == null` 时补 `true`；实体 `ConfigBranding.java:10-34` 的声明序 = 响应键序（title / paletteId / productName / foot / favicon / terminalTheme / gaEnabled）。
-- 原版实例（本机 19080）实测：`{"title":"Kuboard","paletteId":"kuboard","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/kubuddy/","favicon":"data:image/png;base64,…(45062 字符)","terminalTheme":{…},"gaEnabled":true}`。
+- 原版实例（本机 19080）实测：`{"title":"Kuboard","paletteId":"kuboard","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/ku/","favicon":"data:image/png;base64,…(45062 字符)","terminalTheme":{…},"gaEnabled":true}`。
 - 原版 SPA 消费点：
   - App 启动 `index-8E-ewyVQ.js` @2021932：存进持久化 store `kuboard-kb-global-cache`（@1603962）⇒ `loadBrandTheme()` ⇒ 取/建 `link[rel*=icon]` 写 `href=favicon` ⇒ `document.title=title` ⇒ 按 `gaEnabled` 启停 GA；路由守卫 @1556924 再写「路由标题 - 品牌标题」。
   - 侧栏 `index-B2288723.js` @53997（折叠）/ @54079（经典）/ @56298（水平）/ @58500（分栏）：`img.logo-img :src=favicon` ＋ `span.logo-text=title`。
@@ -7230,7 +7230,7 @@ cd kuboard-web && node tools/segs_dump.mjs --base http://127.0.0.1:18085 --route
 
 ```bash
 # 编译（工作树，arm64 静态）
-cd kuboard-go && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags timetzdata -ldflags='-s -w' -o /tmp/kubuddy-linux-arm64 .
+cd kuboard-go && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags timetzdata -ldflags='-s -w' -o /tmp/ku-linux-arm64 .
 # 部署（组包 24M → 投递 PVC → 重启 → 双端自检）
 cd kubuddy && bash deploy/k3s43/deploy.sh apply
 ```
@@ -7670,7 +7670,7 @@ Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/clust
 ### ISSUE-139 资源详情页（Pods / Deployments）比原版少整块功能 —— 🟢 fixed（2026-12-08 第二十九轮登记 / 2026-12-09 修复并同对象复验）
 
 > 完整证据与复现命令：`docs/comparison-2026-12-08/detail-workload-gap.md`。
-> 采集器：`kubuddy-frontend/tools/kb_detail_probe.mjs`（本轮新增，走真实点击进详情 + 逐页签采样）。
+> 采集器：`ku-frontend/tools/kb_detail_probe.mjs`（本轮新增，走真实点击进详情 + 逐页签采样）。
 
 **为什么现在才发现**：12-08 的两轮对拍（`README.md` 的 auth 三页、`click-2026-12-08.md` 的 50 页点击）
 口径都是「列表 / 配置 / 认证页」，**详情页从未进过采集面**。本轮把它补上后，差距立刻显形——
@@ -7727,7 +7727,7 @@ Pod 名、计数）与「Kuboard→KuBuddy」改名；`/config/health`、`/clust
 | N6 | 「更多细节」默认展开、平铺 | 默认**收起**；展开后 UID / resourceVersion / generation + 标签块 + 注解块（各前 3 条） | 默认无 UID，展开后出现 |
 | N7 | 容器块缺「批量执行」 | `BatchExecDialog` + `resolvePods`（owner→选择器→列同工作负载容器组） | 实跑 `echo`：2/2 成功 |
 
-**新增/改动文件**（`kubuddy-frontend`）：
+**新增/改动文件**（`ku-frontend`）：
 
 - 新增：`workloadStatus.ts`、`workloadRelations.ts`、`batchExec.ts`、
   `components/{WorkloadStatusStrip,WorkloadRevisions,WorkloadReplicaSets,WorkloadNetworkPanel,PodConditionTimeline,PodBatchExecDialog,YamlEditorDialog}.vue`、
@@ -7803,7 +7803,7 @@ apiserver 而非本地假绿。现场已清理（ns 删除 / 服务停止 / 库 
 
 ### ISSUE-141 列表排序缺唯一 tiebreaker ⇒ 并发写入下 offset 翻页漏记录 / 重复记录（P1 · 行为）—— ✅ 已修（2026-12-14）
 
-**来源**：`tuxbuddy/kubuddy-service#25`（fuxi 平台接入第四批：平台侧要同步变更计划状态，
+**来源**：`tuxbuddy/ku-service#25`（fuxi 平台接入第四批：平台侧要同步变更计划状态，
 拉列表 + 拉详情 + SSE 订阅）。
 
 **现象**：变更计划 / 审计列表只按时间排序 ⇒ 同值记录的相对次序**未定义** ⇒ 并发写入下
@@ -7855,7 +7855,7 @@ issue #25 的判据允许「游标翻页接口**或**语义声明」⇒ 对外�
 - 凭据**被拒**：库内 `kb_cluster.cache_health_status_reason = '401 Unauthorized on GET request for "https://10.60.226.100:6443/api"';`
 - 页面表现：这两个集群在所有列表页取不到对象；`/cluster/clusters` 健康列显示「失联」；
 - 范围树预载对每个集群打一次 `/k8s-api/<uid>/api/v1/namespaces` ⇒ 每次开列表页各多一条 401
-  （2026-12-14 已在**前端**加守卫：健康 `error` 的集群不预载，见 kubuddy-frontend `5fe4c45`）。
+  （2026-12-14 已在**前端**加守卫：健康 `error` 的集群不预载，见 ku-frontend `5fe4c45`）。
 
 **影响**：这两个集群在 KuBuddy 里不可用（不是"没数据"，是"拿不到"）；控制台有 401 噪声。
 
@@ -8108,7 +8108,7 @@ HTTP 直连 kubuddy（且未登记集成面白名单 ⇒ 违反 mesh 纪律）�
    业务错误经 ekitkitex.WithBizErrorBridge 收敛；OTel 链路经 kitexotel 透传
    （metainfo 与 TTHeader handler 是 **append 语义共存**）。
 7. **NNS 分名注册**：NNS 的 Instance 是**单端口模型** ⇒ HTTP 端点与 RPC 端点各占
-   一个服务名（kubuddy-service / kubuddy-rpc）⇒ 平台按名发现不会把两个端点混出；
+   一个服务名（ku-service / kubuddy-rpc）⇒ 平台按名发现不会把两个端点混出；
    **端口随实例元数据下发 ⇒ 消费方无须写死端口**。
 8. **依赖隔离**：github.com/oekit/nns v0.14.2 + 嵌套模块 github.com/oekit/nns/nacos
    v0.2.1 + github.com/oekit/kitex v0.11.3（内含 nns/kitex resolver）；
@@ -8421,7 +8421,7 @@ list 权限）每轮全量同步对**每个**被拒资源打两条 WARN：
    名称/描述设了固定宽度（原版为弹性列）⇒ 复刻 roles 表格宽 831（1440 视口），
    比原版 1147 窄 316px，预算口径无法直接对齐。
 
-**修复（kubuddy-frontend `8404fbb`）**：
+**修复（ku-frontend `8404fbb`）**：
 1. 新增 `apps/web-ele/src/components/auth-adaptive-columns.ts`：原版
    `columnBudget`/`useAdaptiveColumns` 等价实现（`baseMinWidth` 不计可选列，
    `pickAdaptiveColumns` 贪心按 `used + colWidth <= availableWidth` 挑选）；
@@ -8473,13 +8473,13 @@ appVersion `1.0.0`，仅 1 个 ConfigMap），两侧都能看到（复刻 `a1nex
 修复：`helmDetailOf` 不填这三键（保留 description/notes 覆盖语义）；测试断言补 3 键为 nil +
 变异自证（重新填 chart ⇒ 红）。revisions（helm history JSON 的 chart 是字符串）仍照常输出，两侧一致。
 
-**差异 3（对拍工具，非产品缺陷，已修 `kubuddy-frontend 03b9714`）**：`tools/kb_ab_capture.mjs`
+**差异 3（对拍工具，非产品缺陷，已修 `ku-frontend 03b9714`）**：`tools/kb_ab_capture.mjs`
 - `rowActions` / `cellLinks` 只读主表行（rowEls 排除了 `.vxe-table--fixed-right-wrapper`）；
   vxe 固定右列（操作列）按钮在克隆里 ⇒ 复刻被采成 `动作=[]` / `操作 link=false`，原版
   （Element Plus sticky 同表）为 `['详情','升级']`；DOM 实测复刻确有「详情」「升级」按钮；
 - 页面从 URL `?namespace=` 读命名空间，采集器此前只有 `--cluster-id`。
 修复：按行序号回退固定右列克隆同行取可点性与动作；新增 `--namespace` 作用域参数（query 分隔符自适应）。
-注：kubuddy-frontend 提交时全仓 `pnpm lint` 被并行会话未格式化文件阻断，仅对 `tools/kb_ab_capture.mjs`
+注：ku-frontend 提交时全仓 `pnpm lint` 被并行会话未格式化文件阻断，仅对 `tools/kb_ab_capture.mjs`
 单独 `oxfmt` 校验通过后以 `--no-verify` 提交（不改动并行会话文件）。
 
 **43 复测**（最终部署 `a57fb75`，二进制含上述两项后端修复）：
@@ -8505,7 +8505,7 @@ appVersion `1.0.0`，仅 1 个 ConfigMap），两侧都能看到（复刻 `a1nex
 复刻旧实现 `humanSizeDecimal` 用 `String.length`（UTF-16 码元）、十进制 1000、并累加 binaryData
 ⇒ 3983/1000 = 3.983 ⇒ `4.0 KB`。
 
-**修复**（kubuddy-frontend `52d99c9`）：`apps/web-ele/src/views/k8s/resource/columns.ts`
+**修复**（ku-frontend `52d99c9`）：`apps/web-ele/src/views/k8s/resource/columns.ts`
 改 `humanSizeOriginal` + `configMapDataBytes`（TextEncoder 字节 / 1024 进制 / >=10 取整 / 仅 data）。
 
 **回归测试**：`resourceRowParity.test.ts` 新增「configMap：大小口径对齐原版」5 例
@@ -8564,7 +8564,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 ### ISSUE-163 资源全景图详情抽屉「YAML」页签键序对齐原版（P3 · 前端）—— ✅ 已修（2026-12-16）
 
-**实测（43 双侧，`kubuddy-frontend/tools/kb_rm_yaml_order.mjs`）**：原版把对象当 `HashMap` 序列化，键序是 Java `String.hashCode` 分桶序；复刻此前是字母序。
+**实测（43 双侧，`ku-frontend/tools/kb_rm_yaml_order.mjs`）**：原版把对象当 `HashMap` 序列化，键序是 Java `String.hashCode` 分桶序；复刻此前是字母序。
 
 **修复**：`apps/web-ele/src/views/k8s/resourceMap/detailYaml.ts` 新增 `javaStringHash` / `tableSizeFor` / `javaHashMapOrder`，对**顶层**与 **`metadata`** 两层按原版桶序重排（嵌套对象不动）。
 故意不加长列表常量之外的任何排序：原版嵌套字段序来自 Kubernetes apiserver 原序（见 ISSUE-166），不能在前端伪造。
@@ -8582,9 +8582,9 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 **实测**：43 同参数 1600×1000，原版 `scale=0.860645`，复刻旧值 `0.843882`（小 ~2%）。
 
-**修复**：`fitMetrics` 的包围盒口径对齐原版 1:1（`kubuddy-frontend` 提交 `7073bbd` / `1777f23`）。
+**修复**：`fitMetrics` 的包围盒口径对齐原版 1:1（`ku-frontend` 提交 `7073bbd` / `1777f23`）。
 
-**验证**：`kubuddy-frontend/tools/kb_rm_fit_ab.mjs` 43 双侧复拍，复刻 0.860645 == 原版；部署后再次复拍无回退。
+**验证**：`ku-frontend/tools/kb_rm_fit_ab.mjs` 43 双侧复拍，复刻 0.860645 == 原版；部署后再次复拍无回退。
 
 ### ISSUE-165 抽屉 YAML「复制」按钮行为对齐原版（P3 · 前端）—— ✅ 已修（2026-12-16）
 
@@ -8648,7 +8648,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **门禁**（全过）：`npx oxfmt --check` 4 文件 0 差异；`npx vsh lint` **0 error**（20 个 `vue/one-component-per-file` warning 是既有的，非本次）；`npx vue-tsc --noEmit` 0；`npx vitest run` **122 文件 / 1020 用例全过**（`detail-yaml.test.ts` 新增 4 例：单引号+尾换行、80 列折行用 `>-`、保持传入键序不重排、空/畸形输入不抛）；`npx vite build --mode production` 通过（5.48s）。
 
 **线上验证（43 双侧，2026-12-16；`deploy.sh apply` 后）**：
-- 新探针 `kubuddy-frontend/tools/kb_rm_copy_ab.mjs`：`addInitScript` 注入假 `navigator.clipboard`（内网 http 下页面本来没有），点抽屉 YAML 页「复制」后读 `writeText` 实参 + toast；再取消「隐藏 ManagedFields」「隐藏 Status」两个勾后复点。
+- 新探针 `ku-frontend/tools/kb_rm_copy_ab.mjs`：`addInitScript` 注入假 `navigator.clipboard`（内网 http 下页面本来没有），点抽屉 YAML 页「复制」后读 `writeText` 实参 + toast；再取消「隐藏 ManagedFields」「隐藏 Status」两个勾后复点。
 - Pod `kb-image-import`：原版 5493 == 复刻 5493，**逐字节相同**；两侧 toast 都是「YAML 已复制到剪贴板」。
 - ConfigMap `kb-chartrepo`：3480 == 3480，逐字节相同（`SRC=pods,configmaps,services`）。
 - Service `kb-chartrepo`：828 == 828，逐字节相同（`SRC=services`）。
@@ -8662,7 +8662,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 **背景**：ISSUE-167 只抽了 Pod / ConfigMap / Service 三类（口径已统一走 `copyYaml` = js-yaml 默认 `dump`）。本轮按要求补抽 Deployment / Ingress / Secret / Node。
 
-**做法**：`kubuddy-frontend/tools/kb_rm_copy_ab.mjs`（`addInitScript` 注入假 `navigator.clipboard` 抓 `writeText` 实参）两侧各跑一次，比对 `copy.calls[0].text` 是否逐字节相等。原版 30895 / 集群 `a2mrz71m66f4`，复刻 30893 / 集群 `a1nexfdjki68`（两侧指向同一物理 k3s43，节点 UID 相同）。
+**做法**：`ku-frontend/tools/kb_rm_copy_ab.mjs`（`addInitScript` 注入假 `navigator.clipboard` 抓 `writeText` 实参）两侧各跑一次，比对 `copy.calls[0].text` 是否逐字节相等。原版 30895 / 集群 `a2mrz71m66f4`，复刻 30893 / 集群 `a1nexfdjki68`（两侧指向同一物理 k3s43，节点 UID 相同）。
 
 **结果（43 实测）**：
 
@@ -8672,7 +8672,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 | Ingress | `zeus-oidc`（ns `zeus`） | 1735 字符 | 1735 字符 | **逐字节相同** |
 | Secret | `zeus-secrets`（ns `zeus`） | 1544 字符 | 1544 字符 | **逐字节相同** |
 
-（注：`zeus` 命名空间才有 Deployment/Ingress；`kuboard` 命名空间下 deployments 总数为 0。首次用 `TARGET=fe` 抓 Deployment 时两侧匹配到了不同对象（原版 `kubuddy-service` / 复刻 `kb-orig`）⇒ 改用一个在 `zeus` 下唯一的 `redis` 复拍，`picked` 行两侧都是 `Deployment / redis zeus`。）
+（注：`zeus` 命名空间才有 Deployment/Ingress；`kuboard` 命名空间下 deployments 总数为 0。首次用 `TARGET=fe` 抓 Deployment 时两侧匹配到了不同对象（原版 `ku-service` / 复刻 `kb-orig`）⇒ 改用一个在 `zeus` 下唯一的 `redis` 复拍，`picked` 行两侧都是 `Deployment / redis zeus`。）
 
 **Node**：原版资源全景图**界面上不显示 Node 卡片**（见 ISSUE-169），所以没有可点的节点 → 原版侧拿不到「复制」文本。改用两侧 `cluster-cache` 的 Node 对象核验：
 - 两侧 Node 缓存对象（`ubuntu-2404-k3s-master01/worker01/worker02`，UID 相同）**结构/键序/长度一致**（归一化掉 `resourceVersion` / `lastHeartbeatTime` / `bootID` 后逐字节相同：11728 / 8890 / 9750）；
@@ -8696,7 +8696,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 **影响**：在「选了部分命名空间」的常见使用下，复刻端资源全景图会多出 Node / Namespace / ClusterRole 等集群级节点（及其关系边），节点数/分组数与原版不同。这也是本轮 Node 复制文本无法做 UI 级 A/B 的直接原因。
 
-**修复（2026-12-17，`kubuddy-frontend` `c010bff`）**：
+**修复（2026-12-17，`ku-frontend` `c010bff`）**：
 
 - **命名空间筛选下推**：`views/k8s/resourceMap/index.vue::fetchFromCache` 新增 `namespaces` 入参；`load()` 传入当前 `namespaceFilter`，非空时对所有资源（命名空间级与集群级一视同仁）都带 `clusterIdNamespaces=<cid>/<ns>`，由请求层 `paramsSerializer: 'repeat'` 序列化成**重复参数**（原版抓包证实：默认全选 41 个命名空间 → 41 个重复参数；`namespaces=kuboard` → 1 个）。抽成 `cacheScope.ts::clusterIdNamespacesParam` ＋ 4 条单测。CRD 定义（`customresourcedefinitions`）取数不传，与原版一致。
 - **集群级资源不做直连兜底**：`load()` 中 `!src.namespaced && nsScope.length > 0` 且缓存为空 ⇒ 直接返回空（原版实测 `nodes` / `namespaces` / `runtimeclasses` 缓存为空时不发 `/cluster-cache/direct`；不修这里的话直连会把 Node / ClusterRole 又拉回来）。
@@ -8715,7 +8715,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 
 ### ISSUE-170 抽屉「复制」YAML 键序 = 真实 Java 8 HashMap 迭代序（P2 · 后端/前端）—— ✅ 已修（2026-12-17）
 
-**现象（43 双侧实测，2026-12-16 晚）**：Deployment `kubuddy-service`（ns `kuboard`）的「复制」文本两侧不同——
+**现象（43 双侧实测，2026-12-16 晚）**：Deployment `ku-service`（ns `kuboard`）的「复制」文本两侧不同——
 原版顶层键序 `metadata, apiVersion, kind, spec, status`，复刻 `metadata, apiVersion, spec, kind, status`
 （其余键序全同、长度相同 4784）。ISSUE-166 用的「同桶内按规范字段序排」模型在这个对象上判错。
 
@@ -8727,8 +8727,8 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 - **顶层**插入序 = apiserver 原始 List item 的字段序（跳过值为 null 的键），末尾追加 `kind`、`apiVersion`。
 - **metadata**：有 `managedFields` 时——按含 `managedFields` 的原序插表 → 迭代 → 再去掉 `managedFields`；
   **无 `managedFields` 时保持 apiserver 原序**（如 ServiceAccount `default`、简单 Endpoints）。
-- 命中率：metadata **75/75**，顶层 **72/75**；另 3 个（Deployment `kubuddy-service`、Pod
-  `kubuddy-service-64d8555449-mfs8g`、EndpointSlice `kubuddy-service-9p2ml`）正是**被 watch 事件改写过**的对象
+- 命中率：metadata **75/75**，顶层 **72/75**；另 3 个（Deployment `ku-service`、Pod
+  `ku-service-64d8555449-mfs8g`、EndpointSlice `ku-service-9p2ml`）正是**被 watch 事件改写过**的对象
   ⇒ 原版缓存里对象的键序取决于「最后一次写它的是哪条路径」：
   - 全量同步（List 路径）→ **List 形态**：`kind`/`apiVersion` 在**末尾**；
   - 增量/watch 路径 → **watch 形态**：`apiVersion`/`kind` 在**最前**（实测被 watch 写过的对象顶层为
@@ -8736,7 +8736,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
   实测原版 `restart-full-sync?scope=all` 后这些对象又回到 List 序。
 
 **修复（三处，均已部署 43 并推送）**：
-1. 后端 `kubuddy-service/biz/service/cluster_object_content.go`：
+1. 后端 `ku-service/biz/service/cluster_object_content.go`：
    - 新增 `javaSpread` / `hashMapTableSizeFor` / `javaHashMapIterationOrder(keys)`（忠实模拟 `new HashMap<>(n)`：分配、尾插、去重、扩容、桶升序+桶内插入序）；
    - `clusterObjectContent`（全量/List 路径）：List item 原序 + 末尾 `kind`、`apiVersion`；metadata 有 `managedFields` 时按含它的原序重排后去掉；
    - 新增 `clusterObjectContentWatch`（watch 路径）：`apiVersion`、`kind` 提到最前（`prependKeys`），其余同；
@@ -8752,15 +8752,15 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **修复后实测（43 双侧，2026-12-17）**：
 - `cluster-cache` 键序扫描（19 种资源类型 / 4 个命名空间 / 260 个共有对象）：顶层键序 **0 差异**、metadata **0 差异**（双侧 `restart-full-sync?scope=all` 后）。
 - `tools/kb_rm_copy_ab.mjs`（双侧注入假 `navigator.clipboard`）
-  - Deployment `kubuddy-service`（kuboard）**4784 == 4784** 逐字节相同，顶层 `metadata,apiVersion,spec,kind,status`；
+  - Deployment `ku-service`（kuboard）**4784 == 4784** 逐字节相同，顶层 `metadata,apiVersion,spec,kind,status`；
   - Deployment `redis`（zeus）**3845 == 3845**（同顶层序）；
   - Ingress `zeus-oidc`（zeus）**1735 == 1735**；ServiceAccount `default`（kuboard）**201 == 201**。
 - 注意：若某对象刚被 watch 写过（两侧时序不同），会瞬态出现 watch/List 形态差异（键序）→ 双侧各跑一次
   `POST /api/cluster.<domain>.cn/v4/cluster/<cid>/restart-full-sync?scope=all` 再比即可稳定一致。
 
-**复验（2026-12-17 16:05，ISSUE-169 修复部署后；`kubuddy-frontend` `c010bff` + 线上后端二进制 `79a289c` 构建）**：
-- 双侧 `POST .../restart-full-sync?scope=all` 后：前 2 次扫描有 3 个对象瞬态差异（Deployment `kubuddy-service`、Pod `kubuddy-service-76fbff8b97-mbnfb`、EndpointSlice `kubuddy-service-9p2ml`，均 rv 相同且两侧恰为 watch 形态 vs List 形态）→ 第 3 次扫描稳定：**shared 260 / top-diff 0 / meta-diff 0 / only-orig 0 / only-ours 0**（`/tmp/issue170_wide.log`）。
-- `tools/kb_rm_copy_ab.mjs`（4 对象 × 2 侧 = 8 次）：Deployment `kubuddy-service`（kuboard）**4784 == 4784**、Deployment `redis`（zeus）**3845 == 3845**、Ingress `zeus-oidc`（zeus）**1735 == 1735**、ServiceAccount `default`（kuboard）**201 == 201**，全部逐字节相同（`same: true`，取消 ManagedFields/Status 后 `same_after_toggles: true`）；`picked` 两侧指向同一对象；顶层键序 Deployment/Ingress = `metadata,apiVersion,spec,kind,status`、ServiceAccount = `metadata,kind,apiVersion`（`/tmp/issue170_copy_summary.json`）。
+**复验（2026-12-17 16:05，ISSUE-169 修复部署后；`ku-frontend` `c010bff` + 线上后端二进制 `79a289c` 构建）**：
+- 双侧 `POST .../restart-full-sync?scope=all` 后：前 2 次扫描有 3 个对象瞬态差异（Deployment `ku-service`、Pod `ku-service-76fbff8b97-mbnfb`、EndpointSlice `ku-service-9p2ml`，均 rv 相同且两侧恰为 watch 形态 vs List 形态）→ 第 3 次扫描稳定：**shared 260 / top-diff 0 / meta-diff 0 / only-orig 0 / only-ours 0**（`/tmp/issue170_wide.log`）。
+- `tools/kb_rm_copy_ab.mjs`（4 对象 × 2 侧 = 8 次）：Deployment `ku-service`（kuboard）**4784 == 4784**、Deployment `redis`（zeus）**3845 == 3845**、Ingress `zeus-oidc`（zeus）**1735 == 1735**、ServiceAccount `default`（kuboard）**201 == 201**，全部逐字节相同（`same: true`，取消 ManagedFields/Status 后 `same_after_toggles: true`）；`picked` 两侧指向同一对象；顶层键序 Deployment/Ingress = `metadata,apiVersion,spec,kind,status`、ServiceAccount = `metadata,kind,apiVersion`（`/tmp/issue170_copy_summary.json`）。
 
 **仍未做 / 未确认**：
 - Node 的「复制」文本仍无法做 UI 级 A/B（原版界面不显示 Node，见 ISSUE-169）；本轮用缓存对象键序核验：
@@ -8859,7 +8859,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 4. 创建页 `create-form.css`、资源节点右键菜单、登录/OIDC 回调、集群导入编辑器硬编码白色/浅色文字；
 5. 深色布局底色取 vben 默认深色 token（main `#14161a` / header+sidebar `#1c1e23`），原版为 main `#0a0d14` / header+sidebar+card `#11151d` / overlay `#171c26` / border `#262a33`。
 
-**修复（kubuddy-frontend fac2aa0）**：
+**修复（ku-frontend fac2aa0）**：
 - `apps/web-ele/src/styles/global.css`：从 `list.css/.kb-list` 抽出完整原版设计令牌迁到 `html:root, html:root .light`（specificity 0,1,1 压过 vben 运行时 `:root`，并把浅色 vben 布局 token 对齐原版 `#f6f7f9/#1f2329/#e5e7eb`）；`html.dark:root, html.dark .dark` 补原版深色 `--kb-*`、vben token（`--background: 222 33.3% 5.9%`、`--sidebar/--header: 220 26.1% 9%` 等）及 EP error 暗色 7 变量；补 `.el-table` 颜色变量（表体 bg-elevated / 表头 bg-subtle / 正文 text-primary / 表头 text-regular / 边框 border-lighter / 当前行 primary-light-9）与 `.el-tabs__item.is-active { color: var(--kb-color-primary-text) }`。
 - `home.css` / `list.css`：删除各自浅色令牌块，只保留字体/内边距，改为继承根令牌（两页自动随 `html.dark` 与调色板变化）。
 - `resourceMap/index.vue`：`useDark()` 改为 `usePreferences().isDark`，不再独立改写 `html.dark`。
@@ -8880,7 +8880,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 3. **资源列表页高度/主色**：`.k8s-resource` 硬编码 `height: calc(100vh - 56px)`（=1024，超 footer 31px）且 `.k8s-resource.kb-list` 残留固定 `--el-color-primary:#395a8f` 覆盖调色板；
 4. **响应式断点**：原版视口高度 ≤800px 时 footer `height:0`（main 占满）；宽度 <1024px 侧栏 fixed 浮层隐藏在屏幕外（main x0），1024–1200px 自动折叠宽 66（main x66），>1200px 展开 211；复刻此前 footer 始终 31、侧栏始终 211。
 
-**修复（kubuddy-frontend `c367d6a`）**：
+**修复（ku-frontend `c367d6a`）**：
 - `packages/@core/ui-kit/layout-ui/src/vben-layout.vue`：根 class `min-h-full` → `h-full`；
 - `apps/web-ele/src/styles/global.css`：`html/body {height:100%;overflow:hidden}`、`#app {height:100%}`、`main[id=__vben_main_content]{min-height:0;overflow-y:auto}`；
 - `home.css`：3 处 `.kb-home .home-dashboard` → `.kb-home.home-dashboard` 并补 `box-sizing: content-box`；`home/index.vue`：`<Page class="h-full" content-class="px-5 py-4">`；
@@ -8909,7 +8909,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 2. 端口表：列 名称 / 协议 / 服务端口 / 目标端口 / [节点端口] / [访问]；命名端口显示 `http → 8080` + 实心信息图标（`i.el-icon.kb-hint-icon`，tooltip「命名端口 http 已根据端点解析为 8080」）；访问列 = 「代理」+「访问提示」popover（集群内访问 / 名称空间 {ns} 内的容器组访问 / 其他名称空间内的容器组访问 / [从任意节点访问 `<任意节点IP>:{nodePort}`]，各带复制）。
 3. 后端地址：标题 + 「全部（n）/ 就绪（n）/ 未就绪（n）」；列 状态 / 容器组 / IP / 节点 / 端口；端口串 `name:port/PROTO · ...`；**容器组列只认 `targetRef.kind === 'Pod'`**（kubelet 的 endpoints 指向 Node ⇒ 原版显示 `-`）。
 
-**修复（kubuddy-frontend 59fafd0 + 8f3336a）**：
+**修复（ku-frontend 59fafd0 + 8f3336a）**：
 - 新增 `apps/web-ele/src/views/k8s/resource/serviceDetail.ts`（纯函数：类型/描述、DNS、选择器、高级配置、端口行与命名端口解析、访问提示、后端地址行与计数、徽标）；
 - 新增 `components/ServiceDetailBlocks.vue`（三块，类名 `.card.svc-overview` / `.card.service-details__section` / `.card.svc-backends`；端口「代理」接既有 ServiceProxyDialog 并带 initial-port）；
 - `detail.vue`：`loadServiceEndpoints()` 取同名 endpoints（仅 services）；模板在事件块后插入三块；
@@ -8933,7 +8933,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 | 底部按钮块 | 仅 Pod 有「调试容器」 | 「变更历史」「重启工作负载」「修改镜像 tag」「注入调试容器」「容器文件」「端口代理」 | ✅ 只剩「调试容器」（文案对齐） |
 | Service 顶部 | 无「变更历史」「端口代理」 | 有 | ✅ 删（随上述 ops 块一并移除） |
 
-**代码（kubuddy-frontend `df7b82d`）**：`components/WorkloadRevisions.vue`、`components/PodConditionTimeline.vue`、`workloadRelations.ts`、`detail.vue`、`__tests__/workloadDetail.test.ts`。
+**代码（ku-frontend `df7b82d`）**：`components/WorkloadRevisions.vue`、`components/PodConditionTimeline.vue`、`workloadRelations.ts`、`detail.vue`、`__tests__/workloadDetail.test.ts`。
 
 **43 复验（部署后）**：Deployment 发布版本 11 条每行文案与原版一致（浅层文本比对：`#46 … 正常 / #36 … 已缩容` 逐条对齐）；Pod 条件行 `['已初始化 2026-12-12 20:02:36+08:00', …]` 两侧完全相同（5/5）；Service 顶部不再有「变更历史」「端口代理」。
 
@@ -8968,7 +8968,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 | Node `ubuntu-2404-k3s-worker02` | 节点状态 / 标签与污点 / 资源与指标 / 关联事件 / 「全部条件 (6)」等 | 未改，记入下一轮 |
 | Job / CronJob / Ingress | 本集群无可用对象样本（`kubectl get job/cj/ing -A` 未取到可打开的对象），未抽样 | 记入未知 |
 
-**门禁**：oxfmt ✓；vsh lint 0 error / 20 既有 warning；vue-tsc ✓；vitest `views/k8s/resource/__tests__` 362/364（既有 `listPageSize.test.ts` 2 例）；vite build ✓；deploy.sh apply ✓（先补 `GOOS=linux GOARCH=arm64 go build -o /tmp/kubuddy-service-linux-arm64`）；线上 index.html sha256 `0d1a1b5b…` == 本地 dist；kubuddy-frontend `1b3d31c`（已 rebase 到 origin/main `48a1add` 之上并推送，HEAD == origin/main）。
+**门禁**：oxfmt ✓；vsh lint 0 error / 20 既有 warning；vue-tsc ✓；vitest `views/k8s/resource/__tests__` 362/364（既有 `listPageSize.test.ts` 2 例）；vite build ✓；deploy.sh apply ✓（先补 `GOOS=linux GOARCH=arm64 go build -o /tmp/ku-service-linux-arm64`）；线上 index.html sha256 `0d1a1b5b…` == 本地 dist；ku-frontend `1b3d31c`（已 rebase 到 origin/main `48a1add` 之上并推送，HEAD == origin/main）。
 
 **仍余**：DaemonSet 头部「API 参考 / 更多 4」与 `pods-root` 容器组卡；StatefulSet「发布版本 共 N 个 · 上限 N / 查看版本参数」版本视图；Node 详情的节点状态/标签与污点/资源与指标块；Job / CronJob / Ingress 抽样。
 
@@ -9151,7 +9151,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
   **工具条** 原版 `top:12px; right:12px; gap:8px`、复刻 `20px 24px` —— 补 `@media (max-width: 600px)` 后复测一致。
 
 **既定差异（保留，不是缺陷）**
-- 底部链接：原版 `https://kuboard.cn`；复刻 `https://tuxbuddy.github.io/kubuddy`（本站）—— `tools/kb_login_check.mjs` 已钉。
+- 底部链接：原版 `https://kuboard.cn`；复刻 `https://tuxbuddy.github.io/ku`（本站）—— `tools/kb_login_check.mjs` 已钉。
 - 右上角版本号：原版 `v4.3.7.2`（上游基线 4 段）；复刻 `0.3.16`（产品版本 3 段）—— 同上。
 - 页面标题 `document.title`：原版 `Kuboard`；复刻 `KuBuddy` —— 同上。
 - 品牌文案：原版 `Kuboard` / `Kubernetes 多集群管理`；复刻 `KuBuddy` / `Kubernetes 多集群管理`。
@@ -9290,7 +9290,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
    （只查了 `apps/web-ele/src` 下的 .ts/.vue）。原版宿主是 NodePoolView 表单式创建器，本仓通用资源页是 YAML 编辑器 ——
    与既有「节点选择控件未复刻」同一口径，**记档 open，不改**。
 3. **OIDC 引导页 `oidc-probe` 按钮** —— **复核结论：本仓无 OidcGuide 组件，无 `oidc-probe`**。前端 `views/_core/authentication/`
-   只有 `login.vue` / `oidc-callback.vue` / `loginI18n.ts`；后端 `kubuddy-service` 全仓 grep `oidc-probe|oidcProbe` 0 处命中。
+   只有 `login.vue` / `oidc-callback.vue` / `loginI18n.ts`；后端 `ku-service` 全仓 grep `oidc-probe|oidcProbe` 0 处命中。
    43 上双侧实测（`/tmp/od_orig.json` vs `/tmp/od_ours.json`）：登录页按钮集合一致（Reset/Login ↔ 重置/登录），
    直接访问 `/oidc-callback`、`/auth/oidc`、`/oidc`、`/login/oidc`、`/auth/login/oidc` 两侧都被路由守卫弹回 `/login?to=…`
    （唯一差别：`/login/oidc` 原版回 `/login`、复刻回 `/login?to=/login/oidc`，属回跳 query 细节，无可见影响）。
@@ -9300,7 +9300,7 @@ role / user_group / group_role）均为 **0 行**残留（`kuboard` 与 `kuboard
 **0 error / 20 既有 warning** ✓；`npx vue-tsc --noEmit -p tsconfig.json` ✓；`npx vitest run src/views/k8s/resourceMap/__tests__ src/api/__tests__`
 **24 files / 146 tests PASS**；`npx vite build --mode production` ✓。临时探针 `tools/zz_*.mjs` 已全删。
 
-**提交 / 部署**：`kubuddy-frontend` `c328a6d`（== origin/main，`ls-remote` 已核）；`deploy/k3s43/deploy.sh apply` ✓；
+**提交 / 部署**：`ku-frontend` `c328a6d`（== origin/main，`ls-remote` 已核）；`deploy/k3s43/deploy.sh apply` ✓；
 本地 `dist/index.html` 与线上 `/` 的 sha256 前缀 **`5e9bde55fbef00e8`** 一致。
 
 **本轮未做 / 仍 open**：列表页筛选条件不进 URL（既有取舍）；资源全景图组标题无原生悬停提示；`request-on-nodes` 无 UI；
@@ -9472,7 +9472,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 中文界面文案逐字：收起/展开菜单、全局搜索 (Ctrl K)、控件尺寸（默认/大型/小型）、语言、主题设置、消息通知、全屏；头像菜单 6 项：个人信息 / 修改密码 / 所属分组 / 权限信息 / 访问密钥 / 退出登录（对应 `/profile?tab=profile|password|groups|authorities|keySecrets`，退出先弹 `温馨提示 / 您是否确认退出登录？ / 取消 / 确定`）。
 - 原版全局搜索是 660px 宽模态卡（mask z-index 3000、padding-top 60、palette 12px 圆角 / 1px #e5e7eb / 阴影 0 12px 32px rgba(16,24,40,.12)；输入框 46px 主色边 + 3px 光环 + ⌘K 徽标；Scope 行两个多选：全部集群 / 全部资源类型 + 耗时；空态「输入关键词开始搜索」；结果按 Kind 分组，组头「· N 项 / 共 M 项」+「查看全部 →」跳对应资源列表页，条目 36px 高、关键词 `<mark>` 主色加粗、命名空间右对齐等宽字体；页脚「↑↓ 选择 · Enter 打开 · Esc 关闭」）。
 
-**改动（kubuddy-frontend，均未提交原生样式源码，仅按 DOM/computed style 对齐）**
+**改动（ku-frontend，均未提交原生样式源码，仅按 DOM/computed style 对齐）**
 1. 新增 `apps/web-ele/src/layouts/KubuddyHeader.vue`（自绘顶栏）+ `components/KubuddyDensityControl.vue`；`layouts/basic.vue` 改走 `#header` 插槽；`packages/effects/layouts/src/basic/layout.vue` 透传 `header` 槽；`layout-header.vue` 容器 padding 改 `px-5`（原版 0 20px）。
 2. 去掉 vben 自带折叠（`widget.sidebarToggle=false`）/刷新键/内置全局搜索气泡/集群选择器/行内搜索；顶栏从 `KubuddyHeader` 统一渲染，EP 图标路径逐字写入 `components/epIcons.ts`（收起/展开/搜索/尺寸/铃铛/全屏/编辑/设置/退出）。
 3. 重写 `components/KubuddyGlobalSearch.vue` 为原版模态：Ctrl/⌘+K 打开、Esc/点遮罩关闭；范围多选（集群来自 `listClusters`，类型来自新增 `listSearchableTypes()`，含 监听/轮询/集群不支持 状态）；下拉 `popper-class="kb-gs-popper"` 提到 z-index 3001（否则被 3000 遮罩压住不可点）；300ms 防抖；`<mark>` 高亮；↑↓ 选项、Enter 进详情；「查看全部 →」跳 `/k8s/<apiGroup|api>/<resource>`。
@@ -9499,7 +9499,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 原版 `resources` 过滤键＝`apiGroup + "/" + resource`（core 带前导斜杠）：`resources=/pods` 命中 Pod；`resources=pods`、`resources=deployments` 0 组；`resources=apps/deployments` 命中 Deployment。
 - 复刻改前：`kind`=`pods`、`apiVersion`=`""`/`apps`、`namespaced` 恒 true、组顺序取自 cachedResourceList；`resources=pods` 命中而 `/pods` 0 组。
 
-**修法（kubuddy-service `biz/service/cluster_cache2.go`）**
+**修法（ku-service `biz/service/cluster_cache2.go`）**
 1. 新增 `searchResourceMetaByType`（33 个缓存资源 → 单数 Kind + 带版本 apiVersion，key=apiGroup+"/"+resource）；`searchTypeList` 用它填 `kind/apiVersion`，`namespaced` 改走既有 `cacheSearchIsNamespaced`。
 2. `searchTypeList` 末尾按 `cacheSearchTypeRank` → apiGroup → resource 排序（与 searchable-types 同口径）。
 3. `searchTypeList` 的 `resources` 过滤改用规范键（core = `/pods`，非 core = `apps/deployments`），去掉旧的 `wantedTypes[cr.Resource]` 宽松匹配。
@@ -9558,7 +9558,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 **门禁 / 部署**
 - 后端：`gofmt -l` 0；`go vet ./biz/service/` ✓；`go test ./biz/service/ -count=1` PASS。
 - 前端：`npx oxfmt --check` ✓；`npx eslint` 目标 3 文件 0 error；`npx stylelint index.vue` ✓；`npx vsh lint` **0 error**（20 条既有 warning 全在他人测试文件）；`npx vue-tsc --noEmit` ✓；`npx vitest run apps/web-ele/src/views/k8s/resource/__tests__ apps/web-ele/src/views/k8s/resourceMap/__tests__` **55 files / 497 tests PASS**；`npx vite build --mode production` ✓。
-- 探针已删（`kubuddy-frontend/tools/zz_*.mjs` 计数 0）；
+- 探针已删（`ku-frontend/tools/zz_*.mjs` 计数 0）；
 - 部署：`KUBUDDY_FRONTEND_DIST=<干净 HEAD worktree>/apps/web-ele/dist bash deploy/k3s43/deploy.sh apply` ✓；
   线上 `http://10.60.226.43:30893/` sha256 前缀 **`6fc3fe92df4a2c2c`** == 干净 HEAD 产物；容器内后端二进制 sha256 前缀 `46a00bad75fed3fc` == 本地 linux/arm64 构建。
 - 线上复验（2026-12-19，30893 复刻 vs 30895 原版）：
@@ -9646,7 +9646,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
   - 原版取数：全局网络抓包 `/tmp/net_orig.json` —— 页面打开即逐副本集请求 `GET /api/cluster.kuboard.cn/v4/cluster-cache?pageNum=1&pageSize=10&apiGroup=&resource=events&namespaced=true&clusterIdNamespaces=<cid>%2F<ns>&ownerUid1=<副本集 uid>&orderBy=creationTimestamp`；原版源码（`index-0TLyv65N.js` 的 `EventsRegardingObject`）逐字同上，`pageSize` 初值 10，`warningOnly ? events.filter(e => e?.data?.type === 'Warning') : events`，`warningOnly && 过滤后为 0 && events.length < total ⇒ 继续翻页`。
   - 原版版本行是 `role=button` + `aria-pressed` 单选：点哪一行，事件区就在该行下面（默认选当前版本）；`/tmp/exp_orig.json`、`/tmp/exp2_orig.json`、`/tmp/exp3_orig.json` 记档。
   - 复刻改前：`WorkloadRevisions.vue` 的 `.rs-timeline__events` 里**写死** `el-empty`「没有与 X 关联的事件」，**从未发过 events 请求**（`/tmp/net_ours.json` 里无 `resource=events`），也没有点行切换、没有筛选档位、没有事件详情展开。
-- **修法（kubuddy-frontend，commit `3eb0fa3` + `b246e63`）**
+- **修法（ku-frontend，commit `3eb0fa3` + `b246e63`）**
   - `views/k8s/resource/workloadRelations.ts` 新增纯函数：`revisionEventsParams(clusterId, namespace, rsUid, pageNum=1, pageSize=REVISION_EVENT_PAGE_SIZE=10)`（逐字原版取数参数）、`filterRevisionEvents(rows, warningOnly)`。
   - `views/k8s/resource/components/WorkloadRevisions.vue`：新增 props `clusterId` / `namespace`；`selectedRevision` 单选（默认当前版本）+ `aria-pressed` / `role=button` / 键盘 Enter·Space；按选中副本集 uid 调 `listClusterCache(revisionEventsParams(...))`，把 `item.data` 映射成事件行（`reason / lastTimestamp|eventTime|metadata.creationTimestamp / count / message / type / firstTimestamp / source.component@host`）；`全部事件 / 仅看告警` 档位 + 「仅看告警无结果且还有未加载 ⇒ 继续翻页」；事件行点行展开 `el-descriptions`（7 项、label-position=left、size=small）；底部「已显示 N 条，共 M 条」+「查看更多」；空态「没有与 X 关联的事件」/「没有告警事件」。样式逐项照原版 `index-BE1sUuAM.css`（`.event/.content/.error/.info/.header/.reason/.time/.message/.summary/.details/.kb_events_empty/.kb_events_toolbar/.count/.kb_events_list`）。
   - `views/k8s/resource/detail.vue`：给 `<WorkloadRevisions>` 传 `:cluster-id` / `:namespace`。
@@ -9691,8 +9691,8 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
      UPDATE 条件里带「旧哈希仍是默认」⇒ 并发安全（影响 0 行则跳过）；
   8. 新密码不满足密码策略 ⇒ **只 warn 仍按原值应用**。
   外层整个 try/catch，任何异常不影响启动（文案「【初始密码】启动检查失败，admin 密码保持现状（不影响 Kuboard 启动）」）。
-- **issue #744 原文**（`https://github.com/eip-work/kuboard-press/issues/744` 已抓到 `/tmp/i744.html`）、changelog v4.3.7.3（`https://tuxbuddy.github.io/kubuddy/zh/changelog/v4.x` → `/tmp/kbcl.html`）互证：本条真是 v4.3.7.3 的新特性。
-- **复刻实现（kubuddy-service）**
+- **issue #744 原文**（`https://github.com/eip-work/kuboard-press/issues/744` 已抓到 `/tmp/i744.html`）、changelog v4.3.7.3（`https://tuxbuddy.github.io/ku/zh/changelog/v4.x` → `/tmp/kbcl.html`）互证：本条真是 v4.3.7.3 的新特性。
+- **复刻实现（ku-service）**
   - 新增 `biz/service/admin_default_password.go`：常量 `kuboardAdminDefaultPasswordEnv="KUBOARD_ADMIN_DEFAULT_PASSWORD"` / `kuboardAdminUsername="admin"` /
     `kuboardAdminSource="dao"` / `kuboardBuiltInDefaultPassword="Kuboard123"` / `kuboardBcryptMaxPasswordBytes=72` / `kuboardFallbackInitPasswordValidDays=3`；
     `StartAdminDefaultPasswordHook()`（defer recover 不阻断）→ `applyAdminDefaultPasswordFromEnv()` → `osAdminDefaultPasswordEnv()`（`os.Getenv`，便于单测）
@@ -9704,7 +9704,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
     `…TooLongIgnored` / `…MissingAdminIgnored` / `…Idempotent` / `…EmptyPasswordIgnored` / `…WeakPolicyStillApplied` / `…HookReadsEnv` / `…HookNoEnvNoop`）。
     复用 `login_fix_test.go` 的 `newLoginTestServices` / `setLoginTestConfig`。
   - **门禁**：`go build ./...` ✓、`go vet ./biz/service/` ✓、`gofmt -l .` 空、`go test ./biz/service/ -run 'TestAdminDefaultPassword' -count=1` **全 PASS**。
-  - **未做（记 open）**：43 上的**真机实测**（给 kubuddy-service 的 Deployment 加 env 重启属部署动作、且会改线上 admin 口令，属危险操作 ⇒ 本轮不做）；
+  - **未做（记 open）**：43 上的**真机实测**（给 ku-service 的 Deployment 加 env 重启属部署动作、且会改线上 admin 口令，属危险操作 ⇒ 本轮不做）；
     单测已覆盖 env 读取与 8 步分支。
 
 **② #746「cluster/modify-version【常用操作】-【修改镜像版本】…服务数与前端返回的 deployments 个数不符合」—— 已查清，复刻已对齐（无需改代码）**
@@ -9718,7 +9718,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - **原版前端证据（v4.3.7.3 镜像内 `/app/public/assets/js`，已 tar 到 `/tmp/kbpub/public`）**：
   列表页 chunk `index-DfmTULoy.js`（~20KB）里有 `pagination:!1`（即不分页）；`index-8y9KVJDs.js` 里 `forceDirect?…`、`directChunkSize|chunk-size` 是别处。
   且 `k8sList-D2BS6s8u.js` 的 `pagingMode` 分 `cursor`（直连 apiserver 走 `continueToken` 累加）与 默认（缓存族分页）。
-- **复刻实现**：`kubuddy-frontend/apps/web-ele/src/views/cluster/modify-version/index.vue` 用 el-table 直接渲染 `k8sList` 返回的全部行，**本来就没有分页器**。
+- **复刻实现**：`ku-frontend/apps/web-ele/src/views/cluster/modify-version/index.vue` 用 el-table 直接渲染 `k8sList` 返回的全部行，**本来就没有分页器**。
 - **双侧对拍（同一集群 k3s43，命名空间 `monitoring`，26 个 Deployment）**，脚本 `/tmp` 临时 `tools/zz_mv.mjs`（已删）：
   - 原版 30895（`/cluster/modify-version`）：`rows=26`、`pager=false`、名称集合 = 26 个；
   - 复刻 30893（`/cluster/modify-version`）：`rows=26`、`pager=false`、名称集合**完全相同**（`set(orig)==set(ours)` 为 true）。
@@ -9866,7 +9866,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 （每页会有 2 个 `resource=deployments` 请求 ⇒ 两侧各 2 条；`.el-message` 的 className 与 innerText 逐字相同。数据文件 `/tmp/e_orig.json`、`/tmp/e_ours.json`。）
 
 **门禁**：`npx vue-tsc --noEmit -p apps/web-ele/tsconfig.json` 无输出；`npx vsh lint` exit 0（20 warnings / 0 errors）；`npx oxfmt --check` 干净。
-**提交**：kubuddy-frontend `feat(api): 对齐原版全局 HTTP 错误提示层（uv/ra/DB/zxe）+ 局部认领防双弹`（已推送）。
+**提交**：ku-frontend `feat(api): 对齐原版全局 HTTP 错误提示层（uv/ra/DB/zxe）+ 局部认领防双弹`（已推送）。
 **线上**：30893 `/` sha256 前缀 **`6db3ade76af3834f`** == 干净 HEAD 构建产物。
 
 **未做 / 留 open**
@@ -9922,7 +9922,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
   - StatefulSet：三档 `sts-workbench__body--split/split/compact` 同；full 左栏 375、narrow 168（两侧同）；行数 3（full/chip）、2（narrow）两侧同。
   - DaemonSet：两侧均无发布版本面板，只有 `pods-root`（两侧同）。
 - 门禁：`npx oxfmt --check` 干净；`npx vsh lint` exit 0（20 warnings / 0 errors）；`npx vue-tsc --noEmit -p apps/web-ele/tsconfig.json` 无输出；`npx vitest run` 全仓 PASS（131 文件 / 1107 例）；`vite build` exit 0。
-- 提交：kubuddy-frontend `42937ba` + `df49862`（已推送 == origin/main）；干净 HEAD worktree 构建 → `deploy/k3s43/deploy.sh apply` → 30893 `/` sha256 前缀 **`d6d9645a8b152d90`** == 本地构建产物。
+- 提交：ku-frontend `42937ba` + `df49862`（已推送 == origin/main）；干净 HEAD worktree 构建 → `deploy/k3s43/deploy.sh apply` → 30893 `/` sha256 前缀 **`d6d9645a8b152d90`** == 本地构建产物。
 
 
 
@@ -9961,7 +9961,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
 - 残留（未复刻，写进 open）：原版描述表里「创建时间」用 `kb-time__`（带悬停 tooltip 绝对时间），
   复刻只出相对时间纯文本（无 tooltip）；原版空列表 `el-empty` 底部还有「没有符合条件的容器组」「请选择一个容器组」
   两处（复刻右栏为空时只剩表头「名称」）。
-- 提交：kubuddy-frontend `9a344ec`（RevisionDetailDrawer）、`f9e3e04`（过滤条）、`db3f9b1`（pods-notice 重做）；
+- 提交：ku-frontend `9a344ec`（RevisionDetailDrawer）、`f9e3e04`（过滤条）、`db3f9b1`（pods-notice 重做）；
   干净 HEAD worktree 构建 → `deploy/k3s43/deploy.sh apply` → 30893 `/` sha256 前缀 **`92294ad92baa31f4`** == 本地产物。
 - 门禁：`npx oxfmt --check` 干净；`npx vsh lint` exit 0（20 warnings / 0 errors）；`vue-tsc` 无输出；
   `npx vitest run` 131 文件 / 1107 例 PASS；`vite build` exit 0。
@@ -9998,7 +9998,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`npx oxfmt --check` 干净；`npx eslint` 目标文件 0 error；`npx vue-tsc --noEmit -p apps/web-ele/tsconfig.json` 无输出；
 `npx vitest run` 菜单相关 2 文件 28 例 PASS；`pnpm run build:ele` 成功。
-**提交**：kubuddy-frontend `fix(layout): 侧栏菜单 Element Plus 图标形状对齐原版（16 项 EP 实心 path）`（已推送）。
+**提交**：ku-frontend `fix(layout): 侧栏菜单 Element Plus 图标形状对齐原版（16 项 EP 实心 path）`（已推送）。
 **线上**：30893 首页 `index.html` sha256 `7864c30fb22ab4db…` == 本地构建产物；后端二进制 sha256 `2f6507cb…` 未变。
 
 **未做 / 留 open**
@@ -10033,7 +10033,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint` 目标文件通过；`vue-tsc` 无输出；菜单单测 2 文件 29 例 PASS；`pnpm run build:ele` 成功。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `74bc51c079f41cd1…` == 本地构建产物；后端二进制 `ebc4df8578922b11…`（063f928）未变。
-**提交**：kubuddy-frontend `fix(layout): 无图标子菜单分组不再渲染默认列表图标（CRD 分组行对齐原版）`（已推送）。
+**提交**：ku-frontend `fix(layout): 无图标子菜单分组不再渲染默认列表图标（CRD 分组行对齐原版）`（已推送）。
 
 **未做 / 留 open**
 - 观测到复刻子菜单展开箭头为 16×16、位于 x=176（right 10px），原版为 12×12、位于 x=156 —— **已于 ISSUE-188 修复**。
@@ -10065,7 +10065,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint` 目标文件通过；`stylelint global.css` 通过；`vue-tsc` 无输出；`npx vsh lint` exit 0（20 既有 warnings / 0 errors）；`pnpm run build:ele` 成功。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `4a9121ff06c5c0bd…` == 本地构建产物；后端二进制 `ebc4df8578922b11…`（063f928）未变。
-**提交**：kubuddy-frontend `fix(layout): 侧栏子菜单展开箭头/右内距/标题省略对齐原版（EP ArrowDown 12×12）`（已推送）。
+**提交**：ku-frontend `fix(layout): 侧栏子菜单展开箭头/右内距/标题省略对齐原版（EP ArrowDown 12×12）`（已推送）。
 
 ### ISSUE-189 侧栏菜单悬停与展开子列表间距对齐 —— ✅ 已修（第二十轮）
 
@@ -10102,7 +10102,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`stylelint global.css`、`oxfmt --check` 通过；`pnpm run build:ele` 成功。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `4e910213d6613e75…` == 本地构建产物。
-**提交**：kubuddy-frontend `fix(layout): 侧栏菜单悬停配色/图标缩放与子列表间距对齐原版`（已推送）。
+**提交**：ku-frontend `fix(layout): 侧栏菜单悬停配色/图标缩放与子列表间距对齐原版`（已推送）。
 
 ### ISSUE-190 暗色主题侧栏 + 侧栏多余按钮 + 折叠态尺寸对齐 —— ✅ 已修（第二十一轮）
 
@@ -10145,7 +10145,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `cb86df20405cf13a…` == 本地产物。
-**提交**：kubuddy-frontend `fix(layout): 暗色侧栏/折叠态与侧栏多余按钮对齐原版`（已推送）。
+**提交**：ku-frontend `fix(layout): 暗色侧栏/折叠态与侧栏多余按钮对齐原版`（已推送）。
 
 **未做 / 留 open**
 - 折叠态折叠菜单 hover 弹层（原版 el-tooltip / vben VbenTooltip）未逐像素对比，记 open；
@@ -10181,7 +10181,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`stylelint`、`eslint`、`vue-tsc`、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `6b8ec0edc7ccf67d…` == 本地产物。
-**提交**：kubuddy-frontend `fix(layout): 顶栏按钮图标尺寸与悬停/暗色配色对齐原版`（已推送）。
+**提交**：ku-frontend `fix(layout): 顶栏按钮图标尺寸与悬停/暗色配色对齐原版`（已推送）。
 
 **未做 / 留 open**
 - 控件尺寸/语言按钮的 font-size 原版为 14px、复刻为 16px（仅图标按钮无文字，视觉无差），记 open。
@@ -10213,7 +10213,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`stylelint`、`oxfmt --check`、`pnpm run build:ele` 通过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `0c1ea5f5dbf1b165…` == 本地产物。
-**提交**：kubuddy-frontend `fix(ui): 列表页 is-link 链接按钮配色与字重对齐原版`（已推送）。
+**提交**：ku-frontend `fix(ui): 列表页 is-link 链接按钮配色与字重对齐原版`（已推送）。
 
 ### ISSUE-193 全局搜索弹窗暗色主题与 ⌘K 徽标/范围条对齐 —— ✅ 已修（第二十四轮）
 
@@ -10249,7 +10249,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `52a6d57c930a5c0c…` == 本地产物。
-**提交**：kubuddy-frontend `fix(ui): 全局搜索弹窗暗色主题与 ⌘K 徽标/范围条对齐原版`（已推送）。
+**提交**：ku-frontend `fix(ui): 全局搜索弹窗暗色主题与 ⌘K 徽标/范围条对齐原版`（已推送）。
 
 ### ISSUE-194 主题设置抽屉暗色细节对齐 —— ✅ 已修（第二十五轮）
 
@@ -10280,7 +10280,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 sha256 `59b7ffa4b04f66b6…` == 本地产物。
-**提交**：kubuddy-frontend `fix(ui): 主题设置抽屉暗色阴影/色板边框/色点描边/accent 色点对齐原版`（已推送）。
+**提交**：ku-frontend `fix(ui): 主题设置抽屉暗色阴影/色板边框/色点描边/accent 色点对齐原版`（已推送）。
 
 ### ISSUE-195 平台健康诊断页视觉规格对齐 —— ✅ 已修（第二十六轮）
 
@@ -10323,7 +10323,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm run build:ele` 全过；页面无 JS 报错。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页与本地一致。
-**提交**：kubuddy-frontend `fix(ui): 平台健康诊断页视觉规格对齐原版`（已推送）。
+**提交**：ku-frontend `fix(ui): 平台健康诊断页视觉规格对齐原版`（已推送）。
 
 
 ### ISSUE-196 个人中心 /profile 视觉规格对齐 —— ✅ 已修（第二十七轮）
@@ -10364,7 +10364,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm test:unit`（135 文件 / 1145 例全过）、`npx vsh lint`（0 error）、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 200。
-**提交**：kubuddy-frontend `feat(ui): 个人中心 /profile 视觉规格对齐原版`（已推送）；kubuddy-service 台账 ISSUE-196（已推送）。
+**提交**：ku-frontend `feat(ui): 个人中心 /profile 视觉规格对齐原版`（已推送）；ku-service 台账 ISSUE-196（已推送）。
 
 
 ### ISSUE-197 审计事件页 /audit/event 视觉规格对齐 —— ✅ 已修（第二十八轮）
@@ -10406,7 +10406,7 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm test:unit`（135 文件 / 1145 例全过）、`npx vsh lint`（0 error）、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 200。
-**提交**：kubuddy-frontend `feat(ui): 审计事件页 /audit/event 视觉规格对齐原版`（已推送）；kubuddy-service 台账 ISSUE-197（已推送）。
+**提交**：ku-frontend `feat(ui): 审计事件页 /audit/event 视觉规格对齐原版`（已推送）；ku-service 台账 ISSUE-197（已推送）。
 
 
 ### ISSUE-198 审计事件页会话视图「用户 ID」改为原版双下拉 —— ✅ 已修（第二十九轮）
@@ -10437,4 +10437,4 @@ viewBox 均为 `0 0 1024 1024`、渲染尺寸均为 18×18；首页 / 集群管�
 
 **门禁**：`oxfmt --check`、`eslint`、`stylelint`、`vue-tsc`、`pnpm test:unit`（135 文件 / 1145 例全过）、`npx vsh lint`（0 error）、`pnpm run build:ele` 全过。
 **部署**：`deploy/k3s43/deploy.sh apply` 成功；线上首页 200。
-**提交**：kubuddy-frontend `feat(ui): 审计事件页会话视图用户 ID 改为原版双下拉`（已推送）；kubuddy-service 台账 ISSUE-198（已推送）。
+**提交**：ku-frontend `feat(ui): 审计事件页会话视图用户 ID 改为原版双下拉`（已推送）；ku-service 台账 ISSUE-198（已推送）。

@@ -1,7 +1,7 @@
 # plan SSE 断点续传协议（issue #28）
 
 > 落点：`/k8s-ws/sse/{clientId}`（WebSocket，端口 19095）。
-> 背景单：`kubuddy-service#28`【feat(sse) 变更计划事件补单调序号与断点续传，断连窗口事件当前永久丢失】。
+> 背景单：`ku-service#28`【feat(sse) 变更计划事件补单调序号与断点续传，断连窗口事件当前永久丢失】。
 
 ## 为什么需要
 

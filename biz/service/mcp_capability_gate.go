@@ -5,7 +5,7 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/ku-service/pkg/mcp"
 )
 
 // K8sCapabilityGate 可见性门：按集群能力决定 MCP 工具是否可见/受支持。

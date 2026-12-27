@@ -17,7 +17,7 @@ import (
 
 	"github.com/oekit/tracing/redisotel"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/ku-service/pkg/config"
 )
 
 // redisCmdTimeout 是单次发布命令的上下文预算。

@@ -22,7 +22,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/ku-service/model/cluster"
 )
 
 // TestDeleteClusterExistenceSemantics 表驱动钉住「存在 ⇒ data=1 / 不存在 ⇒ data=0，

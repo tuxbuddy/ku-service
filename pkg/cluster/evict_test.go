@@ -8,7 +8,7 @@ package cluster
 import (
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // cachedKeys 返回当前缓存的全部指纹（测试专用，不导出到生产面）。

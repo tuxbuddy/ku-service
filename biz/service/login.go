@@ -16,11 +16,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/kubuddy-service/model/login"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
-	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/ku-service/model/login"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/sysconf"
 )
 
 // 用户状态（对应原 KubuddyUserStatusEnum）。

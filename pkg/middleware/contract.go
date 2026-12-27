@@ -12,11 +12,11 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
-	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
-	"github.com/tuxbuddy/kubuddy-service/pkg/response"
-	"github.com/tuxbuddy/kubuddy-service/pkg/routemeta"
-	"github.com/tuxbuddy/kubuddy-service/pkg/static"
+	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/ku-service/pkg/routemeta"
+	"github.com/tuxbuddy/ku-service/pkg/static"
 )
 
 const (

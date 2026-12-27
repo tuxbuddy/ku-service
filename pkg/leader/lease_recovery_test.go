@@ -11,7 +11,7 @@ import (
 	"github.com/oekit/gormx/sqlitedrv"
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 func TestLeaseRetriesWithoutPromotingOnError(t *testing.T) {

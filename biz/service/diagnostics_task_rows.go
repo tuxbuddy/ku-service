@@ -12,7 +12,7 @@ package service
 // 受限同步四列（sync_degraded 系列）由启动期 DDL 保证存在，不再探测/回退旧库列集。
 // ---------------------------------------------------------------------------
 
-import "github.com/tuxbuddy/kubuddy-service/pkg/db"
+import "github.com/tuxbuddy/ku-service/pkg/db"
 
 // diagTaskColumns 是诊断页需要的任务列（不含上游 v4.3.5.0 才有的受限同步列）。
 var diagTaskColumns = []string{

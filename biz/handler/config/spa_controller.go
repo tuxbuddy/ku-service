@@ -5,12 +5,12 @@ package config
 import (
 	"context"
 
-	"github.com/tuxbuddy/kubuddy-service/biz/service"
-	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/ku-service/biz/service"
+	"github.com/tuxbuddy/ku-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	config "github.com/tuxbuddy/kubuddy-service/model/config"
+	config "github.com/tuxbuddy/ku-service/model/config"
 )
 
 // SpaControllerRedirect .

@@ -18,8 +18,8 @@ import (
 
 	sqlitedrv "github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // newAuthorityTestDB 每个用例一份独立内存库（sqlite shared-cache ⇒ 名字必须唯一）。

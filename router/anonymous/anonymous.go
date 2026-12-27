@@ -5,7 +5,7 @@ package anonymous
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	anonymous "github.com/tuxbuddy/kubuddy-service/biz/handler/anonymous"
+	anonymous "github.com/tuxbuddy/ku-service/biz/handler/anonymous"
 )
 
 /*

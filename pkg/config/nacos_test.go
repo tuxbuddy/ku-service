@@ -23,7 +23,7 @@ func TestNacosBootstrapFieldMapping(t *testing.T) {
 		NacosContextPath: "/nacos",
 		NacosNamespaceID: "prod",
 		NacosGroup:       "DEFAULT_GROUP",
-		NacosServiceName: "kubuddy-service",
+		NacosServiceName: "ku-service",
 		NacosGrpcPort:    9848,
 		NacosUsername:    "svc-user",
 		NacosPassword:    "svc-pass",
@@ -41,7 +41,7 @@ func TestNacosBootstrapFieldMapping(t *testing.T) {
 		{"ContextPath", b.ContextPath, "/nacos"},
 		{"NamespaceId", b.NamespaceId, "prod"},
 		{"Group", b.Group, "DEFAULT_GROUP"},
-		{"ServiceName", b.ServiceName, "kubuddy-service"},
+		{"ServiceName", b.ServiceName, "ku-service"},
 		{"GrpcPort", b.GrpcPort, uint64(9848)},
 		{"Username", b.Username, "svc-user"},
 		{"Password", b.Password, "svc-pass"},
@@ -68,8 +68,8 @@ func TestNacosDefaultsAndEnvOverlay(t *testing.T) {
 	if c.NacosNamespaceID != "dev" {
 		t.Errorf("默认 namespace = %q，期望 dev", c.NacosNamespaceID)
 	}
-	if c.NacosServiceName != "kubuddy-service" {
-		t.Errorf("默认 service name = %q，期望 kubuddy-service", c.NacosServiceName)
+	if c.NacosServiceName != "ku-service" {
+		t.Errorf("默认 service name = %q，期望 ku-service", c.NacosServiceName)
 	}
 	if c.NacosGroup != "DEFAULT_GROUP" {
 		t.Errorf("默认 group = %q，期望 DEFAULT_GROUP", c.NacosGroup)
@@ -109,8 +109,8 @@ func TestNacosNormalizeFallsBackOnEmptyIdentifiers(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load 失败: %v", err)
 	}
-	if c.NacosServiceName != "kubuddy-service" {
-		t.Errorf("空服务名应回落为 kubuddy-service，实际 %q", c.NacosServiceName)
+	if c.NacosServiceName != "ku-service" {
+		t.Errorf("空服务名应回落为 ku-service，实际 %q", c.NacosServiceName)
 	}
 	if c.NacosNamespaceID != "dev" {
 		t.Errorf("空 namespace 应回落为 dev，实际 %q", c.NacosNamespaceID)

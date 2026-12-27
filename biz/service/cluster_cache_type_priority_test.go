@@ -17,7 +17,7 @@ package service
 import (
 	"testing"
 
-	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	model_cluster "github.com/tuxbuddy/ku-service/model/cluster"
 )
 
 // TestCacheSearchTypeRank 钉住「命中取权重 / 未命中 1100」。

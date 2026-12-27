@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/version"
+	"github.com/tuxbuddy/ku-service/pkg/version"
 )
 
 // TestDiagnosticsPlatformVersionSurface 钉住诊断接口 platform 的键面。

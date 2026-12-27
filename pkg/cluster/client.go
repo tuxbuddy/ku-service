@@ -25,7 +25,7 @@ import (
 
 	"k8s.io/client-go/rest"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/db"
 )
 
 // KubeConfig 对应原 cn.kubuddy.cluster.model.KubeConfig。

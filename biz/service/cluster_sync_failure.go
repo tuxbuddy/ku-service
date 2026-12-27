@@ -35,8 +35,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tuxbuddy/kubuddy-service/pkg/db"
-	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
 )
 
 // 失败分类（对齐上游 SyncFailureAdvisor 的 CATEGORY_*）。

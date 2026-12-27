@@ -7,8 +7,8 @@ tag="${1:?expected console tag}"
 [ ! -e public ] || { echo "refusing to overwrite public/" >&2; exit 1; }
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
-zip="kubuddy-frontend-$tag.zip"
-repo=tuxbuddy/kubuddy-frontend
+zip="ku-frontend-$tag.zip"
+repo=tuxbuddy/ku-frontend
 gh release download "$tag" --repo "$repo" --dir "$dir" --pattern "$zip" --pattern "$zip.sha256"
 python3 - "$dir" "$zip" <<'PY'
 import hashlib, pathlib, shutil, stat, sys, zipfile

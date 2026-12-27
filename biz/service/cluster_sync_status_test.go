@@ -237,8 +237,6 @@ func TestClusterDetailPayloadEmptySyncStatus(t *testing.T) {
 // TestSyncFreshness 钉住上游 SyncFreshness 三函数。
 func TestSyncFreshness(t *testing.T) {
 	now := time.Date(2026, 12, 2, 12, 0, 0, 0, time.Local)
-	// 明显无效的时间（epoch 毫秒 <= 1000000）。
-	old := time.UnixMilli(999)
 	ok1 := now.Add(-30 * time.Minute)
 
 	task := &db.TableClusterSyncTask{FullSyncStatus: "success", FullSyncEndTime: &ok1}
@@ -250,10 +248,10 @@ func TestSyncFreshness(t *testing.T) {
 	if got := syncLastSuccessEndTime(task2); got != nil {
 		t.Errorf("lastSuccessEndTime(failed) = %v, want nil", got)
 	}
-	// 无效时间 ⇒ nil。
-	task3 := &db.TableClusterSyncTask{FullSyncStatus: "success", FullSyncEndTime: &old}
-	if got := syncLastSuccessEndTime(task3); got != nil {
-		t.Errorf("lastSuccessEndTime(无效时间) = %v, want nil", got)
+	// 没有完成记录时所有时间均为空。不可将占位时间当成一次成功同步。
+	task3 := &db.TableClusterSyncTask{FullSyncStatus: "success"}
+	if syncLastSuccessEndTime(task3) != nil || syncLastDataUpdateTime(task3, now) != nil {
+		t.Error("没有结束时间的任务应返回空时间")
 	}
 
 	// lastDataUpdateTime = later(full, incremental)，且不晚于 now。

@@ -20,6 +20,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  database:
+    name: Database (MySQL + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Verify fresh installs, restarts and persistence
+        run: ./scripts/test-db-isolated.sh
+
   check:
     name: Check
     runs-on: ubuntu-latest

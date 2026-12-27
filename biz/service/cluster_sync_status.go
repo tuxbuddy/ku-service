@@ -37,9 +37,6 @@ import (
 //     + FullSyncRunRegistry，本仓无对应运行时状态）。
 // ---------------------------------------------------------------------------
 
-// syncMinValidTimeMillis 对齐上游 SyncFreshness.MIN_VALID_TIME_MILLIS。
-const syncMinValidTimeMillis = 1_000_000
-
 // syncStatusContext 是 getClusterByUid 富化所需的上下文。
 type syncStatusContext struct {
 	// cachedRowsByTask：每个同步任务在集群缓存里的行数（上游 SyncRowCountService）。
@@ -183,14 +180,6 @@ func (s *Services) clusterSyncNotFinishedMinutes() int {
 	return cfg.FsyncRestartProcessingTaskNotFinishedInMinutes
 }
 
-// syncValidTime 过滤「明显无效」的时间（上游 validOrNull：epoch 毫秒 <= 1000000 视为无效）。
-func syncValidTime(t *time.Time) *time.Time {
-	if t == nil || t.UnixMilli() <= syncMinValidTimeMillis {
-		return nil
-	}
-	return t
-}
-
 // syncLater 取两个时间里较晚的一个（上游 later）。
 func syncLater(a, b *time.Time) *time.Time {
 	if a == nil {
@@ -211,7 +200,7 @@ func syncLastSuccessEndTime(t *db.TableClusterSyncTask) *time.Time {
 	if t == nil || t.FullSyncStatus != "success" {
 		return nil
 	}
-	return syncValidTime(t.FullSyncEndTime)
+	return t.FullSyncEndTime
 }
 
 // syncLastDataUpdateTime 对齐上游 SyncFreshness.lastDataUpdateTime：
@@ -220,7 +209,7 @@ func syncLastDataUpdateTime(t *db.TableClusterSyncTask, now time.Time) *time.Tim
 	if t == nil {
 		return nil
 	}
-	latest := syncLater(syncValidTime(t.FullSyncEndTime), syncValidTime(t.IncrementalSyncEndTime))
+	latest := syncLater(t.FullSyncEndTime, t.IncrementalSyncEndTime)
 	if latest == nil {
 		return nil
 	}

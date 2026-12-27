@@ -192,13 +192,6 @@ func (s *Services) clusterSyncFailureBackoff(failures int) time.Duration {
 	return time.Duration(minutes) * time.Minute
 }
 
-// mcpSyncSentinelTime 返回原版的哨兵时刻 new Date(100000L)。
-//
-// 100000ms = 1970-01-01T00:01:40Z ⇒ 按 Asia/Shanghai 墙钟是 1970-01-01 08:01:40。
-func mcpSyncSentinelTime() time.Time {
-	return time.Date(1970, 1, 1, 8, 1, 40, 0, time.FixedZone("CST", 8*3600))
-}
-
 // mcpDiscoveredResource 是 apiserver 发现出的一个可缓存资源。
 type mcpDiscoveredResource struct {
 	APIGroup   string
@@ -466,12 +459,10 @@ func (s *Services) syncDiscoveredResource(ctx context.Context, cli *pkgcluster.C
 	}
 	now := time.Now()
 	if lookup.RowsAffected == 0 {
-		sentinel := mcpSyncSentinelTime()
 		task = db.TableClusterSyncTask{
 			ID: mcpSyncTaskID(row.ID, d.APIVersion, d.Resource), ClusterID: row.ID,
 			K8sAPIGroup: d.APIGroup, K8sAPIVersion: d.APIVersion, K8sKind: d.Kind, K8sResourceName: d.Resource,
 			FullSyncStatus: "processing", FullSyncStartTime: &now, FullSyncEndTime: &now,
-			IncrementalSyncStartTime: &sentinel, IncrementalSyncEndTime: &sentinel,
 		}
 		if err := s.DB.Create(&task).Error; err != nil {
 			return "", err

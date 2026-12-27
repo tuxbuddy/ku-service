@@ -109,6 +109,21 @@ func TestObserveDeploymentsScopeAndOwnership(t *testing.T) {
 	if err = d.Model(&task).Update("sync_degraded", 0).Error; err != nil {
 		t.Fatal(err)
 	}
+	if err = d.Model(&task).Updates(map[string]any{
+		"full_sync_end_time": nil, "incremental_sync_status": "processing",
+		"incremental_sync_cycle_count": 1, "incremental_sync_end_time": now,
+	}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err = svc.ObserveDeployments(t.Context(), scope); err == nil {
+		t.Error("incremental update without a completed full snapshot accepted")
+	}
+	if err = d.Model(&task).Update("full_sync_end_time", now).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err = svc.ObserveDeployments(t.Context(), scope); err != nil {
+		t.Fatal(err)
+	}
 	scope.APIServer = "https://other.test"
 	if _, err = svc.ObserveDeployments(t.Context(), scope); err == nil {
 		t.Error("unbound endpoint accepted")

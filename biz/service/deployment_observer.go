@@ -181,11 +181,11 @@ func (s *Services) readDeploymentCache(ctx context.Context, scope DeploymentScop
 		return nil, errObservation
 	}
 	synced := syncLastSuccessEndTime(&task)
-	if derefStr(task.IncrementalSyncStatus) == "processing" && task.IncrementalSyncCycleCount > 0 {
-		synced = syncLater(synced, syncValidTime(task.IncrementalSyncEndTime))
-	}
 	if synced == nil {
 		return nil, errObservation
+	}
+	if derefStr(task.IncrementalSyncStatus) == "processing" && task.IncrementalSyncCycleCount > 0 {
+		synced = syncLater(synced, task.IncrementalSyncEndTime)
 	}
 
 	names := make([]string, 0, len(scope.Targets))

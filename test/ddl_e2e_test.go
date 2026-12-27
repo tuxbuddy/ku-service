@@ -35,6 +35,12 @@ func TestDDLApply(t *testing.T) {
 			if err := db.Ping(ctx, d); err != nil {
 				t.Fatalf("探活失败: %v", err)
 			}
+			// 登录读取整行。只投影身份和密码会漏掉驱动无法扫描的时间值。
+			var admin db.TableUser
+			if err := d.Where("username = ?", "admin").First(&admin).Error; err != nil {
+				t.Fatalf("读取初始管理员失败: %v", err)
+			}
+			verifyUnsetLoginTime(t, d)
 			var before []struct{ ID, FullName, Status, Password string }
 			if err := d.Table("kb_u_user").Select("id, full_name, status, password").Where("username = ?", "admin").Order("id").Scan(&before).Error; err != nil {
 				t.Fatal(err)
@@ -116,4 +122,25 @@ func TestSoftDelete(t *testing.T) {
 		t.Errorf("Unscoped 查询不可见（count=%d）", cnt)
 	}
 	d.Unscoped().Where("id = ?", u.ID).Delete(&db.TableUser{})
+}
+
+// verifyUnsetLoginTime exercises the actual database default (ORM inserts may set NULL explicitly).
+func verifyUnsetLoginTime(t *testing.T, d *gorm.DB) {
+	t.Helper()
+	tx := d.Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+	const id = "ddl-unset-login-time"
+	if err := tx.Exec("INSERT INTO kb_u_user (id, username, status) VALUES (?, ?, ?)", id, id, "active").Error; err != nil {
+		t.Fatal(err)
+	}
+	var user db.TableUser
+	if err := tx.Where("username = ?", id).First(&user).Error; err != nil {
+		t.Fatal(err)
+	}
+	if user.LastLoginTime != nil {
+		t.Fatalf("新用户不应已有登录时间，实际为 %v", user.LastLoginTime)
+	}
 }

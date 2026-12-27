@@ -169,11 +169,6 @@ const authMsgUpdateConflict = "有可能是其他人更新了此对象，或者�
 // authMsgNullResourceVersion 是原版在 metadata.resourceVersion 为 null 时抛出的 NPE 文案。
 const authMsgNullResourceVersion = "Cannot invoke \"java.lang.Long.longValue()\" because the return value of \"cn.kubuddy.model.KubuddyMetadata.getResourceVersion()\" is null"
 
-// authMinValidLoginTimeMs 是 lastLoginTime 的下界（1980-01-01）。
-//
-// 对齐原版 UserService.MIN_VALID_LOGIN_TIME_MS。
-const authMinValidLoginTimeMs = 315532800000
-
 // authDateLayout 是请求/响应里的日期格式。
 const authDateLayout = "2006-01-02T15:04:05.000Z07:00"
 
@@ -1237,7 +1232,7 @@ func (s *Services) authUserOut(u *db.TableUser) *orderedmap.Map {
 	status.Put("passwordTryCount", u.PasswordTryCount)
 	status.Put("accountLocked", s.authAccountLocked(u, time.Now()))
 	authPutTime(status, "passwordTryTime", u.PasswordTryTime)
-	authPutTime(status, "lastLoginTime", authNormalizeLastLoginTime(u.LastLoginTime))
+	authPutTime(status, "lastLoginTime", u.LastLoginTime)
 	authPutStr(status, "lastLoginIp", u.LastLoginIP)
 	status.Put("mfaEnabled", u.MFASecret != nil)
 	authPutDateTimeNoMillis(status, "mfaBoundAt", u.MFABoundAt)
@@ -1257,17 +1252,6 @@ func (s *Services) authUserOut(u *db.TableUser) *orderedmap.Map {
 	out.Put("kind", "User")
 	out.Put("apiVersion", "auth.kubuddy.cn/v4")
 	return out
-}
-
-// authNormalizeLastLoginTime 对齐原版 UserService.normalizeLastLoginTime。
-func authNormalizeLastLoginTime(t *time.Time) *time.Time {
-	if t == nil {
-		return nil
-	}
-	if t.UnixMilli() < authMinValidLoginTimeMs {
-		return nil
-	}
-	return t
 }
 
 // authCountMfaCodes 统计 MFA 恢复码/紧急码的剩余数量。
@@ -1784,7 +1768,7 @@ func (s *Services) authWebhookListUserOut(details *webhookUser, existing db.Tabl
 	status.Put("accountLocked", locked)
 	if hasLocal {
 		authPutTime(status, "passwordTryTime", existing.PasswordTryTime)
-		status.Put("lastLoginTime", authNormalizeLastLoginTime(existing.LastLoginTime))
+		status.Put("lastLoginTime", existing.LastLoginTime)
 	}
 	// lastLoginIp：orig webhook 列表分支不设置 ⇒ NON_NULL 省略
 	status.Put("mfaEnabled", hasLocal && existing.MFASecret != nil)

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -29,7 +30,15 @@ func TestCacheListAccess(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := d.Exec("CREATE TABLE kb_cluster_sync_data_deleted AS SELECT * FROM kb_cluster_sync_data").Error; err != nil {
+	// SQLite CREATE TABLE AS SELECT loses the datetime declarations needed by the driver.
+	var schema string
+	if err := d.Raw("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'kb_cluster_sync_data'").Scan(&schema).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Exec(strings.Replace(schema, "kb_cluster_sync_data", "kb_cluster_sync_data_deleted", 1)).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Exec("INSERT INTO kb_cluster_sync_data_deleted SELECT * FROM kb_cluster_sync_data").Error; err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {

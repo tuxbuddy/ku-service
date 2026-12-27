@@ -1,9 +1,9 @@
 package service
 
-// Redis 模式的 SSE 通道（ISSUE-007 后半，对齐原版 cn.kuboard.sse.redis.*）：
+// Redis 模式的 SSE 通道（ISSUE-007 后半，对齐原版 cn.kubuddy.sse.redis.*）：
 //
-//	cn.kuboard.sse.redis.RedisSsePublisher  convertAndSend("channel:kuboard-sse-event", event)
-//	cn.kuboard.sse.redis.RedisSseListener   onMessage → KbObjectMapper.readObject → SseManager.send
+//	cn.kubuddy.sse.redis.RedisSsePublisher  convertAndSend("channel:kubuddy-sse-event", event)
+//	cn.kubuddy.sse.redis.RedisSseListener   onMessage → KbObjectMapper.readObject → SseManager.send
 //
 // 装配点在 service.New（按 cfg.CacheProvider 二选一，对齐原版的
 // @ConditionalOnProperty）；发布方只认 SsePublisher 接口，**零改动**——
@@ -18,8 +18,8 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// sseRedisChannel 对齐原版 ChannelTopic("channel:kuboard-sse-event")。
-const sseRedisChannel = "channel:kuboard-sse-event"
+// sseRedisChannel 对齐原版 ChannelTopic("channel:kubuddy-sse-event")。
+const sseRedisChannel = "channel:kubuddy-sse-event"
 
 // RedisSsePublisher 对齐原版 RedisSsePublisher：整帧 JSON 发到 Redis 频道。
 //

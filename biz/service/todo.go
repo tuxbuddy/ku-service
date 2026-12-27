@@ -10,9 +10,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册待办与备份提醒相关路由。
@@ -25,7 +25,7 @@ func init() {
 	})
 }
 
-// todoOut 是 login-todo-list 的响应元素（对齐原 KuboardTodo 序列化形态：
+// todoOut 是 login-todo-list 的响应元素（对齐原 KubuddyTodo 序列化形态：
 // actionable 为可空 Boolean ⇒ bindMfa 不输出该字段，configBackup 输出 true）。
 type todoOut struct {
 	Type        string `json:"type"`
@@ -69,7 +69,7 @@ func todoI18n(c *app.RequestContext, key string) string {
 	return key
 }
 
-// listTodo 实现 GET /api/login.kuboard.cn/v4/login-todo-list。
+// listTodo 实现 GET /api/login.kubuddy.cn/v4/login-todo-list。
 //
 // 对应原 LoginServiceTodo + BackupReminderService.buildTodo：
 //
@@ -147,13 +147,13 @@ func (s *Services) backupReminderTodo(c *app.RequestContext, user *db.TableUser)
 			return nil
 		}
 	}
-	// hasBackupAuthority：config.kuboard.cn/backup + list（对齐原 hasBackupAuthority）
+	// hasBackupAuthority：config.kubuddy.cn/backup + list（对齐原 hasBackupAuthority）
 	rules, err := s.buildAccessRules(user.ID, user.Source)
 	if err != nil {
 		return nil
 	}
 	ev := newMenuAuthority(rules)
-	if !ev.evaluate("config.kuboard.cn", "backup", "list") {
+	if !ev.evaluate("config.kubuddy.cn", "backup", "list") {
 		return nil
 	}
 

@@ -6,10 +6,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
-// cn.kuboard.backup.model.KuboardBackupReminderStatus
+// cn.kubuddy.backup.model.KubuddyBackupReminderStatus
 type KubuddyBackupReminderStatus struct {
 	Enabled               bool   `thrift:"enabled,1" form:"enabled" json:"enabled" query:"enabled"`
 	ReminderIntervalDays  int32  `thrift:"reminderIntervalDays,2" form:"reminderIntervalDays" json:"reminderIntervalDays" query:"reminderIntervalDays"`
@@ -62,7 +62,7 @@ func (p *KubuddyBackupReminderStatus) String() string {
 	return fmt.Sprintf("KubuddyBackupReminderStatus(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigImportDiffItem
+// cn.kubuddy.backup.model.KubuddyConfigImportDiffItem
 type KubuddyConfigImportDiffItem struct {
 	Section string `thrift:"section,1" form:"section" json:"section" query:"section"`
 	Key     string `thrift:"key,2" form:"key" json:"key" query:"key"`
@@ -100,7 +100,7 @@ func (p *KubuddyConfigImportDiffItem) String() string {
 	return fmt.Sprintf("KubuddyConfigImportDiffItem(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigImportRequest
+// cn.kubuddy.backup.model.KubuddyConfigImportRequest
 type KubuddyConfigImportRequest struct {
 	Snapshot  *KubuddyConfigSnapshot `thrift:"snapshot,1" form:"snapshot" json:"snapshot" query:"snapshot"`
 	Mode      string                 `thrift:"mode,2" form:"mode" json:"mode" query:"mode"`
@@ -147,7 +147,7 @@ func (p *KubuddyConfigImportRequest) String() string {
 	return fmt.Sprintf("KubuddyConfigImportRequest(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigImportResult
+// cn.kubuddy.backup.model.KubuddyConfigImportResult
 type KubuddyConfigImportResult struct {
 	Mode     string                         `thrift:"mode,1" form:"mode" json:"mode" query:"mode"`
 	DryRun   bool                           `thrift:"dryRun,2" form:"dryRun" json:"dryRun" query:"dryRun"`
@@ -199,7 +199,7 @@ func (p *KubuddyConfigImportResult) String() string {
 	return fmt.Sprintf("KubuddyConfigImportResult(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigImportSummary
+// cn.kubuddy.backup.model.KubuddyConfigImportSummary
 type KubuddyConfigImportSummary struct {
 	Created   int32 `thrift:"created,1" form:"created" json:"created" query:"created"`
 	Updated   int32 `thrift:"updated,2" form:"updated" json:"updated" query:"updated"`
@@ -247,7 +247,7 @@ func (p *KubuddyConfigImportSummary) String() string {
 	return fmt.Sprintf("KubuddyConfigImportSummary(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshot
+// cn.kubuddy.backup.model.KubuddyConfigSnapshot
 type KubuddyConfigSnapshot struct {
 	ApiVersion string                         `thrift:"apiVersion,1" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
 	Kind       string                         `thrift:"kind,2" form:"kind" json:"kind" query:"kind"`
@@ -303,7 +303,7 @@ func (p *KubuddyConfigSnapshot) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshot(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotCluster
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotCluster
 type KubuddyConfigSnapshotCluster struct {
 	Name                        string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Description                 string `thrift:"description,2" form:"description" json:"description" query:"description"`
@@ -366,7 +366,7 @@ func (p *KubuddyConfigSnapshotCluster) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotCluster(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotGroup
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotGroup
 type KubuddyConfigSnapshotGroup struct {
 	Name            string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Description     string `thrift:"description,2" form:"description" json:"description" query:"description"`
@@ -404,7 +404,7 @@ func (p *KubuddyConfigSnapshotGroup) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotGroup(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotGroupRole
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotGroupRole
 type KubuddyConfigSnapshotGroupRole struct {
 	GroupName      string `thrift:"groupName,1" form:"groupName" json:"groupName" query:"groupName"`
 	RoleName       string `thrift:"roleName,2" form:"roleName" json:"roleName" query:"roleName"`
@@ -442,7 +442,7 @@ func (p *KubuddyConfigSnapshotGroupRole) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotGroupRole(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotHelmRepo
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotHelmRepo
 type KubuddyConfigSnapshotHelmRepo struct {
 	Name                  string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	URL                   string `thrift:"url,2" form:"url" json:"url" query:"url"`
@@ -490,7 +490,7 @@ func (p *KubuddyConfigSnapshotHelmRepo) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotHelmRepo(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotKeySecret
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotKeySecret
 type KubuddyConfigSnapshotKeySecret struct {
 	ID          string `thrift:"id,1" form:"id" json:"id" query:"id"`
 	Username    string `thrift:"username,2" form:"username" json:"username" query:"username"`
@@ -548,7 +548,7 @@ func (p *KubuddyConfigSnapshotKeySecret) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotKeySecret(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotLicense
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotLicense
 type KubuddyConfigSnapshotLicense struct {
 	Name       string `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Content    string `thrift:"content,2" form:"content" json:"content" query:"content"`
@@ -586,12 +586,12 @@ func (p *KubuddyConfigSnapshotLicense) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotLicense(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotMetadata
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotMetadata
 type KubuddyConfigSnapshotMetadata struct {
 	Name            string          `thrift:"name,1" form:"name" json:"name" query:"name"`
 	SnapshotId      string          `thrift:"snapshotId,2" form:"snapshotId" json:"snapshotId" query:"snapshotId"`
 	CreateTime      string          `thrift:"createTime,3" form:"createTime" json:"createTime" query:"createTime"`
-	KuboardVersion  string          `thrift:"kuboardVersion,4" form:"kuboardVersion" json:"kuboardVersion" query:"kuboardVersion"`
+	KubuddyVersion  string          `thrift:"kubuddyVersion,4" form:"kubuddyVersion" json:"kubuddyVersion" query:"kubuddyVersion"`
 	DbDriver        string          `thrift:"dbDriver,5" form:"dbDriver" json:"dbDriver" query:"dbDriver"`
 	Sections        []string        `thrift:"sections,6,default,list<string>" form:"sections" json:"sections" query:"sections"`
 	Options         map[string]bool `thrift:"options,7" form:"options" json:"options" query:"options"`
@@ -618,8 +618,8 @@ func (p *KubuddyConfigSnapshotMetadata) GetCreateTime() (v string) {
 	return p.CreateTime
 }
 
-func (p *KubuddyConfigSnapshotMetadata) GetKuboardVersion() (v string) {
-	return p.KuboardVersion
+func (p *KubuddyConfigSnapshotMetadata) GetKubuddyVersion() (v string) {
+	return p.KubuddyVersion
 }
 
 func (p *KubuddyConfigSnapshotMetadata) GetDbDriver() (v string) {
@@ -649,13 +649,13 @@ func (p *KubuddyConfigSnapshotMetadata) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotMetadata(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotRole
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotRole
 type KubuddyConfigSnapshotRole struct {
 	Name            string                      `thrift:"name,1" form:"name" json:"name" query:"name"`
 	Description     string                      `thrift:"description,2" form:"description" json:"description" query:"description"`
 	ScopeType       string                      `thrift:"scopeType,3" form:"scopeType" json:"scopeType" query:"scopeType"`
-	ResourceVersion int64                       `thrift:"resourceVersion,4" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
-	Rules           []*auth.KubuddyRoleSpecRule `thrift:"rules,5,default,list<auth.KubuddyRoleSpecRule>" form:"rules" json:"rules" query:"rules"`
+	Rules           []*auth.KubuddyRoleSpecRule `thrift:"rules,4,default,list<auth.KubuddyRoleSpecRule>" form:"rules" json:"rules" query:"rules"`
+	ResourceVersion int64                       `thrift:"resourceVersion,5" form:"resourceVersion" json:"resourceVersion" query:"resourceVersion"`
 }
 
 func NewKubuddyConfigSnapshotRole() *KubuddyConfigSnapshotRole {
@@ -677,12 +677,12 @@ func (p *KubuddyConfigSnapshotRole) GetScopeType() (v string) {
 	return p.ScopeType
 }
 
-func (p *KubuddyConfigSnapshotRole) GetResourceVersion() (v int64) {
-	return p.ResourceVersion
-}
-
 func (p *KubuddyConfigSnapshotRole) GetRules() (v []*auth.KubuddyRoleSpecRule) {
 	return p.Rules
+}
+
+func (p *KubuddyConfigSnapshotRole) GetResourceVersion() (v int64) {
+	return p.ResourceVersion
 }
 
 func (p *KubuddyConfigSnapshotRole) String() string {
@@ -692,7 +692,7 @@ func (p *KubuddyConfigSnapshotRole) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotRole(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotSpec
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotSpec
 type KubuddyConfigSnapshotSpec struct {
 	Roles         []*KubuddyConfigSnapshotRole         `thrift:"roles,1,default,list<KubuddyConfigSnapshotRole>" form:"roles" json:"roles" query:"roles"`
 	Groups        []*KubuddyConfigSnapshotGroup        `thrift:"groups,2,default,list<KubuddyConfigSnapshotGroup>" form:"groups" json:"groups" query:"groups"`
@@ -760,7 +760,7 @@ func (p *KubuddyConfigSnapshotSpec) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotSpec(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotSystemConfig
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotSystemConfig
 type KubuddyConfigSnapshotSystemConfig struct {
 	UID        string            `thrift:"uid,1" form:"uid" json:"uid" query:"uid"`
 	Name       string            `thrift:"name,2" form:"name" json:"name" query:"name"`
@@ -798,7 +798,7 @@ func (p *KubuddyConfigSnapshotSystemConfig) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotSystemConfig(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotUser
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotUser
 type KubuddyConfigSnapshotUser struct {
 	Source             string `thrift:"source,1" form:"source" json:"source" query:"source"`
 	Username           string `thrift:"username,2" form:"username" json:"username" query:"username"`
@@ -881,7 +881,7 @@ func (p *KubuddyConfigSnapshotUser) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotUser(%+v)", *p)
 }
 
-// cn.kuboard.backup.model.KuboardConfigSnapshotUserGroup
+// cn.kubuddy.backup.model.KubuddyConfigSnapshotUserGroup
 type KubuddyConfigSnapshotUserGroup struct {
 	Source    string `thrift:"source,1" form:"source" json:"source" query:"source"`
 	Username  string `thrift:"username,2" form:"username" json:"username" query:"username"`
@@ -924,7 +924,7 @@ func (p *KubuddyConfigSnapshotUserGroup) String() string {
 	return fmt.Sprintf("KubuddyConfigSnapshotUserGroup(%+v)", *p)
 }
 
-// cn/kuboard/backup/BackupController.java :: BackupController.exportSnapshot
+// BackupController.exportSnapshot
 type BackupControllerExportSnapshotReq struct {
 	Sections             string `thrift:"sections,1" json:"sections" query:"sections"`
 	IncludeMfa           bool   `thrift:"includeMfa,2" json:"includeMfa" query:"includeMfa"`
@@ -962,7 +962,7 @@ func (p *BackupControllerExportSnapshotReq) String() string {
 	return fmt.Sprintf("BackupControllerExportSnapshotReq(%+v)", *p)
 }
 
-// cn/kuboard/backup/BackupController.java :: BackupController.importSnapshot
+// BackupController.importSnapshot
 type BackupControllerImportSnapshotReq struct {
 	Snapshot  *KubuddyConfigSnapshot `thrift:"snapshot,1" form:"snapshot" json:"snapshot"`
 	Mode      string                 `thrift:"mode,2" form:"mode" json:"mode"`

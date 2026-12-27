@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------
@@ -25,7 +25,7 @@ import (
 const issue166PodItem = `{
   "metadata": {
     "name": "kb-browser",
-    "namespace": "kuboard",
+    "namespace": "kubuddy",
     "uid": "b31188ba-0170-49bf-b56c-dda7e061553e",
     "resourceVersion": "54439599",
     "creationTimestamp": "2026-11-23T06:50:21Z",
@@ -188,7 +188,7 @@ func TestToClusterCacheItemKeepsDataKeyOrder(t *testing.T) {
 // 同桶内是**插入序**（apiserver 原始字段序），不是规范字段序。
 func TestClusterObjectContentHashMapIterationOrder(t *testing.T) {
 	// ① metadata 无 managedFields（ServiceAccount default 实测）：保持原序。
-	sa := `{"metadata":{"name":"default","namespace":"kuboard","uid":"u1","resourceVersion":"42","creationTimestamp":"2026-12-06T10:22:12Z"}}`
+	sa := `{"metadata":{"name":"default","namespace":"kubuddy","uid":"u1","resourceVersion":"42","creationTimestamp":"2026-12-06T10:22:12Z"}}`
 	got, err := clusterObjectContent([]byte(sa), "ServiceAccount", "v1")
 	if err != nil {
 		t.Fatalf("重建失败: %v", err)
@@ -202,7 +202,7 @@ func TestClusterObjectContentHashMapIterationOrder(t *testing.T) {
 	}
 
 	// ② Deployment（原版实测）：metadata, apiVersion, kind, spec, status。
-	dep := `{"metadata":{"name":"kubuddy-service","namespace":"kuboard","uid":"u2","resourceVersion":"57192548","creationTimestamp":"2026-12-06T10:22:12Z"},"spec":{"replicas":1},"status":{"readyReplicas":1}}`
+	dep := `{"metadata":{"name":"kubuddy-service","namespace":"kubuddy","uid":"u2","resourceVersion":"57192548","creationTimestamp":"2026-12-06T10:22:12Z"},"spec":{"replicas":1},"status":{"readyReplicas":1}}`
 	got2, err := clusterObjectContent([]byte(dep), "Deployment", "apps/v1")
 	if err != nil {
 		t.Fatalf("重建失败: %v", err)
@@ -218,7 +218,7 @@ func TestClusterObjectContentHashMapIterationOrder(t *testing.T) {
 // 原版 watch 事件是单对象 JSON（apiVersion、kind 在最前），缓存里看到的顺序
 // 因此是 metadata, apiVersion, kind, spec, status。
 func TestClusterObjectContentWatchOrder(t *testing.T) {
-	dep := `{"metadata":{"name":"kubuddy-service","namespace":"kuboard","uid":"u2","resourceVersion":"57192548","creationTimestamp":"2026-12-06T10:22:12Z"},"spec":{"replicas":1},"status":{"readyReplicas":1}}`
+	dep := `{"metadata":{"name":"kubuddy-service","namespace":"kubuddy","uid":"u2","resourceVersion":"57192548","creationTimestamp":"2026-12-06T10:22:12Z"},"spec":{"replicas":1},"status":{"readyReplicas":1}}`
 	got, err := clusterObjectContentWatch([]byte(dep), "Deployment", "apps/v1")
 	if err != nil {
 		t.Fatalf("重建失败: %v", err)

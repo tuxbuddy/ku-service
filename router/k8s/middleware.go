@@ -16,7 +16,7 @@ func _apiMw() []app.HandlerFunc {
 	return nil
 }
 
-func _cd_kuboard_cnMw() []app.HandlerFunc {
+func _cd_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -36,7 +36,7 @@ func _cdcontrollerupdateimagetagMw() []app.HandlerFunc {
 	return nil
 }
 
-func _cluster_kuboard_cnMw() []app.HandlerFunc {
+func _cluster_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -76,7 +76,7 @@ func _poddebugcontainercontrollerinjectdebugcontainerMw() []app.HandlerFunc {
 	return nil
 }
 
-func _k8s_kuboard_cnMw() []app.HandlerFunc {
+func _k8s_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

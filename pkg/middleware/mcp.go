@@ -6,13 +6,13 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // McpGuard 对齐原版 McpAuthenticationFilter.doFilterInternal 的**前两个分支**
 // （总开关与请求体上限）。
 //
-// 原版顺序（cn/kuboard/mcp/security/McpAuthenticationFilter.java:103-121 与 :296-299）：
+// 原版顺序（cn/kubuddy/mcp/security/McpAuthenticationFilter.java:103-121 与 :296-299）：
 //
 //  1. configMcp != null && configMcp.isEnabled() ?
 //     a. Content-Length > maxRequestBodyBytes ⇒ 413

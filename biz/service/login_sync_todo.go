@@ -2,7 +2,7 @@ package service
 
 // 同步待办（同步失败 / 受限同步）的服务层实现。
 //
-// 上游出处（cn.kuboard.login）：
+// 上游出处（cn.kubuddy.login）：
 //
 //	LoginController.java:195-221              三个端点（薄封装：取 userId ⇒ 调 LoginServiceTodo）
 //	LoginController.java:223-232              getUserId（未登录 ⇒ 403 + 原版文案）
@@ -15,10 +15,10 @@ package service
 //	LoginServiceTodo.java:268-271            syncFailedThresholdMillis
 //	LoginServiceTodo.java:315-340            authorizedClusterIds
 //	LoginServiceTodo.java:342-350            hasWildcardClusterMenu
-//	login/model/KuboardSyncFailedTodoStatus.java  响应字段（enabled/mutedUntil/muted/failingResourceCount/todoVisible）
+//	login/model/KubuddySyncFailedTodoStatus.java  响应字段（enabled/mutedUntil/muted/failingResourceCount/todoVisible）
 //
 // 静音天数来自 **ConfigClusterSync**（不是 ConfigLogin）——
-// cn.kuboard.systemconfig.config.ConfigClusterSync:66-70：
+// cn.kubuddy.systemconfig.config.ConfigClusterSync:66-70：
 //
 //	degradeTodoEnabled（null ⇒ true）、degradeTodoMuteDays（<=0 ⇒ 7）
 //	syncFailedTodoEnabled（null ⇒ true）、syncFailedTodoMuteDays（<=0 ⇒ 1）
@@ -39,11 +39,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册同步待办的三个端点（上游 v4.3.7.1 新增）。
@@ -60,7 +60,7 @@ func init() {
 }
 
 // syncTodoClusterSyncConfig 是 ConfigClusterSync 中本文件关心的字段子集
-// （上游 cn.kuboard.systemconfig.config.ConfigClusterSync）。
+// （上游 cn.kubuddy.systemconfig.config.ConfigClusterSync）。
 type syncTodoClusterSyncConfig struct {
 	SyncFailedTodoEnabled                                     *bool `json:"syncFailedTodoEnabled"`
 	SyncFailedTodoMuteDays                                    int   `json:"syncFailedTodoMuteDays"`
@@ -129,7 +129,7 @@ func syncTodoUnauthenticated(c *app.RequestContext) {
 	response.Fail(c, http.StatusForbidden, "此接口仅用于登录用户查看或修改其个人的信息")
 }
 
-// getSyncFailedTodoStatus 实现 GET /api/login.kuboard.cn/v4/login-sync-failed/status。
+// getSyncFailedTodoStatus 实现 GET /api/login.kubuddy.cn/v4/login-sync-failed/status。
 //
 // 对齐原 LoginServiceTodo.getSyncFailedTodoStatus（:273-295）：
 //
@@ -188,7 +188,7 @@ func (s *Services) getSyncFailedTodoStatus(ctx context.Context, c *app.RequestCo
 		count = len(visible)
 	}
 
-	// 字段顺序对齐上游 KuboardSyncFailedTodoStatus 的声明序；
+	// 字段顺序对齐上游 KubuddySyncFailedTodoStatus 的声明序；
 	// mutedUntil 为 null 时按 Jackson NON_NULL 省略该 key（orderedmap.Put 跳过 nil）。
 	data := orderedmap.New().Put("enabled", enabled)
 	if mutedUntil != nil {
@@ -200,7 +200,7 @@ func (s *Services) getSyncFailedTodoStatus(ctx context.Context, c *app.RequestCo
 	response.OK(c, data)
 }
 
-// muteSyncFailedTodo 实现 POST /api/login.kuboard.cn/v4/login-sync-failed/mute。
+// muteSyncFailedTodo 实现 POST /api/login.kubuddy.cn/v4/login-sync-failed/mute。
 //
 // 对齐原 LoginServiceTodo.muteSyncFailedTodo（:297-314）：
 //
@@ -226,7 +226,7 @@ func (s *Services) muteSyncFailedTodo(ctx context.Context, c *app.RequestContext
 	s.muteSyncTodoUntil(c, u, "sync_failed_todo_muted_until", mutedUntil)
 }
 
-// muteSyncDegradedTodo 实现 POST /api/login.kuboard.cn/v4/login-sync-degraded/mute。
+// muteSyncDegradedTodo 实现 POST /api/login.kubuddy.cn/v4/login-sync-degraded/mute。
 //
 // 对齐原 LoginServiceTodo.muteSyncDegradedTodo（:360-377）：
 // mutedUntil = now + degradeTodoMuteDays 天（默认 7 天）。
@@ -285,8 +285,8 @@ func (s *Services) muteSyncTodoUntil(c *app.RequestContext, u *auth.User, column
 
 // syncTodoAuthorizedClusterIDs 对齐原 authorizedClusterIds（LoginServiceTodo.java:315-340）。
 //
-//	· scopes = getAuthorizedClusterIdNamespace("cluster.kuboard.cn","cluster",false,list)
-//	  —— cluster 范围下命中 "cluster.kuboard.cn->cluster" / "cluster.kuboard.cn->*" / "*->*" 三键，
+//	· scopes = getAuthorizedClusterIdNamespace("cluster.kubuddy.cn","cluster",false,list)
+//	  —— cluster 范围下命中 "cluster.kubuddy.cn->cluster" / "cluster.kubuddy.cn->*" / "*->*" 三键，
 //	    取带 list 动词的 clusterId（上游 :421-426 的 "*" 收敛也在此体现）。
 //	· scopes 含 "*" ⇒ 全量。
 //	· scopes 为空但有「集群」菜单（evaluateK8sMenu）⇒ 全量（上游 :330-332）。
@@ -298,7 +298,7 @@ func (s *Services) syncTodoAuthorizedClusterIDs(userID, source string) (map[stri
 	}
 	ev := newMenuAuthority(rules)
 	scopes := map[string]bool{}
-	for _, key := range []string{"cluster.kuboard.cn->cluster", "cluster.kuboard.cn->*", "*->*"} {
+	for _, key := range []string{"cluster.kubuddy.cn->cluster", "cluster.kubuddy.cn->*", "*->*"} {
 		for clusterID, verbs := range ev.clusterAuth[key] {
 			if verbs["list"] {
 				scopes[clusterID] = true
@@ -309,7 +309,7 @@ func (s *Services) syncTodoAuthorizedClusterIDs(userID, source string) (map[stri
 		return map[string]bool{"*": true}, nil
 	}
 	if len(scopes) == 0 {
-		if ev.evaluateK8sMenu("cluster", "cluster.kuboard.cn", "cluster", "list") {
+		if ev.evaluateK8sMenu("cluster", "cluster.kubuddy.cn", "cluster", "list") {
 			return map[string]bool{"*": true}, nil
 		}
 		return map[string]bool{}, nil

@@ -1,6 +1,6 @@
-// Package sysconf 存取 Kuboard 的系统配置。
+// Package sysconf 存取 Kubuddy 的系统配置。
 //
-// 原实现：cn.kuboard.systemconfig.SystemConfigService + SystemConfigLoader
+// 原实现：cn.kubuddy.systemconfig.SystemConfigService + SystemConfigLoader
 //
 // 存储形态（表 kb_system_config）：
 //
@@ -27,7 +27,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // 读缓存默认参数 = ConfigCache.systemConfig（上游 @Cacheable("SystemConfig")
@@ -195,7 +195,7 @@ func (s *Store) OidcProviderCipher() *OidcProviderConfigCipher {
 
 // InvalidateOidcCipherKeys 清空 OIDC 字段加密器的密钥缓存。
 //
-// 对齐原实现 cn.kuboard.auth.oidc.OidcFieldCipherCacheEvictListener：
+// 对齐原实现 cn.kubuddy.auth.oidc.OidcFieldCipherCacheEvictListener：
 // ConfigOidc / ConfigAuthToken 变更时触发（密钥来源变了 ⇒ 缓存必须作废）。
 func (s *Store) InvalidateOidcCipherKeys() {
 	if c := s.oidcCipher.Load(); c != nil {

@@ -1,6 +1,6 @@
-// Package auth 实现 Kuboard 的令牌签发与校验。
+// Package auth 实现 Kubuddy 的令牌签发与校验。
 //
-// 原实现：cn.kuboard.login.LoginService + cn.kuboard.security.encoder.DelegateJwtEncoder
+// 原实现：cn.kubuddy.login.LoginService + cn.kubuddy.security.encoder.DelegateJwtEncoder
 //
 // 签发表面委托 oekit/authx/jwt（原 kitx/jwt；matrix 决策 U2）：GenerateKeyPair /
 // ParsePrivateKey / ParsePublicKey / Issue 四处委托，PEM 错误文案与 kitx 逐字一致，
@@ -39,7 +39,7 @@ import (
 	authxjwt "github.com/oekit/authx/jwt"
 )
 
-// Claims 是 Kuboard 的 JWT 载荷。
+// Claims 是 Kubuddy 的 JWT 载荷。
 type Claims struct {
 	jwt.RegisteredClaims
 	Username    string `json:"un,omitempty"`
@@ -118,7 +118,7 @@ func (kp *KeyPair) Parse(token string) (*Claims, error) {
 			return nil, fmt.Errorf("签名算法不是 RSA: %v", t.Header["alg"])
 		}
 		return kp.Public, nil
-	}, jwt.WithValidMethods([]string{jwt.SigningMethodRS256.Alg()}), jwt.WithIssuer(Issuer))
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodRS256.Alg()}), jwt.WithIssuer(Issuer), jwt.WithExpirationRequired())
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidToken, err)
 	}

@@ -1,7 +1,7 @@
 package service
 
 // 集群客户端缓存的跨实例驱逐广播（ISSUE-007 后半「缓存广播」，
-// 对齐原版 cn.kuboard.cluster.client.ClusterClientEvictPublisher）。
+// 对齐原版 cn.kubuddy.cluster.client.ClusterClientEvictPublisher）。
 //
 // 原版：ClusterService 在集群增删改时 ① 本地 evict 两个缓存
 //（evictClientBuilderCacheElementCachedHashCode +
@@ -21,12 +21,12 @@ import (
 	"github.com/oekit/logx"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
 )
 
 // clusterEvictChannel 对齐原版 ClusterClientEvictPublisher.CHANNEL
 // （含 Redis hash-tag 语义的花括号，照抄不改）。
-const clusterEvictChannel = "{kuboard:cluster}:cluster-events:client-evict"
+const clusterEvictChannel = "{kubuddy:cluster}:cluster-events:client-evict"
 
 // ClusterClientEvictPublisher 对齐原版同名类：发布 + 订阅一体。
 type ClusterClientEvictPublisher struct {

@@ -12,7 +12,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // ---- 测试替身：记录 slog 事件的 Handler ----
@@ -97,7 +97,7 @@ func TestAccessLogDoesNotMutateResponse(t *testing.T) {
 
 	build := func(withLog bool) *app.RequestContext {
 		c := app.NewContext(0)
-		c.Request.SetRequestURI("/api/login.kuboard.cn/v4/login?a=1")
+		c.Request.SetRequestURI("/api/login.kubuddy.cn/v4/login?a=1")
 		c.Request.Header.SetMethod("POST")
 		chain := []app.HandlerFunc{RequestID()}
 		if withLog {
@@ -138,7 +138,7 @@ func TestAccessLogDoesNotMutateShortCircuit(t *testing.T) {
 	}
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/auth.kuboard.cn/v4/users")
+	c.Request.SetRequestURI("/api/auth.kubuddy.cn/v4/users")
 	c.Request.Header.SetMethod("GET")
 	runChain(c, RequestID(), AccessLog(), abort, never)
 
@@ -165,7 +165,7 @@ func TestAccessLogDoesNotConsumeBodyStream(t *testing.T) {
 	t.Cleanup(func() { _ = pw.Close() })
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/x.kuboard.cn/v4/stream")
+	c.Request.SetRequestURI("/api/x.kubuddy.cn/v4/stream")
 	c.Request.Header.SetMethod("GET")
 	runChain(c, RequestID(), AccessLog(), func(ctx context.Context, rc *app.RequestContext) {
 		rc.Response.SetBodyStream(pr, -1) // chunked
@@ -209,7 +209,7 @@ func TestAccessLogPanicPropagates(t *testing.T) {
 	}()
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/x.kuboard.cn/v4/y")
+	c.Request.SetRequestURI("/api/x.kubuddy.cn/v4/y")
 	c.Request.Header.SetMethod("GET")
 	runChain(c, AccessLog(), boom)
 }
@@ -222,7 +222,7 @@ func TestAccessLogNoSecretsInLog(t *testing.T) {
 	h := withRecordingLogger(t)
 
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/login.kuboard.cn/v4/login?token=SECRET_QUERY_TOKEN&password=SECRET_QUERY_PWD&dup=1&dup=2")
+	c.Request.SetRequestURI("/api/login.kubuddy.cn/v4/login?token=SECRET_QUERY_TOKEN&password=SECRET_QUERY_PWD&dup=1&dup=2")
 	c.Request.Header.SetMethod("POST")
 	c.Request.Header.Set("Authorization", "Bearer SECRET_JWT_VALUE")
 	c.Request.Header.Set("Cookie", "SESSION=SECRET_COOKIE_VALUE")
@@ -260,11 +260,11 @@ func TestAccessLogLevels(t *testing.T) {
 		status int
 		want   slog.Level
 	}{
-		{"5xx 走 Error", "/api/a.kuboard.cn/v4/x", 500, slog.LevelError},
-		{"401 走 Warn", "/api/a.kuboard.cn/v4/x", 401, slog.LevelWarn},
-		{"403 走 Warn", "/api/a.kuboard.cn/v4/x", 403, slog.LevelWarn},
-		{"404 走 Info", "/api/a.kuboard.cn/v4/x", 404, slog.LevelInfo},
-		{"API 200 走 Info", "/api/a.kuboard.cn/v4/x", 200, slog.LevelInfo},
+		{"5xx 走 Error", "/api/a.kubuddy.cn/v4/x", 500, slog.LevelError},
+		{"401 走 Warn", "/api/a.kubuddy.cn/v4/x", 401, slog.LevelWarn},
+		{"403 走 Warn", "/api/a.kubuddy.cn/v4/x", 403, slog.LevelWarn},
+		{"404 走 Info", "/api/a.kubuddy.cn/v4/x", 404, slog.LevelInfo},
+		{"API 200 走 Info", "/api/a.kubuddy.cn/v4/x", 200, slog.LevelInfo},
 		{"静态资源 200 走 Debug", "/assets/index-abc123.js", 200, slog.LevelDebug},
 	}
 	for _, tc := range cases {
@@ -300,7 +300,7 @@ func TestIsStaticAssetPath(t *testing.T) {
 		{"/", false},
 		{"/helm/releases", false},
 		// 契约域名段带点，但是 API 不是静态资源
-		{"/api/login.kuboard.cn/v4/login", false},
+		{"/api/login.kubuddy.cn/v4/login", false},
 		{"/k8s-api/c1/api/v1/namespaces", false},
 		{"/k8s-proxy/c1/api/v1/x", false},
 		{"/mcp", false},
@@ -411,7 +411,7 @@ func TestAccessLogDisabledSkipsLogging(t *testing.T) {
 	t.Cleanup(func() { SetAccessLogEnabled(prev) })
 	h := withRecordingLogger(t)
 	c := app.NewContext(0)
-	c.Request.SetRequestURI("/api/a.kuboard.cn/v4/x")
+	c.Request.SetRequestURI("/api/a.kubuddy.cn/v4/x")
 	c.Request.Header.SetMethod("GET")
 	runChain(c, RequestID(), AccessLog(), func(ctx context.Context, rc *app.RequestContext) {
 		rc.Response.SetStatusCode(200)

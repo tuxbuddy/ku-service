@@ -6,22 +6,22 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
-// cn.kuboard.diagnostics.model.KuboardDiagnostics
+// cn.kubuddy.diagnostics.model.KubuddyDiagnostics
 type KubuddyDiagnostics struct {
 	Timestamp             string                                `thrift:"timestamp,1" form:"timestamp" json:"timestamp" query:"timestamp"`
 	Platform              *KubuddyDiagnosticsPlatform           `thrift:"platform,2" form:"platform" json:"platform" query:"platform"`
-	License               *KubuddyDiagnosticsLicense            `thrift:"license,3" form:"license" json:"license" query:"license"`
-	Proxy                 *KubuddyDiagnosticsProxy              `thrift:"proxy,4" form:"proxy" json:"proxy" query:"proxy"`
-	WebSocket             *KubuddyDiagnosticsWebSocket          `thrift:"webSocket,5" form:"webSocket" json:"webSocket" query:"webSocket"`
-	ProxyProbe            *KubuddyDiagnosticsProxyProbe         `thrift:"proxyProbe,6" form:"proxyProbe" json:"proxyProbe" query:"proxyProbe"`
-	MaxRequestHeaderBytes int64                                 `thrift:"maxRequestHeaderBytes,7" form:"maxRequestHeaderBytes" json:"maxRequestHeaderBytes" query:"maxRequestHeaderBytes"`
-	RequestSizeFormula    *KubuddyDiagnosticsRequestSizeFormula `thrift:"requestSizeFormula,8" form:"requestSizeFormula" json:"requestSizeFormula" query:"requestSizeFormula"`
-	RequestSizeProbe      *KubuddyDiagnosticsRequestSizeProbe   `thrift:"requestSizeProbe,9" form:"requestSizeProbe" json:"requestSizeProbe" query:"requestSizeProbe"`
-	Clusters              []*KubuddyDiagnosticsCluster          `thrift:"clusters,10,default,list<KubuddyDiagnosticsCluster>" form:"clusters" json:"clusters" query:"clusters"`
-	CacheResources        []*KubuddyDiagnosticsCacheResource    `thrift:"cacheResources,11,default,list<KubuddyDiagnosticsCacheResource>" form:"cacheResources" json:"cacheResources" query:"cacheResources"`
+	Clusters              []*KubuddyDiagnosticsCluster          `thrift:"clusters,3,default,list<KubuddyDiagnosticsCluster>" form:"clusters" json:"clusters" query:"clusters"`
+	CacheResources        []*KubuddyDiagnosticsCacheResource    `thrift:"cacheResources,4,default,list<KubuddyDiagnosticsCacheResource>" form:"cacheResources" json:"cacheResources" query:"cacheResources"`
+	License               *KubuddyDiagnosticsLicense            `thrift:"license,5" form:"license" json:"license" query:"license"`
+	Proxy                 *KubuddyDiagnosticsProxy              `thrift:"proxy,6" form:"proxy" json:"proxy" query:"proxy"`
+	WebSocket             *KubuddyDiagnosticsWebSocket          `thrift:"webSocket,7" form:"webSocket" json:"webSocket" query:"webSocket"`
+	ProxyProbe            *KubuddyDiagnosticsProxyProbe         `thrift:"proxyProbe,8" form:"proxyProbe" json:"proxyProbe" query:"proxyProbe"`
+	MaxRequestHeaderBytes int64                                 `thrift:"maxRequestHeaderBytes,9" form:"maxRequestHeaderBytes" json:"maxRequestHeaderBytes" query:"maxRequestHeaderBytes"`
+	RequestSizeFormula    *KubuddyDiagnosticsRequestSizeFormula `thrift:"requestSizeFormula,10" form:"requestSizeFormula" json:"requestSizeFormula" query:"requestSizeFormula"`
+	RequestSizeProbe      *KubuddyDiagnosticsRequestSizeProbe   `thrift:"requestSizeProbe,11" form:"requestSizeProbe" json:"requestSizeProbe" query:"requestSizeProbe"`
 	Findings              []*KubuddyDiagnosticsFinding          `thrift:"findings,12,default,list<KubuddyDiagnosticsFinding>" form:"findings" json:"findings" query:"findings"`
 }
 
@@ -43,6 +43,14 @@ func (p *KubuddyDiagnostics) GetPlatform() (v *KubuddyDiagnosticsPlatform) {
 		return KubuddyDiagnostics_Platform_DEFAULT
 	}
 	return p.Platform
+}
+
+func (p *KubuddyDiagnostics) GetClusters() (v []*KubuddyDiagnosticsCluster) {
+	return p.Clusters
+}
+
+func (p *KubuddyDiagnostics) GetCacheResources() (v []*KubuddyDiagnosticsCacheResource) {
+	return p.CacheResources
 }
 
 var KubuddyDiagnostics_License_DEFAULT *KubuddyDiagnosticsLicense
@@ -103,14 +111,6 @@ func (p *KubuddyDiagnostics) GetRequestSizeProbe() (v *KubuddyDiagnosticsRequest
 	return p.RequestSizeProbe
 }
 
-func (p *KubuddyDiagnostics) GetClusters() (v []*KubuddyDiagnosticsCluster) {
-	return p.Clusters
-}
-
-func (p *KubuddyDiagnostics) GetCacheResources() (v []*KubuddyDiagnosticsCacheResource) {
-	return p.CacheResources
-}
-
 func (p *KubuddyDiagnostics) GetFindings() (v []*KubuddyDiagnosticsFinding) {
 	return p.Findings
 }
@@ -150,7 +150,7 @@ func (p *KubuddyDiagnostics) String() string {
 	return fmt.Sprintf("KubuddyDiagnostics(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsAction
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsAction
 type KubuddyDiagnosticsAction struct {
 	Kind   string            `thrift:"kind,1" form:"kind" json:"kind" query:"kind"`
 	Params map[string]string `thrift:"params,2" form:"params" json:"params" query:"params"`
@@ -178,7 +178,7 @@ func (p *KubuddyDiagnosticsAction) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsAction(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsActionResult
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsActionResult
 type KubuddyDiagnosticsActionResult struct {
 	Action  string            `thrift:"action,1" form:"action" json:"action" query:"action"`
 	Success bool              `thrift:"success,2" form:"success" json:"success" query:"success"`
@@ -221,7 +221,7 @@ func (p *KubuddyDiagnosticsActionResult) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsActionResult(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsCacheResource
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsCacheResource
 type KubuddyDiagnosticsCacheResource struct {
 	ApiGroup                 string `thrift:"apiGroup,1" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
 	Resource                 string `thrift:"resource,2" form:"resource" json:"resource" query:"resource"`
@@ -259,7 +259,7 @@ func (p *KubuddyDiagnosticsCacheResource) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsCacheResource(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsCluster
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsCluster
 type KubuddyDiagnosticsCluster struct {
 	UID                       string                        `thrift:"uid,1" form:"uid" json:"uid" query:"uid"`
 	Name                      string                        `thrift:"name,2" form:"name" json:"name" query:"name"`
@@ -337,7 +337,7 @@ func (p *KubuddyDiagnosticsCluster) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsCluster(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsDatabase
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsDatabase
 type KubuddyDiagnosticsDatabase struct {
 	Driver  string `thrift:"driver,1" form:"driver" json:"driver" query:"driver"`
 	Host    string `thrift:"host,2" form:"host" json:"host" query:"host"`
@@ -385,13 +385,13 @@ func (p *KubuddyDiagnosticsDatabase) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsDatabase(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsFinding
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsFinding
 type KubuddyDiagnosticsFinding struct {
 	ID       string                    `thrift:"id,1" form:"id" json:"id" query:"id"`
 	Severity string                    `thrift:"severity,2" form:"severity" json:"severity" query:"severity"`
-	Action   *KubuddyDiagnosticsAction `thrift:"action,3" form:"action" json:"action" query:"action"`
-	Message  string                    `thrift:"message,4" form:"message" json:"message" query:"message"`
-	Evidence map[string]string         `thrift:"evidence,5" form:"evidence" json:"evidence" query:"evidence"`
+	Evidence map[string]string         `thrift:"evidence,3" form:"evidence" json:"evidence" query:"evidence"`
+	Action   *KubuddyDiagnosticsAction `thrift:"action,4" form:"action" json:"action" query:"action"`
+	Message  string                    `thrift:"message,5" form:"message" json:"message" query:"message"`
 }
 
 func NewKubuddyDiagnosticsFinding() *KubuddyDiagnosticsFinding {
@@ -409,6 +409,10 @@ func (p *KubuddyDiagnosticsFinding) GetSeverity() (v string) {
 	return p.Severity
 }
 
+func (p *KubuddyDiagnosticsFinding) GetEvidence() (v map[string]string) {
+	return p.Evidence
+}
+
 var KubuddyDiagnosticsFinding_Action_DEFAULT *KubuddyDiagnosticsAction
 
 func (p *KubuddyDiagnosticsFinding) GetAction() (v *KubuddyDiagnosticsAction) {
@@ -422,10 +426,6 @@ func (p *KubuddyDiagnosticsFinding) GetMessage() (v string) {
 	return p.Message
 }
 
-func (p *KubuddyDiagnosticsFinding) GetEvidence() (v map[string]string) {
-	return p.Evidence
-}
-
 func (p *KubuddyDiagnosticsFinding) IsSetAction() bool {
 	return p.Action != nil
 }
@@ -437,15 +437,15 @@ func (p *KubuddyDiagnosticsFinding) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsFinding(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsLicense
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsLicense
 type KubuddyDiagnosticsLicense struct {
 	Status       string           `thrift:"status,1" form:"status" json:"status" query:"status"`
 	ValidUntil   string           `thrift:"validUntil,2" form:"validUntil" json:"validUntil" query:"validUntil"`
 	IssueDate    string           `thrift:"issueDate,3" form:"issueDate" json:"issueDate" query:"issueDate"`
 	CountPerSite int32            `thrift:"countPerSite,4" form:"countPerSite" json:"countPerSite" query:"countPerSite"`
-	ClusterCount int32            `thrift:"clusterCount,5" form:"clusterCount" json:"clusterCount" query:"clusterCount"`
-	Host         string           `thrift:"host,6" form:"host" json:"host" query:"host"`
-	PerSite      map[string]int32 `thrift:"perSite,7" form:"perSite" json:"perSite" query:"perSite"`
+	PerSite      map[string]int32 `thrift:"perSite,5" form:"perSite" json:"perSite" query:"perSite"`
+	ClusterCount int32            `thrift:"clusterCount,6" form:"clusterCount" json:"clusterCount" query:"clusterCount"`
+	Host         string           `thrift:"host,7" form:"host" json:"host" query:"host"`
 }
 
 func NewKubuddyDiagnosticsLicense() *KubuddyDiagnosticsLicense {
@@ -471,16 +471,16 @@ func (p *KubuddyDiagnosticsLicense) GetCountPerSite() (v int32) {
 	return p.CountPerSite
 }
 
+func (p *KubuddyDiagnosticsLicense) GetPerSite() (v map[string]int32) {
+	return p.PerSite
+}
+
 func (p *KubuddyDiagnosticsLicense) GetClusterCount() (v int32) {
 	return p.ClusterCount
 }
 
 func (p *KubuddyDiagnosticsLicense) GetHost() (v string) {
 	return p.Host
-}
-
-func (p *KubuddyDiagnosticsLicense) GetPerSite() (v map[string]int32) {
-	return p.PerSite
 }
 
 func (p *KubuddyDiagnosticsLicense) String() string {
@@ -490,7 +490,7 @@ func (p *KubuddyDiagnosticsLicense) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsLicense(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsPlatform
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsPlatform
 type KubuddyDiagnosticsPlatform struct {
 	Version                 string                      `thrift:"version,1" form:"version" json:"version" query:"version"`
 	StartedAt               string                      `thrift:"startedAt,2" form:"startedAt" json:"startedAt" query:"startedAt"`
@@ -607,12 +607,12 @@ func (p *KubuddyDiagnosticsPlatform) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsPlatform(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsProxy
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsProxy
 type KubuddyDiagnosticsProxy struct {
 	Host            string `thrift:"host,1" form:"host" json:"host" query:"host"`
-	XForwardedHost  string `thrift:"xForwardedHost,2" form:"xForwardedHost" json:"xForwardedHost" query:"xForwardedHost"`
-	XForwardedProto string `thrift:"xForwardedProto,3" form:"xForwardedProto" json:"xForwardedProto" query:"xForwardedProto"`
-	XForwardedFor   string `thrift:"xForwardedFor,4" form:"xForwardedFor" json:"xForwardedFor" query:"xForwardedFor"`
+	XforwardedHost  string `thrift:"xforwardedHost,2" form:"xforwardedHost" json:"xforwardedHost" query:"xforwardedHost"`
+	XforwardedProto string `thrift:"xforwardedProto,3" form:"xforwardedProto" json:"xforwardedProto" query:"xforwardedProto"`
+	XforwardedFor   string `thrift:"xforwardedFor,4" form:"xforwardedFor" json:"xforwardedFor" query:"xforwardedFor"`
 	ClientIp        string `thrift:"clientIp,5" form:"clientIp" json:"clientIp" query:"clientIp"`
 	RemoteAddr      string `thrift:"remoteAddr,6" form:"remoteAddr" json:"remoteAddr" query:"remoteAddr"`
 	Scheme          string `thrift:"scheme,7" form:"scheme" json:"scheme" query:"scheme"`
@@ -630,16 +630,16 @@ func (p *KubuddyDiagnosticsProxy) GetHost() (v string) {
 	return p.Host
 }
 
-func (p *KubuddyDiagnosticsProxy) GetXForwardedHost() (v string) {
-	return p.XForwardedHost
+func (p *KubuddyDiagnosticsProxy) GetXforwardedHost() (v string) {
+	return p.XforwardedHost
 }
 
-func (p *KubuddyDiagnosticsProxy) GetXForwardedProto() (v string) {
-	return p.XForwardedProto
+func (p *KubuddyDiagnosticsProxy) GetXforwardedProto() (v string) {
+	return p.XforwardedProto
 }
 
-func (p *KubuddyDiagnosticsProxy) GetXForwardedFor() (v string) {
-	return p.XForwardedFor
+func (p *KubuddyDiagnosticsProxy) GetXforwardedFor() (v string) {
+	return p.XforwardedFor
 }
 
 func (p *KubuddyDiagnosticsProxy) GetClientIp() (v string) {
@@ -665,7 +665,7 @@ func (p *KubuddyDiagnosticsProxy) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsProxy(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsProxyProbe
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsProxyProbe
 type KubuddyDiagnosticsProxyProbe struct {
 	Status           string `thrift:"status,1" form:"status" json:"status" query:"status"`
 	ReachedBackend   bool   `thrift:"reachedBackend,2" form:"reachedBackend" json:"reachedBackend" query:"reachedBackend"`
@@ -723,7 +723,7 @@ func (p *KubuddyDiagnosticsProxyProbe) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsProxyProbe(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsRequestSizeFormula
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsRequestSizeFormula
 type KubuddyDiagnosticsRequestSizeFormula struct {
 	BaseQueryBytes      int32 `thrift:"baseQueryBytes,1" form:"baseQueryBytes" json:"baseQueryBytes" query:"baseQueryBytes"`
 	HeaderOverheadBytes int32 `thrift:"headerOverheadBytes,2" form:"headerOverheadBytes" json:"headerOverheadBytes" query:"headerOverheadBytes"`
@@ -756,7 +756,7 @@ func (p *KubuddyDiagnosticsRequestSizeFormula) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsRequestSizeFormula(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsRequestSizeProbe
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsRequestSizeProbe
 type KubuddyDiagnosticsRequestSizeProbe struct {
 	Status        string `thrift:"status,1" form:"status" json:"status" query:"status"`
 	AcceptedBytes int32  `thrift:"acceptedBytes,2" form:"acceptedBytes" json:"acceptedBytes" query:"acceptedBytes"`
@@ -814,7 +814,7 @@ func (p *KubuddyDiagnosticsRequestSizeProbe) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsRequestSizeProbe(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsSyncTask
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsSyncTask
 type KubuddyDiagnosticsSyncTask struct {
 	ID                        string                           `thrift:"id,1" form:"id" json:"id" query:"id"`
 	ApiGroup                  string                           `thrift:"apiGroup,2" form:"apiGroup" json:"apiGroup" query:"apiGroup"`
@@ -960,16 +960,16 @@ func (p *KubuddyDiagnosticsSyncTask) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsSyncTask(%+v)", *p)
 }
 
-// cn.kuboard.diagnostics.model.KuboardDiagnosticsWebSocket
+// cn.kubuddy.diagnostics.model.KubuddyDiagnosticsWebSocket
 type KubuddyDiagnosticsWebSocket struct {
 	UpgradeLostCount            int64             `thrift:"upgradeLostCount,1" form:"upgradeLostCount" json:"upgradeLostCount" query:"upgradeLostCount"`
 	UpgradeLostLastTime         string            `thrift:"upgradeLostLastTime,2" form:"upgradeLostLastTime" json:"upgradeLostLastTime" query:"upgradeLostLastTime"`
 	UpgradeLostSamplePath       string            `thrift:"upgradeLostSamplePath,3" form:"upgradeLostSamplePath" json:"upgradeLostSamplePath" query:"upgradeLostSamplePath"`
-	HandshakeRejectedCount      int64             `thrift:"handshakeRejectedCount,4" form:"handshakeRejectedCount" json:"handshakeRejectedCount" query:"handshakeRejectedCount"`
-	HandshakeRejectedLastTime   string            `thrift:"handshakeRejectedLastTime,5" form:"handshakeRejectedLastTime" json:"handshakeRejectedLastTime" query:"handshakeRejectedLastTime"`
-	HandshakeRejectedLastStatus int32             `thrift:"handshakeRejectedLastStatus,6" form:"handshakeRejectedLastStatus" json:"handshakeRejectedLastStatus" query:"handshakeRejectedLastStatus"`
-	PlainRequestCount           int64             `thrift:"plainRequestCount,7" form:"plainRequestCount" json:"plainRequestCount" query:"plainRequestCount"`
-	UpgradeLostSampleHeaders    map[string]string `thrift:"upgradeLostSampleHeaders,8" form:"upgradeLostSampleHeaders" json:"upgradeLostSampleHeaders" query:"upgradeLostSampleHeaders"`
+	UpgradeLostSampleHeaders    map[string]string `thrift:"upgradeLostSampleHeaders,4" form:"upgradeLostSampleHeaders" json:"upgradeLostSampleHeaders" query:"upgradeLostSampleHeaders"`
+	HandshakeRejectedCount      int64             `thrift:"handshakeRejectedCount,5" form:"handshakeRejectedCount" json:"handshakeRejectedCount" query:"handshakeRejectedCount"`
+	HandshakeRejectedLastTime   string            `thrift:"handshakeRejectedLastTime,6" form:"handshakeRejectedLastTime" json:"handshakeRejectedLastTime" query:"handshakeRejectedLastTime"`
+	HandshakeRejectedLastStatus int32             `thrift:"handshakeRejectedLastStatus,7" form:"handshakeRejectedLastStatus" json:"handshakeRejectedLastStatus" query:"handshakeRejectedLastStatus"`
+	PlainRequestCount           int64             `thrift:"plainRequestCount,8" form:"plainRequestCount" json:"plainRequestCount" query:"plainRequestCount"`
 }
 
 func NewKubuddyDiagnosticsWebSocket() *KubuddyDiagnosticsWebSocket {
@@ -991,6 +991,10 @@ func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostSamplePath() (v string) {
 	return p.UpgradeLostSamplePath
 }
 
+func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostSampleHeaders() (v map[string]string) {
+	return p.UpgradeLostSampleHeaders
+}
+
 func (p *KubuddyDiagnosticsWebSocket) GetHandshakeRejectedCount() (v int64) {
 	return p.HandshakeRejectedCount
 }
@@ -1007,10 +1011,6 @@ func (p *KubuddyDiagnosticsWebSocket) GetPlainRequestCount() (v int64) {
 	return p.PlainRequestCount
 }
 
-func (p *KubuddyDiagnosticsWebSocket) GetUpgradeLostSampleHeaders() (v map[string]string) {
-	return p.UpgradeLostSampleHeaders
-}
-
 func (p *KubuddyDiagnosticsWebSocket) String() string {
 	if p == nil {
 		return "<nil>"
@@ -1018,7 +1018,7 @@ func (p *KubuddyDiagnosticsWebSocket) String() string {
 	return fmt.Sprintf("KubuddyDiagnosticsWebSocket(%+v)", *p)
 }
 
-// cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.getDiagnostics
+// DiagnosticsController.getDiagnostics
 type DiagnosticsControllerGetDiagnosticsReq struct {
 }
 
@@ -1036,7 +1036,7 @@ func (p *DiagnosticsControllerGetDiagnosticsReq) String() string {
 	return fmt.Sprintf("DiagnosticsControllerGetDiagnosticsReq(%+v)", *p)
 }
 
-// cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.executeAction
+// DiagnosticsController.executeAction
 type DiagnosticsControllerExecuteActionReq struct {
 	Body map[string]string `thrift:"body,1" form:"body" json:"body"`
 }
@@ -1059,7 +1059,7 @@ func (p *DiagnosticsControllerExecuteActionReq) String() string {
 	return fmt.Sprintf("DiagnosticsControllerExecuteActionReq(%+v)", *p)
 }
 
-// cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.reportProxyProbe
+// DiagnosticsController.reportProxyProbe
 type DiagnosticsControllerReportProxyProbeReq struct {
 	Status           string `thrift:"status,1" form:"status" json:"status"`
 	ReachedBackend   bool   `thrift:"reachedBackend,2" form:"reachedBackend" json:"reachedBackend"`
@@ -1117,7 +1117,7 @@ func (p *DiagnosticsControllerReportProxyProbeReq) String() string {
 	return fmt.Sprintf("DiagnosticsControllerReportProxyProbeReq(%+v)", *p)
 }
 
-// cn/kuboard/diagnostics/DiagnosticsController.java :: DiagnosticsController.reportRequestSizeProbe
+// DiagnosticsController.reportRequestSizeProbe
 type DiagnosticsControllerReportRequestSizeProbeReq struct {
 	Status        string `thrift:"status,1" form:"status" json:"status"`
 	AcceptedBytes int32  `thrift:"acceptedBytes,2" form:"acceptedBytes" json:"acceptedBytes"`
@@ -1175,7 +1175,7 @@ func (p *DiagnosticsControllerReportRequestSizeProbeReq) String() string {
 	return fmt.Sprintf("DiagnosticsControllerReportRequestSizeProbeReq(%+v)", *p)
 }
 
-// cn/kuboard/diagnostics/ProxyProbeController.java :: ProxyProbeController.probeReachability
+// ProxyProbeController.probeReachability
 type ProxyProbeControllerProbeReachabilityReq struct {
 }
 
@@ -1193,7 +1193,7 @@ func (p *ProxyProbeControllerProbeReachabilityReq) String() string {
 	return fmt.Sprintf("ProxyProbeControllerProbeReachabilityReq(%+v)", *p)
 }
 
-// cn/kuboard/diagnostics/ProxyProbeController.java :: ProxyProbeController.probeRequestSize
+// ProxyProbeController.probeRequestSize
 type ProxyProbeControllerProbeRequestSizeReq struct {
 }
 

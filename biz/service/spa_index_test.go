@@ -3,9 +3,9 @@ package service
 // SPA 兜底覆盖面（spaIndex）的钉测。
 //
 // 上游真相源：
-//   - cn/kuboard/config/SpaController.java
+//   - cn/kubuddy/config/SpaController.java
 //     （@RequestMapping("/{path:[^\\.]*}") / /audit/event / /helm/**）；
-//   - cn/kuboard/k8s/vue/VueController.java
+//   - cn/kubuddy/k8s/vue/VueController.java
 //     （@GetMapping({"/auth/**", "/home/**", "/cluster/**", "/config/**",
 //     "/login/**", "/profile", "/profile/**"})）。
 //
@@ -16,7 +16,7 @@ package service
 import (
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestSpaIndexPrefixFamilies 钉住上游 VueController 的五个前缀族 ＋ 根级单段规则。

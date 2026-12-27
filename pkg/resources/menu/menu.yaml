@@ -30,8 +30,8 @@ data:
         name: KubernetesClusters
         component: /cluster/clusters/index
         auth:
-          scopeType: kuboard
-          apiGroup: cluster.kuboard.cn
+          scopeType: kubuddy
+          apiGroup: cluster.kubuddy.cn
           resource: cluster
         meta:
           svgicon: kubernetes
@@ -68,12 +68,12 @@ data:
               isHide: true
               isKeepAlive: false
           - path: "/cluster/clusters/:clusterId/addon/:namespace/:name"
-            name: KuboardAddonDetails
-            component: /cluster/kuboard-addon/market/addon/Addon
+            name: KubuddyAddonDetails
+            component: /cluster/kubuddy-addon/market/addon/Addon
             meta:
-              title: Kuboard 套件
+              title: Kubuddy 套件
               svgicon: kubernetes
-              titleEn: Kuboard Addon
+              titleEn: Kubuddy Addon
               activeMenu: /cluster/clusters
               isHide: true
               isKeepAlive: false
@@ -218,7 +218,7 @@ data:
             component: /k8s/helm/releases/index
             auth:
               scopeType: namespace
-              apiGroup: helm.kuboard.cn
+              apiGroup: helm.kubuddy.cn
               resource: releases
               verb: list
             meta:
@@ -231,7 +231,7 @@ data:
             component: /k8s/helm/releases/view/index
             auth:
               scopeType: namespace
-              apiGroup: helm.kuboard.cn
+              apiGroup: helm.kubuddy.cn
               resource: releases
               verb: get
             meta:
@@ -246,7 +246,7 @@ data:
             component: /k8s/helm/install/index
             auth:
               scopeType: namespace
-              apiGroup: helm.kuboard.cn
+              apiGroup: helm.kubuddy.cn
               resource: releases
               verb: create
             meta:
@@ -261,7 +261,7 @@ data:
             component: /k8s/helm/upgrade/index
             auth:
               scopeType: namespace
-              apiGroup: helm.kuboard.cn
+              apiGroup: helm.kubuddy.cn
               resource: releases/upgrade
               verb: create
             meta:
@@ -276,7 +276,7 @@ data:
             component: /k8s/helm/rollback/index
             auth:
               scopeType: namespace
-              apiGroup: helm.kuboard.cn
+              apiGroup: helm.kubuddy.cn
               resource: releases/rollback
               verb: create
             meta:
@@ -291,7 +291,7 @@ data:
             component: /k8s/helm/events/index
             auth:
               scopeType: namespace
-              apiGroup: helm.kuboard.cn
+              apiGroup: helm.kubuddy.cn
               resource: releases
               verb: get
             meta:
@@ -305,8 +305,8 @@ data:
             name: HelmMarketplaceList
             component: /k8s/helm/marketplace/index
             auth:
-              scopeType: kuboard
-              apiGroup: helm.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: helm.kubuddy.cn
               resource: chart-repos
               verb: list
             meta:
@@ -319,8 +319,8 @@ data:
             name: HelmMarketplaceRepos
             component: /k8s/helm/marketplace/repoManager
             auth:
-              scopeType: kuboard
-              apiGroup: helm.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: helm.kubuddy.cn
               resource: chart-repos
               verb: list
             meta:
@@ -334,8 +334,8 @@ data:
             name: HelmMarketplaceView
             component: /k8s/helm/marketplace/chartDetail
             auth:
-              scopeType: kuboard
-              apiGroup: helm.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: helm.kubuddy.cn
               resource: chart-repos
               verb: get
             meta:
@@ -400,8 +400,8 @@ data:
       - path: /audit/event
         name: AuditLog
         auth:
-          scopeType: kuboard
-          apiGroup: audit.kuboard.cn
+          scopeType: kubuddy
+          apiGroup: audit.kubuddy.cn
           resource: audit-event
         meta:
           icon: ElIconTickets
@@ -410,8 +410,8 @@ data:
       - path: /audit/policy
         name: AuditPolicy
         auth:
-          scopeType: kuboard
-          apiGroup: config.kuboard.cn
+          scopeType: kubuddy
+          apiGroup: config.kubuddy.cn
           resource: system-config
           verb: get
         meta:
@@ -436,8 +436,8 @@ data:
             name: userList
             component: /auth/users/index
             auth:
-              scopeType: kuboard
-              apiGroup: auth.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: auth.kubuddy.cn
               resource: user
             meta:
               svgicon: custom-user
@@ -458,8 +458,8 @@ data:
             name: groupList
             component: /auth/groups/index
             auth:
-              scopeType: kuboard
-              apiGroup: auth.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: auth.kubuddy.cn
               resource: group
             meta:
               svgicon: usergroup
@@ -480,8 +480,8 @@ data:
             name: roleList
             component: /auth/roles/index
             auth:
-              scopeType: kuboard
-              apiGroup: auth.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: auth.kubuddy.cn
               resource: role
             meta:
               svgicon: role
@@ -507,8 +507,8 @@ data:
         children:
           - path: /config/systemconfigs
             auth:
-              scopeType: kuboard
-              apiGroup: config.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: config.kubuddy.cn
               resource: system-config
             meta:
               icon: ElIconSetting
@@ -516,8 +516,8 @@ data:
               titleEn: System Settings
           - path: /config/license
             auth:
-              scopeType: kuboard
-              apiGroup: license.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: license.kubuddy.cn
               resource: license
             meta:
               icon: ElIconMedal
@@ -527,8 +527,8 @@ data:
             name: PlatformHealth
             component: /config/health/index
             auth:
-              scopeType: kuboard
-              apiGroup: health.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: health.kubuddy.cn
               resource: diagnostics
               verb: list
             meta:
@@ -540,8 +540,8 @@ data:
             name: ConfigBackup
             component: /config/backup/index
             auth:
-              scopeType: kuboard
-              apiGroup: config.kuboard.cn
+              scopeType: kubuddy
+              apiGroup: config.kubuddy.cn
               resource: backup
               verb: list
             meta:

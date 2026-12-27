@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // fakeSsePublisher 记录发布出的事件（注入 notifier 断言事件体）。
@@ -66,9 +66,9 @@ func TestChangePlanSseNotifierPublishFrame(t *testing.T) {
 	}
 	e := f.all()[0]
 
-	// topic 三段（原版 scope=kuboard / clusterId=default / kind=change-plan；
+	// topic 三段（原版 scope=kubuddy / clusterId=default / kind=change-plan；
 	// namespace、apiGroup 为 null ⇒ NON_NULL 省略）。
-	if e.Scope != "kuboard" || e.ClusterID != "default" || e.Kind != "change-plan" {
+	if e.Scope != "kubuddy" || e.ClusterID != "default" || e.Kind != "change-plan" {
 		t.Fatalf("topic 段 = %+v", e.SseTopicName)
 	}
 	if e.Namespace != "" || e.APIGroup != "" {
@@ -138,7 +138,7 @@ func TestPlanSseWiringApprove(t *testing.T) {
 	seedSecStep(t, s, "st_ap", "p_ap", "apply_k8s", "PENDING", 1, true)
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
-	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_ap/approve")
+	c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_ap/approve")
 	s.approvePlan(ctx, c, &mcp.ChangePlanControllerApprovePlanReq{PlanId: "p_ap"})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("approve 状态码 = %d (body=%s)", got, c.Response.Body())
@@ -167,7 +167,7 @@ func TestPlanSseWiringReject(t *testing.T) {
 	seedSecStep(t, s, "st_rj", "p_rj", "apply_k8s", "PENDING", 1, true)
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
-	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_rj/reject")
+	c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_rj/reject")
 	s.rejectPlan(ctx, c, &mcp.ChangePlanControllerRejectPlanReq{PlanId: "p_rj", Reason: "no"})
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("reject 状态码 = %d (body=%s)", got, c.Response.Body())
@@ -191,7 +191,7 @@ func TestPlanSseWiringDelete(t *testing.T) {
 	seedSecPlan(t, s, "p_dl", "u1", "REJECTED", "", &past)
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
-	c := newFixCtx(http.MethodDelete, "/api/mcp.kuboard.cn/v4/change-plans/p_dl")
+	c := newFixCtx(http.MethodDelete, "/api/mcp.kubuddy.cn/v4/change-plans/p_dl")
 	s.deletePlan(ctx, c, &mcp.ChangePlanControllerDeletePlanReq{PlanId: "p_dl"})
 	body := string(c.Response.Body())
 	if !strings.Contains(body, secTrue) {
@@ -217,7 +217,7 @@ func TestPlanSseWiringRollback(t *testing.T) {
 	seedSecPlan(t, s, "p_rb", "u1", "APPLIED", "", &future)
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
-	c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p_rb/rollback")
+	c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_rb/rollback")
 	s.rollbackPlan(ctx, c, &mcp.ChangePlanControllerRollbackPlanReq{PlanId: "p_rb"})
 	body := string(c.Response.Body())
 	if !strings.Contains(body, secTrue) {

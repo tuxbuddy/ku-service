@@ -4,9 +4,9 @@
 #   本地开发：直接改本文件（真实口令勿提交）
 #   生产部署：用 -config /path/to/config.yaml 指定，或挂载到仓库外
 #
-# 优先级（与原 Spring ${ENV:default} 语义一致）：
+# 优先级：
 #   环境变量（env tag） > 本文件 > 字段默认值
-#   ⇒ 既有部署的环境变量注入（DB_URL / NACOS_* 等）继续生效；也可以把全部配置写在本文件。
+#   建议使用受控环境变量传入数据库凭据及首次安装所需的 KUBUDDY_ADMIN_DEFAULT_PASSWORD。
 #
 # 规则：
 #   - 未知键会拒绝启动（oekit/core/config 严格模式，报错带合法键清单）
@@ -22,9 +22,9 @@ server:
   log_stream_port: 19095
   # 前端静态资源目录（STATIC_LOCATIONS）
   static_dir: ./public
-  # 原 server.max-http-request-header-size（KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE）
+  # 原 server.max-http-request-header-size（KUBUDDY_MAX_HTTP_REQUEST_HEADER_SIZE）
   max_http_request_header_size: 32KB
-  # 请求读写超时（KUBOARD_REQUEST_IDLE）
+  # 请求读写超时（KUBUDDY_REQUEST_IDLE）
   request_idle: 30m
   # 响应时间戳时区（TZ）
   timezone: Asia/Shanghai
@@ -33,16 +33,16 @@ log:
   # 日志级别：debug / info / warn / error（LOG_LEVEL）
   level: info
   # 访问日志开关：YAML 只接受原生布尔 true / false（严格模式；写 off / 0 / no 会解码失败拒绝启动）
-  # 只有环境变量 KUBOARD_ACCESS_LOG 才支持 off / 0 / false / no 关闭（issue #128）
+  # 只有环境变量 KUBUDDY_ACCESS_LOG 才支持 off / 0 / false / no 关闭（issue #128）
   access_log: true
 
 database:
   # mysql / mariadb / postgresql / opengauss（DB_DRIVER）
   driver: mysql
   # JDBC 形态或驱动原生 DSN（DB_URL）
-  url: "jdbc:mysql://localhost:3306/kuboard?serverTimezone=GMT%2B8&characterEncoding=UTF-8"
-  user: kuboard
-  password: Kuboard123
+  url: "jdbc:mysql://localhost:3306/kubuddy?serverTimezone=GMT%2B8&characterEncoding=UTF-8"
+  user: kubuddy
+  password: ""
   max_open_conns: 50
   max_idle_conns: 10
   max_lifetime: 1h
@@ -94,16 +94,16 @@ nacos:
   username: ""
   password: ""
 
-kuboard:
+kubuddy:
   docs:
-    # 仅作为 login-config（anonymous）返回的 swaggerEnabled 值（KUBOARD_SWAGGER_ENABLED）。
+    # 仅作为 login-config（anonymous）返回的 swaggerEnabled 值（KUBUDDY_SWAGGER_ENABLED）。
     # ⚠️ 现状（issue #102）：/v3/api-docs* 路由固定注册且无鉴权，不随本开关关闭/拦截
     # （原版默认 false 时这些端点返 401）⇒ 私有部署当前仍匿名暴露完整 API 面，见 router.go 注释。
     enable_swagger: false
   sync:
     # kb_cluster_sync_data_deleted 保留天数
     deleted_data_ttl_days: 30
-  # 原 KUBOARD_ADMIN_DEFAULT_PASSWORD：设置内置 admin 初始密码（留空 = 跳过）
+  # 首次启动新库时必须通过 KUBUDDY_ADMIN_DEFAULT_PASSWORD 设置管理员口令。
   admin_default_password: ""
 
 helm:

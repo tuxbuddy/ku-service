@@ -1,8 +1,8 @@
 package service
 
-// plan 状态变化的 SSE 发布方（对齐原版 cn.kuboard.mcp.plan.ChangePlanSseNotifier）：
+// plan 状态变化的 SSE 发布方（对齐原版 cn.kubuddy.mcp.plan.ChangePlanSseNotifier）：
 //
-//	事件 topic = kuboard#default##change-plan（scope=kuboard, clusterId=default,
+//	事件 topic = kubuddy#default##change-plan（scope=kubuddy, clusterId=default,
 //	             kind=change-plan, namespace/apiGroup 空 ⇒ 帧内省略）
 //	id         = "plan-{event}-{planId}"
 //	data       = {type:"plan_changed", event, planId, status, userId,
@@ -14,7 +14,7 @@ package service
 import (
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // planSseTopicKind 对齐原版 ChangePlanSseNotifier.TOPIC_KIND = "change-plan"。
@@ -72,7 +72,7 @@ func (n *ChangePlanSseNotifier) Publish(plan *db.TableMCPChangePlan, event strin
 	// topic 提取为局部变量：嵌入字段字面量带键名时无法 elide 类型
 	// （编译器 missing type），linter 的 embedlit 建议与之冲突，取可编译形态。
 	topic := SseTopicName{
-		Scope:     "kuboard",
+		Scope:     "kubuddy",
 		ClusterID: planSseTopicClusterID,
 		Kind:      planSseTopicKind,
 	}

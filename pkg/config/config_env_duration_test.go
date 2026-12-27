@@ -12,7 +12,7 @@ import (
 // 后面）或调长长连接空闲超时，只能改 etc/config.yaml 或重新编译，与其余 DB 参数
 // 的运维口径不一致。默认值不变 ⇒ 不设 env 时行为与此前完全一致。
 func TestEnvOverridesDurations(t *testing.T) {
-	t.Setenv("KUBOARD_REQUEST_IDLE", "90s")
+	t.Setenv("KUBUDDY_REQUEST_IDLE", "90s")
 	t.Setenv("DB_MAX_LIFETIME", "15m")
 
 	c, err := Load("")
@@ -45,7 +45,7 @@ func TestDurationsDefaultUnchanged(t *testing.T) {
 // TestInvalidDurationEnvFallsBack 钉住非法 env 值不阻断启动
 // （Load 走 WithLenientEnv：对齐 Spring ${ENV:default} 的宽松回退）。
 func TestInvalidDurationEnvFallsBack(t *testing.T) {
-	t.Setenv("KUBOARD_REQUEST_IDLE", "not-a-duration")
+	t.Setenv("KUBUDDY_REQUEST_IDLE", "not-a-duration")
 	c, err := Load("")
 	if err != nil {
 		t.Fatalf("非法 env 不应让 Load 失败: %v", err)

@@ -1254,7 +1254,7 @@ endpoints）；SA / PVC 一律跟随引用取（原版多数情况有）。所�
 ```bash
 # 构建（后端 arm64 + 前端）
 cd kuboard-go && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags timetzdata \
-  -ldflags "-s -w -X github.com/yi-nology/kubuddy-service/pkg/version.version=$(git describe --tags --always)" \
+  -ldflags "-s -w -X github.com/tuxbuddy/kubuddy-service/pkg/version.version=$(git describe --tags --always)" \
   -o /tmp/kuboard-go-linux-arm64 .
 cd kuboard-web-vben/apps/web-ele && pnpm typecheck && pnpm build
 

@@ -5,7 +5,7 @@ package helm
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	helm "github.com/yi-nology/kubuddy-service/biz/handler/helm"
+	helm "github.com/tuxbuddy/kubuddy-service/biz/handler/helm"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_helm_kuboard_cn := _api.Group("/helm.kuboard.cn", _helm_kuboard_cnMw()...)
+			_helm_kubuddy_cn := _api.Group("/helm.kubuddy.cn", _helm_kubuddy_cnMw()...)
 			{
-				_v4 := _helm_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _helm_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/chart-repos", append(_helmmarketcontrollerlistreposMw(), helm.HelmMarketControllerListRepos)...)
 				_v4.POST("/chart-repos", append(_helmmarketcontrollercreaterepoMw(), helm.HelmMarketControllerCreateRepo)...)
 				_v4.GET("/charts", append(_helmmarketcontrollerlistchartsMw(), helm.HelmMarketControllerListCharts)...)

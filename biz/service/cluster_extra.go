@@ -14,24 +14,24 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // ClusterController 的其余路由（导入 / 列表之外的 6 条）。
 //
-// 对应原 cn.kuboard.cluster.ClusterController：
+// 对应原 cn.kubuddy.cluster.ClusterController：
 //
-//	updateCluster        PUT    /api/cluster.kuboard.cn/v4/cluster/{uid}
-//	getClusterByUid      GET    /api/cluster.kuboard.cn/v4/cluster/{uid}
-//	deleteClusterById    DELETE /api/cluster.kuboard.cn/v4/cluster
-//	pingApiServer        POST   /api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver
-//	restartFullSync      POST   /api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync
-//	listSyncTaskLogs     GET    /api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs
+//	updateCluster        PUT    /api/cluster.kubuddy.cn/v4/cluster/{uid}
+//	getClusterByUid      GET    /api/cluster.kubuddy.cn/v4/cluster/{uid}
+//	deleteClusterById    DELETE /api/cluster.kubuddy.cn/v4/cluster
+//	pingApiServer        POST   /api/cluster.kubuddy.cn/v4/cluster/{uid}/ping-apiserver
+//	restartFullSync      POST   /api/cluster.kubuddy.cn/v4/cluster/{uid}/restart-full-sync
+//	listSyncTaskLogs     GET    /api/cluster.kubuddy.cn/v4/cluster/{uid}/sync-task-logs
 func init() {
 	Register("ClusterController.updateCluster", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().updateCluster(ctx, c, req)
@@ -57,7 +57,7 @@ func init() {
 // 共用常量（对齐原版字面量）
 // ---------------------------------------------------------------------------
 
-// 原版 KuboardClusterImportTypeEnum 只有两个取值。
+// 原版 KubuddyClusterImportTypeEnum 只有两个取值。
 const (
 	importTypeKubeconfig = "kubeconfig"
 	importTypeToken      = "token"
@@ -73,14 +73,14 @@ const defaultClusterTimeZone = "Asia/Shanghai"
 //
 //	apiVersion + "/" + kind + "/" + name + " is not found."
 func clusterNotFoundMessage(name string) string {
-	return "cluster.kuboard.cn/v4/Cluster/" + name + " is not found."
+	return "cluster.kubuddy.cn/v4/Cluster/" + name + " is not found."
 }
 
 // ---------------------------------------------------------------------------
-// 请求体解析（KuboardCluster）
+// 请求体解析（KubuddyCluster）
 // ---------------------------------------------------------------------------
 
-// clusterSpecBody 是请求体中 spec 段的结构（对应原 KuboardClusterSpec）。
+// clusterSpecBody 是请求体中 spec 段的结构（对应原 KubuddyClusterSpec）。
 //
 // ⚠️ 指针字段是为了区分「字段缺失」与「字段显式为 null」——原版两者都算
 // @NotNull 校验失败。
@@ -94,7 +94,7 @@ type clusterSpecBody struct {
 	TimeZone                    *string `json:"timeZone"`
 }
 
-// clusterMetadataBody 是请求体中 metadata 段的结构（对应原 KuboardMetadata）。
+// clusterMetadataBody 是请求体中 metadata 段的结构（对应原 KubuddyMetadata）。
 type clusterMetadataBody struct {
 	Cluster         *string `json:"cluster"`
 	Name            *string `json:"name"`
@@ -154,7 +154,7 @@ func decodeSpec(obj map[string]json.RawMessage) (*clusterSpecBody, bool) {
 
 // specValid 判断 spec 是否满足原版 @NotNull 约束。
 //
-// 原版 KuboardClusterSpec 上标记 @NotNull 的是：
+// 原版 KubuddyClusterSpec 上标记 @NotNull 的是：
 //
 //	importType / importSecretInfo / apiServerUrl
 //
@@ -166,7 +166,7 @@ func specValid(spec *clusterSpecBody) bool {
 	return spec.ImportType != nil && spec.ImportSecretInfo != nil && spec.APIServerURL != nil
 }
 
-// clusterSpecViolations 按原版 KuboardClusterSpec 的 @NotNull 收集 spec 违规
+// clusterSpecViolations 按原版 KubuddyClusterSpec 的 @NotNull 收集 spec 违规
 // （声明序 importType → importSecretInfo → apiServerUrl；apiServerSkipVerifyHostname
 // 是原始 boolean 天然非 null）。spec 为 nil（键缺失 ⇒ Java 侧默认实例）同样出这 3 条。
 func clusterSpecViolations(spec *clusterSpecBody) []authValidField {
@@ -177,13 +177,13 @@ func clusterSpecViolations(spec *clusterSpecBody) []authValidField {
 	add := func(cond bool, field, javaType string) {
 		if cond {
 			errs = append(errs, authValidField{
-				obj: "kuboardCluster", field: field, kind: authValidNotNull,
+				obj: "kubuddyCluster", field: field, kind: authValidNotNull,
 				javaType: javaType, rejected: "null",
 			})
 		}
 	}
 	add(spec.ImportType == nil, "spec.importType",
-		"cn.kuboard.cluster.model.KuboardClusterImportTypeEnum")
+		"cn.kubuddy.cluster.model.KubuddyClusterImportTypeEnum")
 	add(spec.ImportSecretInfo == nil, "spec.importSecretInfo", "java.lang.String")
 	add(spec.APIServerURL == nil, "spec.apiServerUrl", "java.lang.String")
 	return errs
@@ -192,16 +192,16 @@ func clusterSpecViolations(spec *clusterSpecBody) []authValidField {
 // clusterMetadataNullField 是 metadata 显式 null 时的 @NotNull 违规。
 func clusterMetadataNullField() authValidField {
 	return authValidField{
-		obj: "kuboardCluster", field: "metadata", kind: authValidNotNull,
-		javaType: "cn.kuboard.model.KuboardMetadata", rejected: "null",
+		obj: "kubuddyCluster", field: "metadata", kind: authValidNotNull,
+		javaType: "cn.kubuddy.model.KubuddyMetadata", rejected: "null",
 	}
 }
 
 // clusterSpecNullField 是 spec 显式 null 时的 @NotNull 违规。
 func clusterSpecNullField() authValidField {
 	return authValidField{
-		obj: "kuboardCluster", field: "spec", kind: authValidNotNull,
-		javaType: "cn.kuboard.cluster.model.KuboardClusterSpec", rejected: "null",
+		obj: "kubuddyCluster", field: "spec", kind: authValidNotNull,
+		javaType: "cn.kubuddy.cluster.model.KubuddyClusterSpec", rejected: "null",
 	}
 }
 
@@ -227,7 +227,7 @@ const (
 // clusterSpecParse 解析 spec 段并区分结局。
 //
 // 与 decodeSpec 的差别：本函数区分「spec 缺失/null」与「映射失败」，
-// 并做原版枚举校验——KuboardClusterImportTypeEnum（kubeconfig/token）遇到
+// 并做原版枚举校验——KubuddyClusterImportTypeEnum（kubeconfig/token）遇到
 // 非法枚举值时 Jackson 读失败，与字段类型错误同属映射失败：
 //
 //	⇒ 400 ProblemDetail "Failed to read request"
@@ -258,7 +258,7 @@ func clusterVersionIOError(apiServerURL string) string {
 }
 
 // clusterDisplayName 从请求体的 metadata 取集群名（错误消息用）。
-// 原版把真实 KuboardCluster 对象传进客户端工厂（日志打真实集群），复刻端此前
+// 原版把真实 KubuddyCluster 对象传进客户端工厂（日志打真实集群），复刻端此前
 // 硬编码 "test" ⇒ 报错出现「解析集群 test 的 kubeconfig 失败」，用户对不上是哪个集群。
 func clusterDisplayName(meta clusterMetadataBody) string {
 	if meta.Name != nil {
@@ -280,7 +280,7 @@ func (e *clientBuildError) Unwrap() error { return e.err }
 //
 //   - 构造阶段失败（clientBuildError）⇒ **400** + 透传真实根因。
 //     依据原版 ClientBuilderUtils.getSslContext：kubeconfig 形态下解析失败抛
-//     KuboardException(BAD_REQUEST, 真实消息) ⇒ HTTP 400（不是 500）。
+//     KubuddyException(BAD_REQUEST, 真实消息) ⇒ HTTP 400（不是 500）。
 //     此时请求根本没发出去，不是 I/O 错误。
 //   - 请求阶段失败 ⇒ **500** + 保持原版 RestClientException 文案（复刻口径不动）。
 func clusterVersionFailure(apiServerURL string, err error) (int, string) {
@@ -294,15 +294,15 @@ func clusterVersionFailure(apiServerURL string, err error) (int, string) {
 // updateCluster
 // ---------------------------------------------------------------------------
 
-// updateCluster 实现 PUT /api/cluster.kuboard.cn/v4/cluster/{uid}。
+// updateCluster 实现 PUT /api/cluster.kubuddy.cn/v4/cluster/{uid}。
 //
 // 原版语义（逐条对齐）：
 //  1. 请求体读不出来 ⇒ Spring 报 HttpMessageNotReadableException ⇒ 400 ProblemDetail
 //     "Failed to read request"。
 //  2. 请求体读得出来但 spec 不满足 @NotNull ⇒ MethodArgumentNotValidException
-//     ⇒ 400 KuboardResponse 信封 + Spring 校验 message（handleMethodArgumentNotValid
+//     ⇒ 400 KubuddyResponse 信封 + Spring 校验 message（handleMethodArgumentNotValid
 //     覆写渲染；ProblemDetail 形态不对）。
-//  3. 路径 uid 与 body.metadata.uid 不一致 ⇒ 400 KuboardResponse "输入参数 uid 不匹配"。
+//  3. 路径 uid 与 body.metadata.uid 不一致 ⇒ 400 KubuddyResponse "输入参数 uid 不匹配"。
 //  4. 之后才是真正的导入/更新 + 重启同步。
 func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.ClusterControllerUpdateClusterReq)
@@ -320,7 +320,7 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 	spec, parseState := clusterSpecParse(obj)
 	// 实测（PUT 侧）：
 	//   spec 映射失败（字段类型/枚举非法）      ⇒ 400 "Failed to read request"（Jackson 层，不动）
-	//   spec 缺失/null 或 @NotNull 字段缺失    ⇒ 400 KuboardResponse 信封 + Spring 校验 message
+	//   spec 缺失/null 或 @NotNull 字段缺失    ⇒ 400 KubuddyResponse 信封 + Spring 校验 message
 	if parseState == specParseMalformed {
 		problem.Write(c, http.StatusBadRequest, "Bad Request", "Failed to read request")
 		return
@@ -371,7 +371,7 @@ func (s *Services) updateCluster(ctx context.Context, c *app.RequestContext, req
 	version, err := s.clusterK8sVersion(spec, clusterDisplayName(meta))
 	if err != nil {
 		// 原版 importOrUpdateCluster 内 testRestClientForCluster(...).get("/version") 的
-		// RestClientException 冒泡 ⇒ 500 KuboardResponse，消息形态实测为：
+		// RestClientException 冒泡 ⇒ 500 KubuddyResponse，消息形态实测为：
 		//   I/O error on GET request for "<apiServerUrl>/version": null
 		// （仅请求阶段失败；构造阶段失败 ⇒ 400 + 真实根因，见 clusterVersionFailure / kubuddy#10）
 		status, msg := clusterVersionFailure(*spec.APIServerURL, err)
@@ -507,7 +507,7 @@ func (s *Services) importOrUpdateCluster(uid string, meta clusterMetadataBody, s
 // getClusterByUid
 // ---------------------------------------------------------------------------
 
-// getClusterByUid 实现 GET /api/cluster.kuboard.cn/v4/cluster/{uid}。
+// getClusterByUid 实现 GET /api/cluster.kubuddy.cn/v4/cluster/{uid}。
 //
 // 对应原 ClusterService.getClusterByUid：查集群 + 附带同步任务列表。
 func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, req any) {
@@ -524,7 +524,7 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 			response.Fail(c, http.StatusNotFound, clusterNotFoundMessage(r.UID))
 			return
 		}
-		// 上游 populateKuboardCluster 不吞异常 ⇒ KuboardException(500, Jackson 文案)。
+		// 上游 populateKubuddyCluster 不吞异常 ⇒ KubuddyException(500, Jackson 文案)。
 		response.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -535,7 +535,7 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 // deleteClusterById
 // ---------------------------------------------------------------------------
 
-// deleteClusterById 实现 DELETE /api/cluster.kuboard.cn/v4/cluster。
+// deleteClusterById 实现 DELETE /api/cluster.kubuddy.cn/v4/cluster。
 //
 // 原版顺序（重要）：
 //  1. 删同步日志 → 删同步任务 → 删缓存数据 → 删集群作用域的角色绑定
@@ -547,7 +547,7 @@ func (s *Services) getClusterByUid(ctx context.Context, c *app.RequestContext, r
 //
 // ⚠️ 2026-12-02 订正：此前复刻按「原版此处 clusterEntity.getName() ⇒ NPE ⇒ 500」
 // 实现（那是 v4.3.7.1 之前旧版原版的行为）。上游 v4.3.7.1 的 deleteClusterById
-// （cn/kuboard/cluster/ClusterService.java:482-506）**有 null 守卫** ⇒
+// （cn/kubuddy/cluster/ClusterService.java:482-506）**有 null 守卫** ⇒
 // 集群不存在时返回 200，信封 data=0（实测原版 DELETE ?uid=nonexistent-uid → 200 / data=0）。
 func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.ClusterControllerDeleteClusterByIdReq)
@@ -559,8 +559,8 @@ func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext,
 
 	// ISSUE-079：原版 deleteClusterById 带 @Transactional ⇒ 第 5 步抛 NPE 时
 	// 前四步的写全部回滚。复刻此前没有事务边界 ⇒ 半截副作用留在库里
-	// （实测：uid 为空串时，软删命中的正是 kuboard 作用域的角色绑定
-	// scope_cluster 为空串 ⇒ admin 丢失 kuboard 作用域权限 ⇒ 全站 403）。
+	// （实测：uid 为空串时，软删命中的正是 kubuddy 作用域的角色绑定
+	// scope_cluster 为空串 ⇒ admin 丢失 kubuddy 作用域权限 ⇒ 全站 403）。
 	// 这里把整个方法体放进一个事务：任何一步出错 ⇒ 回滚 ⇒ 再渲染错误响应
 	// （顺序与原版一致：先回滚，后由全局异常处理器出 500）。
 	var affected int64
@@ -641,7 +641,7 @@ func deleteSyncDataByClusterTx(tx *gorm.DB, clusterID string) error {
 	return nil
 }
 
-// pingApiServer 实现 POST /api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver。
+// pingApiServer 实现 POST /api/cluster.kubuddy.cn/v4/cluster/{uid}/ping-apiserver。
 //
 // ⚠️ 原版在进入 Controller **之前**的 AuditFilter 里会对 create 动词的
 // cluster/ping-apiserver 请求做「spec.importSecretInfo 脱敏」，它直接
@@ -720,7 +720,7 @@ func auditFilterCrash(c *app.RequestContext) {
 // restartFullSync
 // ---------------------------------------------------------------------------
 
-// restartFullSync 实现 POST /api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync。
+// restartFullSync 实现 POST /api/cluster.kubuddy.cn/v4/cluster/{uid}/restart-full-sync。
 //
 // 对应原 ClusterController.restartFullSync（ClusterController.java:186-204）：按 **query
 // 参数** scope 分派三条路径（两侧实测：scope / taskIds 是 query 参数，不是请求体字段）：
@@ -731,7 +731,7 @@ func auditFilterCrash(c *app.RequestContext) {
 //	                  任务进 skippedReasons）；
 //	scope=all       ⇒ 旧语义：删掉全部资源任务行并把集群置回「导入中」。
 //
-// scope 的规范化在 KuboardClusterRestartScopeEnum.parse 里：trim + 去掉 "-"/"_" +
+// scope 的规范化在 KubuddyClusterRestartScopeEnum.parse 里：trim + 去掉 "-"/"_" +
 // 小写后逐项比对（retry-failed / RETRY_FAILED / all 都认）；空白串走默认值，**非法值
 // 的报错文案里带客户端原值**（不 trim）。
 func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, req any) {
@@ -740,7 +740,7 @@ func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, r
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	// 原版 @Size(min = 3) ⇒ jakarta 校验异常 ⇒ 400 KuboardResponse
+	// 原版 @Size(min = 3) ⇒ jakarta 校验异常 ⇒ 400 KubuddyResponse
 	if len(r.UID) < 3 {
 		response.Fail(c, http.StatusBadRequest, "restartFullSync.uid: size must be between 3 and 2147483647")
 		return
@@ -777,11 +777,11 @@ func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, r
 // clusterRestartNPEImportStatus / clusterRestartNPEFullSyncStatus 是上游 scope=all
 // 在集群行或 apiSyncTaskManger 任务行缺失时抛出的 helpful-NPE 文案（JDK 逐字）。
 const (
-	clusterRestartNPEImportStatus   = "Cannot invoke \"cn.kuboard.cluster.entity.ClusterEntity.setImportStatus(cn.kuboard.cluster.model.KuboardClusterImportStatusEnum)\" because \"cluster\" is null"
-	clusterRestartNPEFullSyncStatus = "Cannot invoke \"cn.kuboard.cluster.entity.ClusterSyncTaskEntity.setFullSyncStatus(cn.kuboard.cluster.model.KuboardClusterSyncTaskStatusEnum)\" because \"task\" is null"
+	clusterRestartNPEImportStatus   = "Cannot invoke \"cn.kubuddy.cluster.entity.ClusterEntity.setImportStatus(cn.kubuddy.cluster.model.KubuddyClusterImportStatusEnum)\" because \"cluster\" is null"
+	clusterRestartNPEFullSyncStatus = "Cannot invoke \"cn.kubuddy.cluster.entity.ClusterSyncTaskEntity.setFullSyncStatus(cn.kubuddy.cluster.model.KubuddyClusterSyncTaskStatusEnum)\" because \"task\" is null"
 )
 
-// clusterRestartResult 是上游 KuboardClusterRestartResult 的输出投影。
+// clusterRestartResult 是上游 KubuddyClusterRestartResult 的输出投影。
 //
 // 初值取上游字段默认值（requestedCount=0、空列表、空 Map、nothingToDo=false）：
 // Jackson 里这三个集合是**非 null** 的 ArrayList / LinkedHashMap ⇒ 空集合渲染成
@@ -879,7 +879,7 @@ func clusterRestartAllBlank(ids []string) bool {
 	return true
 }
 
-// clusterRestartScopeParse 对齐上游 KuboardClusterRestartScopeEnum.parse：空白 ⇒
+// clusterRestartScopeParse 对齐上游 KubuddyClusterRestartScopeEnum.parse：空白 ⇒
 // 默认 retryFailed；否则 trim + 去 "-"/"_" + 小写后比对；非法返回空串（由调用方报 400）。
 func clusterRestartScopeParse(v string) string {
 	if strings.TrimSpace(v) == "" {
@@ -1155,7 +1155,7 @@ func (s *Services) resetFullSyncTask(uid string) {
 // listSyncTaskLogs
 // ---------------------------------------------------------------------------
 
-// listSyncTaskLogs 实现 GET /api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs。
+// listSyncTaskLogs 实现 GET /api/cluster.kubuddy.cn/v4/cluster/{uid}/sync-task-logs。
 //
 // 对应原 ClusterService.listSyncTaskLogs。
 func (s *Services) listSyncTaskLogs(ctx context.Context, c *app.RequestContext, req any) {
@@ -1197,7 +1197,7 @@ func (s *Services) listSyncTaskLogs(ctx context.Context, c *app.RequestContext, 
 	withStack := r.Stack
 	out := make([]*orderedmap.Map, 0, len(rows))
 	for i := range rows {
-		// 字段顺序对齐 KuboardClusterSyncTaskLog 的声明顺序；
+		// 字段顺序对齐 KubuddyClusterSyncTaskLog 的声明顺序；
 		// 可空列 null ⇒ 字段不出现（对齐 Jackson NON_NULL）
 		item := orderedmap.New().
 			Put("id", rows[i].ID).
@@ -1232,7 +1232,7 @@ type testClusterClient struct {
 // buildTestClient 对应原 ClusterClientFactory.testRestClientForCluster。
 //
 // name 只进错误消息（BuildClient 的报错带集群名），必须是**用户可见的真实标识**：
-// 原版这里传的是真实 KuboardCluster 对象（日志打真实集群），此前复刻端硬编码
+// 原版这里传的是真实 KubuddyCluster 对象（日志打真实集群），此前复刻端硬编码
 // "test" ⇒ 报错里出现「解析集群 test 的 kubeconfig 失败」，用户无法对上是哪个集群。
 // name 为空时回退到 apiserver URL（仍是可定位的信息，不留占位符）。
 func (s *Services) buildTestClient(spec *clusterSpecBody, name string) (*testClusterClient, error) {
@@ -1294,22 +1294,22 @@ func (t *testClusterClient) do(req *http.Request) (string, error) {
 }
 
 // ---------------------------------------------------------------------------
-// KuboardCluster 载荷
+// KubuddyCluster 载荷
 // ---------------------------------------------------------------------------
 
-// kubuddyClusterPayload 构造 KuboardCluster 的 JSON 载荷。
+// kubuddyClusterPayload 构造 KubuddyCluster 的 JSON 载荷。
 //
 // 字段顺序与 null 语义对齐原版 Jackson（NON_NULL）：
 // metadata → spec → status → kind → apiVersion。
 //
 // ⚠️ 末两键的次序是实测钉死的：原版 Jackson 把 **kind 排在 apiVersion 前**
 //
-//	（实测 2026-12-02：集群载荷 "kind":"Cluster","apiVersion":"cluster.kuboard.cn/v4"；
-//	用户载荷同形 "kind":"User","apiVersion":"auth.kuboard.cn/v4" ⇒ 全局约定，
+//	（实测 2026-12-02：集群载荷 "kind":"Cluster","apiVersion":"cluster.kubuddy.cn/v4"；
+//	用户载荷同形 "kind":"User","apiVersion":"auth.kubuddy.cn/v4" ⇒ 全局约定，
 //	复刻端 auth 侧一直是这个序，只有集群载荷曾写反）。
 //
-// ⚠️ 返回 error 对齐上游 populateKuboardCluster **不吞异常**的语义：
-// cache_k8s_version 是坏数据时上游抛 KuboardException(500) ⇒ 整个请求 500
+// ⚠️ 返回 error 对齐上游 populateKubuddyCluster **不吞异常**的语义：
+// cache_k8s_version 是坏数据时上游抛 KubuddyException(500) ⇒ 整个请求 500
 // （实测 2026-12-02：not-json / 数字 / 字符串 / 布尔 / 空串 ⇒ 500 + Jackson 文案）。
 func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableClusterSyncTask, syncCtx *syncStatusContext) (*orderedmap.Map, error) {
 	meta := orderedmap.New().
@@ -1319,7 +1319,7 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 		Put("createTime", clusterFormatTime(row.CreateTime)).
 		Put("updateTime", clusterFormatTime(row.UpdateTime))
 
-	// ⚠️ 原版 populateKuboardCluster **不**带 importSecretInfo（敏感字段不出现在 GET 响应里）。
+	// ⚠️ 原版 populateKubuddyCluster **不**带 importSecretInfo（敏感字段不出现在 GET 响应里）。
 	//
 	// ⚠️ apiServerSkipVerifyHostname 的 listClusters quirk：原版 listClusters 的
 	// qw.select(...) 列清单（ClusterService.listClusters）**漏了**
@@ -1331,7 +1331,7 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	if syncCtx == nil {
 		skipVerify = false
 	}
-	// ⚠️ 键序 = 上游 KuboardClusterSpec 的**声明序**（Jackson 序列化序）：
+	// ⚠️ 键序 = 上游 KubuddyClusterSpec 的**声明序**（Jackson 序列化序）：
 	//   description / importType / importSecretInfo / apiServerUrl /
 	//   apiServerSkipVerifyHostname / proxyUrl / timeZone / serviceNodePortRange
 	//   （importSecretInfo 不出现在响应里；可空列 nil ⇒ 字段不出现）
@@ -1352,14 +1352,14 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	status := orderedmap.New()
 	putStr(status, "status", row.CacheHealthStatus)
 	putStr(status, "importStatus", row.ImportStatus)
-	// ⚠️ 上游 populateKuboardCluster 对 cache_k8s_version **不吞异常** ⇒ 坏值 ⇒ 500。
+	// ⚠️ 上游 populateKubuddyCluster 对 cache_k8s_version **不吞异常** ⇒ 坏值 ⇒ 500。
 	k8sVersion, err := clusterK8sVersionPayload(row.CacheK8sVersion)
 	if err != nil {
 		return nil, err
 	}
 	putAny(status, "k8sVersion", k8sVersion)
 	putAny(status, "cacheLastUpdateTime", clusterTimePtr(row.CacheLastUpdateTime))
-	// 原版：populateKuboardCluster 不带 synchronizeStatus；仅 getClusterByUid 在
+	// 原版：populateKubuddyCluster 不带 synchronizeStatus；仅 getClusterByUid 在
 	// populate 之后 setSynchronizeStatus（空列表也输出 []）。
 	// ⇒ syncCtx == nil 表示 listClusters 场景（字段不出现）。
 	if syncCtx != nil {
@@ -1374,7 +1374,7 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	}
 	// ⚠️ cachedRowsTotal(long) / staleThresholdMinutes(int) 在上游是 **primitive**
 	//   ⇒ Jackson 的 NON_NULL 策略也**恒输出**。
-	//   list 路径：上游 populateKuboardCluster **不设** ⇒ 恒 0 / 0；
+	//   list 路径：上游 populateKubuddyCluster **不设** ⇒ 恒 0 / 0；
 	//   detail 路径：上游 getClusterByUid 显式 set（ClusterService.java:410-415）。
 	if syncCtx == nil {
 		status.Put("cachedRowsTotal", int64(0)).
@@ -1392,10 +1392,10 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 		Put("spec", spec).
 		Put("status", status).
 		Put("kind", "Cluster").
-		Put("apiVersion", "cluster.kuboard.cn/v4"), nil
+		Put("apiVersion", "cluster.kubuddy.cn/v4"), nil
 }
 
-// k8sVersionFieldOrder 是 KuboardClusterCacheK8sVersion 的字段声明序（Jackson 序列化序）。
+// k8sVersionFieldOrder 是 KubuddyClusterCacheK8sVersion 的字段声明序（Jackson 序列化序）。
 var k8sVersionFieldOrder = []string{
 	"major", "minor", "gitVersion", "gitCommit", "gitTreeState",
 	"buildDate", "goVersion", "compiler", "platform",
@@ -1403,7 +1403,7 @@ var k8sVersionFieldOrder = []string{
 
 // syncStatusPayload 构造 status.synchronizeStatus 列表。
 //
-// ⚠️ 上游声明序（KuboardClusterStatusSync.java:9-34）：
+// ⚠️ 上游声明序（KubuddyClusterStatusSync.java:9-34）：
 //
 //	id / clusterId / k8sApiGroup / k8sApiVersion / k8sKind / k8sResourceName /
 //	k8sResourceVersion / objectCount / fullSyncStatus / fullSyncStartTime /
@@ -1415,13 +1415,13 @@ var k8sVersionFieldOrder = []string{
 //
 // ⚠️ degradedInfo / failureInfo / importFailureInfo / progress* 已于本轮补齐
 //
-//	（对齐上游 KuboardSyncDegradedInfoAdvisor / SyncFailureAdvisor / SyncFailureEnricher /
+//	（对齐上游 KubuddySyncDegradedInfoAdvisor / SyncFailureAdvisor / SyncFailureEnricher /
 //	SyncProgressEnricher，见 docs/ISSUES.md ISSUE-123）。
 func syncStatusPayload(tasks []db.TableClusterSyncTask, ctx *syncStatusContext) []*orderedmap.Map {
 	out := make([]*orderedmap.Map, 0, len(tasks))
 	for i := range tasks {
 		t := &tasks[i]
-		// 字段顺序对齐 KuboardClusterStatusSync 的声明顺序
+		// 字段顺序对齐 KubuddyClusterStatusSync 的声明顺序
 		item := orderedmap.New().
 			Put("id", t.ID).
 			Put("clusterId", t.ClusterID).
@@ -1442,7 +1442,7 @@ func syncStatusPayload(tasks []db.TableClusterSyncTask, ctx *syncStatusContext) 
 			Put("createTime", clusterFormatTime(t.CreateTime)).
 			Put("resourceVersion", t.ResourceVer)
 		// 上游声明序：resourceVersion → degradedInfo → failureInfo → cachedRows。
-		// degradedInfo ← KuboardSyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)；
+		// degradedInfo ← KubuddySyncDegradedInfoAdvisor.of(task, cacheWindowSeconds)；
 		// failureInfo ← SyncFailureEnricher.resolve（只有失败任务才有）。
 		if degraded := syncDegradedInfoOf(t, ctx.cacheWindowSeconds); degraded != nil {
 			item.Put("degradedInfo", degraded)

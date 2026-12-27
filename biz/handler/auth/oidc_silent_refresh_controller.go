@@ -5,15 +5,16 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // OidcSilentRefreshControllerSilentRefresh .
-// @router /api/auth.kuboard.cn/v4/oidc/silent-refresh [POST]
+// @router /api/auth.kubuddy.cn/v4/oidc/silent-refresh [POST]
 func OidcSilentRefreshControllerSilentRefresh(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.OidcSilentRefreshControllerSilentRefreshReq
@@ -35,7 +36,7 @@ func OidcSilentRefreshControllerSilentRefresh(ctx context.Context, c *app.Reques
 }
 
 // OidcSilentRefreshControllerLogout .
-// @router /api/auth.kuboard.cn/v4/oidc/logout [POST]
+// @router /api/auth.kubuddy.cn/v4/oidc/logout [POST]
 func OidcSilentRefreshControllerLogout(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.OidcSilentRefreshControllerLogoutReq

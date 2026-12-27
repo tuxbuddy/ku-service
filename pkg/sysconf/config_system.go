@@ -1,4 +1,4 @@
-// 本文件对应原实现的 cn.kuboard.systemconfig.loader.SystemConfigLoader：
+// 本文件对应原实现的 cn.kubuddy.systemconfig.loader.SystemConfigLoader：
 // 首次启动时按「不存在则插入、存在则保留用户改过的值」的策略写入 12 条系统配置，
 // 并使用固定的 uid（00000000100 ~ 00000001200）。
 //
@@ -24,7 +24,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // SystemConfigMeta 描述一条系统配置的「身份」（uid / 名称 / 生效目标）。
@@ -60,19 +60,19 @@ const (
 // newEntity(...) 的调用顺序。
 func CanonicalSystemConfigs() []SystemConfigMeta {
 	return []SystemConfigMeta{
-		{UIDConfigAuthToken, "ConfigAuthToken", "cn.kuboard.systemconfig.config.ConfigAuthToken", "kuboard-server", true},
-		{UIDConfigClusterSync, "ConfigClusterSync", "cn.kuboard.systemconfig.config.ConfigClusterSync", "kuboard-server", true},
-		{UIDConfigLogLevel, "ConfigLogLevel", "cn.kuboard.systemconfig.config.ConfigLogLevel", "kuboard-server", true},
-		{UIDConfigCache, "ConfigCache", "cn.kuboard.systemconfig.config.ConfigCache", "kuboard-server", false},
-		{UIDConfigLogin, "ConfigLogin", "cn.kuboard.systemconfig.config.ConfigLogin", "kuboard-server", false},
-		{UIDConfigAudit, "ConfigAudit", "cn.kuboard.systemconfig.config.ConfigAudit", "kuboard-server", false},
-		{UIDConfigBranding, "ConfigBranding", "cn.kuboard.systemconfig.config.ConfigBranding", "kuboard-server", false},
-		{UIDConfigNodeShell, "ConfigNodeShell", "cn.kuboard.config.ConfigNodeShell", "kuboard-server", false},
-		{UIDConfigMenu, "ConfigMenu", "cn.kuboard.systemconfig.config.ConfigMenu", "kuboard-server", true},
-		{UIDConfigMcp, "ConfigMcp", "cn.kuboard.systemconfig.config.ConfigMcp", "kuboard-server", false},
-		{UIDConfigOidc, "ConfigOidc", "cn.kuboard.systemconfig.config.ConfigOidc", "kuboard-server", true},
-		{UIDConfigBackup, "ConfigBackup", "cn.kuboard.systemconfig.config.ConfigBackup", "kuboard-server", true},
-		{UIDConfigNodePools, "ConfigNodePools", "cn.kuboard.systemconfig.config.ConfigNodePools", "kuboard-server", false},
+		{UIDConfigAuthToken, "ConfigAuthToken", "cn.kubuddy.systemconfig.config.ConfigAuthToken", "kubuddy-server", true},
+		{UIDConfigClusterSync, "ConfigClusterSync", "cn.kubuddy.systemconfig.config.ConfigClusterSync", "kubuddy-server", true},
+		{UIDConfigLogLevel, "ConfigLogLevel", "cn.kubuddy.systemconfig.config.ConfigLogLevel", "kubuddy-server", true},
+		{UIDConfigCache, "ConfigCache", "cn.kubuddy.systemconfig.config.ConfigCache", "kubuddy-server", false},
+		{UIDConfigLogin, "ConfigLogin", "cn.kubuddy.systemconfig.config.ConfigLogin", "kubuddy-server", false},
+		{UIDConfigAudit, "ConfigAudit", "cn.kubuddy.systemconfig.config.ConfigAudit", "kubuddy-server", false},
+		{UIDConfigBranding, "ConfigBranding", "cn.kubuddy.systemconfig.config.ConfigBranding", "kubuddy-server", false},
+		{UIDConfigNodeShell, "ConfigNodeShell", "cn.kubuddy.config.ConfigNodeShell", "kubuddy-server", false},
+		{UIDConfigMenu, "ConfigMenu", "cn.kubuddy.systemconfig.config.ConfigMenu", "kubuddy-server", true},
+		{UIDConfigMcp, "ConfigMcp", "cn.kubuddy.systemconfig.config.ConfigMcp", "kubuddy-server", false},
+		{UIDConfigOidc, "ConfigOidc", "cn.kubuddy.systemconfig.config.ConfigOidc", "kubuddy-server", true},
+		{UIDConfigBackup, "ConfigBackup", "cn.kubuddy.systemconfig.config.ConfigBackup", "kubuddy-server", true},
+		{UIDConfigNodePools, "ConfigNodePools", "cn.kubuddy.systemconfig.config.ConfigNodePools", "kubuddy-server", false},
 	}
 }
 
@@ -257,9 +257,9 @@ const (
 		`esponse":false}`
 
 	// ConfigCache：各本地缓存的容量与过期时间。
-	defaultConfigCache = `{"systemConfig":{"initialCapacity":1,"maximumSize":50,"expireAfterWrite":5},"kuboardUserAuthority":{"initialCapacity":50` +
+	defaultConfigCache = `{"systemConfig":{"initialCapacity":1,"maximumSize":50,"expireAfterWrite":5},"kubuddyUserAuthority":{"initialCapacity":50` +
 		`,"maximumSize":500,"expireAfterWrite":30},"clusterNameCache":{"initialCapacity":2,"maximumSize":200,"expireAfterWrite":5` +
-		`},"kuboardMenu":{"initialCapacity":1,"maximumSize":10,"expireAfterWrite":30},"clusterClientBuilder":{"initialCapacity":2` +
+		`},"kubuddyMenu":{"initialCapacity":1,"maximumSize":10,"expireAfterWrite":30},"clusterClientBuilder":{"initialCapacity":2` +
 		`,"maximumSize":200,"expireAfterWrite":5},"groupsForUser":{"initialCapacity":10,"maximumSize":200,"expireAfterWrite":5},"` +
 		`clusterIdCache":{"initialCapacity":10,"maximumSize":200,"expireAfterWrite":5},"clusterClientBuilderPerUser":{"initialCap` +
 		`acity":10,"maximumSize":200,"expireAfterWrite":5}}`
@@ -300,14 +300,14 @@ const (
 // ConfigBranding：产品名 / 页脚链接 / favicon。
 //
 // 品牌口径（本轮改动）：
-//  1. favicon **不再预置上游 Kuboard 的图标**。原版安装器把一枚 45KB 的 base64 PNG
-//     （上游 Kuboard 蓝色六边形 K 标，sha256 f3f48912…）写进 DB，复刻端此前把
+//  1. favicon **不再预置上游 Kubuddy 的图标**。原版安装器把一枚 45KB 的 base64 PNG
+//     （上游 Kubuddy 蓝色六边形 K 标，sha256 f3f48912…）写进 DB，复刻端此前把
 //     **同一份上游二进制**照抄进种子 JSON ⇒ 浏览器页签图标与侧栏品牌位显示的是上游商标。
 //     现在留空，前端按既有口径回落本地 KuBuddy 静态图标
 //     （apps/web-ele/src/store/branding.ts：favicon 为空 ⇒ 用 /logo.svg）。
-//  2. foot（页脚链接）指向 kubuddy 官网，而不是上游 kuboard.cn。
+//  2. foot（页脚链接）指向 kubuddy 官网，而不是上游 kubuddy.cn。
 //  3. title / productName 保持 KuBuddy 口径；paletteId 是调色板标识（协议字段，不动）。
-const defaultConfigBrandingJSON = `{"title":"KuBuddy","paletteId":"kubuddy","productName":"Kubernetes 多集群管理","foot":"https://yi-nology.github.io/kubuddy/","favicon":"","terminalTheme":{"fontSize":14,"fontColor":"#eee","lineHeight":1.2,"themeType":"dark","themeName":"AtelierSulphurpool","terminalTailLines":500},"gaEnabled":true}`
+const defaultConfigBrandingJSON = `{"title":"KuBuddy","paletteId":"kubuddy","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/kubuddy/","favicon":"","terminalTheme":{"fontSize":14,"fontColor":"#eee","lineHeight":1.2,"themeType":"dark","themeName":"AtelierSulphurpool","terminalTailLines":500},"gaEnabled":true}`
 
 // defaultConfigBranding 拼出完整的 ConfigBranding 值。
 func defaultConfigBrandingValue() string {

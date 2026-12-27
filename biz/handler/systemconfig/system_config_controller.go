@@ -5,15 +5,16 @@ package systemconfig
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	systemconfig "github.com/yi-nology/kubuddy-service/model/systemconfig"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	systemconfig "github.com/tuxbuddy/kubuddy-service/model/systemconfig"
 )
 
 // SystemConfigControllerListSystemConfigs .
-// @router /api/config.kuboard.cn/v4/system-config [GET]
+// @router /api/config.kubuddy.cn/v4/system-config [GET]
 func SystemConfigControllerListSystemConfigs(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req systemconfig.SystemConfigControllerListSystemConfigsReq
@@ -35,7 +36,7 @@ func SystemConfigControllerListSystemConfigs(ctx context.Context, c *app.Request
 }
 
 // SystemConfigControllerGetSystemConfigsById .
-// @router /api/config.kuboard.cn/v4/system-config/:uid [GET]
+// @router /api/config.kubuddy.cn/v4/system-config/:uid [GET]
 func SystemConfigControllerGetSystemConfigsById(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req systemconfig.SystemConfigControllerGetSystemConfigsByIdReq
@@ -57,7 +58,7 @@ func SystemConfigControllerGetSystemConfigsById(ctx context.Context, c *app.Requ
 }
 
 // SystemConfigControllerUpdateSystemConfigById .
-// @router /api/config.kuboard.cn/v4/system-config/:uid [PUT]
+// @router /api/config.kubuddy.cn/v4/system-config/:uid [PUT]
 func SystemConfigControllerUpdateSystemConfigById(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq

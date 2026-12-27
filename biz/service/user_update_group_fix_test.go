@@ -5,11 +5,11 @@ package service
 // 上游真相源：UserController.java:116 是
 //
 //	@PutMapping({"/{uid}"})
-//	public KuboardResponse<String> updateUser(@PathVariable("uid") String uid,
-//	    @Valid @RequestBody KuboardUser user) {
+//	public KubuddyResponse<String> updateUser(@PathVariable("uid") String uid,
+//	    @Valid @RequestBody KubuddyUser user) {
 //
-// —— **@Valid 不带 groups** ⇒ 只用 Default 组；而 KuboardUserSpec 的 4 条 @NotNull
-// 全在 KuboardUserValidationGroups.OnCreate 组（KuboardUserSpec.java:11-46）⇒
+// —— **@Valid 不带 groups** ⇒ 只用 Default 组；而 KubuddyUserSpec 的 4 条 @NotNull
+// 全在 KubuddyUserValidationGroups.OnCreate 组（KubuddyUserSpec.java:11-46）⇒
 // Default 组不生效 ⇒ 缺 spec / spec 为空对象 / 未知键都**不算违规**，请求要进方法体，
 // 再撞 KbAssert.MetadataUid（400「请求路径中的 uid 与请求报文体中的 .metadata.uid
 // 字段不匹配」）。
@@ -29,8 +29,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	pkauth "github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // TestUpdateUserDefaultGroupReachesMethodBody 钉住「Default 组不校验 spec 字段」：
@@ -39,7 +39,7 @@ func TestUpdateUserDefaultGroupReachesMethodBody(t *testing.T) {
 	s := newLoginTestServices(t)
 	ctx := pkauth.WithUser(context.Background(), &pkauth.User{ID: "00000000001", Username: "admin"})
 	for _, body := range []string{"{}", "{\"spec\":{}}"} {
-		c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/users/00000009999")
+		c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/users/00000009999")
 		fixJSONBody(c, body)
 		s.updateUser(ctx, c, &auth.UserControllerUpdateUserReq{UID: "00000009999"})
 		if got := c.Response.StatusCode(); got != http.StatusBadRequest {
@@ -52,12 +52,12 @@ func TestUpdateUserDefaultGroupReachesMethodBody(t *testing.T) {
 }
 
 // TestUpdateUserDefaultGroupNullStillInvalid 钉住 Default 组仍然生效的一面：
-// metadata / spec / status 显式 null ⇒ KuboardObject 的 @NotNull ⇒ 400 ProblemDetail。
+// metadata / spec / status 显式 null ⇒ KubuddyObject 的 @NotNull ⇒ 400 ProblemDetail。
 func TestUpdateUserDefaultGroupNullStillInvalid(t *testing.T) {
 	s := newLoginTestServices(t)
 	ctx := pkauth.WithUser(context.Background(), &pkauth.User{ID: "00000000001", Username: "admin"})
 	for _, body := range []string{"{\"metadata\":null}", "{\"spec\":null}", "{\"status\":null}"} {
-		c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/users/00000009999")
+		c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/users/00000009999")
 		fixJSONBody(c, body)
 		s.updateUser(ctx, c, &auth.UserControllerUpdateUserReq{UID: "00000009999"})
 		if got := c.Response.StatusCode(); got != http.StatusBadRequest {
@@ -74,7 +74,7 @@ func TestUpdateUserUnreadableBody(t *testing.T) {
 	s := newLoginTestServices(t)
 	ctx := pkauth.WithUser(context.Background(), &pkauth.User{ID: "00000000001", Username: "admin"})
 	for _, body := range []string{"null", "[]", "{\"metadata\":1}"} {
-		c := newFixCtx(http.MethodPut, "/api/auth.kuboard.cn/v4/users/00000009999")
+		c := newFixCtx(http.MethodPut, "/api/auth.kubuddy.cn/v4/users/00000009999")
 		fixJSONBody(c, body)
 		s.updateUser(ctx, c, &auth.UserControllerUpdateUserReq{UID: "00000009999"})
 		if got := c.Response.StatusCode(); got != http.StatusBadRequest {

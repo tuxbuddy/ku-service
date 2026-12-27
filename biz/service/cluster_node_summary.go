@@ -2,19 +2,19 @@
 //
 // 本文件承载两件事：
 //
-//  1. GET /api/cluster.kuboard.cn/v4/cluster-cache/node-summary
-//     （对齐原 cn/kuboard/cluster/cache/NodeSummaryService.java，
+//  1. GET /api/cluster.kubuddy.cn/v4/cluster-cache/node-summary
+//     （对齐原 cn/kubuddy/cluster/cache/NodeSummaryService.java，
 //     控制器入口 ClusterCacheController.java:374-380）
 //
 //  2. **节点筛选原语**（labelSelector / taintSelector / nodeStatus 的解析与匹配）
-//     —— 对齐原 cn/kuboard/cluster/cache/filter/LabelSelector.java、
+//     —— 对齐原 cn/kubuddy/cluster/cache/filter/LabelSelector.java、
 //     TaintSelector.java、NodeStatusFilter.java。
 //     这三个原语被 cluster_cache_export.go（导出 nodes 时的过滤）
 //     与本文件的**节点池规则匹配**共用，故放在节点域文件里。
 //
 // ⚠️ 反编译不确定点：上游 NodeSummaryService 依赖 NodePoolDefinitionService，
 //
-//	而后者读系统配置项 ConfigNodePools（cn/kuboard/systemconfig/config/
+//	而后者读系统配置项 ConfigNodePools（cn/kubuddy/systemconfig/config/
 //	ConfigNodePools.java）。复刻端**没有**该配置项的写入面（kb_system_config
 //	里只有本仓已实现的配置类），但 sysconf.Store 是通用 KV 读口，
 //	故此处按「配置名 = 类简单名」的既有约定直读 ConfigNodePools：
@@ -40,11 +40,11 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/cache"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册节点聚合路由。
@@ -58,9 +58,9 @@ func init() {
 // 节点聚合（node-summary）
 // ---------------------------------------------------------------------------
 
-// nodeSummaryTotals 是 KuboardNodeSummaryTotals 的 Go 形态。
+// nodeSummaryTotals 是 KubuddyNodeSummaryTotals 的 Go 形态。
 //
-// 字段序对齐原 KuboardNodeSummaryTotals 的声明序（Jackson 按声明序序列化）：
+// 字段序对齐原 KubuddyNodeSummaryTotals 的声明序（Jackson 按声明序序列化）：
 // nodeCount / readyCount / cordonedCount / allocatableCpuMilli /
 // allocatableMemoryByte / allocatablePods。
 type nodeSummaryTotals struct {
@@ -72,9 +72,9 @@ type nodeSummaryTotals struct {
 	AllocatablePods       int64 `json:"allocatablePods"`
 }
 
-// nodeSlimOut 是 KuboardNodeSlim 的 Go 形态。
+// nodeSlimOut 是 KubuddyNodeSlim 的 Go 形态。
 //
-// 字段序对齐原 KuboardNodeSlim 的声明序；可空字段用指针 + omitempty
+// 字段序对齐原 KubuddyNodeSlim 的声明序；可空字段用指针 + omitempty
 // （原版 Jackson 全局 NON_NULL ⇒ null 字段不出现；空集合仍出现）。
 type nodeSlimOut struct {
 	Name                  string            `json:"name"`
@@ -94,7 +94,7 @@ type nodeSlimOut struct {
 	PoolName              *string           `json:"poolName,omitempty"`
 }
 
-// nodeSummaryOut 是 KuboardNodeSummary 的 Go 形态。
+// nodeSummaryOut 是 KubuddyNodeSummary 的 Go 形态。
 //
 // ⚠️ nodes 的「缺席」语义：原版 result.setNodes(includeNodes ? cached.nodes() : null)
 // ⇒ includeNodes=false 时 nodes 为 null ⇒ Jackson NON_NULL ⇒ **字段不出现**；
@@ -163,7 +163,7 @@ const (
 // 合并后只有一次 ⇒ 与权威缓存（pkg/auth/authority.go）同款处理。
 var nodeSummaryFlight = singleflight.New[nodeSummaryEntry]()
 
-// nodeSummary 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/node-summary。
+// nodeSummary 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/node-summary。
 //
 // 对齐原 NodeSummaryService.summarize（NodeSummaryService.java:74-92）：
 //  1. checkListAuthority：cluster 作用域 / group="" / resource="nodes" /
@@ -578,7 +578,7 @@ func (s *Services) resolveNodePoolGroup(clusterID string) *nodePoolGroupInfo {
 //
 // 踩坑点：
 //   - 规则缺 name 或 selector 为空 ⇒ **跳过该规则**（原版只 warn）；
-//   - selector 非法 ⇒ **跳过该规则**（原版 catch KuboardException 后 warn）；
+//   - selector 非法 ⇒ **跳过该规则**（原版 catch KubuddyException 后 warn）；
 //   - 多套配置都含该集群时，规则按「套序 → 套内规则序」串起来，
 //     **首条命中即返回**（原版 resolvePool 的 findFirst 语义）。
 func (s *Services) compileNodePoolRules(clusterID string) []compiledPoolRule {

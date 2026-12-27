@@ -1,1 +1,0 @@
-ALTER TABLE kb_cluster ADD time_zone VARCHAR(60) NULL DEFAULT NULL;

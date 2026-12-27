@@ -1,19 +1,19 @@
 package service
 
-// 议题 4 的表驱动单测：GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-status 的
+// 议题 4 的表驱动单测：GET /api/cluster.kubuddy.cn/v4/cluster-cache/cache-status 的
 // data 必须带 staleThresholdMinutes。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/cache/ClusterCacheService.java:1396-1401
+//   - cn/kubuddy/cluster/cache/ClusterCacheService.java:1396-1401
 //
 //	ConfigClusterSync clusterSyncConfig = this.systemConfig.getSystemConfig(ConfigClusterSync.class);
 //	int staleThresholdMinutes = clusterSyncConfig == null ? 60 : clusterSyncConfig.getStaleThresholdMinutes();
 //	...
 //	result.setStaleThresholdMinutes(staleThresholdMinutes);
 //
-//   - DTO：cn/kuboard/cluster/cache/model/CacheStatus.java:13（声明序在
+//   - DTO：cn/kubuddy/cluster/cache/model/CacheStatus.java:13（声明序在
 //     cachedRowsUpdatedAt 之后 ⇒ 序列化序里是最后一个键）；
-//   - 取值源：cn/kuboard/systemconfig/config/ConfigClusterSync.java:74
+//   - 取值源：cn/kubuddy/systemconfig/config/ConfigClusterSync.java:74
 //     `private int staleThresholdMinutes = 60;`，
 //     getter（:194-196）`<= 0 ? 60 : 值`。
 //
@@ -25,9 +25,9 @@ import (
 	"net/http"
 	"testing"
 
-	model_cluster "github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestCacheStatusStaleThresholdMinutes 表驱动钉住 staleThresholdMinutes 的取值口径。
@@ -50,14 +50,14 @@ func TestCacheStatusStaleThresholdMinutes(t *testing.T) {
 			store := sysconf.New(d)
 			if tc.cfg != nil {
 				if err := store.Set("ConfigClusterSync",
-					"cn.kuboard.systemconfig.config.ConfigClusterSync", "kuboard-server", tc.cfg); err != nil {
+					"cn.kubuddy.systemconfig.config.ConfigClusterSync", "kubuddy-server", tc.cfg); err != nil {
 					t.Fatalf("写 ConfigClusterSync 失败: %v", err)
 				}
 			}
 			s := &Services{DB: d, Conf: store}
 
 			c := newFixCtx(http.MethodGet,
-				"/api/cluster.kuboard.cn/v4/cluster-cache/cache-status?apiGroup=apps&resource=deployments")
+				"/api/cluster.kubuddy.cn/v4/cluster-cache/cache-status?apiGroup=apps&resource=deployments")
 			s.cacheStatus(context.Background(), c,
 				&model_cluster.ClusterCacheControllerCacheStatusReq{ApiGroup: "apps", Resource: "deployments"})
 

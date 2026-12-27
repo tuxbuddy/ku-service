@@ -8,7 +8,7 @@ import (
 )
 
 // TestUpstreamCacheControl 锁定上游 StaticResourceCacheControlFilter.resolveCacheControl
-// 的逐条语义（真相源：cn/kuboard/config/StaticResourceCacheControlFilter.java:32-66）。
+// 的逐条语义（真相源：cn/kubuddy/config/StaticResourceCacheControlFilter.java:32-66）。
 //
 // 判定口径来自原版 v4.3.7.1 活实例 819 例：
 //
@@ -21,7 +21,7 @@ func TestUpstreamCacheControl(t *testing.T) {
 		want string
 	}{
 		// NO_CACHE_HEADER_PREFIXES ⇒ 不预置（交 Spring 写默认三头）
-		{"/api/cluster.kuboard.cn/v4/cluster", ""},
+		{"/api/cluster.kubuddy.cn/v4/cluster", ""},
 		{"/k8s-api/c/api/v1/nodes", ""},
 		{"/k8s-proxy/foo", ""},
 		{"/k8s-ws/sse/1", ""},
@@ -81,7 +81,7 @@ func TestSecHeadersUpstreamV4371(t *testing.T) {
 	}{
 		{
 			name: "主链-API：Spring 默认三头齐写 + Referrer-Policy",
-			uri:  "/api/cluster.kuboard.cn/v4/cluster",
+			uri:  "/api/cluster.kubuddy.cn/v4/cluster",
 			want: map[string]string{
 				"x-content-type-options": "nosniff",
 				"x-xss-protection":       "0",

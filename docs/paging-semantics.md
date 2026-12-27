@@ -1,7 +1,7 @@
 # 列表排序与增量拉取语义（ISSUE-25）
 
 > 面向**平台侧**（fuxi 平台接入第四批）的契约说明。
-> 来源 issue：`yi-nology/kubuddy-service#25`（P1 · fix(paging)）。
+> 来源 issue：`tuxbuddy/kubuddy-service#25`（P1 · fix(paging)）。
 > 落定时间：2026-12-14。
 
 ## 1. 背景
@@ -25,11 +25,11 @@ ORDER BY req_time DESC         -- 审计
 
 | 列表 | ORDER BY | 落点 |
 |---|---|---|
-| 变更计划列表 `GET /api/mcp.kuboard.cn/v4/change-plans` | `create_time DESC, id ASC` | `biz/service/change_plan.go` |
+| 变更计划列表 `GET /api/mcp.kubuddy.cn/v4/change-plans` | `create_time DESC, id ASC` | `biz/service/change_plan.go` |
 | 变更计划汇总（内部，limit 200） | `create_time DESC, id ASC` | `biz/service/change_plan_task_summary.go` |
 | 近期终态计划（内部，limit 100） | `create_time DESC, id ASC` | `biz/service/change_plan_task_summary.go` |
 | 活跃计划（内部，limit 50） | `create_time ASC, id ASC` | `biz/service/change_plan_task_summary.go` |
-| 审计事件列表 `GET /api/audit.kuboard.cn/v4/audit-event` | `req_time DESC, id ASC`（白名单排序时 `<列> <方向>, id ASC`） | `biz/service/audit.go` |
+| 审计事件列表 `GET /api/audit.kubuddy.cn/v4/audit-event` | `req_time DESC, id ASC`（白名单排序时 `<列> <方向>, id ASC`） | `biz/service/audit.go` |
 | 审计修订历史 | `req_time DESC, id ASC` | `biz/service/audit.go` |
 | 审计会话汇总（按 `session_id` 聚合） | `end_time DESC, session_id ASC` | `biz/service/audit.go` |
 | 集群同步任务日志 | `create_time DESC, id ASC` | `biz/service/cluster_extra.go` |

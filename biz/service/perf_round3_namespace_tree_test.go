@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 func TestClusterNamespaceTreeProbesConcurrentlyPreservesOrder(t *testing.T) {

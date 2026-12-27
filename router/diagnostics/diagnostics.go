@@ -5,7 +5,7 @@ package diagnostics
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	diagnostics "github.com/yi-nology/kubuddy-service/biz/handler/diagnostics"
+	diagnostics "github.com/tuxbuddy/kubuddy-service/biz/handler/diagnostics"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_health_kuboard_cn := _api.Group("/health.kuboard.cn", _health_kuboard_cnMw()...)
+			_health_kubuddy_cn := _api.Group("/health.kubuddy.cn", _health_kubuddy_cnMw()...)
 			{
-				_v4 := _health_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _health_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/diagnostics", append(_diagnosticscontrollergetdiagnosticsMw(), diagnostics.DiagnosticsControllerGetDiagnostics)...)
 				{
 					_diagnostics := _v4.Group("/diagnostics", _diagnosticsMw()...)

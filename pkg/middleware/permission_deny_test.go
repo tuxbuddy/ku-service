@@ -3,17 +3,17 @@ package middleware
 // 403「权限不足」响应体形态的对拍钉测（43 集群对拍差异 D-9）。
 //
 // 参照物：43 上活着的原版（kb-orig，登录页版本号 v4.3.7.1，2026-12-05 重建后的构建）。
-// 原版活体实测（2026-12-07 16:24，POST /api/cluster.kuboard.cn/v4/cluster，匿名）：
+// 原版活体实测（2026-12-07 16:24，POST /api/cluster.kubuddy.cn/v4/cluster，匿名）：
 //
 //	HTTP/1.1 403
 //	Content-Type: application/json;charset=utf-8
 //	Content-Length: 384
-//	{"message":"你的账号没有执行此操作的权限。需要「Kuboard 作用域」的 cluster.kuboard.cn / cluster / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+//	{"message":"你的账号没有执行此操作的权限。需要「Kubuddy 作用域」的 cluster.kubuddy.cn / cluster / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
 //	 "code":403,
-//	 "data":{"required":{"scopeType":"kuboard","apiGroup":"cluster.kuboard.cn","resource":"cluster","verb":"create"}},
+//	 "data":{"required":{"scopeType":"kubuddy","apiGroup":"cluster.kubuddy.cn","resource":"cluster","verb":"create"}},
 //	 "timestamp":"2026-12-07T16:24:31.544+08:00"}
 //
-// 复刻端把「Kuboard 作用域」换成本产品名「KuBuddy 作用域」（品牌口径差异，不算缺陷）。
+// 复刻端把「Kubuddy 作用域」换成本产品名「KuBuddy 作用域」（品牌口径差异，不算缺陷）。
 //
 // 变异验证：把 contract.go 里 /api/ 分支的 renderPermissionDenied(...) 换回旧的
 // 「用户[X]没有权限对接口分组[…]…」渲染（或让 permissionDeniedMessage 返回旧文案）
@@ -40,12 +40,12 @@ func TestPermissionDeniedBodyShape(t *testing.T) {
 	cases := []struct {
 		method, path, group, resource, verb string
 	}{
-		{"POST", "/api/cluster.kuboard.cn/v4/cluster", "cluster.kuboard.cn", "cluster", "create"},
-		{"PUT", "/api/cluster.kuboard.cn/v4/cluster", "cluster.kuboard.cn", "cluster", "update"},
-		{"PATCH", "/api/cluster.kuboard.cn/v4/cluster", "cluster.kuboard.cn", "cluster", "update"},
-		{"DELETE", "/api/cluster.kuboard.cn/v4/cluster", "cluster.kuboard.cn", "cluster", "delete"},
-		{"POST", "/api/login.kuboard.cn/v4/user-key-secret", "login.kuboard.cn", "user-key-secret", "create"},
-		{"POST", "/api/zzz.kuboard.cn/v4/x", "zzz.kuboard.cn", "x", "create"},
+		{"POST", "/api/cluster.kubuddy.cn/v4/cluster", "cluster.kubuddy.cn", "cluster", "create"},
+		{"PUT", "/api/cluster.kubuddy.cn/v4/cluster", "cluster.kubuddy.cn", "cluster", "update"},
+		{"PATCH", "/api/cluster.kubuddy.cn/v4/cluster", "cluster.kubuddy.cn", "cluster", "update"},
+		{"DELETE", "/api/cluster.kubuddy.cn/v4/cluster", "cluster.kubuddy.cn", "cluster", "delete"},
+		{"POST", "/api/login.kubuddy.cn/v4/user-key-secret", "login.kubuddy.cn", "user-key-secret", "create"},
+		{"POST", "/api/zzz.kubuddy.cn/v4/x", "zzz.kubuddy.cn", "x", "create"},
 	}
 	for _, tc := range cases {
 		c := denyCtx(tc.method, tc.path)
@@ -66,12 +66,12 @@ func TestPermissionDeniedBodyShape(t *testing.T) {
 			t.Fatalf("%s %s ⇒ 文案不符，body=%s", tc.method, tc.path, body)
 		}
 		// data.required：字段集与键序逐字对齐原版。
-		wantData := `"data":{"required":{"scopeType":"kuboard","apiGroup":"` + tc.group +
+		wantData := `"data":{"required":{"scopeType":"kubuddy","apiGroup":"` + tc.group +
 			`","resource":"` + tc.resource + `","verb":"` + tc.verb + `"}}`
 		if !strings.Contains(body, wantData) {
 			t.Fatalf("%s %s ⇒ data.required 不符，body=%s", tc.method, tc.path, body)
 		}
-		// 键序：message → code → data → timestamp（KuboardResponse 声明序）。
+		// 键序：message → code → data → timestamp（KubuddyResponse 声明序）。
 		mi := strings.Index(body, `"message"`)
 		ci := strings.Index(body, `"code"`)
 		di := strings.Index(body, `"data"`)
@@ -89,7 +89,7 @@ func TestPermissionDeniedBodyShape(t *testing.T) {
 
 // TestPermissionDeniedNoUsername 权限提示不再带用户名（匿名与登录用户同形态）。
 func TestPermissionDeniedNoUsername(t *testing.T) {
-	const p = "/api/cluster.kuboard.cn/v4/cluster"
+	const p = "/api/cluster.kubuddy.cn/v4/cluster"
 	anon := denyCtx("POST", p)
 	deniedRender(anon, p, "POST", "")
 	named := denyCtx("POST", p)
@@ -111,8 +111,8 @@ func TestPermissionDeniedNoUsername(t *testing.T) {
 
 // TestPermissionDeniedMessageUnit 钉住文案模板本身（含品牌口径的展示名）。
 func TestPermissionDeniedMessageUnit(t *testing.T) {
-	got := permissionDeniedMessage("kuboard", "cluster.kuboard.cn", "cluster", "create", "", "")
-	want := "你的账号没有执行此操作的权限。需要「KuBuddy 作用域」的 cluster.kuboard.cn / cluster / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。"
+	got := permissionDeniedMessage("kubuddy", "cluster.kubuddy.cn", "cluster", "create", "", "")
+	want := "你的账号没有执行此操作的权限。需要「KuBuddy 作用域」的 cluster.kubuddy.cn / cluster / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。"
 	if got != want {
 		t.Fatalf("文案不符：\n got=%s\nwant=%s", got, want)
 	}
@@ -147,24 +147,24 @@ func TestPermissionDeniedClusterNamespaceScopes(t *testing.T) {
 			`"data":{"required":{"scopeType":"cluster","apiGroup":"rbac.authorization.k8s.io","resource":"clusterroles","verb":"create","cluster":"` + cid + `"}}`,
 		},
 		{
-			"POST", "/k8s-api/" + cid + "/api/v1/namespaces/kuboard/pods",
-			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 api / pods / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
-			`"data":{"required":{"scopeType":"namespace","apiGroup":"api","resource":"pods","verb":"create","cluster":"` + cid + `","namespace":"kuboard"}}`,
+			"POST", "/k8s-api/" + cid + "/api/v1/namespaces/kubuddy/pods",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kubuddy）作用域」的 api / pods / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"api","resource":"pods","verb":"create","cluster":"` + cid + `","namespace":"kubuddy"}}`,
 		},
 		{
-			"PUT", "/k8s-api/" + cid + "/apis/apps/v1/namespaces/kuboard/deployments",
-			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 apps / deployments / update 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
-			`"data":{"required":{"scopeType":"namespace","apiGroup":"apps","resource":"deployments","verb":"update","cluster":"` + cid + `","namespace":"kuboard"}}`,
+			"PUT", "/k8s-api/" + cid + "/apis/apps/v1/namespaces/kubuddy/deployments",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kubuddy）作用域」的 apps / deployments / update 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"apps","resource":"deployments","verb":"update","cluster":"` + cid + `","namespace":"kubuddy"}}`,
 		},
 		{
-			"DELETE", "/k8s-api/" + cid + "/api/v1/namespaces/kuboard/pods/mypod",
-			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 api / pods / delete 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
-			`"data":{"required":{"scopeType":"namespace","apiGroup":"api","resource":"pods","verb":"delete","cluster":"` + cid + `","namespace":"kuboard"}}`,
+			"DELETE", "/k8s-api/" + cid + "/api/v1/namespaces/kubuddy/pods/mypod",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kubuddy）作用域」的 api / pods / delete 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"api","resource":"pods","verb":"delete","cluster":"` + cid + `","namespace":"kubuddy"}}`,
 		},
 		{
-			"POST", "/k8s-proxy/" + cid + "/apis/apps/v1/namespaces/kuboard/deployments",
-			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kuboard）作用域」的 apps / deployments / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
-			`"data":{"required":{"scopeType":"namespace","apiGroup":"apps","resource":"deployments","verb":"create","cluster":"` + cid + `","namespace":"kuboard"}}`,
+			"POST", "/k8s-proxy/" + cid + "/apis/apps/v1/namespaces/kubuddy/deployments",
+			"你的账号没有执行此操作的权限。需要「名称空间（" + cid + " / kubuddy）作用域」的 apps / deployments / create 权限，请联系管理员在「认证管理 → 角色」中为你的角色添加。",
+			`"data":{"required":{"scopeType":"namespace","apiGroup":"apps","resource":"deployments","verb":"create","cluster":"` + cid + `","namespace":"kubuddy"}}`,
 		},
 	}
 	for _, tc := range cases {

@@ -2,7 +2,7 @@ package service
 
 // OIDC 背通道登出端点单测（上游 v4.3.7.1 新增）。
 //
-// 覆盖上游 cn.kuboard.auth.oidc.OidcBackchannelLogoutService + OidcLogoutTokenVerifier
+// 覆盖上游 cn.kubuddy.auth.oidc.OidcBackchannelLogoutService + OidcLogoutTokenVerifier
 // 的逐条错误分支（文案逐字对齐上游）：
 //
 //	· 开关未开 ⇒ 404 "OIDC backchannel logout is not enabled"
@@ -25,9 +25,9 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // oidcBackchannelServices 起一套带 OIDC 会话表的服务集合。
@@ -75,7 +75,7 @@ func oidcBackchannelBaseClaims(idp *oidcFakeIdP) map[string]any {
 // oidcBackchannelCall 调一次背通道登出（token 放在 logout_token 查询参数里）。
 func oidcBackchannelCall(s *Services, token string) *app.RequestContext {
 	c := app.NewContext(0)
-	uri := "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout"
+	uri := "/api/anonymous.kubuddy.cn/v4/oidc/backchannel-logout"
 	if token != "" {
 		uri += "?logout_token=" + url.QueryEscape(token)
 	}
@@ -117,7 +117,7 @@ func TestBackchannelNoProvider(t *testing.T) {
 	// 关掉 OIDC ⇒ currentProvider() 为空 ⇒ 503。
 	cfg := svc.Conf.LoadConfigLogin()
 	cfg.EnableOidc = false
-	if err := svc.Conf.Set("ConfigLogin", "kuboard", "kuboard", cfg); err != nil {
+	if err := svc.Conf.Set("ConfigLogin", "kubuddy", "kubuddy", cfg); err != nil {
 		t.Fatalf("写 ConfigLogin 失败: %v", err)
 	}
 

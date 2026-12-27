@@ -15,10 +15,10 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/license"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/license"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册 License 相关路由。
@@ -63,13 +63,13 @@ type licenseMetadataOut struct {
 	UpdateTime      string `json:"updateTime,omitempty"`
 }
 
-// licenseSpecOut 是 KuboardLicenseSpec。
+// licenseSpecOut 是 KubuddyLicenseSpec。
 type licenseSpecOut struct {
 	Content  string `json:"content,omitempty"`
 	SignData string `json:"signData,omitempty"`
 }
 
-// licenseContentOut 是 KuboardLicenseContent。
+// licenseContentOut 是 KubuddyLicenseContent。
 type licenseContentOut struct {
 	ProductID             string         `json:"productId,omitempty"`
 	OrderID               string         `json:"orderId,omitempty"`
@@ -81,20 +81,20 @@ type licenseContentOut struct {
 	CompanyID             string         `json:"companyId,omitempty"`
 	ProductVersion        string         `json:"productVersion,omitempty"`
 	CompanyIcpCode        string         `json:"companyIcpCode,omitempty"`
-	KubuddyAccessEndpoint string         `json:"kuboardAccessEndpoint,omitempty"`
+	KubuddyAccessEndpoint string         `json:"kubuddyAccessEndpoint,omitempty"`
 	ValidUntil            string         `json:"validUntil,omitempty"`
 	IssueDate             string         `json:"issueDate,omitempty"`
 	LicenseID             string         `json:"licenseId,omitempty"`
 	Metadata              map[string]any `json:"metadata,omitempty"`
 }
 
-// licenseStatusOut 是 KuboardLicenseStatus。
+// licenseStatusOut 是 KubuddyLicenseStatus。
 type licenseStatusOut struct {
 	Status  string             `json:"status,omitempty"`
 	Content *licenseContentOut `json:"content,omitempty"`
 }
 
-// licenseOut 是 KuboardLicense。
+// licenseOut 是 KubuddyLicense。
 type licenseOut struct {
 	Metadata   licenseMetadataOut `json:"metadata"`
 	Spec       licenseSpecOut     `json:"spec"`
@@ -103,7 +103,7 @@ type licenseOut struct {
 	ApiVersion string             `json:"apiVersion"`
 }
 
-// licensePageOut 是 KuboardPage<KuboardLicense>。
+// licensePageOut 是 KubuddyPage<KubuddyLicense>。
 type licensePageOut struct {
 	List     []*licenseOut `json:"list"`
 	PageNum  int64         `json:"pageNum"`
@@ -111,7 +111,7 @@ type licensePageOut struct {
 	Total    int64         `json:"total"`
 }
 
-// listLicenses 实现 GET /api/license.kuboard.cn/v4/license。
+// listLicenses 实现 GET /api/license.kubuddy.cn/v4/license。
 //
 // 对应原 LicenseController.listLicenses → LicenseService.listLicenses。
 //
@@ -170,7 +170,7 @@ func (s *Services) listLicenses(ctx context.Context, c *app.RequestContext, req 
 	})
 }
 
-// getLicenseById 实现 GET /api/license.kuboard.cn/v4/license/{uid}。
+// getLicenseById 实现 GET /api/license.kubuddy.cn/v4/license/{uid}。
 //
 // 对应原 LicenseController.getLicenseById。
 func (s *Services) getLicenseById(ctx context.Context, c *app.RequestContext, req any) {
@@ -181,7 +181,7 @@ func (s *Services) getLicenseById(ctx context.Context, c *app.RequestContext, re
 	}
 	var row db.TableLicense
 	if err := s.DB.Where("id = ?", r.UID).First(&row).Error; err != nil {
-		response.Fail(c, http.StatusNotFound, "license.kuboard.cn/v4/KuboardLicense/"+r.UID+" is not found.")
+		response.Fail(c, http.StatusNotFound, "license.kubuddy.cn/v4/KubuddyLicense/"+r.UID+" is not found.")
 		return
 	}
 	response.OK(c, s.licenseEntityToModel(&row))
@@ -203,8 +203,8 @@ func (s *Services) licenseEntityToModel(row *db.TableLicense) *licenseOut {
 			Content:  row.Content,
 			SignData: derefStr(row.SignData),
 		},
-		Kind:       "KuboardLicense",
-		ApiVersion: "license.kuboard.cn/v4",
+		Kind:       "KubuddyLicense",
+		ApiVersion: "license.kubuddy.cn/v4",
 	}
 
 	content := decodeLicenseContent(row.Content)
@@ -275,7 +275,7 @@ func checkLicenseSignature(content, signData string) bool {
 	return rsa.VerifyPKCS1v15(licensePublicKey, crypto.SHA1, h[:], sign) == nil
 }
 
-// importLicense 实现 POST /api/license.kuboard.cn/v4/license。
+// importLicense 实现 POST /api/license.kubuddy.cn/v4/license。
 //
 // 对应原 LicenseController.importLicense → LicenseService.importLicense。
 func (s *Services) importLicense(ctx context.Context, c *app.RequestContext) {
@@ -342,7 +342,7 @@ func (s *Services) importLicense(ctx context.Context, c *app.RequestContext) {
 	response.OK(c, s.licenseEntityToModel(&saved))
 }
 
-// deleteLicenseById 实现 DELETE /api/license.kuboard.cn/v4/license/{uid}。
+// deleteLicenseById 实现 DELETE /api/license.kubuddy.cn/v4/license/{uid}。
 //
 // 对应原 LicenseController.deleteLicenseById（原实现不校验是否存在）。
 func (s *Services) deleteLicenseById(ctx context.Context, c *app.RequestContext, req any) {
@@ -355,7 +355,7 @@ func (s *Services) deleteLicenseById(ctx context.Context, c *app.RequestContext,
 		response.Fail(c, http.StatusInternalServerError, "删除授权失败: "+err.Error())
 		return
 	}
-	// 原实现返回 KuboardResponse.success(null) ⇒ data 键不出现
+	// 原实现返回 KubuddyResponse.success(null) ⇒ data 键不出现
 	response.OK(c, nil)
 }
 
@@ -404,10 +404,10 @@ func (s *Services) licenseCountPayload() *orderedmap.Map {
 		Put("clusters", clusters)
 }
 
-// licenseValidEndpointCounts 统计 valid 授权按 kuboardAccessEndpoint 的份数（TreeMap 语义 ⇒ 排序输出）。
+// licenseValidEndpointCounts 统计 valid 授权按 kubuddyAccessEndpoint 的份数（TreeMap 语义 ⇒ 排序输出）。
 //
 // 对应原 licenseCount 的前半段：valid_until >= now 的行逐个 entityToModel，
-// status == valid 才计数，key = content.kuboardAccessEndpoint。
+// status == valid 才计数，key = content.kubuddyAccessEndpoint。
 // ⚠️ 原 TreeMap 对 null key 会 NPE（第二个 null endpoint 即炸）；Go 侧把缺失 endpoint
 // 归一为空串 key（差分库无 license 行，此边角不可达）。
 func (s *Services) licenseValidEndpointCounts() (map[string]int, int) {

@@ -37,9 +37,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 const (
@@ -108,7 +108,7 @@ func (f *wsFakeDB) systemConfigRows(args []driver.NamedValue) driver.Rows {
 	now := time.Now()
 	return &wsFakeRows{cols: cols, vals: [][]driver.Value{{
 		"00000000100", "ConfigAuthToken", f.systemConf, true, false,
-		"kuboard", "kuboard", now, now, int64(0),
+		"kubuddy", "kubuddy", now, now, int64(0),
 	}}}
 }
 

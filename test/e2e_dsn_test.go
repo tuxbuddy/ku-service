@@ -18,9 +18,9 @@ const (
 	defaultMySQLPort    = "13306"
 	defaultPostgresPort = "15432"
 	defaultTestDBHost   = "127.0.0.1"
-	defaultTestDBUser   = "kuboard"
-	defaultTestDBPass   = "Kuboard123"
-	defaultTestDBName   = "kuboard"
+	defaultTestDBUser   = "kubuddy"
+	defaultTestDBPass   = ""
+	defaultTestDBName   = "kubuddy"
 )
 
 // testEnv 取环境变量，空则回退到默认值。

@@ -11,8 +11,8 @@ import (
 
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // DeploymentScope is provisioned by the operator. Request values never select
@@ -22,9 +22,8 @@ type DeploymentScope struct {
 	APIServer string            `json:"apiServer"`
 	Namespace string            `json:"namespace"`
 	Targets   map[string]string `json:"targets"` // Deployment name -> container name
-	// Resources 可选地把只读范围扩展到目标 Deployment 名下的 ReplicaSet、Pod
-	// 与 Event。缺省（空）保持 v0.5 行为：只允许 deployments。
-	Resources []string `json:"resources,omitempty"`
+	// Resources 必须显式列出 deployments，以及允许读取的关联资源。
+	Resources []string `json:"resources"`
 }
 
 const MaxObserverTargets = 32
@@ -33,9 +32,7 @@ const MaxObserverTargets = 32
 // 超过 100 个 Pod 即整次查询失败，不静默截断。
 const MaxObserverPodsPerDeployment = 100
 
-// observerRelatedResources 是 resources 字段允许的附加资源。deployments 本身
-// 恒可用，写进列表只是兼容显式声明。events 的 Name 过滤按 involvedObject.name。
-// services 只按 Pod 选择器归属，见 workload_observer.go 的说明。
+// observerRelatedResources lists the optional children of a deployment.
 var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true, "services": true}
 
 func (scope DeploymentScope) Valid() bool {
@@ -60,15 +57,11 @@ func (scope DeploymentScope) Valid() bool {
 		}
 		seen[resource] = true
 	}
-	return true
+	return seen["deployments"]
 }
 
-// AllowsResource 判定观察凭据能否查询该资源。deployments 恒放行，其余资源
-// 必须在策略里显式登记。
+// AllowsResource only grants explicitly listed resources.
 func (scope DeploymentScope) AllowsResource(resource string) bool {
-	if resource == "deployments" {
-		return true
-	}
 	return slices.Contains(scope.Resources, resource)
 }
 

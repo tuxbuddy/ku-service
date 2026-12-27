@@ -1,15 +1,15 @@
 // 节点 label key 补全（label-keys）。
 //
-// GET /api/cluster.kuboard.cn/v4/cluster-cache/label-keys
+// GET /api/cluster.kubuddy.cn/v4/cluster-cache/label-keys
 //
 // 上游真相源：
 //
-//	控制器入口：cn/kuboard/cluster/cache/ClusterCacheController.java:163-178
-//	业务实现：  cn/kuboard/cluster/cache/filter/NodeFilteredSearchService.java:169-192（labelKeys）
-//	            cn/kuboard/cluster/cache/filter/NodeFilteredSearchService.java:207-231（loadLabelKeys）
-//	            cn/kuboard/cluster/cache/filter/NodeFilteredSearchService.java:234-261（resolveClusterIds）
-//	响应模型：  cn/kuboard/cluster/cache/model/LabelKeysResponse.java
-//	scope 语义：cn/kuboard/cluster/cache/ClusterCacheService.java:255-281
+//	控制器入口：cn/kubuddy/cluster/cache/ClusterCacheController.java:163-178
+//	业务实现：  cn/kubuddy/cluster/cache/filter/NodeFilteredSearchService.java:169-192（labelKeys）
+//	            cn/kubuddy/cluster/cache/filter/NodeFilteredSearchService.java:207-231（loadLabelKeys）
+//	            cn/kubuddy/cluster/cache/filter/NodeFilteredSearchService.java:234-261（resolveClusterIds）
+//	响应模型：  cn/kubuddy/cluster/cache/model/LabelKeysResponse.java
+//	scope 语义：cn/kubuddy/cluster/cache/ClusterCacheService.java:255-281
 //	            （computeQueryScopes / resolveQueryScopes / readyClustersForFilter）
 //
 // ⚠️ 本文件同时承载**三个端点共用**的 scope 解析原语
@@ -30,11 +30,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册 label-keys 路由。
@@ -70,7 +70,7 @@ type labelKeyCacheEntry struct {
 	expireAt time.Time
 }
 
-// labelKeys 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/label-keys。
+// labelKeys 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/label-keys。
 //
 // 对齐原 ClusterCacheController.labelKeys + NodeFilteredSearchService.labelKeys：
 //   - resource 缺省 "nodes"、apiGroup 缺省 ""、namespaced 缺省 false；

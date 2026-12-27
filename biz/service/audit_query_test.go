@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/middleware"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/middleware"
 )
 
 // newAuditQueryServices 起一套内存库服务集合（sqlite）。
@@ -117,7 +117,7 @@ func seedAuditRow(t *testing.T, s *Services, table, id string, reqTime time.Time
 	row := &db.TableAuditEvent{
 		ID:        id,
 		RequestID: "req-" + id,
-		AppName:   "KuboardServer",
+		AppName:   "KubuddyServer",
 		ReqTime:   &reqTime,
 	}
 	if mutate != nil {
@@ -430,7 +430,7 @@ func TestAuditQueryAllowed(t *testing.T) {
 	}
 }
 
-// grantAuditRead 给用户授予 audit.kuboard.cn/audit-event 的 list 权限。
+// grantAuditRead 给用户授予 audit.kubuddy.cn/audit-event 的 list 权限。
 func grantAuditRead(t *testing.T, s *Services, userID string) {
 	t.Helper()
 	group := &db.TableGroup{ID: "g-" + userID, Name: "g-" + userID, Description: "", Status: "enabled"}
@@ -439,9 +439,9 @@ func grantAuditRead(t *testing.T, s *Services, userID string) {
 	}
 	role := &db.TableRole{
 		ID: "r-" + userID, Name: "r-" + userID, Description: "",
-		// ⚠ scope_type 取值是 "kuboard"（authz.ScopeKubuddy 的字面值）。
-		ScopeType: "kuboard",
-		Rules:     `{"rules":[{"apiGroup":"audit.kuboard.cn","resource":"audit-event","verbs":["list"]}]}`,
+		// ⚠ scope_type 取值是 "kubuddy"（authz.ScopeKubuddy 的字面值）。
+		ScopeType: "kubuddy",
+		Rules:     `{"rules":[{"apiGroup":"audit.kubuddy.cn","resource":"audit-event","verbs":["list"]}]}`,
 	}
 	if err := s.DB.Create(role).Error; err != nil {
 		t.Fatalf("造角色失败: %v", err)

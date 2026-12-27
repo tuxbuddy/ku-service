@@ -62,8 +62,8 @@ func TestApplyInfraOverrides(t *testing.T) {
 		LogLevel:      "info",
 		LogStreamPort: 19095,
 		RequestIdle:   30 * time.Minute,
-		DBURL:         "jdbc:mysql://localhost:3306/kuboard",
-		DBUser:        "kuboard",
+		DBURL:         "jdbc:mysql://localhost:3306/kubuddy",
+		DBUser:        "kubuddy",
 		DBPassword:    "local-secret",
 		DBMaxOpen:     50,
 		DBMaxIdle:     10,
@@ -74,7 +74,7 @@ func TestApplyInfraOverrides(t *testing.T) {
 	logLevel := "debug"
 	logStreamPort := 19096
 	idle := "45m"
-	url := "jdbc:mysql://db.internal:3306/kuboard"
+	url := "jdbc:mysql://db.internal:3306/kubuddy"
 	maxOpen := 120
 	maxIdle := 30
 	nodes := []string{"redis-a:6379", "redis-b:6379"}
@@ -119,7 +119,7 @@ func TestApplyInfraOverrides(t *testing.T) {
 	if c.DBPassword != "local-secret" {
 		t.Fatalf("DB 口令不应被远端改动，实际 %q", c.DBPassword)
 	}
-	if c.DBUser != "kuboard" {
+	if c.DBUser != "kubuddy" {
 		t.Fatalf("DB 用户名不应被远端改动，实际 %q", c.DBUser)
 	}
 }
@@ -128,8 +128,8 @@ func TestApplyInfraOverrides(t *testing.T) {
 // 跨方言覆盖后必须重算 SQLMode，否则 db.New 会按旧方言拼出错误驱动的 DSN。
 func TestApplyInfraOverridesRecomputesSQLMode(t *testing.T) {
 	c := &Config{
-		DBDriver: "mysql", DBURL: "jdbc:mysql://localhost:3306/kuboard",
-		DBUser: "kuboard", DBPassword: "p", Timezone: "Asia/Shanghai",
+		DBDriver: "mysql", DBURL: "jdbc:mysql://localhost:3306/kubuddy",
+		DBUser: "kubuddy", DBPassword: "p", Timezone: "Asia/Shanghai",
 	}
 	c.normalize()
 	if c.SQLMode != SQLModeMySQL {
@@ -176,7 +176,7 @@ func TestInfraOverridesIgnoreSensitiveKeys(t *testing.T) {
 		"port: 8080\n" +
 		"db_password: leaked-from-nacos\n" +
 		"database:\n" +
-		"  url: jdbc:mysql://db.internal:3306/kuboard\n" +
+		"  url: jdbc:mysql://db.internal:3306/kubuddy\n" +
 		"  password: leaked-too\n" +
 		"redis:\n" +
 		"  nodes: [redis-a:6379]\n" +
@@ -196,7 +196,7 @@ func TestInfraOverridesIgnoreSensitiveKeys(t *testing.T) {
 	if c.Port != 8080 {
 		t.Fatalf("非敏感字段应被应用，实际 %d", c.Port)
 	}
-	if c.DBURL != "jdbc:mysql://db.internal:3306/kuboard" {
+	if c.DBURL != "jdbc:mysql://db.internal:3306/kubuddy" {
 		t.Fatalf("database.url 应被应用，实际 %q", c.DBURL)
 	}
 }
@@ -208,7 +208,7 @@ func TestApplyHotOverrides(t *testing.T) {
 	logLevel := "debug"
 	logStreamPort := 19096
 	maxOpen := 200
-	url := "jdbc:mysql://other:3306/kuboard"
+	url := "jdbc:mysql://other:3306/kubuddy"
 	c.ApplyHotOverrides(&InfraOverrides{
 		Port:          &port,
 		LogLevel:      &logLevel,

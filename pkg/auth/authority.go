@@ -1,7 +1,7 @@
 package auth
 
 // 权威缓存与踢出判定 —— 复刻原实现
-// cn.kuboard.security.KuboardUserAuthorityCacheSupport.getCachedKuboardUserAuthority
+// cn.kubuddy.security.KubuddyUserAuthorityCacheSupport.getCachedKubuddyUserAuthority
 // 的 dao 分支语义：
 //
 //   - staleLoginEnabled = !ConfigLogin.allowMultipleLogins（默认 false ⇒ 开启）
@@ -12,12 +12,12 @@ package auth
 //     · 通过 ⇒ 写入缓存
 //
 // ⚠ 2026-12-02（ISSUE-119）：缓存的**内容**从「判定通过」这个标记升级成
-// **权限规则本身** —— 上游 @Cacheable("KuboardUserAuthority") 缓存的是整个
-// KuboardUserAuthority 对象（三张规则表），授权判定读的是**写入时刻的规则**。
+// **权限规则本身** —— 上游 @Cacheable("KubuddyUserAuthority") 缓存的是整个
+// KubuddyUserAuthority 对象（三张规则表），授权判定读的是**写入时刻的规则**。
 // 复刻端此前只缓存判定标记、规则每次重算 ⇒ 权限变更**立即**生效，与上游不一致。
 //
 // 驱逐点（对齐原 @CacheEvict 位置）：
-//   - login-menu 每次调用（LoginServiceMenu 先 evict 再 getKuboardUserAuthority）
+//   - login-menu 每次调用（LoginServiceMenu 先 evict 再 getKubuddyUserAuthority）
 //   - diagnostics cache-evict（target=authority/all）
 //   - 用户组/角色/用户组绑定/组-角色绑定变更
 //     （UserGroupService/GroupRoleService/RoleService/GroupService）
@@ -40,8 +40,8 @@ import (
 	"github.com/oekit/concurrency/singleflight"
 	"github.com/oekit/pkg/cache"
 
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ErrStaleLogin 对齐原 AccessDeniedException("[StaleLogin] …")。
@@ -51,25 +51,25 @@ var ErrStaleLogin = errors.New("[StaleLogin] 您已经在其他窗口登录，�
 var ErrAccountExpired = errors.New("[AccountExpired] 您的账号已过期")
 
 // ErrAccountDisabled 对齐原 AccessDeniedException("[AccountDisabled] …")
-// （KuboardUserAuthorityCacheSupport.java:96-101 的 webhook 分支）。
+// （KubuddyUserAuthorityCacheSupport.java:96-101 的 webhook 分支）。
 var ErrAccountDisabled = errors.New("[AccountDisabled] 您的账号已被禁用")
 
 // UserRowMissingError 对齐原 KbAssert.NotNull(…, UNAUTHORIZED,
-// "不能根据用户 ID … 查找到用户信息") ⇒ KuboardException（**不是**
+// "不能根据用户 ID … 查找到用户信息") ⇒ KubuddyException（**不是**
 // AccessDeniedException）——渲染点据此分族：
 //
 //   - [StaleLogin]/[AccountExpired]（AccessDeniedException）⇒
 //     CustomAccessDeniedHandler 的 "[" 分支：HTTP 401 + body code 403；
-//   - 本错误（KuboardException）⇒ controller 位走 @ExceptionHandler ⇒
+//   - 本错误（KubuddyException）⇒ controller 位走 @ExceptionHandler ⇒
 //     HTTP 401 + body code 401；chain/filter 位逃逸到容器错误派发 ⇒
-//     500 白标（与分析器 KuboardException 同型同位，黄金矩阵已证该族）。
+//     500 白标（与分析器 KubuddyException 同型同位，黄金矩阵已证该族）。
 type UserRowMissingError struct{ UserID string }
 
 func (e *UserRowMissingError) Error() string {
 	return "不能根据用户 ID " + e.UserID + " 查找到用户信息"
 }
 
-// authorityCache 对应 @Cacheable("KuboardUserAuthority")：键 = (userSource, userId)。
+// authorityCache 对应 @Cacheable("KubuddyUserAuthority")：键 = (userSource, userId)。
 //
 // 原版是 Caffeine（config/cache/CacheUtil.java:19-25）：expireAfterWrite +
 // maximumSize 两道都有。此处不再手写这两道，直接落 oekit/pkg/cache.LocalCache
@@ -114,7 +114,7 @@ func newAuthorityCache(ttl time.Duration, max int, now func() time.Time) *author
 	return c
 }
 
-// authorityEntry 是 @Cacheable("KuboardUserAuthority") 的缓存条目：
+// authorityEntry 是 @Cacheable("KubuddyUserAuthority") 的缓存条目：
 // 写入时刻（expireAfterWrite 判定依据）+ 权限内容（三张规则表）。
 //
 // ⚠ 上游缓存的是**整个权限对象** ⇒ 授权判定读的是写入时刻的规则，而不是
@@ -128,7 +128,7 @@ type authorityEntry struct {
 }
 
 // authorityCacheTTL / authorityCacheMaxEntries 是**兜底默认**（= 首次启动写库的
-// canonical ConfigCache 值：kuboardUserAuthority 30 分钟 / 500 条）。
+// canonical ConfigCache 值：kubuddyUserAuthority 30 分钟 / 500 条）。
 //
 // 运行态参数来自 kb_system_config 的 ConfigCache 行（sysconf.LoadConfigCache），
 // 由启动路径调用 ConfigureAuthorityCache 覆盖（对齐上游 CaffeineConfig：
@@ -154,7 +154,7 @@ func init() {
 // currentAuthorityCache 取当前生效实例（ConfigureAuthorityCache 可能已换过）。
 func currentAuthorityCache() *authorityCache { return defaultAuthorityCache.Load() }
 
-// ConfigureAuthorityCache 用 ConfigCache.kuboardUserAuthority 重建权威缓存，
+// ConfigureAuthorityCache 用 ConfigCache.kubuddyUserAuthority 重建权威缓存，
 // 对齐上游 CaffeineConfig.initCacheManager 的 registerCustomCache（每次重建都是
 // 新实例，旧条目全丢）。复刻端没有 Nacos 刷新事件，由启动路径调用一次。
 //
@@ -214,9 +214,9 @@ func (c *authorityCache) evict(source, userID string) {
 func (c *authorityCache) clear() { c.cache.Clear() }
 
 // GetAuthority 取该用户的权限内容（对齐上游
-// KuboardUserAuthorityCacheSupport.getCachedKuboardUserAuthority 的缓存语义）。
+// KubuddyUserAuthorityCacheSupport.getCachedKubuddyUserAuthority 的缓存语义）。
 //
-// 上游 @Cacheable("KuboardUserAuthority") 缓存的是**整个权限对象** ⇒ 授权判定
+// 上游 @Cacheable("KubuddyUserAuthority") 缓存的是**整个权限对象** ⇒ 授权判定
 // 读的是**写入时刻的规则**，而不是当前库的规则。本函数是复刻端的对等物：
 //
 //   - 命中 ⇒ 直接返回缓存内容（不查库）；
@@ -313,7 +313,7 @@ func AffectedUsersByRoleIDs(d *gorm.DB, roleIDs ...string) []AuthorityUserRef {
 	return rows
 }
 
-// EvictAuthorities 逐个驱逐一批用户的权限缓存（上游 evictCachedKuboardUserAuthority
+// EvictAuthorities 逐个驱逐一批用户的权限缓存（上游 evictCachedKubuddyUserAuthority
 // 的逐用户调用形态）。
 func EvictAuthorities(users []AuthorityUserRef) {
 	for _, u := range users {
@@ -321,7 +321,7 @@ func EvictAuthorities(users []AuthorityUserRef) {
 	}
 }
 
-// EvictAuthority 驱逐单个用户的权威缓存（对应 evictCachedKuboardUserAuthority）。
+// EvictAuthority 驱逐单个用户的权威缓存（对应 evictCachedKubuddyUserAuthority）。
 func EvictAuthority(source, userID string) {
 	currentAuthorityCache().evict(source, userID)
 }
@@ -333,7 +333,7 @@ func EvictAllAuthority() {
 
 // AllowMultipleLoginsProvider 返回"是否允许多端登录"。
 //
-// 对齐原版 KuboardUserAuthorityCacheSupport:91-97：
+// 对齐原版 KubuddyUserAuthorityCacheSupport:91-97：
 //
 //	boolean staleLoginEnabled = !configLogin.isAllowMultipleLogins();
 //	if (staleLoginEnabled && tokenId != null && !tokenId.equals(lastLoginTokenId))
@@ -351,7 +351,7 @@ func SetAllowMultipleLoginsProvider(fn func() bool) { AllowMultipleLoginsProvide
 
 // CheckAuthority 跑踢出/过期/禁用判定（缓存命中时直接放行）。
 //
-// 对应 getCachedKuboardUserAuthority（KuboardUserAuthorityCacheSupport.java:66-102）：
+// 对应 getCachedKubuddyUserAuthority（KubuddyUserAuthorityCacheSupport.java:66-102）：
 //
 //   - dao 分支：selectById 查不到 ⇒ 按 username 兜底查 webhook 行；仍查不到 ⇒
 //     KbAssert 401「不能根据用户 ID … 查找到用户信息」——**不放行**。本仓删除是
@@ -463,10 +463,10 @@ func CheckMCPAccountStatus(d *gorm.DB, u *User) error {
 }
 
 // checkWebhookAccountDisabled 对齐原版**独立于 dao 分支**的 webhook 禁用判定
-// （KuboardUserAuthorityCacheSupport.java:96-101）：
+// （KubuddyUserAuthorityCacheSupport.java:96-101）：
 //
 //	UserEntity webhookEntity = userMapper.selectById(userId);
-//	if (webhookEntity != null && KuboardUserStatusEnum.disabled.equals(webhookEntity.getStatus()))
+//	if (webhookEntity != null && KubuddyUserStatusEnum.disabled.equals(webhookEntity.getStatus()))
 //	    throw new AccessDeniedException("[AccountDisabled] 您的账号已被禁用");
 //
 // 行不存在（webhookEntity == null）或其它 DB 错误 ⇒ 原版不抛 ⇒ 保守放行。

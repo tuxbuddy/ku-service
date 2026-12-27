@@ -2,9 +2,9 @@ package service
 
 // SSE 事件发布接缝（对齐原版的接口拆分）：
 //
-//	cn.kuboard.sse.SsePublisher               发布接口
-//	cn.kuboard.sse.memory.MemorySsePublisher  进程内发布（caffeine 分支）
-//	cn.kuboard.sse.memory.MemorySseListener   消费 → SseManager.send（@Async）
+//	cn.kubuddy.sse.SsePublisher               发布接口
+//	cn.kubuddy.sse.memory.MemorySsePublisher  进程内发布（caffeine 分支）
+//	cn.kubuddy.sse.memory.MemorySseListener   消费 → SseManager.send（@Async）
 //
 // 本轮只做 memory 模式（Redis 模式另有决策在途、有意不做）；但接口已按原版
 // 拆好——将来接 Redis 只需实现同一个 SsePublisher 接口并替换装配点，
@@ -16,7 +16,7 @@ import (
 	"github.com/oekit/logx"
 )
 
-// SsePublisher 对齐原版 cn.kuboard.sse.SsePublisher 接口。
+// SsePublisher 对齐原版 cn.kubuddy.sse.SsePublisher 接口。
 type SsePublisher interface {
 	// Send 发布一帧事件。实现方自行吞掉内部错误（原版调用点
 	// ChangePlanSseNotifier.publish 也是 try/catch 后仅告警，发布失败

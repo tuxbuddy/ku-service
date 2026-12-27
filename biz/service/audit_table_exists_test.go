@@ -31,7 +31,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
 )
 
 // auditProbeDB 记录实际执行的 SQL，并按用例设定返回计数或错误。

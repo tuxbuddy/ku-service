@@ -10,7 +10,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
 )
 
 // ---------------------------------------------------------------------------

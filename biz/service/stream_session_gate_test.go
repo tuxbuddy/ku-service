@@ -8,7 +8,7 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestStreamSessionGate 钉住 #112：19095 流面的会话生命周期闸必须同时拦

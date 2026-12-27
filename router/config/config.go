@@ -5,7 +5,7 @@ package config
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	config "github.com/yi-nology/kubuddy-service/biz/handler/config"
+	config "github.com/tuxbuddy/kubuddy-service/biz/handler/config"
 )
 
 /*

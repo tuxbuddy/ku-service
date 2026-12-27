@@ -1,33 +1,7 @@
 package service
 
-// OIDC 背通道登出（对齐上游 Kuboard v4.3.7.1 新增的 cn.kuboard.auth.oidc.*）。
-//
-// 上游语义（OidcBackchannelLogoutController + OidcBackchannelLogoutService +
-// OidcLogoutTokenVerifier 反编译取证）：
-//
-//	· 路径 /api/anonymous.kuboard.cn/v4/oidc/backchannel-logout **permitAll**
-//	  （上游 security/ConfigSecurity.java 把 /api/anonymous.kuboard.cn/v4/oidc/**
-//	  列入免鉴权，且 CSRF 豁免）⇒ 真实门禁是 token 本身的签名与 claims 校验。
-//	· query 参数名是 **logout_token**（下划线，上游 @RequestParam("logout_token")），
-//	  允许缺省。
-//	· 开关关 ⇒ **404** "OIDC backchannel logout is not enabled"（不是 403/400）。
-//	· 没配 OIDC provider ⇒ **503** "OIDC is not configured"。
-//	· logout_token 缺 ⇒ 400 "logout_token is required"。
-//	· 校验失败的文案逐条对齐上游（见 oidcVerifyLogoutToken）。
-//	· 成功 ⇒ data = {"revokedSessions": n}（实际撤销的会话数）。
-//
-// 校验顺序（对齐上游 OidcLogoutTokenVerifier）：
-//
-//	1. token 非空            2. 验签（provider 不可达 ⇒ 502）
-//	3. iss 匹配 provider     4. aud 含 clientId（多 aud 时 azp 必须等于 clientId）
-//	5. iat 存在且不超过 30min 6. iat 不超前超过 5min（时钟偏移）
-//	7. jti 存在              8. events 含 backchannel-logout 事件
-//	9. 不含 nonce            10. exp 未过期（容差 5min）
-//	11. sub 非空
-//
-// 参数名只认规范的 logout_token（没有 logoutToken 驼峰兜底）。
-// 会话定位：登录/续期时已把 ID Token 的 sub/sid 写入 idp_sub / idp_sid 列；
-// 旧行列为空的仍回退从 idp_id_token 的 sub/sid claim 读取。
+// OIDC back-channel logout verifies the signed logout_token before revoking
+// sessions matched by the indexed provider subject and optional session ID.
 
 import (
 	"context"
@@ -47,10 +21,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 const (
@@ -61,7 +34,7 @@ const (
 	// oidcLogoutClockSkew 对齐上游 CLOCK_SKEW_SECONDS = 300。
 	oidcLogoutClockSkew = 300 * time.Second
 	// oidcBackchannelLogoutPath 是上游记审计事件时用的 requestUri。
-	oidcBackchannelLogoutPath = "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout"
+	oidcBackchannelLogoutPath = "/api/anonymous.kubuddy.cn/v4/oidc/backchannel-logout"
 )
 
 func init() {
@@ -70,7 +43,7 @@ func init() {
 	})
 }
 
-// oidcBackchannelLogout 实现 POST /api/anonymous.kuboard.cn/v4/oidc/backchannel-logout。
+// oidcBackchannelLogout 实现 POST /api/anonymous.kubuddy.cn/v4/oidc/backchannel-logout。
 func (s *Services) oidcBackchannelLogout(ctx context.Context, c *app.RequestContext, req any) {
 	if _, ok := req.(*auth.OidcBackchannelLogoutControllerBackchannelLogoutReq); !ok {
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
@@ -307,34 +280,29 @@ func oidcLogoutRSHash(alg string) (crypto.Hash, bool) {
 	}
 }
 
-// oidcSessionSubjectRow 是 kb_u_oidc_session 的只读投影
-// （idp_sub / idp_sid 是上游 v4.3.4.0 kb_u_oidc_session_backchannel.sql 加的列）。
+// oidcSessionSubjectRow 只读取当前会话表的索引字段。
 type oidcSessionSubjectRow struct {
-	ID       string  `gorm:"column:id"`
-	UserID   string  `gorm:"column:user_id"`
-	IDPSub   *string `gorm:"column:idp_sub"`
-	IDPSid   *string `gorm:"column:idp_sid"`
-	IDPToken *string `gorm:"column:idp_id_token"`
+	ID     string  `gorm:"column:id"`
+	UserID string  `gorm:"column:user_id"`
+	IDPSub *string `gorm:"column:idp_sub"`
+	IDPSid *string `gorm:"column:idp_sid"`
 }
 
 // oidcRevokeSessions 按 subject（可再按 sid）撤销会话，返回撤销条数。
 //
-// 对齐上游 OidcBackchannelLogoutService：
-//   - 先按 (sub, sid) 精确找；找不到且带 sid 时**降级为按 subject 全量撤销**；
+// 会话匹配规则
+//   - 传入 sid 时必须同时匹配 subject 和 sid；
 //   - 每条会话：删库 + 拉黑 JWT + 记一条「会话被丢弃」审计事件。
 func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
 	rows := s.oidcSessionRowsBySubject(token.subject)
 	matched := make([]oidcSessionSubjectRow, 0, len(rows))
 	for i := range rows {
-		_, sid := s.oidcSessionSubjectOf(&rows[i])
-		if token.sessionID != "" && sid != token.sessionID {
+		sub, sid := s.oidcSessionSubjectOf(&rows[i])
+		// MySQL may use a case-insensitive collation. OIDC subject IDs are exact.
+		if sub != token.subject || (token.sessionID != "" && sid != token.sessionID) {
 			continue
 		}
 		matched = append(matched, rows[i])
-	}
-	if len(matched) == 0 && token.sessionID != "" {
-		// 降级：带 sid 没命中 ⇒ 按 subject 全量撤销（上游同款）。
-		matched = rows
 	}
 	if len(matched) == 0 {
 		return 0
@@ -361,76 +329,20 @@ func (s *Services) oidcRevokeSessions(token *oidcLogoutToken) int {
 	return revoked
 }
 
-// oidcSessionRowsBySubject 按 subject 读 OIDC 会话行（idp_sub / idp_sid 由登录与静默续期写入）。
-//
-// #113：存量行（升级前创建，或 IdP 未给 sub/sid 时落库的行）idp_sub / idp_sid 为 NULL
-// ⇒ 只按 idp_sub = subject 精确匹配永远命中不到。这里同时取出 idp_sub 为空的行，
-// 回退解密 idp_id_token、解出 sub / sid claim 再判定归属（恢复文件头的回退口径）。
+// oidcSessionRowsBySubject 只按登录时持久化的身份标识查询。
 func (s *Services) oidcSessionRowsBySubject(subject string) []oidcSessionSubjectRow {
 	if subject == "" {
 		return nil
 	}
 	var rows []oidcSessionSubjectRow
 	if err := s.DB.Table("kb_u_oidc_session").
-		Select("id", "user_id", "idp_sub", "idp_sid", "idp_id_token").
+		Select("id", "user_id", "idp_sub", "idp_sid").
 		Where("idp_sub = ?", subject).
 		Find(&rows).Error; err != nil {
 		logx.Warn("OIDC backchannel logout: 读会话行失败", "err", err)
 		return nil
 	}
-	var legacy []oidcSessionSubjectRow
-	if err := s.DB.Table("kb_u_oidc_session").
-		Select("id", "user_id", "idp_sub", "idp_sid", "idp_id_token").
-		Where("idp_sub IS NULL OR idp_sub = ''").
-		Find(&legacy).Error; err != nil {
-		logx.Warn("OIDC backchannel logout: 读存量会话行失败", "err", err)
-		return rows
-	}
-	if len(legacy) == 0 || s.Conf == nil {
-		return rows
-	}
-	cipher := sysconf.NewOidcFieldCipher(s.Conf)
-	for i := range legacy {
-		row := &legacy[i]
-		sub, sid := s.oidcSessionSubjectOf(row)
-		if sub == "" && row.IDPToken != nil && *row.IDPToken != "" {
-			plain, derr := cipher.Decrypt(*row.IDPToken)
-			if derr != nil {
-				logx.Warn("OIDC backchannel logout: 解密存量会话 idp_id_token 失败", "jti", row.ID, "err", derr)
-				continue
-			}
-			sub, sid = oidcIDTokenSubSid(plain)
-		}
-		if sub != subject {
-			continue
-		}
-		// 回填 sub / sid，供调用方按 (sub, sid) 匹配。
-		row.IDPSub = &sub
-		if sid != "" {
-			row.IDPSid = &sid
-		}
-		rows = append(rows, *row)
-	}
 	return rows
-}
-
-// oidcIDTokenSubSid 从 ID Token（JWT）payload 里解出 sub / sid claim（存量行回退用）。
-func oidcIDTokenSubSid(token string) (string, string) {
-	parts := strings.Split(token, ".")
-	if len(parts) != 3 {
-		return "", ""
-	}
-	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
-	if err != nil {
-		return "", ""
-	}
-	var claims map[string]any
-	if err := json.Unmarshal(payload, &claims); err != nil {
-		return "", ""
-	}
-	sub, _ := claims["sub"].(string)
-	sid, _ := claims["sid"].(string)
-	return strings.TrimSpace(sub), strings.TrimSpace(sid)
 }
 
 // oidcSessionSubjectOf 取会话行对应的 (sub, sid)。
@@ -455,12 +367,12 @@ func (s *Services) oidcAuditSessionDropped(userID, jti string) {
 	e := &db.TableAuditEvent{
 		ID:         fmtRandomToken(16),
 		RequestID:  fmtRandomToken(16),
-		AppName:    "kuboard-server",
+		AppName:    "kubuddy-server",
 		HostName:   strPtr("oidc-backchannel-logout"),
 		UserID:     strPtr(userID),
 		UserSource: strPtr("oidc"),
-		ScopeType:  strPtr("kuboard"),
-		APIGroup:   strPtr("auth.kuboard.cn"),
+		ScopeType:  strPtr("kubuddy"),
+		APIGroup:   strPtr("auth.kubuddy.cn"),
 		Resource:   strPtr("oidc-session"),
 		Verb:       strPtr("delete"),
 		RequestURI: strPtr(oidcBackchannelLogoutPath),

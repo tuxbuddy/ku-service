@@ -2,10 +2,10 @@
   "routes": [
     {
       "method": "GET",
-      "path": "/api/anonymous.kuboard.cn/v4/branding",
+      "path": "/api/anonymous.kubuddy.cn/v4/branding",
       "handler": "AnonymousController",
       "java_method": "getConfigBranding",
-      "return_type": "KuboardResponse<ConfigBranding>",
+      "return_type": "KubuddyResponse<ConfigBranding>",
       "tag_name": "Anonymous",
       "tag_desc": "匿名访问接口",
       "summary": "",
@@ -16,14 +16,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/anonymous/AnonymousController.java"
+      "file": "cn/kubuddy/anonymous/AnonymousController.java"
     },
     {
       "method": "GET",
-      "path": "/api/anonymous.kuboard.cn/v4/login-config",
+      "path": "/api/anonymous.kubuddy.cn/v4/login-config",
       "handler": "AnonymousController",
       "java_method": "getLoginConfig",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "Anonymous",
       "tag_desc": "匿名访问接口",
       "summary": "",
@@ -34,14 +34,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/anonymous/AnonymousController.java"
+      "file": "cn/kubuddy/anonymous/AnonymousController.java"
     },
     {
       "method": "GET",
-      "path": "/api/audit.kuboard.cn/v4/audit-event",
+      "path": "/api/audit.kubuddy.cn/v4/audit-event",
       "handler": "AuditEventController",
       "java_method": "listAuditEvent",
-      "return_type": "KuboardResponse<AuditResponse>",
+      "return_type": "KubuddyResponse<AuditResponse>",
       "tag_name": "AuditEvent",
       "tag_desc": "审计日志",
       "summary": "",
@@ -82,7 +82,7 @@
         {
           "name": "scopeType",
           "wire": "scopeType",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -202,7 +202,7 @@
         {
           "name": "verb",
           "wire": "verb",
-          "type": "KuboardRoleSpecRuleVerbEnum",
+          "type": "KubuddyRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -212,7 +212,7 @@
         {
           "name": "verbs",
           "wire": "verbs",
-          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "type": "List<KubuddyRoleSpecRuleVerbEnum>",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -273,14 +273,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/audit/AuditEventController.java"
+      "file": "cn/kubuddy/audit/AuditEventController.java"
     },
     {
       "method": "GET",
-      "path": "/api/audit.kuboard.cn/v4/revision-history",
+      "path": "/api/audit.kubuddy.cn/v4/revision-history",
       "handler": "AuditEventController",
       "java_method": "listRevisionHistory",
-      "return_type": "KuboardResponse<AuditResponse>",
+      "return_type": "KubuddyResponse<AuditResponse>",
       "tag_name": "AuditEvent",
       "tag_desc": "审计日志",
       "summary": "",
@@ -311,7 +311,7 @@
         {
           "name": "scopeType",
           "wire": "scopeType",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -371,7 +371,7 @@
         {
           "name": "verbs",
           "wire": "verbs",
-          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "type": "List<KubuddyRoleSpecRuleVerbEnum>",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -412,14 +412,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/audit/AuditEventController.java"
+      "file": "cn/kubuddy/audit/AuditEventController.java"
     },
     {
       "method": "GET",
-      "path": "/api/audit.kuboard.cn/v4/audit-event/{uid}",
+      "path": "/api/audit.kubuddy.cn/v4/audit-event/{uid}",
       "handler": "AuditEventController",
       "java_method": "getAuditEvent",
-      "return_type": "KuboardResponse<AuditEvent>",
+      "return_type": "KubuddyResponse<AuditEvent>",
       "tag_name": "AuditEvent",
       "tag_desc": "审计日志",
       "summary": "",
@@ -451,14 +451,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/audit/AuditEventController.java"
+      "file": "cn/kubuddy/audit/AuditEventController.java"
     },
     {
       "method": "GET",
-      "path": "/api/audit.kuboard.cn/v4/audit-event/session-summary",
+      "path": "/api/audit.kubuddy.cn/v4/audit-event/session-summary",
       "handler": "AuditEventController",
       "java_method": "listAuditSessionSummary",
-      "return_type": "KuboardResponse<KuboardPage<AuditSessionSummary>>",
+      "return_type": "KubuddyResponse<KubuddyPage<AuditSessionSummary>>",
       "tag_name": "AuditEvent",
       "tag_desc": "审计日志",
       "summary": "MCP 操作按会话聚合",
@@ -499,7 +499,7 @@
         {
           "name": "scopeType",
           "wire": "scopeType",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -619,7 +619,7 @@
         {
           "name": "verb",
           "wire": "verb",
-          "type": "KuboardRoleSpecRuleVerbEnum",
+          "type": "KubuddyRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -629,7 +629,7 @@
         {
           "name": "verbs",
           "wire": "verbs",
-          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "type": "List<KubuddyRoleSpecRuleVerbEnum>",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -670,14 +670,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/audit/AuditEventController.java"
+      "file": "cn/kubuddy/audit/AuditEventController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/authority-option",
+      "path": "/api/auth.kubuddy.cn/v4/authority-option",
       "handler": "AuthorityOptionController",
       "java_method": "getAuthorityOptions",
-      "return_type": "KuboardResponse<List<KuboardAuthorityOption>>",
+      "return_type": "KubuddyResponse<List<KubuddyAuthorityOption>>",
       "tag_name": "AuthorityOption",
       "tag_desc": "可授权的权限",
       "summary": "查询可选操作",
@@ -688,7 +688,7 @@
         {
           "name": "type",
           "wire": "type",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "作用域类型",
           "required": true,
@@ -719,14 +719,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/AuthorityOptionController.java"
+      "file": "cn/kubuddy/auth/AuthorityOptionController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/authority-option/catalog",
+      "path": "/api/auth.kubuddy.cn/v4/authority-option/catalog",
       "handler": "AuthorityOptionController",
       "java_method": "getAuthorityCatalog",
-      "return_type": "KuboardResponse<List<KuboardAuthorityCatalogNode>>",
+      "return_type": "KubuddyResponse<List<KubuddyAuthorityCatalogNode>>",
       "tag_name": "AuthorityOption",
       "tag_desc": "可授权的权限",
       "summary": "查询业务视图授权目录",
@@ -737,7 +737,7 @@
         {
           "name": "type",
           "wire": "type",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "作用域类型",
           "required": true,
@@ -768,14 +768,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/AuthorityOptionController.java"
+      "file": "cn/kubuddy/auth/AuthorityOptionController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/group",
+      "path": "/api/auth.kubuddy.cn/v4/group",
       "handler": "GroupController",
       "java_method": "createGroup",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Group",
       "tag_desc": "用户分组",
       "summary": "创建用户分组",
@@ -786,7 +786,7 @@
         {
           "name": "group",
           "wire": "group",
-          "type": "KuboardGroup",
+          "type": "KubuddyGroup",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -797,14 +797,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupController.java"
+      "file": "cn/kubuddy/auth/GroupController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/group",
+      "path": "/api/auth.kubuddy.cn/v4/group",
       "handler": "GroupController",
       "java_method": "listGroup",
-      "return_type": "KuboardResponse<KuboardPage<KuboardGroup>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyGroup>>",
       "tag_name": "Group",
       "tag_desc": "用户分组",
       "summary": "查询用户分组",
@@ -855,7 +855,7 @@
         {
           "name": "status",
           "wire": "status",
-          "type": "KuboardGroupStatusEnum",
+          "type": "KubuddyGroupStatusEnum",
           "ann": "RequestParam",
           "description": "用户分组状态",
           "required": false,
@@ -926,14 +926,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupController.java"
+      "file": "cn/kubuddy/auth/GroupController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/group/{uid}",
       "handler": "GroupController",
       "java_method": "getGroupByUid",
-      "return_type": "KuboardResponse<KuboardGroup>",
+      "return_type": "KubuddyResponse<KubuddyGroup>",
       "tag_name": "Group",
       "tag_desc": "用户分组",
       "summary": "查看用户分组",
@@ -955,14 +955,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupController.java"
+      "file": "cn/kubuddy/auth/GroupController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/group/{uid}",
       "handler": "GroupController",
       "java_method": "updateGroup",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Group",
       "tag_desc": "用户分组",
       "summary": "更新用户分组",
@@ -983,7 +983,7 @@
         {
           "name": "group",
           "wire": "group",
-          "type": "KuboardGroup",
+          "type": "KubuddyGroup",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -994,14 +994,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupController.java"
+      "file": "cn/kubuddy/auth/GroupController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/group/{uid}/review-access-rule",
+      "path": "/api/auth.kubuddy.cn/v4/group/{uid}/review-access-rule",
       "handler": "GroupController",
       "java_method": "reviewGroupAccessRule",
-      "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "return_type": "KubuddyResponse<List<KubuddyAuthAccessRules>>",
       "tag_name": "Group",
       "tag_desc": "用户分组",
       "summary": "查看用户分组的授权规则",
@@ -1023,14 +1023,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupController.java"
+      "file": "cn/kubuddy/auth/GroupController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/auth.kuboard.cn/v4/group",
+      "path": "/api/auth.kubuddy.cn/v4/group",
       "handler": "GroupController",
       "java_method": "deleteGroupByUid",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "Group",
       "tag_desc": "用户分组",
       "summary": "删除用户分组",
@@ -1052,14 +1052,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupController.java"
+      "file": "cn/kubuddy/auth/GroupController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "path": "/api/auth.kubuddy.cn/v4/group-role",
       "handler": "GroupRoleController",
       "java_method": "createGroupRole",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "GroupRole",
       "tag_desc": "用户组角色绑定",
       "summary": "",
@@ -1070,7 +1070,7 @@
         {
           "name": "groupRole",
           "wire": "groupRole",
-          "type": "List<KuboardGroupRoleCreate>",
+          "type": "List<KubuddyGroupRoleCreate>",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1081,14 +1081,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupRoleController.java"
+      "file": "cn/kubuddy/auth/GroupRoleController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "path": "/api/auth.kubuddy.cn/v4/group-role",
       "handler": "GroupRoleController",
       "java_method": "listGroupRole",
-      "return_type": "KuboardResponse<KuboardPage<KuboardGroupRole>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyGroupRole>>",
       "tag_name": "GroupRole",
       "tag_desc": "用户组角色绑定",
       "summary": "",
@@ -1139,7 +1139,7 @@
         {
           "name": "groupStatus",
           "wire": "groupStatus",
-          "type": "KuboardGroupStatusEnum",
+          "type": "KubuddyGroupStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -1170,14 +1170,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupRoleController.java"
+      "file": "cn/kubuddy/auth/GroupRoleController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "path": "/api/auth.kubuddy.cn/v4/group-role",
       "handler": "GroupRoleController",
       "java_method": "deleteGroupRoleByUid",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "GroupRole",
       "tag_desc": "用户组角色绑定",
       "summary": "",
@@ -1199,14 +1199,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/GroupRoleController.java"
+      "file": "cn/kubuddy/auth/GroupRoleController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/role",
+      "path": "/api/auth.kubuddy.cn/v4/role",
       "handler": "RoleController",
       "java_method": "createRole",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Role",
       "tag_desc": "角色",
       "summary": "",
@@ -1217,7 +1217,7 @@
         {
           "name": "group",
           "wire": "group",
-          "type": "KuboardRole",
+          "type": "KubuddyRole",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1228,14 +1228,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/RoleController.java"
+      "file": "cn/kubuddy/auth/RoleController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/role",
+      "path": "/api/auth.kubuddy.cn/v4/role",
       "handler": "RoleController",
       "java_method": "listRole",
-      "return_type": "KuboardResponse<KuboardPage<KuboardRole>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyRole>>",
       "tag_name": "Role",
       "tag_desc": "角色",
       "summary": "",
@@ -1296,7 +1296,7 @@
         {
           "name": "scopeType",
           "wire": "scopeType",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -1347,14 +1347,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/RoleController.java"
+      "file": "cn/kubuddy/auth/RoleController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/role/{uid}",
       "handler": "RoleController",
       "java_method": "getRoleByUid",
-      "return_type": "KuboardResponse<KuboardRole>",
+      "return_type": "KubuddyResponse<KubuddyRole>",
       "tag_name": "Role",
       "tag_desc": "角色",
       "summary": "",
@@ -1376,14 +1376,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/RoleController.java"
+      "file": "cn/kubuddy/auth/RoleController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/auth.kuboard.cn/v4/role",
+      "path": "/api/auth.kubuddy.cn/v4/role",
       "handler": "RoleController",
       "java_method": "deleteRoleByUid",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "Role",
       "tag_desc": "角色",
       "summary": "",
@@ -1405,14 +1405,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/RoleController.java"
+      "file": "cn/kubuddy/auth/RoleController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/role/{uid}",
       "handler": "RoleController",
       "java_method": "updateRole",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Role",
       "tag_desc": "角色",
       "summary": "",
@@ -1433,7 +1433,7 @@
         {
           "name": "role",
           "wire": "role",
-          "type": "KuboardRole",
+          "type": "KubuddyRole",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1444,14 +1444,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/RoleController.java"
+      "file": "cn/kubuddy/auth/RoleController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-mfa",
+      "path": "/api/auth.kubuddy.cn/v4/users/{uid}/reset-mfa",
       "handler": "UserController",
       "java_method": "resetMfa",
-      "return_type": "KuboardResponse<AdminResetMfaResult>",
+      "return_type": "KubuddyResponse<AdminResetMfaResult>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1483,14 +1483,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/users",
+      "path": "/api/auth.kubuddy.cn/v4/users",
       "handler": "UserController",
       "java_method": "createUser",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1501,7 +1501,7 @@
         {
           "name": "user",
           "wire": "user",
-          "type": "KuboardUser",
+          "type": "KubuddyUser",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1512,14 +1512,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/users/prebind-oidc",
+      "path": "/api/auth.kubuddy.cn/v4/users/prebind-oidc",
       "handler": "UserController",
       "java_method": "prebindOidcUser",
-      "return_type": "KuboardResponse<KuboardUser>",
+      "return_type": "KubuddyResponse<KubuddyUser>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1530,7 +1530,7 @@
         {
           "name": "req",
           "wire": "req",
-          "type": "KuboardOidcPrebindRequest",
+          "type": "KubuddyOidcPrebindRequest",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1541,14 +1541,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/users",
+      "path": "/api/auth.kubuddy.cn/v4/users",
       "handler": "UserController",
       "java_method": "listUser",
-      "return_type": "KuboardResponse<KuboardPage<KuboardUser>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyUser>>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1579,7 +1579,7 @@
         {
           "name": "source",
           "wire": "source",
-          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "type": "KubuddyAuthenticationReader.KubuddyUserSourceEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -1619,7 +1619,7 @@
         {
           "name": "status",
           "wire": "status",
-          "type": "KuboardUserStatusEnum",
+          "type": "KubuddyUserStatusEnum",
           "ann": "RequestParam",
           "description": "仅在 source = dao 时有效",
           "required": false,
@@ -1680,14 +1680,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/users/{uid}",
       "handler": "UserController",
       "java_method": "getUserByUid",
-      "return_type": "KuboardResponse<KuboardUser>",
+      "return_type": "KubuddyResponse<KubuddyUser>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1708,7 +1708,7 @@
         {
           "name": "source",
           "wire": "source",
-          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "type": "KubuddyAuthenticationReader.KubuddyUserSourceEnum",
           "ann": "RequestParam",
           "description": "用户信息来源",
           "required": false,
@@ -1719,14 +1719,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/users/{uid}",
       "handler": "UserController",
       "java_method": "updateUser",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1747,7 +1747,7 @@
         {
           "name": "user",
           "wire": "user",
-          "type": "KuboardUser",
+          "type": "KubuddyUser",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1758,14 +1758,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/users/{uid}/unlock",
+      "path": "/api/auth.kubuddy.cn/v4/users/{uid}/unlock",
       "handler": "UserController",
       "java_method": "unlock",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1787,18 +1787,18 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-password",
+      "path": "/api/auth.kubuddy.cn/v4/users/{uid}/reset-password",
       "handler": "UserController",
       "java_method": "resetUserPassword",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
-      "description": "",
+      "description": "新密码仅从 JSON 请求体读取，按账户密码策略校验。",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -1811,19 +1811,29 @@
           "required": true,
           "default": null,
           "not_empty": false
+        },
+        {
+          "name": "passwordRequest",
+          "wire": "passwordRequest",
+          "type": "PasswordRequest",
+          "ann": "RequestBody",
+          "description": "Base64 编码的新密码",
+          "required": true,
+          "default": null,
+          "not_empty": false
         }
       ],
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/auth.kuboard.cn/v4/users",
+      "path": "/api/auth.kubuddy.cn/v4/users",
       "handler": "UserController",
       "java_method": "deleteUserByUid",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1845,14 +1855,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/users/{uid}/review-access-rule",
+      "path": "/api/auth.kubuddy.cn/v4/users/{uid}/review-access-rule",
       "handler": "UserController",
       "java_method": "reviewUserAccessRule",
-      "return_type": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "return_type": "KubuddyResponse<List<KubuddyAuthAccessRules>>",
       "tag_name": "User",
       "tag_desc": "用户",
       "summary": "",
@@ -1873,7 +1883,7 @@
         {
           "name": "userSource",
           "wire": "userSource",
-          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "type": "KubuddyAuthenticationReader.KubuddyUserSourceEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -1884,14 +1894,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserController.java"
+      "file": "cn/kubuddy/auth/UserController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "path": "/api/auth.kubuddy.cn/v4/user-group",
       "handler": "UserGroupController",
       "java_method": "createUserGroup",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "UserGroup",
       "tag_desc": "用户用户组绑定",
       "summary": "",
@@ -1902,7 +1912,7 @@
         {
           "name": "userGroups",
           "wire": "userGroups",
-          "type": "List<KuboardUserGroupCreate>",
+          "type": "List<KubuddyUserGroupCreate>",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -1913,14 +1923,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserGroupController.java"
+      "file": "cn/kubuddy/auth/UserGroupController.java"
     },
     {
       "method": "GET",
-      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "path": "/api/auth.kubuddy.cn/v4/user-group",
       "handler": "UserGroupController",
       "java_method": "listUserGroup",
-      "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyUserGroup>>",
       "tag_name": "UserGroup",
       "tag_desc": "用户用户组绑定",
       "summary": "",
@@ -1971,7 +1981,7 @@
         {
           "name": "status",
           "wire": "status",
-          "type": "KuboardUserGroupStatusEnum",
+          "type": "KubuddyUserGroupStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -1981,7 +1991,7 @@
         {
           "name": "userStatus",
           "wire": "userStatus",
-          "type": "KuboardUserStatusEnum",
+          "type": "KubuddyUserStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -1991,7 +2001,7 @@
         {
           "name": "groupStatus",
           "wire": "groupStatus",
-          "type": "KuboardGroupStatusEnum",
+          "type": "KubuddyGroupStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -2042,14 +2052,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserGroupController.java"
+      "file": "cn/kubuddy/auth/UserGroupController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/auth.kuboard.cn/v4/user-group/{uid}",
+      "path": "/api/auth.kubuddy.cn/v4/user-group/{uid}",
       "handler": "UserGroupController",
       "java_method": "updateUserGroup",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "UserGroup",
       "tag_desc": "用户用户组绑定",
       "summary": "",
@@ -2070,7 +2080,7 @@
         {
           "name": "userGroup",
           "wire": "userGroup",
-          "type": "KuboardUserGroup",
+          "type": "KubuddyUserGroup",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -2081,14 +2091,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserGroupController.java"
+      "file": "cn/kubuddy/auth/UserGroupController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "path": "/api/auth.kubuddy.cn/v4/user-group",
       "handler": "UserGroupController",
       "java_method": "deleteUserGroupByUid",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "UserGroup",
       "tag_desc": "用户用户组绑定",
       "summary": "",
@@ -2110,14 +2120,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/UserGroupController.java"
+      "file": "cn/kubuddy/auth/UserGroupController.java"
     },
     {
       "method": "POST",
-      "path": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
+      "path": "/api/anonymous.kubuddy.cn/v4/oidc/backchannel-logout",
       "handler": "OidcBackchannelLogoutController",
       "java_method": "backchannelLogout",
-      "return_type": "KuboardResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
+      "return_type": "KubuddyResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
       "tag_name": "OIDC Back-Channel Logout",
       "tag_desc": "OIDC Back-Channel Logout 1.0（IdP 主动单点登出）",
       "summary": "",
@@ -2139,11 +2149,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/oidc/OidcBackchannelLogoutController.java"
+      "file": "cn/kubuddy/auth/oidc/OidcBackchannelLogoutController.java"
     },
     {
       "method": "GET",
-      "path": "/api/anonymous.kuboard.cn/v4/oidc/login-start",
+      "path": "/api/anonymous.kubuddy.cn/v4/oidc/login-start",
       "handler": "OidcLoginController",
       "java_method": "loginStart",
       "return_type": "void",
@@ -2198,18 +2208,18 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+      "file": "cn/kubuddy/auth/oidc/OidcLoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/anonymous.kuboard.cn/v4/oidc/callback",
+      "path": "/api/anonymous.kubuddy.cn/v4/oidc/callback",
       "handler": "OidcLoginController",
       "java_method": "callback",
       "return_type": "void",
       "tag_name": "OIDC",
       "tag_desc": "OIDC SSO 登录（单 IdP）",
       "summary": "",
-      "description": "OIDC IdP 回调：state → code → token → JWKS 验签 → 签 Kuboard JWT → 302 落地页",
+      "description": "OIDC IdP 回调：state → code → token → JWKS 验签 → 签 Kubuddy JWT → 302 落地页",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -2267,18 +2277,18 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+      "file": "cn/kubuddy/auth/oidc/OidcLoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/anonymous.kuboard.cn/v4/oidc/finish",
+      "path": "/api/anonymous.kubuddy.cn/v4/oidc/finish",
       "handler": "OidcLoginController",
       "java_method": "finish",
-      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "return_type": "KubuddyResponse<KubuddyLoginResponse>",
       "tag_name": "OIDC",
       "tag_desc": "OIDC SSO 登录（单 IdP）",
       "summary": "",
-      "description": "OIDC 备用端点：SPA 拿到 code 后调用，返回 Kuboard JWT JSON",
+      "description": "OIDC 备用端点：SPA 拿到 code 后调用，返回 Kubuddy JWT JSON",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -2316,61 +2326,32 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
+      "file": "cn/kubuddy/auth/oidc/OidcLoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/anonymous.kuboard.cn/v4/oidc/logout",
-      "handler": "OidcLoginController",
-      "java_method": "logout",
-      "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
-      "tag_name": "OIDC",
-      "tag_desc": "OIDC SSO 登录（单 IdP）",
-      "summary": "",
-      "description": "已弃用：OIDC 登出请使用 POST /api/auth.kuboard.cn/v4/oidc/logout（需 JWT 鉴权）；本端点保留兼容，不再删除 OIDC 会话。",
-      "deprecated": true,
-      "api_response_500": false,
-      "params": [
-        {
-          "name": "request",
-          "wire": "request",
-          "type": "HttpServletRequest",
-          "ann": "",
-          "description": "",
-          "required": true,
-          "default": null,
-          "not_empty": false
-        }
-      ],
-      "produces": [
-        "application/json; charset=UTF-8"
-      ],
-      "file": "cn/kuboard/auth/oidc/OidcLoginController.java"
-    },
-    {
-      "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
+      "path": "/api/auth.kubuddy.cn/v4/oidc/silent-refresh",
       "handler": "OidcSilentRefreshController",
       "java_method": "silentRefresh",
-      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "return_type": "KubuddyResponse<KubuddyLoginResponse>",
       "tag_name": "OIDC Silent Refresh",
       "tag_desc": "OIDC 静默续期 / 登出（需 JWT）",
       "summary": "",
-      "description": "静默续期：用 IdP refresh_token 换新 id_token 并重签 Kuboard JWT；无法续期时 data=null，不报错",
+      "description": "静默续期：用 IdP refresh_token 换新 id_token 并重签 Kubuddy JWT；无法续期时 data=null，不报错",
       "deprecated": false,
       "api_response_500": false,
       "params": [],
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
+      "file": "cn/kubuddy/auth/oidc/OidcSilentRefreshController.java"
     },
     {
       "method": "POST",
-      "path": "/api/auth.kuboard.cn/v4/oidc/logout",
+      "path": "/api/auth.kubuddy.cn/v4/oidc/logout",
       "handler": "OidcSilentRefreshController",
       "java_method": "logout",
-      "return_type": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "return_type": "KubuddyResponse<OidcLoginController.OidcLogoutResult>",
       "tag_name": "OIDC Silent Refresh",
       "tag_desc": "OIDC 静默续期 / 登出（需 JWT）",
       "summary": "",
@@ -2392,14 +2373,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/auth/oidc/OidcSilentRefreshController.java"
+      "file": "cn/kubuddy/auth/oidc/OidcSilentRefreshController.java"
     },
     {
       "method": "GET",
-      "path": "/api/config.kuboard.cn/v4/backup",
+      "path": "/api/config.kubuddy.cn/v4/backup",
       "handler": "BackupController",
       "java_method": "exportSnapshot",
-      "return_type": "KuboardResponse<KuboardConfigSnapshot>",
+      "return_type": "KubuddyResponse<KubuddyConfigSnapshot>",
       "tag_name": "Backup",
       "tag_desc": "配置导出 / 导入",
       "summary": "导出配置快照",
@@ -2451,14 +2432,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/backup/BackupController.java"
+      "file": "cn/kubuddy/backup/BackupController.java"
     },
     {
       "method": "POST",
-      "path": "/api/config.kuboard.cn/v4/backup",
+      "path": "/api/config.kubuddy.cn/v4/backup",
       "handler": "BackupController",
       "java_method": "importSnapshot",
-      "return_type": "KuboardResponse<KuboardConfigImportResult>",
+      "return_type": "KubuddyResponse<KubuddyConfigImportResult>",
       "tag_name": "Backup",
       "tag_desc": "配置导出 / 导入",
       "summary": "导入配置快照",
@@ -2469,7 +2450,7 @@
         {
           "name": "request",
           "wire": "request",
-          "type": "KuboardConfigImportRequest",
+          "type": "KubuddyConfigImportRequest",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -2480,17 +2461,17 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/backup/BackupController.java"
+      "file": "cn/kubuddy/backup/BackupController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster",
       "handler": "ClusterController",
       "java_method": "importCluster",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
-      "summary": "导入集群。导入集群前，应使用 /api/cluster.kuboard.cn/v4/cluster/0/ping-apiserver 接口检查集群输入参数是否有效以及集群是否可以连通。",
+      "summary": "导入集群。导入集群前，应使用 /api/cluster.kubuddy.cn/v4/cluster/0/ping-apiserver 接口检查集群输入参数是否有效以及集群是否可以连通。",
       "description": "",
       "deprecated": false,
       "api_response_500": false,
@@ -2498,7 +2479,7 @@
         {
           "name": "cluster",
           "wire": "cluster",
-          "type": "KuboardCluster",
+          "type": "KubuddyCluster",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -2509,14 +2490,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}",
       "handler": "ClusterController",
       "java_method": "updateCluster",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "修改集群的导入信息",
@@ -2537,7 +2518,7 @@
         {
           "name": "cluster",
           "wire": "cluster",
-          "type": "KuboardCluster",
+          "type": "KubuddyCluster",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -2548,14 +2529,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/config",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}/config",
       "handler": "ClusterController",
       "java_method": "updateClusterConfig",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "更新集群的非敏感配置（描述 / 时区 / NodePort 范围）。不修改导入凭据，不探活 apiserver。",
@@ -2576,7 +2557,7 @@
         {
           "name": "config",
           "wire": "config",
-          "type": "KuboardClusterConfigUpdate",
+          "type": "KubuddyClusterConfigUpdate",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -2587,14 +2568,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster",
       "handler": "ClusterController",
       "java_method": "listClusters",
-      "return_type": "KuboardResponse<KuboardPage<KuboardCluster>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyCluster>>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "",
@@ -2645,7 +2626,7 @@
         {
           "name": "importType",
           "wire": "importType",
-          "type": "KuboardClusterImportTypeEnum",
+          "type": "KubuddyClusterImportTypeEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -2655,7 +2636,7 @@
         {
           "name": "importStatus",
           "wire": "importStatus",
-          "type": "KuboardClusterImportStatusEnum",
+          "type": "KubuddyClusterImportStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -2665,7 +2646,7 @@
         {
           "name": "healthStatus",
           "wire": "healthStatus",
-          "type": "KuboardClusterHealthStatusEnum",
+          "type": "KubuddyClusterHealthStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -2716,14 +2697,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}",
       "handler": "ClusterController",
       "java_method": "getClusterByUid",
-      "return_type": "KuboardResponse<KuboardCluster>",
+      "return_type": "KubuddyResponse<KubuddyCluster>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "",
@@ -2745,14 +2726,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster",
       "handler": "ClusterController",
       "java_method": "deleteClusterById",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "",
@@ -2774,14 +2755,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}/ping-apiserver",
       "handler": "ClusterController",
       "java_method": "pingApiServer",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "校验集群的链接参数是否正确，是否可以正常调用 kubernetes 集群的 apiServer 接口",
@@ -2802,7 +2783,7 @@
         {
           "name": "cluster",
           "wire": "cluster",
-          "type": "KuboardCluster",
+          "type": "KubuddyCluster",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -2813,14 +2794,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}/restart-full-sync",
       "handler": "ClusterController",
       "java_method": "restartFullSync",
-      "return_type": "KuboardResponse<KuboardClusterRestartResult>",
+      "return_type": "KubuddyResponse<KubuddyClusterRestartResult>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "重启全量同步",
@@ -2853,7 +2834,7 @@
           "wire": "taskIds",
           "type": "List<String>",
           "ann": "RequestParam",
-          "description": "scope=selected 时必填：要重建的任务 id（KuboardClusterStatusSync.id，可重复传参或逗号分隔）",
+          "description": "scope=selected 时必填：要重建的任务 id（KubuddyClusterStatusSync.id，可重复传参或逗号分隔）",
           "required": false,
           "default": null,
           "not_empty": false
@@ -2862,14 +2843,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}/sync-task-logs",
       "handler": "ClusterController",
       "java_method": "listSyncTaskLogs",
-      "return_type": "KuboardResponse<List<KuboardClusterSyncTaskLog>>",
+      "return_type": "KubuddyResponse<List<KubuddyClusterSyncTaskLog>>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "列出某个同步任务最近的日志，用于排查同步失败原因",
@@ -2921,18 +2902,18 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}/certificates",
       "handler": "ClusterController",
       "java_method": "getClusterCertificates",
-      "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
+      "return_type": "KubuddyResponse<KubuddyClusterCertificateReport>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
-      "summary": "读取集群证书到期快照（apiserver 服务端证书、Kuboard 客户端证书、集群 CA）",
-      "description": "零特权采集：apiserver 服务端证书通过一次 TLS 握手读取，Kuboard 客户端证书与 CA 由导入凭据本地解析。快照缓存 6 小时，过期时后台异步刷新，首次访问返回空列表并置 refreshing=true。",
+      "summary": "读取集群证书到期快照（apiserver 服务端证书、Kubuddy 客户端证书、集群 CA）",
+      "description": "零特权采集：apiserver 服务端证书通过一次 TLS 握手读取，Kubuddy 客户端证书与 CA 由导入凭据本地解析。快照缓存 6 小时，过期时后台异步刷新，首次访问返回空列表并置 refreshing=true。",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -2950,14 +2931,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates/refresh",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster/{uid}/certificates/refresh",
       "handler": "ClusterController",
       "java_method": "refreshClusterCertificates",
-      "return_type": "KuboardResponse<KuboardClusterCertificateReport>",
+      "return_type": "KubuddyResponse<KubuddyClusterCertificateReport>",
       "tag_name": "Cluster",
       "tag_desc": "Kubernetes 集群纳管操作",
       "summary": "强制重新采集集群证书到期快照",
@@ -2979,14 +2960,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/ClusterController.java"
+      "file": "cn/kubuddy/cluster/ClusterController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/k8s-capability",
+      "path": "/api/cluster.kubuddy.cn/v4/k8s-capability",
       "handler": "K8sCapabilityController",
       "java_method": "getCapabilities",
-      "return_type": "ResponseEntity<KuboardResponse<K8sCapabilityResponse>>",
+      "return_type": "ResponseEntity<KubuddyResponse<K8sCapabilityResponse>>",
       "tag_name": "K8sCapability",
       "tag_desc": "集群版本能力查询",
       "summary": "查询集群 capability",
@@ -3018,16 +2999,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/K8sCapabilityController.java"
+      "file": "cn/kubuddy/cluster/K8sCapabilityController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache",
       "handler": "ClusterCacheController",
       "java_method": "listK8sObjectInCache",
-      "return_type": "KuboardResponse<KuboardPage<ClusterCacheItem>>",
+      "return_type": "KubuddyResponse<KubuddyPage<ClusterCacheItem>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "从缓存中查询 K8S 对象",
       "deprecated": false,
@@ -3297,16 +3278,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/label-keys",
       "handler": "ClusterCacheController",
       "java_method": "labelKeys",
-      "return_type": "KuboardResponse<LabelKeysResponse>",
+      "return_type": "KubuddyResponse<LabelKeysResponse>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "节点 label key 补全（仅 resource=nodes / core 组；按当前用户 list 授权的 scope 过滤，结果缓存 60s）",
       "deprecated": false,
@@ -3376,16 +3357,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/cluster-cache",
       "handler": "ClusterCacheController",
       "java_method": "deleteClusterCacheItems",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "删除缓存中的条目",
       "deprecated": false,
@@ -3405,16 +3386,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/cluster-namespace-tree",
       "handler": "ClusterCacheController",
       "java_method": "getClusterNamespaceTree",
-      "return_type": "KuboardResponse<ClusterTree>",
+      "return_type": "KubuddyResponse<ClusterTree>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "根据资源类型查询当前登录用户可以查看的集群及名称空间树，以及该资源类型是否有缓存",
       "deprecated": false,
@@ -3454,16 +3435,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/check-resource-available",
       "handler": "ClusterCacheController",
       "java_method": "checkResourceAvailable",
-      "return_type": "KuboardAvailabilityResponse",
+      "return_type": "KubuddyAvailabilityResponse",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "检查指定资源在集群中是否可用，未安装时返回安装引导",
       "deprecated": false,
@@ -3503,16 +3484,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/crd-printer-columns",
       "handler": "ClusterCacheController",
       "java_method": "crdPrinterColumns",
-      "return_type": "KuboardResponse<List<CrdPrinterColumnItem>>",
+      "return_type": "KubuddyResponse<List<CrdPrinterColumnItem>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "获取自定义资源（CRD）的 additionalPrinterColumns 列定义，供 CR 列表页自动渲染列",
       "deprecated": false,
@@ -3562,16 +3543,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/kind-to-resource-name",
       "handler": "ClusterCacheController",
       "java_method": "mapKindToResourceName",
-      "return_type": "KuboardResponse<KindToResourceNameItem>",
+      "return_type": "KubuddyResponse<KindToResourceNameItem>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -3611,16 +3592,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/resource-name-to-kind",
       "handler": "ClusterCacheController",
       "java_method": "mapResourceNameToKind",
-      "return_type": "KuboardResponse<KindToResourceNameItem>",
+      "return_type": "KubuddyResponse<KindToResourceNameItem>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -3660,16 +3641,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/direct",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/direct",
       "handler": "ClusterCacheController",
       "java_method": "listK8sObjectDirectly",
-      "return_type": "KuboardResponse<KuboardContinuePage<ClusterCacheItem>>",
+      "return_type": "KubuddyResponse<KubuddyContinuePage<ClusterCacheItem>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "从 Kubernetes apiServer 接口获取列表信息，并组装成包含集群ID，集群名称的数据。limit 与 continueToken 同时使用时可分块拉取（limit 为空 = 全量拉取），并透出 apiserver 的 continue token 供继续加载；fieldSelector / labelSelector 原样透传给 apiserver 做服务端过滤",
       "deprecated": false,
@@ -3779,16 +3760,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace",
       "handler": "ClusterCacheController",
       "java_method": "selectNamespace",
-      "return_type": "KuboardResponse<List<SelectNamespaceItem>>",
+      "return_type": "KubuddyResponse<List<SelectNamespaceItem>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "名称空间选择器查询名称空间列表时的接口",
       "deprecated": false,
@@ -3827,7 +3808,7 @@
         {
           "name": "authVerb",
           "wire": "authVerb",
-          "type": "KuboardRoleSpecRuleVerbEnum",
+          "type": "KubuddyRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -3838,16 +3819,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/select-cluster",
       "handler": "ClusterCacheController",
       "java_method": "selectCluster",
-      "return_type": "KuboardResponse<List<SelectClusterItem>>",
+      "return_type": "KubuddyResponse<List<SelectClusterItem>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "集群选择器查询集群列表时的接口。includeAllImportStatus=true 时连同一并返回导入中 / 导入失败的集群（供首页仪表盘展示「有问题的集群」），响应中携带集群健康状态与原因",
       "deprecated": false,
@@ -3856,7 +3837,7 @@
         {
           "name": "authScopeType",
           "wire": "authScopeType",
-          "type": "KuboardAuthScopeTypeEnum",
+          "type": "KubuddyAuthScopeTypeEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -3886,7 +3867,7 @@
         {
           "name": "authVerb",
           "wire": "authVerb",
-          "type": "KuboardRoleSpecRuleVerbEnum",
+          "type": "KubuddyRoleSpecRuleVerbEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -3917,16 +3898,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/cache-status",
       "handler": "ClusterCacheController",
       "java_method": "cacheStatus",
-      "return_type": "KuboardResponse<CacheStatus>",
+      "return_type": "KubuddyResponse<CacheStatus>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -3956,16 +3937,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/cache-resources",
       "handler": "ClusterCacheController",
       "java_method": "listCachedResources",
-      "return_type": "KuboardResponse<List<CachedResourceConfig>>",
+      "return_type": "KubuddyResponse<List<CachedResourceConfig>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "列出系统中所有已配置为可缓存的 K8s 资源 (apiGroup, resource, syncType)",
       "deprecated": false,
@@ -3974,16 +3955,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/searchable-types",
       "handler": "ClusterCacheController",
       "java_method": "searchableTypes",
-      "return_type": "KuboardResponse<List<SearchableTypeItem>>",
+      "return_type": "KubuddyResponse<List<SearchableTypeItem>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "全局搜索可用的资源类型清单：每个类型的缓存方式 + 它在各集群上的可搜索状态",
       "deprecated": false,
@@ -4003,16 +3984,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/search",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/search",
       "handler": "ClusterCacheController",
       "java_method": "search",
-      "return_type": "KuboardResponse<KuboardSearchResult>",
+      "return_type": "KubuddyResponse<KubuddySearchResult>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "全局搜索：跨资源类型按名称检索 K8s 对象，结果按 Kind 分组（仅覆盖已缓存的资源类型）",
       "deprecated": false,
@@ -4092,16 +4073,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/cache-data-count",
       "handler": "ClusterCacheController",
       "java_method": "cacheDataCount",
-      "return_type": "KuboardResponse<List<ClusterSyncDataCount>>",
+      "return_type": "KubuddyResponse<List<ClusterSyncDataCount>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "统计缓存中属于集群/名称空间的各类对象的个数",
       "deprecated": false,
@@ -4131,16 +4112,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/pod-count-on-nodes",
       "handler": "ClusterCacheController",
       "java_method": "podCountOnNodes",
-      "return_type": "KuboardResponse<List<PodCountOnNode>>",
+      "return_type": "KubuddyResponse<List<PodCountOnNode>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "统计每个节点上容器组的数量",
       "deprecated": false,
@@ -4170,16 +4151,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/request-on-nodes",
       "handler": "ClusterCacheController",
       "java_method": "requestOnNodes",
-      "return_type": "KuboardResponse<List<NodeRequestOnNode>>",
+      "return_type": "KubuddyResponse<List<NodeRequestOnNode>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "按节点聚合容器组的资源请求量（CPU 毫核 / 内存字节）与容器组数",
       "deprecated": false,
@@ -4209,16 +4190,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/node-summary",
       "handler": "ClusterCacheController",
       "java_method": "nodeSummary",
-      "return_type": "KuboardResponse<KuboardNodeSummary>",
+      "return_type": "KubuddyResponse<KubuddyNodeSummary>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "节点聚合：集群级 allocatable / 就绪 / 封禁汇总；includeNodes=true 时附带 slim 节点投影（池视图用）",
       "deprecated": false,
@@ -4248,16 +4229,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/ClusterCacheController.java"
+      "file": "cn/kubuddy/cluster/cache/ClusterCacheController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/metrics-server/nodes",
       "handler": "MetricsServerController",
       "java_method": "nodes",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "查询 metrics-server 节点实时用量（fallback 路径，Prometheus 不可用时）",
       "deprecated": false,
@@ -4277,16 +4258,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+      "file": "cn/kubuddy/cluster/cache/MetricsServerController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/metrics-server/pods",
       "handler": "MetricsServerController",
       "java_method": "pods",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "查询 metrics-server Pod 实时用量（fallback 路径，Prometheus 不可用时）",
       "deprecated": false,
@@ -4326,18 +4307,18 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+      "file": "cn/kubuddy/cluster/cache/MetricsServerController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/metrics-server/dashboard",
       "handler": "MetricsServerController",
       "java_method": "dashboard",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
-      "description": "查询 kuboard/metrics-scraper 的 30 分钟历史曲线（dashboard API，恢复 metrics-scraper 时代机制）",
+      "description": "查询 kubuddy/metrics-scraper 的 30 分钟历史曲线（dashboard API，恢复 metrics-scraper 时代机制）",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -4395,16 +4376,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/MetricsServerController.java"
+      "file": "cn/kubuddy/cluster/cache/MetricsServerController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/prometheus/location",
       "handler": "PrometheusController",
       "java_method": "location",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "解析指定集群的 Prometheus Service 位置（namespace/name/port）",
       "deprecated": false,
@@ -4424,16 +4405,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/PrometheusController.java"
+      "file": "cn/kubuddy/cluster/cache/PrometheusController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/prometheus/query-range",
       "handler": "PrometheusController",
       "java_method": "queryRange",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "",
       "description": "执行 Prometheus 范围查询（/api/v1/query_range），返回归一化后的样本列表",
       "deprecated": false,
@@ -4493,16 +4474,16 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/PrometheusController.java"
+      "file": "cn/kubuddy/cluster/cache/PrometheusController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/list-ingress-controllers",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/list-ingress-controllers",
       "handler": "IngressControllerRegistryController",
       "java_method": "listIngressControllers",
-      "return_type": "KuboardResponse<ListIngressControllersResponse>",
+      "return_type": "KubuddyResponse<ListIngressControllersResponse>",
       "tag_name": "ClusterCache",
-      "tag_desc": "查询 Kuboard 中的 Kubernetes 对象缓存",
+      "tag_desc": "查询 Kubuddy 中的 Kubernetes 对象缓存",
       "summary": "获取 Ingress Controller 候选列表",
       "description": "获取 Ingress Controller 候选列表，供 IngressClass 表单控制器下拉使用",
       "deprecated": false,
@@ -4511,11 +4492,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/cluster/cache/controller/IngressControllerRegistryController.java"
+      "file": "cn/kubuddy/cluster/cache/controller/IngressControllerRegistryController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
+      "path": "/api/cluster.kubuddy.cn/v4/cluster-cache/export",
       "handler": "ClusterCacheExportController",
       "java_method": "export",
       "return_type": "ResponseEntity<StreamingResponseBody>",
@@ -4529,7 +4510,7 @@
         {
           "name": "request",
           "wire": "request",
-          "type": "KuboardExportRequest",
+          "type": "KubuddyExportRequest",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -4538,7 +4519,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/cluster/cache/export/ClusterCacheExportController.java"
+      "file": "cn/kubuddy/cluster/cache/export/ClusterCacheExportController.java"
     },
     {
       "method": "ANY",
@@ -4554,7 +4535,7 @@
       "api_response_500": false,
       "params": [],
       "produces": [],
-      "file": "cn/kuboard/config/SpaController.java"
+      "file": "cn/kubuddy/config/SpaController.java"
     },
     {
       "method": "ANY",
@@ -4570,7 +4551,7 @@
       "api_response_500": false,
       "params": [],
       "produces": [],
-      "file": "cn/kuboard/config/SpaController.java"
+      "file": "cn/kubuddy/config/SpaController.java"
     },
     {
       "method": "ANY",
@@ -4586,14 +4567,14 @@
       "api_response_500": false,
       "params": [],
       "produces": [],
-      "file": "cn/kuboard/config/SpaController.java"
+      "file": "cn/kubuddy/config/SpaController.java"
     },
     {
       "method": "GET",
-      "path": "/api/health.kuboard.cn/v4/diagnostics",
+      "path": "/api/health.kubuddy.cn/v4/diagnostics",
       "handler": "DiagnosticsController",
       "java_method": "getDiagnostics",
-      "return_type": "KuboardResponse<KuboardDiagnostics>",
+      "return_type": "KubuddyResponse<KubuddyDiagnostics>",
       "tag_name": "Diagnostics",
       "tag_desc": "平台健康诊断",
       "summary": "获取平台健康诊断快照",
@@ -4604,14 +4585,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+      "file": "cn/kubuddy/diagnostics/DiagnosticsController.java"
     },
     {
       "method": "POST",
-      "path": "/api/health.kuboard.cn/v4/diagnostics/actions",
+      "path": "/api/health.kubuddy.cn/v4/diagnostics/actions",
       "handler": "DiagnosticsController",
       "java_method": "executeAction",
-      "return_type": "KuboardResponse<KuboardDiagnosticsActionResult>",
+      "return_type": "KubuddyResponse<KubuddyDiagnosticsActionResult>",
       "tag_name": "Diagnostics",
       "tag_desc": "平台健康诊断",
       "summary": "执行一键修复动作",
@@ -4633,14 +4614,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+      "file": "cn/kubuddy/diagnostics/DiagnosticsController.java"
     },
     {
       "method": "POST",
-      "path": "/api/health.kuboard.cn/v4/diagnostics/proxy-probe",
+      "path": "/api/health.kubuddy.cn/v4/diagnostics/proxy-probe",
       "handler": "DiagnosticsController",
       "java_method": "reportProxyProbe",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "Diagnostics",
       "tag_desc": "平台健康诊断",
       "summary": "上报反向代理探测结果",
@@ -4651,7 +4632,7 @@
         {
           "name": "probe",
           "wire": "probe",
-          "type": "KuboardDiagnosticsProxyProbe",
+          "type": "KubuddyDiagnosticsProxyProbe",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -4662,14 +4643,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+      "file": "cn/kubuddy/diagnostics/DiagnosticsController.java"
     },
     {
       "method": "POST",
-      "path": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
+      "path": "/api/health.kubuddy.cn/v4/diagnostics/request-size-probe",
       "handler": "DiagnosticsController",
       "java_method": "reportRequestSizeProbe",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "Diagnostics",
       "tag_desc": "平台健康诊断",
       "summary": "上报请求长度预算探测结果",
@@ -4680,7 +4661,7 @@
         {
           "name": "probe",
           "wire": "probe",
-          "type": "KuboardDiagnosticsRequestSizeProbe",
+          "type": "KubuddyDiagnosticsRequestSizeProbe",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -4691,30 +4672,30 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/diagnostics/DiagnosticsController.java"
+      "file": "cn/kubuddy/diagnostics/DiagnosticsController.java"
     },
     {
       "method": "GET",
       "path": "/k8s-ws/reachability",
       "handler": "ProxyProbeController",
       "java_method": "probeReachability",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "Diagnostics",
       "tag_desc": "平台健康诊断",
       "summary": "反向代理可达性探测",
-      "description": "返回 reachedBackend=true 表示请求已到达 Kuboard 后端，说明该路径的反向代理路由是通的；非本格式响应则说明请求未到达后端。",
+      "description": "返回 reachedBackend=true 表示请求已到达 Kubuddy 后端，说明该路径的反向代理路由是通的；非本格式响应则说明请求未到达后端。",
       "deprecated": false,
       "api_response_500": false,
       "params": [],
       "produces": [],
-      "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
+      "file": "cn/kubuddy/diagnostics/ProxyProbeController.java"
     },
     {
       "method": "GET",
       "path": "/k8s-ws/request-size",
       "handler": "ProxyProbeController",
       "java_method": "probeRequestSize",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "Diagnostics",
       "tag_desc": "平台健康诊断",
       "summary": "请求长度预算探测",
@@ -4723,14 +4704,14 @@
       "api_response_500": false,
       "params": [],
       "produces": [],
-      "file": "cn/kuboard/diagnostics/ProxyProbeController.java"
+      "file": "cn/kubuddy/diagnostics/ProxyProbeController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases",
       "handler": "HelmController",
       "java_method": "listReleases",
-      "return_type": "KuboardResponse<List<HelmReleaseSummary>>",
+      "return_type": "KubuddyResponse<List<HelmReleaseSummary>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "列出 Helm Release",
@@ -4762,14 +4743,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
       "handler": "HelmController",
       "java_method": "getRelease",
-      "return_type": "KuboardResponse<HelmReleaseDetail>",
+      "return_type": "KubuddyResponse<HelmReleaseDetail>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Release 详情",
@@ -4811,14 +4792,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/resources",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/resources",
       "handler": "HelmController",
       "java_method": "getReleaseResources",
-      "return_type": "KuboardResponse<List<HelmResourceStatus>>",
+      "return_type": "KubuddyResponse<List<HelmResourceStatus>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Release 资源状态",
@@ -4860,14 +4841,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/managed-resources",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/managed-resources",
       "handler": "HelmController",
       "java_method": "getManagedResources",
-      "return_type": "KuboardResponse<List<HelmManagedResource>>",
+      "return_type": "KubuddyResponse<List<HelmManagedResource>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Release 管理的 K8s 对象",
@@ -4909,14 +4890,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions",
       "handler": "HelmController",
       "java_method": "listRevisions",
-      "return_type": "KuboardResponse<List<HelmReleaseRevision>>",
+      "return_type": "KubuddyResponse<List<HelmReleaseRevision>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Revision 历史",
@@ -4958,14 +4939,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/values",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/values",
       "handler": "HelmController",
       "java_method": "getValues",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Revision Values",
@@ -5017,14 +4998,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/manifest",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/manifest",
       "handler": "HelmController",
       "java_method": "getManifest",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Revision Manifest",
@@ -5076,14 +5057,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/notes",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/notes",
       "handler": "HelmController",
       "java_method": "getNotes",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "获取 Revision Notes",
@@ -5135,11 +5116,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events",
       "handler": "HelmController",
       "java_method": "streamEvents",
       "return_type": "SseEmitter",
@@ -5194,14 +5175,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "POST",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases",
       "handler": "HelmController",
       "java_method": "install",
-      "return_type": "KuboardResponse<Map<String, String>>",
+      "return_type": "KubuddyResponse<Map<String, String>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "安装 Release",
@@ -5243,14 +5224,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "POST",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload",
       "handler": "HelmController",
       "java_method": "uploadChart",
-      "return_type": "KuboardResponse<HelmChartUploadService.UploadResult>",
+      "return_type": "KubuddyResponse<HelmChartUploadService.UploadResult>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "上传离线 Chart 包",
@@ -5292,14 +5273,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
       "handler": "HelmController",
       "java_method": "upgrade",
-      "return_type": "KuboardResponse<Map<String, String>>",
+      "return_type": "KubuddyResponse<Map<String, String>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "升级 Release",
@@ -5351,14 +5332,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "POST",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/rollback",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/rollback",
       "handler": "HelmController",
       "java_method": "rollback",
-      "return_type": "KuboardResponse<Map<String, String>>",
+      "return_type": "KubuddyResponse<Map<String, String>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "回滚 Release",
@@ -5410,14 +5391,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
       "handler": "HelmController",
       "java_method": "uninstall",
-      "return_type": "KuboardResponse<Map<String, String>>",
+      "return_type": "KubuddyResponse<Map<String, String>>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "卸载 Release",
@@ -5459,14 +5440,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "POST",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/sessions/{sessionId}/cancel",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/sessions/{sessionId}/cancel",
       "handler": "HelmController",
       "java_method": "cancel",
-      "return_type": "KuboardResponse<CancelResponse>",
+      "return_type": "KubuddyResponse<CancelResponse>",
       "tag_name": "Helm",
       "tag_desc": "Helm Release 管理",
       "summary": "取消 Helm 操作",
@@ -5518,14 +5499,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/controller/HelmController.java"
+      "file": "cn/kubuddy/helm/controller/HelmController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "path": "/api/helm.kubuddy.cn/v4/chart-repos",
       "handler": "HelmMarketController",
       "java_method": "listRepos",
-      "return_type": "ResponseEntity<KuboardResponse<List<HelmChartRepo>>>",
+      "return_type": "ResponseEntity<KubuddyResponse<List<HelmChartRepo>>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5547,14 +5528,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "POST",
-      "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "path": "/api/helm.kubuddy.cn/v4/chart-repos",
       "handler": "HelmMarketController",
       "java_method": "createRepo",
-      "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "return_type": "ResponseEntity<KubuddyResponse<HelmChartRepo>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5576,14 +5557,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "path": "/api/helm.kubuddy.cn/v4/chart-repos/{id}",
       "handler": "HelmMarketController",
       "java_method": "updateRepo",
-      "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "return_type": "ResponseEntity<KubuddyResponse<HelmChartRepo>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5615,14 +5596,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "path": "/api/helm.kubuddy.cn/v4/chart-repos/{id}",
       "handler": "HelmMarketController",
       "java_method": "deleteRepo",
-      "return_type": "ResponseEntity<KuboardResponse<Object>>",
+      "return_type": "ResponseEntity<KubuddyResponse<Object>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5644,14 +5625,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}/refresh",
+      "path": "/api/helm.kubuddy.cn/v4/chart-repos/{id}/refresh",
       "handler": "HelmMarketController",
       "java_method": "refreshRepo",
-      "return_type": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "return_type": "ResponseEntity<KubuddyResponse<HelmChartRepo>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5673,14 +5654,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/charts",
+      "path": "/api/helm.kubuddy.cn/v4/charts",
       "handler": "HelmMarketController",
       "java_method": "listCharts",
-      "return_type": "ResponseEntity<KuboardResponse<List<HelmChartSummary>>>",
+      "return_type": "ResponseEntity<KubuddyResponse<List<HelmChartSummary>>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5712,14 +5693,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions",
+      "path": "/api/helm.kubuddy.cn/v4/charts/{repo}/{name}/versions",
       "handler": "HelmMarketController",
       "java_method": "listVersions",
-      "return_type": "ResponseEntity<KuboardResponse<List<HelmChartVersion>>>",
+      "return_type": "ResponseEntity<KubuddyResponse<List<HelmChartVersion>>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5751,14 +5732,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme",
+      "path": "/api/helm.kubuddy.cn/v4/charts/{repo}/{name}/readme",
       "handler": "HelmMarketController",
       "java_method": "readMe",
-      "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "return_type": "ResponseEntity<KubuddyResponse<String>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5800,14 +5781,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/values",
+      "path": "/api/helm.kubuddy.cn/v4/charts/{repo}/{name}/values",
       "handler": "HelmMarketController",
       "java_method": "values",
-      "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "return_type": "ResponseEntity<KubuddyResponse<String>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "",
@@ -5849,14 +5830,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema",
+      "path": "/api/helm.kubuddy.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema",
       "handler": "HelmMarketController",
       "java_method": "getValuesSchema",
-      "return_type": "ResponseEntity<KuboardResponse<String>>",
+      "return_type": "ResponseEntity<KubuddyResponse<String>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "获取 Chart Values Schema",
@@ -5918,14 +5899,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
-      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info",
+      "path": "/api/helm.kubuddy.cn/v4/charts/{repo}/{name}/chart-info",
       "handler": "HelmMarketController",
       "java_method": "chartInfo",
-      "return_type": "ResponseEntity<KuboardResponse<HelmChartInfo>>",
+      "return_type": "ResponseEntity<KubuddyResponse<HelmChartInfo>>",
       "tag_name": "HelmMarket",
       "tag_desc": "Helm Chart 市场",
       "summary": "获取 Chart.yaml 完整元信息",
@@ -5967,7 +5948,7 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/helm/market/controller/HelmMarketController.java"
+      "file": "cn/kubuddy/helm/market/controller/HelmMarketController.java"
     },
     {
       "method": "GET",
@@ -5994,7 +5975,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+      "file": "cn/kubuddy/k8s/api/KubeApiController.java"
     },
     {
       "method": "DELETE",
@@ -6021,7 +6002,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+      "file": "cn/kubuddy/k8s/api/KubeApiController.java"
     },
     {
       "method": "POST",
@@ -6068,7 +6049,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+      "file": "cn/kubuddy/k8s/api/KubeApiController.java"
     },
     {
       "method": "PUT",
@@ -6115,7 +6096,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+      "file": "cn/kubuddy/k8s/api/KubeApiController.java"
     },
     {
       "method": "PATCH",
@@ -6162,11 +6143,11 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/api/KubeApiController.java"
+      "file": "cn/kubuddy/k8s/api/KubeApiController.java"
     },
     {
       "method": "GET",
-      "path": "/api/k8s.kuboard.cn/v4/list-nodes",
+      "path": "/api/k8s.kubuddy.cn/v4/list-nodes",
       "handler": "NodeInfoController",
       "java_method": "listNodes",
       "return_type": "Map<String, Object>",
@@ -6229,18 +6210,18 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/api/v1/node/NodeInfoController.java"
+      "file": "cn/kubuddy/k8s/api/v1/node/NodeInfoController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+      "path": "/api/cd.kubuddy.cn/v4/update-image-tag",
       "handler": "CdController",
       "java_method": "updateImageTag",
-      "return_type": "KuboardResponse<?>",
+      "return_type": "KubuddyResponse<?>",
       "tag_name": "CdApi",
       "tag_desc": "提供持续交付相关的接口",
       "summary": "更新指定工作负载的镜像标签",
-      "description": "此接口可用于更新指定工作负载的镜像标签，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kuboard 级别 cd.kuboard.cn/update-image-tag 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kuboard 级别 cd.kuboard.cn/update-image-tag 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
+      "description": "此接口可用于更新指定工作负载的镜像标签，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kubuddy 级别 cd.kubuddy.cn/update-image-tag 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kubuddy 级别 cd.kubuddy.cn/update-image-tag 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -6266,18 +6247,18 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/cd/CdController.java"
+      "file": "cn/kubuddy/k8s/cd/CdController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cd.kuboard.cn/v4/restart-workload",
+      "path": "/api/cd.kubuddy.cn/v4/restart-workload",
       "handler": "CdController",
       "java_method": "restartWorkload",
-      "return_type": "KuboardResponse<?>",
+      "return_type": "KubuddyResponse<?>",
       "tag_name": "CdApi",
       "tag_desc": "提供持续交付相关的接口",
       "summary": "重启指定的工作负载",
-      "description": "此接口可用于重启指定的工作负载，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kuboard 级别 cd.kuboard.cn/restart-workload 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kuboard 级别 cd.kuboard.cn/restart-workload 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
+      "description": "此接口可用于重启指定的工作负载，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kubuddy 级别 cd.kubuddy.cn/restart-workload 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kubuddy 级别 cd.kubuddy.cn/restart-workload 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
       "deprecated": false,
       "api_response_500": false,
       "params": [
@@ -6303,7 +6284,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/cd/CdController.java"
+      "file": "cn/kubuddy/k8s/cd/CdController.java"
     },
     {
       "method": "GET",
@@ -6380,7 +6361,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
+      "file": "cn/kubuddy/k8s/download/K8sFileDownloadController.java"
     },
     {
       "method": "HEAD",
@@ -6427,16 +6408,16 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/download/K8sFileDownloadController.java"
+      "file": "cn/kubuddy/k8s/download/K8sFileDownloadController.java"
     },
     {
       "method": "GET",
       "path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
-      "handler": "KuboardProxyController",
+      "handler": "KubuddyProxyController",
       "java_method": "proxyDiscover",
-      "return_type": "KuboardProxyDiscoveryResult",
-      "tag_name": "ClusterKuboardProxy",
-      "tag_desc": "Kuboard Proxy",
+      "return_type": "KubuddyProxyDiscoveryResult",
+      "tag_name": "ClusterKubuddyProxy",
+      "tag_desc": "Kubuddy Proxy",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -6494,16 +6475,16 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+      "file": "cn/kubuddy/k8s/proxy/KubuddyProxyController.java"
     },
     {
       "method": "GET",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
-      "handler": "KuboardProxyController",
+      "handler": "KubuddyProxyController",
       "java_method": "get",
       "return_type": "void",
-      "tag_name": "ClusterKuboardProxy",
-      "tag_desc": "Kuboard Proxy",
+      "tag_name": "ClusterKubuddyProxy",
+      "tag_desc": "Kubuddy Proxy",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -6601,16 +6582,16 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+      "file": "cn/kubuddy/k8s/proxy/KubuddyProxyController.java"
     },
     {
       "method": "POST",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
-      "handler": "KuboardProxyController",
+      "handler": "KubuddyProxyController",
       "java_method": "post",
       "return_type": "void",
-      "tag_name": "ClusterKuboardProxy",
-      "tag_desc": "Kuboard Proxy",
+      "tag_name": "ClusterKubuddyProxy",
+      "tag_desc": "Kubuddy Proxy",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -6708,16 +6689,16 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+      "file": "cn/kubuddy/k8s/proxy/KubuddyProxyController.java"
     },
     {
       "method": "PATCH",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
-      "handler": "KuboardProxyController",
+      "handler": "KubuddyProxyController",
       "java_method": "patch",
       "return_type": "void",
-      "tag_name": "ClusterKuboardProxy",
-      "tag_desc": "Kuboard Proxy",
+      "tag_name": "ClusterKubuddyProxy",
+      "tag_desc": "Kubuddy Proxy",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -6815,16 +6796,16 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+      "file": "cn/kubuddy/k8s/proxy/KubuddyProxyController.java"
     },
     {
       "method": "DELETE",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
-      "handler": "KuboardProxyController",
+      "handler": "KubuddyProxyController",
       "java_method": "delete",
       "return_type": "void",
-      "tag_name": "ClusterKuboardProxy",
-      "tag_desc": "Kuboard Proxy",
+      "tag_name": "ClusterKubuddyProxy",
+      "tag_desc": "Kubuddy Proxy",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -6922,16 +6903,16 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+      "file": "cn/kubuddy/k8s/proxy/KubuddyProxyController.java"
     },
     {
       "method": "PUT",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
-      "handler": "KuboardProxyController",
+      "handler": "KubuddyProxyController",
       "java_method": "put",
       "return_type": "void",
-      "tag_name": "ClusterKuboardProxy",
-      "tag_desc": "Kuboard Proxy",
+      "tag_name": "ClusterKubuddyProxy",
+      "tag_desc": "Kubuddy Proxy",
       "summary": "",
       "description": "",
       "deprecated": false,
@@ -7029,14 +7010,14 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/proxy/KuboardProxyController.java"
+      "file": "cn/kubuddy/k8s/proxy/KubuddyProxyController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/node-shell/start",
+      "path": "/api/cluster.kubuddy.cn/v4/node-shell/start",
       "handler": "NodeShellController",
       "java_method": "start",
-      "return_type": "ResponseEntity<KuboardResponse<StartNodeShellResult>>",
+      "return_type": "ResponseEntity<KubuddyResponse<StartNodeShellResult>>",
       "tag_name": "NodeShell",
       "tag_desc": "节点 Shell 与调试容器管理",
       "summary": "启动 Node Shell",
@@ -7058,14 +7039,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+      "file": "cn/kubuddy/k8s/shell/NodeShellController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/cluster.kuboard.cn/v4/node-shell/{podName}",
+      "path": "/api/cluster.kubuddy.cn/v4/node-shell/{podName}",
       "handler": "NodeShellController",
       "java_method": "cleanup",
-      "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "return_type": "ResponseEntity<KubuddyResponse<Map<String, Object>>>",
       "tag_name": "NodeShell",
       "tag_desc": "节点 Shell 与调试容器管理",
       "summary": "清理 Node Shell",
@@ -7107,14 +7088,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+      "file": "cn/kubuddy/k8s/shell/NodeShellController.java"
     },
     {
       "method": "GET",
-      "path": "/api/cluster.kuboard.cn/v4/node-shell",
+      "path": "/api/cluster.kubuddy.cn/v4/node-shell",
       "handler": "NodeShellController",
       "java_method": "listActive",
-      "return_type": "ResponseEntity<KuboardResponse<List<NodeShellListItem>>>",
+      "return_type": "ResponseEntity<KubuddyResponse<List<NodeShellListItem>>>",
       "tag_name": "NodeShell",
       "tag_desc": "节点 Shell 与调试容器管理",
       "summary": "列取活跃 Shell",
@@ -7146,14 +7127,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/k8s/shell/NodeShellController.java"
+      "file": "cn/kubuddy/k8s/shell/NodeShellController.java"
     },
     {
       "method": "POST",
-      "path": "/api/cluster.kuboard.cn/v4/pods/ephemeral-containers",
+      "path": "/api/cluster.kubuddy.cn/v4/pods/ephemeral-containers",
       "handler": "PodDebugContainerController",
       "java_method": "injectDebugContainer",
-      "return_type": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "return_type": "ResponseEntity<KubuddyResponse<Map<String, Object>>>",
       "tag_name": "PodDebugContainer",
       "tag_desc": "Pod 调试容器注入",
       "summary": "注入调试容器",
@@ -7175,7 +7156,7 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/k8s/shell/PodDebugContainerController.java"
+      "file": "cn/kubuddy/k8s/shell/PodDebugContainerController.java"
     },
     {
       "method": "POST",
@@ -7272,7 +7253,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
+      "file": "cn/kubuddy/k8s/upload/K8sFileUploadController.java"
     },
     {
       "method": "HEAD",
@@ -7319,7 +7300,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/upload/K8sFileUploadController.java"
+      "file": "cn/kubuddy/k8s/upload/K8sFileUploadController.java"
     },
     {
       "method": "GET",
@@ -7346,7 +7327,7 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/vue/VueController.java"
+      "file": "cn/kubuddy/k8s/vue/VueController.java"
     },
     {
       "method": "GET",
@@ -7373,14 +7354,14 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/k8s/vue/VueController.java"
+      "file": "cn/kubuddy/k8s/vue/VueController.java"
     },
     {
       "method": "GET",
-      "path": "/api/license.kuboard.cn/v4/license",
+      "path": "/api/license.kubuddy.cn/v4/license",
       "handler": "LicenseController",
       "java_method": "listLicenses",
-      "return_type": "KuboardResponse<KuboardPage<KuboardLicense>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyLicense>>",
       "tag_name": "License",
       "tag_desc": "软件授权",
       "summary": "",
@@ -7411,7 +7392,7 @@
         {
           "name": "statuses",
           "wire": "statuses",
-          "type": "List<KuboardLicenseStatusEnum>",
+          "type": "List<KubuddyLicenseStatusEnum>",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -7442,14 +7423,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/license/LicenseController.java"
+      "file": "cn/kubuddy/license/LicenseController.java"
     },
     {
       "method": "GET",
-      "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "path": "/api/license.kubuddy.cn/v4/license/{uid}",
       "handler": "LicenseController",
       "java_method": "getLicenseById",
-      "return_type": "KuboardResponse<KuboardLicense>",
+      "return_type": "KubuddyResponse<KubuddyLicense>",
       "tag_name": "License",
       "tag_desc": "软件授权",
       "summary": "",
@@ -7471,14 +7452,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/license/LicenseController.java"
+      "file": "cn/kubuddy/license/LicenseController.java"
     },
     {
       "method": "POST",
-      "path": "/api/license.kuboard.cn/v4/license",
+      "path": "/api/license.kubuddy.cn/v4/license",
       "handler": "LicenseController",
       "java_method": "importLicense",
-      "return_type": "KuboardResponse<KuboardLicense>",
+      "return_type": "KubuddyResponse<KubuddyLicense>",
       "tag_name": "License",
       "tag_desc": "软件授权",
       "summary": "",
@@ -7489,7 +7470,7 @@
         {
           "name": "license",
           "wire": "license",
-          "type": "KuboardLicense",
+          "type": "KubuddyLicense",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -7500,14 +7481,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/license/LicenseController.java"
+      "file": "cn/kubuddy/license/LicenseController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "path": "/api/license.kubuddy.cn/v4/license/{uid}",
       "handler": "LicenseController",
       "java_method": "deleteLicenseById",
-      "return_type": "KuboardResponse<Void>",
+      "return_type": "KubuddyResponse<Void>",
       "tag_name": "License",
       "tag_desc": "软件授权",
       "summary": "",
@@ -7529,14 +7510,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/license/LicenseController.java"
+      "file": "cn/kubuddy/license/LicenseController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login",
+      "path": "/api/login.kubuddy.cn/v4/login",
       "handler": "LoginController",
       "java_method": "login",
-      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "return_type": "KubuddyResponse<KubuddyLoginResponse>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7547,7 +7528,7 @@
         {
           "name": "loginRequest",
           "wire": "loginRequest",
-          "type": "KuboardLoginRequest",
+          "type": "KubuddyLoginRequest",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -7558,14 +7539,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-refresh-token",
+      "path": "/api/login.kubuddy.cn/v4/login-refresh-token",
       "handler": "LoginController",
       "java_method": "loginRefreshToken",
-      "return_type": "KuboardResponse<KuboardLoginResponse>",
+      "return_type": "KubuddyResponse<KubuddyLoginResponse>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7576,11 +7557,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/logout",
+      "path": "/api/login.kubuddy.cn/v4/logout",
       "handler": "LoginController",
       "java_method": "logout",
       "return_type": "void",
@@ -7625,14 +7606,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-menu",
+      "path": "/api/login.kubuddy.cn/v4/login-menu",
       "handler": "LoginController",
       "java_method": "getAuthorizedMenuList",
-      "return_type": "KuboardResponse<KuboardMenu>",
+      "return_type": "KubuddyResponse<KubuddyMenu>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7654,14 +7635,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-password-policy",
+      "path": "/api/login.kubuddy.cn/v4/login-password-policy",
       "handler": "LoginController",
       "java_method": "getPasswordPolicy",
-      "return_type": "KuboardResponse<ConfigLoginPasswordPolicy>",
+      "return_type": "KubuddyResponse<ConfigLoginPasswordPolicy>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7672,27 +7653,27 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-update-password",
+      "path": "/api/login.kubuddy.cn/v4/login-update-password",
       "handler": "LoginController",
       "java_method": "updateUserPassword",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
-      "description": "修改当前登录用户的密码",
+      "description": "新密码仅从 JSON 请求体读取，按账户密码策略校验。",
       "deprecated": false,
       "api_response_500": false,
       "params": [
         {
-          "name": "password",
-          "wire": "password",
-          "type": "String",
-          "ann": "RequestParam",
-          "description": "新密码，base64 编码",
+          "name": "passwordRequest",
+          "wire": "passwordRequest",
+          "type": "PasswordRequest",
+          "ann": "RequestBody",
+          "description": "Base64 编码的新密码",
           "required": true,
           "default": null,
           "not_empty": false
@@ -7701,14 +7682,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-update-profile",
+      "path": "/api/login.kubuddy.cn/v4/login-update-profile",
       "handler": "LoginController",
       "java_method": "updateUserProfile",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7719,7 +7700,7 @@
         {
           "name": "user",
           "wire": "user",
-          "type": "KuboardUser",
+          "type": "KubuddyUser",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -7730,14 +7711,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-get-profile",
+      "path": "/api/login.kubuddy.cn/v4/login-get-profile",
       "handler": "LoginController",
       "java_method": "getLoginUserProfile",
-      "return_type": "KuboardResponse<KuboardUser>",
+      "return_type": "KubuddyResponse<KubuddyUser>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7748,14 +7729,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-list-user-group",
+      "path": "/api/login.kubuddy.cn/v4/login-list-user-group",
       "handler": "LoginController",
       "java_method": "listLoginUserUserGroup",
-      "return_type": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyUserGroup>>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7786,7 +7767,7 @@
         {
           "name": "status",
           "wire": "status",
-          "type": "KuboardUserGroupStatusEnum",
+          "type": "KubuddyUserGroupStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -7796,7 +7777,7 @@
         {
           "name": "groupStatus",
           "wire": "groupStatus",
-          "type": "KuboardGroupStatusEnum",
+          "type": "KubuddyGroupStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -7847,14 +7828,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-todo-list",
+      "path": "/api/login.kubuddy.cn/v4/login-todo-list",
       "handler": "LoginController",
       "java_method": "listTodo",
-      "return_type": "KuboardResponse<List<KuboardTodo>>",
+      "return_type": "KubuddyResponse<List<KubuddyTodo>>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "",
@@ -7865,14 +7846,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-backup-reminder/mute",
+      "path": "/api/login.kubuddy.cn/v4/login-backup-reminder/mute",
       "handler": "LoginController",
       "java_method": "muteBackupReminder",
-      "return_type": "KuboardResponse<Date>",
+      "return_type": "KubuddyResponse<Date>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "静音配置备份提醒",
@@ -7883,14 +7864,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-backup-reminder/status",
+      "path": "/api/login.kubuddy.cn/v4/login-backup-reminder/status",
       "handler": "LoginController",
       "java_method": "getBackupReminderStatus",
-      "return_type": "KuboardResponse<KuboardBackupReminderStatus>",
+      "return_type": "KubuddyResponse<KubuddyBackupReminderStatus>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "查询配置备份提醒状态",
@@ -7901,14 +7882,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
+      "path": "/api/login.kubuddy.cn/v4/login-sync-degraded/mute",
       "handler": "LoginController",
       "java_method": "muteSyncDegradedTodo",
-      "return_type": "KuboardResponse<Date>",
+      "return_type": "KubuddyResponse<Date>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "静音受限同步待办",
@@ -7919,14 +7900,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
+      "path": "/api/login.kubuddy.cn/v4/login-sync-failed/mute",
       "handler": "LoginController",
       "java_method": "muteSyncFailedTodo",
-      "return_type": "KuboardResponse<Date>",
+      "return_type": "KubuddyResponse<Date>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "静音同步失败待办",
@@ -7937,14 +7918,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-sync-failed/status",
+      "path": "/api/login.kubuddy.cn/v4/login-sync-failed/status",
       "handler": "LoginController",
       "java_method": "getSyncFailedTodoStatus",
-      "return_type": "KuboardResponse<KuboardSyncFailedTodoStatus>",
+      "return_type": "KubuddyResponse<KubuddySyncFailedTodoStatus>",
       "tag_name": "Login",
       "tag_desc": "登入登出",
       "summary": "查询同步失败待办状态",
@@ -7955,14 +7936,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginController.java"
+      "file": "cn/kubuddy/login/LoginController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "path": "/api/login.kubuddy.cn/v4/login-mfa/enroll",
       "handler": "LoginControllerMfa",
       "java_method": "getEnroll",
-      "return_type": "KuboardResponse<MfaEnrollmentResponse>",
+      "return_type": "KubuddyResponse<MfaEnrollmentResponse>",
       "tag_name": "LoginMfa",
       "tag_desc": "MFA 多因素认证",
       "summary": "",
@@ -7973,14 +7954,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginControllerMfa.java"
+      "file": "cn/kubuddy/login/LoginControllerMfa.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "path": "/api/login.kubuddy.cn/v4/login-mfa/enroll",
       "handler": "LoginControllerMfa",
       "java_method": "postEnroll",
-      "return_type": "KuboardResponse<MfaEnrollmentResponse>",
+      "return_type": "KubuddyResponse<MfaEnrollmentResponse>",
       "tag_name": "LoginMfa",
       "tag_desc": "MFA 多因素认证",
       "summary": "",
@@ -8002,14 +7983,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginControllerMfa.java"
+      "file": "cn/kubuddy/login/LoginControllerMfa.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "path": "/api/login.kubuddy.cn/v4/login-mfa/enroll",
       "handler": "LoginControllerMfa",
       "java_method": "deleteEnroll",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "LoginMfa",
       "tag_desc": "MFA 多因素认证",
       "summary": "",
@@ -8031,14 +8012,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginControllerMfa.java"
+      "file": "cn/kubuddy/login/LoginControllerMfa.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate",
+      "path": "/api/login.kubuddy.cn/v4/login-mfa/recovery-codes/regenerate",
       "handler": "LoginControllerMfa",
       "java_method": "postLoginMfaRecoveryCodesRegenerate",
-      "return_type": "KuboardResponse<MfaRecoveryCodesResponse>",
+      "return_type": "KubuddyResponse<MfaRecoveryCodesResponse>",
       "tag_name": "LoginMfa",
       "tag_desc": "MFA 多因素认证",
       "summary": "",
@@ -8060,14 +8041,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/LoginControllerMfa.java"
+      "file": "cn/kubuddy/login/LoginControllerMfa.java"
     },
     {
       "method": "POST",
-      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "path": "/api/login.kubuddy.cn/v4/user-key-secret",
       "handler": "UserKeySecretController",
       "java_method": "createUserKeySecret",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "LoginUserKeySecret",
       "tag_desc": "访问密钥",
       "summary": "",
@@ -8078,7 +8059,7 @@
         {
           "name": "userKeySecret",
           "wire": "userKeySecret",
-          "type": "KuboardUserKeySecret",
+          "type": "KubuddyUserKeySecret",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -8089,14 +8070,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/UserKeySecretController.java"
+      "file": "cn/kubuddy/login/UserKeySecretController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "path": "/api/login.kubuddy.cn/v4/user-key-secret",
       "handler": "UserKeySecretController",
       "java_method": "listUserKeySecret",
-      "return_type": "KuboardResponse<KuboardPage<KuboardUserKeySecret>>",
+      "return_type": "KubuddyResponse<KubuddyPage<KubuddyUserKeySecret>>",
       "tag_name": "LoginUserKeySecret",
       "tag_desc": "访问密钥",
       "summary": "",
@@ -8147,7 +8128,7 @@
         {
           "name": "status",
           "wire": "status",
-          "type": "KuboardUserKeySecretStatusEnum",
+          "type": "KubuddyUserKeySecretStatusEnum",
           "ann": "RequestParam",
           "description": "",
           "required": false,
@@ -8178,14 +8159,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/UserKeySecretController.java"
+      "file": "cn/kubuddy/login/UserKeySecretController.java"
     },
     {
       "method": "GET",
-      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "path": "/api/login.kubuddy.cn/v4/user-key-secret/{uid}",
       "handler": "UserKeySecretController",
       "java_method": "getUserKeySecretByUid",
-      "return_type": "KuboardResponse<KuboardUserKeySecret>",
+      "return_type": "KubuddyResponse<KubuddyUserKeySecret>",
       "tag_name": "LoginUserKeySecret",
       "tag_desc": "访问密钥",
       "summary": "",
@@ -8207,14 +8188,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/UserKeySecretController.java"
+      "file": "cn/kubuddy/login/UserKeySecretController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "path": "/api/login.kubuddy.cn/v4/user-key-secret/{uid}",
       "handler": "UserKeySecretController",
       "java_method": "updateUserKeySecret",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "LoginUserKeySecret",
       "tag_desc": "访问密钥",
       "summary": "",
@@ -8235,7 +8216,7 @@
         {
           "name": "userKeySecret",
           "wire": "userKeySecret",
-          "type": "KuboardUserKeySecret",
+          "type": "KubuddyUserKeySecret",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -8246,14 +8227,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/UserKeySecretController.java"
+      "file": "cn/kubuddy/login/UserKeySecretController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}/status",
+      "path": "/api/login.kubuddy.cn/v4/user-key-secret/{uid}/status",
       "handler": "UserKeySecretController",
       "java_method": "updateUserKeySecretStatus",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "LoginUserKeySecret",
       "tag_desc": "访问密钥",
       "summary": "",
@@ -8274,7 +8255,7 @@
         {
           "name": "status",
           "wire": "status",
-          "type": "KuboardUserKeySecretStatus",
+          "type": "KubuddyUserKeySecretStatus",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -8285,14 +8266,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/UserKeySecretController.java"
+      "file": "cn/kubuddy/login/UserKeySecretController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "path": "/api/login.kubuddy.cn/v4/user-key-secret",
       "handler": "UserKeySecretController",
       "java_method": "deleteUserKeySecretByUid",
-      "return_type": "KuboardResponse<Integer>",
+      "return_type": "KubuddyResponse<Integer>",
       "tag_name": "LoginUserKeySecret",
       "tag_desc": "访问密钥",
       "summary": "",
@@ -8314,11 +8295,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/login/UserKeySecretController.java"
+      "file": "cn/kubuddy/login/UserKeySecretController.java"
     },
     {
       "method": "GET",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans",
       "handler": "ChangePlanController",
       "java_method": "listPlans",
       "return_type": "Map<String, Object>",
@@ -8463,11 +8444,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "GET",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans/task-summary",
       "handler": "ChangePlanController",
       "java_method": "taskSummary",
       "return_type": "List<Map<String, Object>>",
@@ -8492,11 +8473,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "GET",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans/{planId}",
       "handler": "ChangePlanController",
       "java_method": "getPlan",
       "return_type": "Map<String, Object>",
@@ -8521,11 +8502,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "POST",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/approve",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans/{planId}/approve",
       "handler": "ChangePlanController",
       "java_method": "approvePlan",
       "return_type": "Map<String, Object>",
@@ -8560,11 +8541,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "POST",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/reject",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans/{planId}/reject",
       "handler": "ChangePlanController",
       "java_method": "rejectPlan",
       "return_type": "Map<String, Object>",
@@ -8599,11 +8580,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "DELETE",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans/{planId}",
       "handler": "ChangePlanController",
       "java_method": "deletePlan",
       "return_type": "Map<String, Object>",
@@ -8628,11 +8609,11 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "POST",
-      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback",
+      "path": "/api/mcp.kubuddy.cn/v4/change-plans/{planId}/rollback",
       "handler": "ChangePlanController",
       "java_method": "rollbackPlan",
       "return_type": "Map<String, Object>",
@@ -8657,7 +8638,7 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/mcp/plan/ChangePlanController.java"
+      "file": "cn/kubuddy/mcp/plan/ChangePlanController.java"
     },
     {
       "method": "GET",
@@ -8694,14 +8675,14 @@
         }
       ],
       "produces": [],
-      "file": "cn/kuboard/mcp/resource/McpResourceSubscriptionSseController.java"
+      "file": "cn/kubuddy/mcp/resource/McpResourceSubscriptionSseController.java"
     },
     {
       "method": "GET",
-      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disableable",
+      "path": "/api/system-config.kubuddy.cn/v4/k8s-resources/disableable",
       "handler": "K8sResourceController",
       "java_method": "getDisableable",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "K8sResource",
       "tag_desc": "K8s 资源禁用配置",
       "summary": "查询可禁用资源清单",
@@ -8712,14 +8693,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+      "file": "cn/kubuddy/systemconfig/K8sResourceController.java"
     },
     {
       "method": "GET",
-      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree",
+      "path": "/api/system-config.kubuddy.cn/v4/k8s-resources/menu-tree",
       "handler": "K8sResourceController",
       "java_method": "getMenuTree",
-      "return_type": "KuboardResponse<List<MenuTreeNode>>",
+      "return_type": "KubuddyResponse<List<MenuTreeNode>>",
       "tag_name": "K8sResource",
       "tag_desc": "K8s 资源禁用配置",
       "summary": "查询全量菜单树",
@@ -8730,14 +8711,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+      "file": "cn/kubuddy/systemconfig/K8sResourceController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disabled",
+      "path": "/api/system-config.kubuddy.cn/v4/k8s-resources/disabled",
       "handler": "K8sResourceController",
       "java_method": "updateDisabled",
-      "return_type": "KuboardResponse<Map<String, Object>>",
+      "return_type": "KubuddyResponse<Map<String, Object>>",
       "tag_name": "K8sResource",
       "tag_desc": "K8s 资源禁用配置",
       "summary": "更新禁用资源列表",
@@ -8759,14 +8740,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/systemconfig/K8sResourceController.java"
+      "file": "cn/kubuddy/systemconfig/K8sResourceController.java"
     },
     {
       "method": "GET",
-      "path": "/api/config.kuboard.cn/v4/system-config",
+      "path": "/api/config.kubuddy.cn/v4/system-config",
       "handler": "SystemConfigController",
       "java_method": "listSystemConfigs",
-      "return_type": "KuboardResponse<List<KuboardSystemConfig>>",
+      "return_type": "KubuddyResponse<List<KubuddySystemConfig>>",
       "tag_name": "SystemConfig",
       "tag_desc": "系统配置",
       "summary": "",
@@ -8777,14 +8758,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+      "file": "cn/kubuddy/systemconfig/SystemConfigController.java"
     },
     {
       "method": "GET",
-      "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "path": "/api/config.kubuddy.cn/v4/system-config/{uid}",
       "handler": "SystemConfigController",
       "java_method": "getSystemConfigsById",
-      "return_type": "KuboardResponse<KuboardSystemConfig>",
+      "return_type": "KubuddyResponse<KubuddySystemConfig>",
       "tag_name": "SystemConfig",
       "tag_desc": "系统配置",
       "summary": "",
@@ -8806,14 +8787,14 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+      "file": "cn/kubuddy/systemconfig/SystemConfigController.java"
     },
     {
       "method": "PUT",
-      "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "path": "/api/config.kubuddy.cn/v4/system-config/{uid}",
       "handler": "SystemConfigController",
       "java_method": "updateSystemConfigById",
-      "return_type": "KuboardResponse<String>",
+      "return_type": "KubuddyResponse<String>",
       "tag_name": "SystemConfig",
       "tag_desc": "系统配置",
       "summary": "",
@@ -8834,7 +8815,7 @@
         {
           "name": "config",
           "wire": "config",
-          "type": "KuboardSystemConfig",
+          "type": "KubuddySystemConfig",
           "ann": "RequestBody",
           "description": "",
           "required": true,
@@ -8845,7 +8826,7 @@
       "produces": [
         "application/json; charset=UTF-8"
       ],
-      "file": "cn/kuboard/systemconfig/SystemConfigController.java"
+      "file": "cn/kubuddy/systemconfig/SystemConfigController.java"
     }
   ],
   "mcp_tools": [
@@ -8853,22 +8834,22 @@
       "name": "list_clusters",
       "description": "列出当前用户可访问的所有 K8s 集群",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"cluster.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"cluster.kubuddy.cn\"",
         "resource": "\"cluster\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list"
       },
       "params": [],
-      "file": "cn/kuboard/mcp/tool/ClusterTools.java"
+      "file": "cn/kubuddy/mcp/tool/ClusterTools.java"
     },
     {
       "name": "list_namespaces",
       "description": "列出指定集群的命名空间",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"cluster.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"cluster.kubuddy.cn\"",
         "resource": "\"cluster-cache\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list"
       },
       "params": [
         {
@@ -8882,14 +8863,14 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/ClusterTools.java"
+      "file": "cn/kubuddy/mcp/tool/ClusterTools.java"
     },
     {
       "name": "list_custom_resources",
       "description": "列出指定 CRD 类型的自定义资源实例（依赖集群同步状态）",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list"
       },
       "params": [
         {
@@ -8943,17 +8924,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/CustomResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/CustomResourceTools.java"
     },
     {
       "name": "diagnose_workload",
-      "description": "对一个 K8s 工作负载做组合诊断：汇总对象状态、Pod 明细、Event、Prometheus 指标与审计变更史，返回「结论 + 证据链」。只读，不产生任何变更。Prometheus 未配置或不可达时会自动跳过指标证据。示例：diagnose_workload(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"nginx\")",
+      "description": "对一个 K8s 工作负载做组合诊断：汇总对象状态、Pod 明细、Event、Prometheus 指标与审计变更史，返回「结论 + 证据链」。只读，不产生任何变更。Prometheus 未配置或不可达时会自动跳过指标证据。示例：diagnose_workload(clusterId=\"kubuddy-dev-128\", namespace=\"default\", name=\"nginx\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -9027,16 +9008,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/DiagnoseTools.java"
+      "file": "cn/kubuddy/mcp/tool/DiagnoseTools.java"
     },
     {
       "name": "list_events",
       "description": "列出指定集群下事件（namespace 可选；不指定或为空时返回该集群所有命名空间的事件）",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.cluster",
+        "scopeType": "KubuddyAuthScopeTypeEnum.cluster",
         "apiGroup": "\"\"",
         "resource": "\"events\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list"
       },
       "params": [
         {
@@ -9070,16 +9051,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/EventTools.java"
+      "file": "cn/kubuddy/mcp/tool/EventTools.java"
     },
     {
       "name": "list_k8s",
-      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")",
+      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list"
       },
       "params": [
         {
@@ -9163,16 +9144,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/K8sResourceTools.java"
     },
     {
       "name": "get_k8s",
-      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\")",
+      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get"
       },
       "params": [
         {
@@ -9226,17 +9207,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/K8sResourceTools.java"
     },
     {
       "name": "apply_k8s",
-      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"apply_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：apply_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", yaml=\"apiVersion: v1\\nkind: ConfigMap\\nmetadata:\\n  name: test-cm\\n  namespace: default\\ndata:\\n  key: value\\n\", dryRun=true)",
+      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"apply_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：apply_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", yaml=\"apiVersion: v1\\nkind: ConfigMap\\nmetadata:\\n  name: test-cm\\n  namespace: default\\ndata:\\n  key: value\\n\", dryRun=true)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"configmaps\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.update",
-        "dangerLevel": "KuboardDangerLevel.MEDIUM",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KubuddyDangerLevel.MEDIUM",
         "dryRunSupported": "true"
       },
       "params": [
@@ -9301,15 +9282,15 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/K8sResourceTools.java"
     },
     {
       "name": "patch_k8s",
-      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}]。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"patch_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：patch_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\", patches=[{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}], dryRun=true)",
+      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}]。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"patch_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：patch_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\", patches=[{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}], dryRun=true)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
-        "verb": "KuboardRoleSpecRuleVerbEnum.update",
-        "dangerLevel": "KuboardDangerLevel.MEDIUM",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KubuddyDangerLevel.MEDIUM",
         "dryRunSupported": "true"
       },
       "params": [
@@ -9384,15 +9365,15 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/K8sResourceTools.java"
     },
     {
       "name": "delete_k8s",
-      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", name=\"test-cm\", dryRun=true)",
+      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", name=\"test-cm\", dryRun=true)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
-        "verb": "KuboardRoleSpecRuleVerbEnum.delete",
-        "dangerLevel": "KuboardDangerLevel.MEDIUM",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.delete",
+        "dangerLevel": "KubuddyDangerLevel.MEDIUM",
         "dryRunSupported": "true"
       },
       "params": [
@@ -9457,17 +9438,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/K8sResourceTools.java"
     },
     {
       "name": "delete_k8s_collection",
-      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。labelSelector / fieldSelector 可选：只删除匹配对象（K8s delete-collection 原生查询参数，等价 kubectl -l）。注意：不传 selector 时删除的是 namespace 内整个资源集合。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s_collection\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s_collection(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", dryRun=true)",
+      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。labelSelector / fieldSelector 可选：只删除匹配对象（K8s delete-collection 原生查询参数，等价 kubectl -l）。注意：不传 selector 时删除的是 namespace 内整个资源集合。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s_collection\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s_collection(clusterId=\"kubuddy-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", dryRun=true)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"configmaps\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.delete",
-        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.delete",
+        "dangerLevel": "KubuddyDangerLevel.HIGH",
         "dryRunSupported": "true"
       },
       "params": [
@@ -9552,17 +9533,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/K8sResourceTools.java"
+      "file": "cn/kubuddy/mcp/tool/K8sResourceTools.java"
     },
     {
       "name": "get_node_metrics",
-      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\"kuboard-dev-128\", name=\"node-1\")",
+      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\"kubuddy-dev-128\", name=\"node-1\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.cluster",
+        "scopeType": "KubuddyAuthScopeTypeEnum.cluster",
         "apiGroup": "\"metrics.k8s.io\"",
         "resource": "\"nodes\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -9586,17 +9567,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/MetricsTools.java"
+      "file": "cn/kubuddy/mcp/tool/MetricsTools.java"
     },
     {
       "name": "get_pod_metrics",
-      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"pod-1\")",
+      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\"kubuddy-dev-128\", namespace=\"default\", name=\"pod-1\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"metrics.k8s.io\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -9630,17 +9611,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/MetricsTools.java"
+      "file": "cn/kubuddy/mcp/tool/MetricsTools.java"
     },
     {
       "name": "drain_node",
-      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"drain_node\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：drain_node(clusterId=\"kuboard-dev-128\", nodeName=\"worker-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
+      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"drain_node\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：drain_node(clusterId=\"kubuddy-dev-128\", nodeName=\"worker-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"policy\"",
         "resource": "\"Eviction\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.create",
-        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KubuddyDangerLevel.HIGH",
         "dryRunSupported": "true"
       },
       "params": [
@@ -9695,17 +9676,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/NodeTools.java"
+      "file": "cn/kubuddy/mcp/tool/NodeTools.java"
     },
     {
       "name": "evict_pod",
-      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"evict_pod\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：evict_pod(clusterId=\"kuboard-dev-128\", namespace=\"default\", podName=\"nginx-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
+      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"evict_pod\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：evict_pod(clusterId=\"kubuddy-dev-128\", namespace=\"default\", podName=\"nginx-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"policy\"",
         "resource": "\"Eviction\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.create",
-        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KubuddyDangerLevel.HIGH",
         "dryRunSupported": "true"
       },
       "params": [
@@ -9770,18 +9751,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/NodeTools.java"
+      "file": "cn/kubuddy/mcp/tool/NodeTools.java"
     },
     {
       "name": "create_plan",
       "description": "创建一个空的变更待审批 plan（CREATED 状态，UI 不可见、不可审批）。为减少用户审批次数，建议将同一意图下的多个对象变更聚合到一个 plan：先调用 create_plan 获取 planId → 多次 append_step_to_plan(planId, ...) → 完成后调用 finalize_plan(planId) 让用户审批。参数 description 是给审批者看的操作目的说明，必须简明扼要。可选参数 taskId 用来标记「这是哪个对话 / 任务」：建议每个对话生成一个固定值（[A-Za-z0-9._-]{1,64}，如 UUID）并在该对话的所有调用中复用 —— 之后可用 list_plan_events(scope=task, taskId=同一个值) 只接收本对话的结果，apply 时也必须带同一个 taskId（防跨会话误执行）。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -9815,18 +9796,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "append_step_to_plan",
       "description": "把一个待变更的 K8s 对象追加到现有 CREATED plan。每次调用前必须先调用 create_plan 并拿到 planId。内部会先 dry-run 调用指定工具；dry-run 失败的对象不会进入 plan。同一 plan 下可多次调用本工具聚合多个对象。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -9870,18 +9851,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "finalize_plan",
-      "description": "把 plan 从 CREATED 原子转 PENDING，并返回给用户看的审批提示。重要：返回后必须先把 userNotice 原样输出给用户（告知去 Kuboard「AI 变更审批」页面审批），然后按 nextAction 执行——type=loop 时立即循环调用 await_plan_result，直到 status 不再等于 until 指定的值，不要停下来询问用户。PENDING 的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。返回体还会带 siblingPlans（同会话其它未决计划）、conflicts（与本计划改同一对象的其它计划）与 hint：conflicts 非空时应先按 hint 决策——能合并就合并成一个 plan 再重新提交，确实要分阶段执行才继续等待。",
+      "description": "把 plan 从 CREATED 原子转 PENDING，并返回给用户看的审批提示。重要：返回后必须先把 userNotice 原样输出给用户（告知去 Kubuddy「AI 变更审批」页面审批），然后按 nextAction 执行——type=loop 时立即循环调用 await_plan_result，直到 status 不再等于 until 指定的值，不要停下来询问用户。PENDING 的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。返回体还会带 siblingPlans（同会话其它未决计划）、conflicts（与本计划改同一对象的其它计划）与 hint：conflicts 非空时应先按 hint 决策——能合并就合并成一个 plan 再重新提交，确实要分阶段执行才继续等待。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -9895,43 +9876,43 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "get_plan_approve_status",
       "description": "用户审批/拒绝 plan 后，agent 用本工具查询每个 step 的审批结果。对 partial-approve（部分批准）的 plan，返回哪些 step 被跳过（approved=false, status=SKIPPED），agent 可据此提醒用户关键对象未获批及其后果。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
           "name": "planId",
           "java_type": "String",
           "required": true,
-          "description": "planId（用户从 Kuboard UI 复制的 planId + approvalToken 对中的 planId）",
+          "description": "planId（用户从 Kubuddy UI 复制的 planId + approvalToken 对中的 planId）",
           "schema_type": "string",
           "items_type": null,
           "format": null,
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "apply_plan",
       "description": "消费用户给定的 approvalToken 真正执行 plan 中的所有 step。planId 与 approvalToken 必须属于同一 plan（防止多 agent 误贴 token）。若 create_plan 时传了 taskId，本调用必须带同一个 taskId（否则 403 reason=task-mismatch）。应用成功后 plan 转 APPLIED；中途失败/中断后 plan 转 PARTIAL_APPLIED（终态，续 apply 已禁用——未执行的 step 需重新调用 create_plan 创建新 plan 后再走审批流程）。首个失败即停止，未执行 step 标 SKIPPED。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -9948,7 +9929,7 @@
           "name": "approvalToken",
           "java_type": "String",
           "required": true,
-          "description": "用户在 Kuboard UI 审批后下发的 approvalToken",
+          "description": "用户在 Kubuddy UI 审批后下发的 approvalToken",
           "schema_type": "string",
           "items_type": null,
           "format": null,
@@ -9965,18 +9946,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "await_plan_result",
       "description": "阻塞等待审批结果（循环等待工具）。每次返回都带 nextAction，按其执行即可：type=loop → 立即再次调用本工具（timeoutSeconds 默认 25、最大 1800；sinceSeq 用返回的 latestSeq）；type=call_tool → 调用指定的下一个工具（通常是 apply_plan_after_approval）；type=stop → 汇报结果。timedOut=true 不是错误，不要因此向用户提问；status=APPROVED 时返回 approvalToken。每次返回都自带 planId 与 nextAction，无需记住上一步上下文。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -10010,18 +9991,18 @@
           "items_format": "int64"
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "await_plan_results",
       "description": "批量阻塞等待：一次传入 1-20 个已知 planId，其中任意一个获批或进入终态就返回，不必等待全部计划（谁先批先干谁）。整批只占 1 个等待者配额（与 await_plan_result 共享同一配额池）。每次返回都带 nextActions，按顺序执行：① 每个已获批计划（approvedPlanIds）→ 调 apply_plan_after_approval；② 仍有未决计划 → 按 loop 动作的 arguments（planIds + cursor）立即再调本工具；③ 全部终态（terminalPlans）→ stop，汇报结果。cursor 是上一次返回的 cursor（首次不传），用于只返回增量事件。timedOut=true 与 busy=true 都不是错误：timedOut 直接再调一次；busy 时改用 get_plan_approve_status 轮询。任一 planId 不存在或不属于当前用户时整体拒绝（不返回部分信息）。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -10065,18 +10046,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "list_plan_events",
       "description": "按游标拉取「权限范围内所有计划」的审批/执行事件（pull 模式，不依赖订阅推送）。用于「不预枚举 planId」的场景：先建立一个流，之后新建的计划会自动进入。scope=task（默认）只看本任务（需传 taskId，即 create_plan 时的同一个值）；scope=user 看当前用户全部计划（响应带 crossTaskWarning，可能包含其它会话的计划）。首次不传 cursor 从头拉（受保留期限制，默认 7 天）；之后原样回传返回的 nextCursor。hasMore=true 时立即用 nextCursor 再拉；truncatedBefore=true 表示 cursor 早于保留期起点，请改用 plan 状态（get_plan_approve_status）对齐。典型循环：list_plan_events → 处理 events → await_plan_events(nextCursor) → 回到 list。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -10130,18 +10111,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "await_plan_events",
       "description": "阻塞等待「作用域内出现任意新事件」，返回与 list_plan_events 相同的结构 + timedOut。scope=task（默认，需 taskId）| user（该用户全部计划）。等待期间新建并 finalize 的计划会自动出现在返回里（查询按 task，不按 ID 集合）。timedOut=true 不是错误：立即用返回的 nextCursor 再调一次（或改用 list_plan_events 轮询）。返回 events=[] 且 nextAction.type=loop 表示「刚被唤醒但事件还不可见（事务提交窗口）」，立即再调即可，不要当终止条件。busy=true 表示等待配额已满，改用 list_plan_events 轮询。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -10185,18 +10166,18 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "apply_plan_after_approval",
       "description": "审批通过后自动继续执行 plan。与 apply_plan 的区别仅在于 approvalToken 的来源：未显式传入时，由服务端读取该 plan 已审批的 token（owner 校验同 apply_plan），因此 await_plan_result 返回 APPROVED 后可直接调用本工具，无需人工复制 token。注意：系统配置关闭 autoContinueAfterApproval 时本工具**不接受**省略 token（必须由人工从 UI 复制后显式传入）。若 create_plan 时传了 taskId，本调用必须带同一个 taskId（否则 403 reason=task-mismatch）。底层仍是同一条一次性 token + CAS 消费路径：重复调用不会重复执行（已 APPLYING 返回 applying=true，已终态返回 alreadyApplied=true）。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.kuboard",
-        "apiGroup": "\"mcp.kuboard.cn\"",
+        "scopeType": "KubuddyAuthScopeTypeEnum.kubuddy",
+        "apiGroup": "\"mcp.kubuddy.cn\"",
         "resource": "\"plans\"",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false",
-        "kuboardSkipRbac": "true"
+        "kubuddySkipRbac": "true"
       },
       "params": [
         {
@@ -10230,17 +10211,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PlanToolset.java"
+      "file": "cn/kubuddy/mcp/tool/PlanToolset.java"
     },
     {
       "name": "exec_pod",
       "description": "在 Pod 容器内执行一条**只读**诊断命令，返回 stdout / stderr / 退出状态。命令会被包一层 /bin/sh -c，因此 ls、cat、grep、ps、env、df、free、journalctl 等常见用法都可用。安全限制：只允许单条简单命令，不允许 shell 元字符（; & | > < $ 等），且可执行文件必须在只读白名单内（正则请用 grep -e 而不是 |）。需要执行会改动状态的命令时，改用 exec_pod_change（走人工审批）。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods/exec\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.create",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "false"
       },
       "params": [
@@ -10305,17 +10286,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PodExecTools.java"
+      "file": "cn/kubuddy/mcp/tool/PodExecTools.java"
     },
     {
       "name": "exec_pod_change",
-      "description": "在 Pod 容器内执行任意命令（含会改动状态的命令）。该工具受强制审批门保护：agent 不能直接调用，必须先 create_plan → append_step_to_plan(tool='exec_pod_change', args={clusterId,namespace,name,container,command}) → finalize_plan，由用户在 Kuboard UI 批准后才会真正执行。dryRun=true 时只做校验（权限 / 容器 / 命令解析），不执行命令。",
+      "description": "在 Pod 容器内执行任意命令（含会改动状态的命令）。该工具受强制审批门保护：agent 不能直接调用，必须先 create_plan → append_step_to_plan(tool='exec_pod_change', args={clusterId,namespace,name,container,command}) → finalize_plan，由用户在 Kubuddy UI 批准后才会真正执行。dryRun=true 时只做校验（权限 / 容器 / 命令解析），不执行命令。",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods/exec\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.create",
-        "dangerLevel": "KuboardDangerLevel.HIGH",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KubuddyDangerLevel.HIGH",
         "dryRunSupported": "true"
       },
       "params": [
@@ -10390,16 +10371,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PodExecTools.java"
+      "file": "cn/kubuddy/mcp/tool/PodExecTools.java"
     },
     {
       "name": "get_pod",
       "description": "获取单个 Pod 的详细信息",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get"
       },
       "params": [
         {
@@ -10433,16 +10414,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PodTools.java"
+      "file": "cn/kubuddy/mcp/tool/PodTools.java"
     },
     {
       "name": "get_pod_logs",
       "description": "获取 Pod 日志（tailLines 默认 100、上限 1000、timeout 10s；可选 container 指定多容器 Pod 中的某一容器；可选 previous=true 获取上一次重启前的日志；可选 sinceSeconds 仅返回最近 N 秒的日志）",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get"
       },
       "params": [
         {
@@ -10516,17 +10497,17 @@
           "items_format": "int64"
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PodTools.java"
+      "file": "cn/kubuddy/mcp/tool/PodTools.java"
     },
     {
       "name": "prometheus_query",
       "description": "执行 Prometheus 瞬时查询（/api/v1/query）。示例：prometheus_query(clusterId=\"0074258dc89\", query=\"up\", time=\"2026-08-15T03:00:00Z\", timeout=\"30s\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10570,17 +10551,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+      "file": "cn/kubuddy/mcp/tool/PrometheusTools.java"
     },
     {
       "name": "prometheus_query_range",
       "description": "执行 Prometheus 范围查询（/api/v1/query_range）。示例：prometheus_query_range(clusterId=\"0074258dc89\", query=\"up\", start=\"2026-08-15T00:00:00Z\", end=\"2026-08-15T03:00:00Z\", step=\"30s\", timeout=\"30s\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10644,17 +10625,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+      "file": "cn/kubuddy/mcp/tool/PrometheusTools.java"
     },
     {
       "name": "prometheus_label_values",
       "description": "查询 Prometheus label 取值（/api/v1/label/{name}/values）。示例：prometheus_label_values(clusterId=\"0074258dc89\", label=\"namespace\", matchSeries=\"kube_pod_info\", timeout=\"30s\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10698,17 +10679,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+      "file": "cn/kubuddy/mcp/tool/PrometheusTools.java"
     },
     {
       "name": "prometheus_buildinfo",
       "description": "查询 Prometheus 服务版本与健康信息（/api/v1/status/buildinfo）。示例：prometheus_buildinfo(clusterId=\"0074258dc89\", timeout=\"30s\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"\"",
         "resource": "\"pods\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10732,17 +10713,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/PrometheusTools.java"
+      "file": "cn/kubuddy/mcp/tool/PrometheusTools.java"
     },
     {
       "name": "scale_workload",
       "description": "缩放工作负载副本数（deployment / statefulset）。通过 PATCH /scale 子资源修改 spec.replicas。危险度 LOW。支持 dryRun 模式。示例：scale_workload(clusterId=\"1493857aab1\", namespace=\"default\", kind=\"deployment\", name=\"nginx\", replicas=3, dryRun=true)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.update",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10806,17 +10787,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadExtTools.java"
     },
     {
       "name": "rollback_workload",
       "description": "回滚工作负载到历史 revision（仅支持 deployment）。通过 POST /apis/apps/v1/namespaces/{ns}/deployments/{name}/rollback 实现。statefulset / daemonset 不支持（K8s 无原生 rollback 端点）。危险度 LOW。示例：rollback_workload(clusterId=\"1493857aab1\", namespace=\"default\", name=\"nginx\", revisionToRollback=2)",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.update",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10870,17 +10851,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadExtTools.java"
     },
     {
       "name": "get_workload_history",
       "description": "获取工作负载的历史 revision 列表（通过列出 owned ReplicaSet）。按 creationTimestamp 倒序，revision 从 metadata.annotations[deployment.kubernetes.io/revision] 解析。危险度 LOW。示例：get_workload_history(clusterId=\"1493857aab1\", namespace=\"default\", kind=\"deployment\", name=\"nginx\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"replicasets\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10924,17 +10905,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadExtTools.java"
     },
     {
       "name": "list_endpoints",
       "description": "列出集群/命名空间的端点（Endpoints 或 EndpointSlice）。K8s >= 1.21 走 discovery.k8s.io/v1 EndpointSlice，< 1.21 降级到 v1/endpoints。危险度 LOW。示例：list_endpoints(clusterId=\"1493857aab1\", namespace=\"default\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"discovery.k8s.io\"",
         "resource": "\"endpointslices\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -10958,17 +10939,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadExtTools.java"
     },
     {
       "name": "check_permission",
       "description": "检查当前用户在集群上对指定资源是否有权限（SelfSubjectAccessReview）。POST authorization.k8s.io/v1/selfsubjectaccessreviews。危险度 LOW。示例：check_permission(clusterId=\"1493857aab1\", apiGroup=\"apps\", resource=\"deployments\", verb=\"get\", namespace=\"default\")",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"authorization.k8s.io\"",
         "resource": "\"selfsubjectaccessreviews\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.create",
-        "dangerLevel": "KuboardDangerLevel.LOW"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.create",
+        "dangerLevel": "KubuddyDangerLevel.LOW"
       },
       "params": [
         {
@@ -11022,16 +11003,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadExtTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadExtTools.java"
     },
     {
       "name": "list_workloads",
       "description": "列出指定集群/命名空间的工作负载（Deployment/StatefulSet/DaemonSet）",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.list"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.list"
       },
       "params": [
         {
@@ -11055,16 +11036,16 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadTools.java"
     },
     {
       "name": "get_workload",
       "description": "获取单个 workload 的完整 YAML（Deployment/StatefulSet/DaemonSet）",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.get"
+        "verb": "KubuddyRoleSpecRuleVerbEnum.get"
       },
       "params": [
         {
@@ -11108,17 +11089,17 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadTools.java"
     },
     {
       "name": "restart_workload",
       "description": "重启 workload（Deployment/StatefulSet/DaemonSet）",
       "meta": {
-        "scopeType": "KuboardAuthScopeTypeEnum.namespace",
+        "scopeType": "KubuddyAuthScopeTypeEnum.namespace",
         "apiGroup": "\"apps\"",
         "resource": "\"deployments\"",
-        "verb": "KuboardRoleSpecRuleVerbEnum.update",
-        "dangerLevel": "KuboardDangerLevel.LOW",
+        "verb": "KubuddyRoleSpecRuleVerbEnum.update",
+        "dangerLevel": "KubuddyDangerLevel.LOW",
         "dryRunSupported": "true"
       },
       "params": [
@@ -11173,7 +11154,7 @@
           "items_format": null
         }
       ],
-      "file": "cn/kuboard/mcp/tool/WorkloadTools.java"
+      "file": "cn/kubuddy/mcp/tool/WorkloadTools.java"
     }
   ]
 }

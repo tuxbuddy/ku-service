@@ -5,15 +5,16 @@ package helm
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	helm "github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	helm "github.com/tuxbuddy/kubuddy-service/model/helm"
 )
 
 // HelmMarketControllerListRepos .
-// @router /api/helm.kuboard.cn/v4/chart-repos [GET]
+// @router /api/helm.kubuddy.cn/v4/chart-repos [GET]
 func HelmMarketControllerListRepos(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerListReposReq
@@ -35,7 +36,7 @@ func HelmMarketControllerListRepos(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmMarketControllerCreateRepo .
-// @router /api/helm.kuboard.cn/v4/chart-repos [POST]
+// @router /api/helm.kubuddy.cn/v4/chart-repos [POST]
 func HelmMarketControllerCreateRepo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerCreateRepoReq
@@ -57,7 +58,7 @@ func HelmMarketControllerCreateRepo(ctx context.Context, c *app.RequestContext) 
 }
 
 // HelmMarketControllerUpdateRepo .
-// @router /api/helm.kuboard.cn/v4/chart-repos/:id [PUT]
+// @router /api/helm.kubuddy.cn/v4/chart-repos/:id [PUT]
 func HelmMarketControllerUpdateRepo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerUpdateRepoReq
@@ -79,7 +80,7 @@ func HelmMarketControllerUpdateRepo(ctx context.Context, c *app.RequestContext) 
 }
 
 // HelmMarketControllerDeleteRepo .
-// @router /api/helm.kuboard.cn/v4/chart-repos/:id [DELETE]
+// @router /api/helm.kubuddy.cn/v4/chart-repos/:id [DELETE]
 func HelmMarketControllerDeleteRepo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerDeleteRepoReq
@@ -101,7 +102,7 @@ func HelmMarketControllerDeleteRepo(ctx context.Context, c *app.RequestContext) 
 }
 
 // HelmMarketControllerRefreshRepo .
-// @router /api/helm.kuboard.cn/v4/chart-repos/:id/refresh [PUT]
+// @router /api/helm.kubuddy.cn/v4/chart-repos/:id/refresh [PUT]
 func HelmMarketControllerRefreshRepo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerRefreshRepoReq
@@ -123,7 +124,7 @@ func HelmMarketControllerRefreshRepo(ctx context.Context, c *app.RequestContext)
 }
 
 // HelmMarketControllerListCharts .
-// @router /api/helm.kuboard.cn/v4/charts [GET]
+// @router /api/helm.kubuddy.cn/v4/charts [GET]
 func HelmMarketControllerListCharts(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerListChartsReq
@@ -145,7 +146,7 @@ func HelmMarketControllerListCharts(ctx context.Context, c *app.RequestContext) 
 }
 
 // HelmMarketControllerListVersions .
-// @router /api/helm.kuboard.cn/v4/charts/:repo/:name/versions [GET]
+// @router /api/helm.kubuddy.cn/v4/charts/:repo/:name/versions [GET]
 func HelmMarketControllerListVersions(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerListVersionsReq
@@ -167,7 +168,7 @@ func HelmMarketControllerListVersions(ctx context.Context, c *app.RequestContext
 }
 
 // HelmMarketControllerReadMe .
-// @router /api/helm.kuboard.cn/v4/charts/:repo/:name/readme [GET]
+// @router /api/helm.kubuddy.cn/v4/charts/:repo/:name/readme [GET]
 func HelmMarketControllerReadMe(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerReadMeReq
@@ -189,7 +190,7 @@ func HelmMarketControllerReadMe(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmMarketControllerValues .
-// @router /api/helm.kuboard.cn/v4/charts/:repo/:name/values [GET]
+// @router /api/helm.kubuddy.cn/v4/charts/:repo/:name/values [GET]
 func HelmMarketControllerValues(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerValuesReq
@@ -211,7 +212,7 @@ func HelmMarketControllerValues(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmMarketControllerGetValuesSchema .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/charts/:repo/:name/values-schema [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/charts/:repo/:name/values-schema [GET]
 func HelmMarketControllerGetValuesSchema(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerGetValuesSchemaReq
@@ -233,7 +234,7 @@ func HelmMarketControllerGetValuesSchema(ctx context.Context, c *app.RequestCont
 }
 
 // HelmMarketControllerChartInfo .
-// @router /api/helm.kuboard.cn/v4/charts/:repo/:name/chart-info [GET]
+// @router /api/helm.kubuddy.cn/v4/charts/:repo/:name/chart-info [GET]
 func HelmMarketControllerChartInfo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmMarketControllerChartInfoReq

@@ -5,7 +5,7 @@ package backup
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	backup "github.com/yi-nology/kubuddy-service/biz/handler/backup"
+	backup "github.com/tuxbuddy/kubuddy-service/biz/handler/backup"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_config_kuboard_cn := _api.Group("/config.kuboard.cn", _config_kuboard_cnMw()...)
+			_config_kubuddy_cn := _api.Group("/config.kubuddy.cn", _config_kubuddy_cnMw()...)
 			{
-				_v4 := _config_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _config_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/backup", append(_backupcontrollerexportsnapshotMw(), backup.BackupControllerExportSnapshot)...)
 				_v4.POST("/backup", append(_backupcontrollerimportsnapshotMw(), backup.BackupControllerImportSnapshot)...)
 			}

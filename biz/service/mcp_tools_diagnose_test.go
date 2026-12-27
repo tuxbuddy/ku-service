@@ -1,7 +1,7 @@
 package service
 
-// MCP diagnose_workload 单测（对应原版 cn.kuboard.mcp.tool.DiagnoseTools 与
-// cn.kuboard.mcp.tool.diagnose.DiagnoseConclusionMapper）。
+// MCP diagnose_workload 单测（对应原版 cn.kubuddy.mcp.tool.DiagnoseTools 与
+// cn.kubuddy.mcp.tool.diagnose.DiagnoseConclusionMapper）。
 //
 // 覆盖：
 //   - 必填参数校验的逐字文案；
@@ -14,7 +14,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // diagnoseTestEnvelope 取工具结果信封。

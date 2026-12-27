@@ -1,16 +1,16 @@
 package service
 
-// 议题 2 的服务端单测：GET /api/auth.kuboard.cn/v4/authority-option 的**顶层键集**。
+// 议题 2 的服务端单测：GET /api/auth.kubuddy.cn/v4/authority-option 的**顶层键集**。
 //
 // 上游真相源：
-//   - cn/kuboard/auth/AuthorityOptionController.java:63
+//   - cn/kubuddy/auth/AuthorityOptionController.java:63
 //     `response.setWarnings(result.getWarnings());`
 //     ⇒ 该端点的顶层**必须**有 warnings 键；
-//   - cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9
+//   - cn/kubuddy/auth/model/KubuddyAuthorityOptionResult.java:9
 //     `private List<String> warnings = new ArrayList<>();`
 //     ⇒ 默认空数组 ⇒ 值为 []（键不能缺席）；
 //   - 同一控制器的 catalog 端点（AuthorityOptionController.java:85 起）
-//     只 `KuboardResponse.success(...)`、**没有** setWarnings
+//     只 `KubuddyResponse.success(...)`、**没有** setWarnings
 //     ⇒ **没有** warnings 键（Jackson NON_NULL）。
 //
 // ⚠️ 819 契约门比的就是顶层键集 ⇒ 「其它端点不多出 warnings 键」必须成立。
@@ -22,8 +22,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // envelopeTopLevelKeys 取响应体顶层键集（排序后）。
@@ -47,8 +47,8 @@ func TestAuthorityOptionEnvelopeWarnings(t *testing.T) {
 	fixMigrate(t, d, &db.TableCluster{}, &db.TableClusterSyncData{})
 	s := &Services{DB: d}
 
-	c := newFixCtx(http.MethodGet, "/api/auth.kuboard.cn/v4/authority-option?type=kuboard")
-	s.getAuthorityOptions(context.Background(), c, &auth.AuthorityOptionControllerGetAuthorityOptionsReq{Type: "kuboard"})
+	c := newFixCtx(http.MethodGet, "/api/auth.kubuddy.cn/v4/authority-option?type=kubuddy")
+	s.getAuthorityOptions(context.Background(), c, &auth.AuthorityOptionControllerGetAuthorityOptionsReq{Type: "kubuddy"})
 
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())
@@ -86,8 +86,8 @@ func TestOtherEndpointsHaveNoWarningsKey(t *testing.T) {
 	fixMigrate(t, d, &db.TableCluster{}, &db.TableClusterSyncData{})
 	s := &Services{DB: d}
 
-	c := newFixCtx(http.MethodGet, "/api/auth.kuboard.cn/v4/authority-option/catalog?type=kuboard")
-	s.getAuthorityCatalog(context.Background(), c, &auth.AuthorityOptionControllerGetAuthorityCatalogReq{Type: "kuboard"})
+	c := newFixCtx(http.MethodGet, "/api/auth.kubuddy.cn/v4/authority-option/catalog?type=kubuddy")
+	s.getAuthorityCatalog(context.Background(), c, &auth.AuthorityOptionControllerGetAuthorityCatalogReq{Type: "kubuddy"})
 
 	if got := c.Response.StatusCode(); got != http.StatusOK {
 		t.Fatalf("状态码 = %d, want 200 (body=%s)", got, c.Response.Body())

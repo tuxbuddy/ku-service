@@ -1,4 +1,4 @@
-// 集群健康熔断器 —— 对齐原版 cn.kuboard.cluster.client.RestTemplateInterceptorHealthGuard。
+// 集群健康熔断器 —— 对齐原版 cn.kubuddy.cluster.client.RestTemplateInterceptorHealthGuard。
 //
 // 语义（逐条对照 Java 实现）：
 //   - 全局按 clusterId 维护一个 State：失败时间戳队列 + openedUntil；
@@ -35,7 +35,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/obs"
+	"github.com/tuxbuddy/kubuddy-service/pkg/obs"
 )
 
 const (

@@ -5,11 +5,12 @@ package mcp
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	mcp "github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	mcp "github.com/tuxbuddy/kubuddy-service/model/mcp"
 )
 
 // McpResourceSubscriptionSseControllerSubscribeSse .

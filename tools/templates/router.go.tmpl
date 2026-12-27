@@ -8,8 +8,8 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	handler "github.com/yi-nology/kubuddy-service/biz/handler"
-	"github.com/yi-nology/kubuddy-service/biz/service"
+	handler "github.com/tuxbuddy/kubuddy-service/biz/handler"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
 )
 
 // customizeRegister registers customize routers.
@@ -33,7 +33,7 @@ func customizedRegister(r *server.Hertz) {
 	//   · /v3/api-docs/swagger-config  分组配置（Swagger UI 入口）
 	//   · /v3/api-docs/:group          分组文档
 	//
-	// ⚠️ 现状（issue #102）：这三个路由无条件注册且**无鉴权**，kuboard.docs.enable_swagger
+	// ⚠️ 现状（issue #102）：这三个路由无条件注册且**无鉴权**，kubuddy.docs.enable_swagger
 	// 目前只决定 login-config 的 swaggerEnabled 字段（biz/service/anonymous.go），并不会
 	// 关闭/拦截本组端点。原版默认 enable-swagger=false 时不放行 /v3/api-docs* 与
 	// /swagger-ui/**（返 401）⇒ 这里是已知偏差；门控改造前按「默认公开」评估暴露面。

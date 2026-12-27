@@ -2,7 +2,7 @@ package sysconf
 
 import "context"
 
-// ConfigMcp 对应原实现的 cn.kuboard.systemconfig.config.ConfigMcp。
+// ConfigMcp 对应原实现的 cn.kubuddy.systemconfig.config.ConfigMcp。
 //
 // 字段顺序与上游保持一致（ConfigMcp.java:16-101）。
 // 默认 enabled=false ⇒ MCP 端点返回 404（对齐原 McpAuthenticationFilter）。
@@ -63,7 +63,7 @@ type ConfigMcpPrometheus struct {
 }
 
 // ConfigMcpPrometheusDiscovery 是 Prometheus 服务发现配置
-// （上游 cn.kuboard.systemconfig.config.ConfigMcp.PrometheusDiscoveryConfig，
+// （上游 cn.kubuddy.systemconfig.config.ConfigMcp.PrometheusDiscoveryConfig，
 //
 //	上游 ConfigMcp.java:983-1032）。
 type ConfigMcpPrometheusDiscovery struct {
@@ -72,7 +72,7 @@ type ConfigMcpPrometheusDiscovery struct {
 }
 
 // ConfigMcpPerClusterDiscovery 是单个集群的 Prometheus 服务发现覆盖规则
-// （上游 cn.kuboard.systemconfig.config.ConfigMcp.PerClusterDiscovery，
+// （上游 cn.kubuddy.systemconfig.config.ConfigMcp.PerClusterDiscovery，
 //
 //	上游 ConfigMcp.java:453-469）。
 type ConfigMcpPerClusterDiscovery struct {
@@ -88,7 +88,7 @@ type ConfigMcpPerClusterDiscovery struct {
 }
 
 // ConfigMcpPodExec 是 MCP 侧的 Pod exec 工具子配置，
-// 对应上游 cn.kuboard.systemconfig.config.ConfigMcp.PodExecConfig
+// 对应上游 cn.kubuddy.systemconfig.config.ConfigMcp.PodExecConfig
 // （上游 ConfigMcp.java:583-613）。
 type ConfigMcpPodExec struct {
 	// Enabled Pod exec 工具是否启用（默认 true）——上游 ConfigMcp.java:587

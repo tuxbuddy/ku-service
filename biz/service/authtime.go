@@ -8,32 +8,32 @@ import (
 	"github.com/oekit/concurrency/singleflight"
 	"github.com/oekit/pkg/cache"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // Kb-Auth-Time 的签名与入站校验（ISSUE-047）。
 //
 // 对齐原版三处：
 //
-//   - KuboardUserAuthorityCacheSupport.signCreatedTime：ts#md5(ts+authTimeSalt)
-//   - getCachedKuboardUserAuthority 尾部：signedCreatedTime += "#" + md5(权限快照)
-//   - KuboardUserAuthorityFactory.getKuboardUserAuthority：入站校验
+//   - KubuddyUserAuthorityCacheSupport.signCreatedTime：ts#md5(ts+authTimeSalt)
+//   - getCachedKubuddyUserAuthority 尾部：signedCreatedTime += "#" + md5(权限快照)
+//   - KubuddyUserAuthorityFactory.getKubuddyUserAuthority：入站校验
 //     （格式 → 签名 → 快照 hash → 与缓存 createdTime 比较）
 //
 // 本实现用 authTimeEntry 进程内条目对应原版的权威缓存条目
-// （created ↔ KuboardUserAuthority.createdTime、hash ↔ hashString、
+// （created ↔ KubuddyUserAuthority.createdTime、hash ↔ hashString、
 // signed ↔ signedCreatedTime），驱逐点与原版一致：菜单请求（先驱逐后重建）
 // 与 diagnostics cache-evict。
 
 // authTimeLayout 对齐原版 SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")。
 const authTimeLayout = "2006-01-02T15:04:05.000Z07:00"
 
-// 三条拒绝文案逐字对齐 KuboardUserAuthorityFactory（均带 BAD_REQUEST 前缀 ⇒
+// 三条拒绝文案逐字对齐 KubuddyUserAuthorityFactory（均带 BAD_REQUEST 前缀 ⇒
 // CustomAccessDeniedHandler 渲染 HTTP 400 + body code=403）。
 const (
-	authTimeMsgFormat  = "BAD_REQUEST 请求头中的 Kb-Auth-Time 格式不合法，正确的格式为 2024-02-14T09:30:08.000+08:00#{signData}#{hash}，请使用 /api/auth.kuboard.cn/v4/menu 接口返回的 .authTimeAndSign"
-	authTimeMsgSign    = "BAD_REQUEST 请求头中的 Kb-Auth-Time 签名不合法，请刷新页面，或使用 /api/auth.kuboard.cn/v4/menu 接口返回的 .authTimeAndSign"
+	authTimeMsgFormat  = "BAD_REQUEST 请求头中的 Kb-Auth-Time 格式不合法，正确的格式为 2024-02-14T09:30:08.000+08:00#{signData}#{hash}，请使用 /api/auth.kubuddy.cn/v4/menu 接口返回的 .authTimeAndSign"
+	authTimeMsgSign    = "BAD_REQUEST 请求头中的 Kb-Auth-Time 签名不合法，请刷新页面，或使用 /api/auth.kubuddy.cn/v4/menu 接口返回的 .authTimeAndSign"
 	authTimeMsgChanged = "BAD_REQUEST 您的授权信息已发生变化，请刷新页面，或重新获取接口请求头中的 Kb-Auth-Time"
 )
 
@@ -66,7 +66,7 @@ func (e *authTimeEntry) expired(now time.Time) bool {
 // （规则未变时 hash 相等 ⇒ 旧头仍放行；规则已变 ⇒ 旧头被拒，提示刷新）。
 const authTimeEntryTTL = 5 * time.Minute
 
-// authTimeEntryStore userID -> *authTimeEntry（对应 Spring 的 KuboardUserAuthority 缓存）。
+// authTimeEntryStore userID -> *authTimeEntry（对应 Spring 的 KubuddyUserAuthority 缓存）。
 //
 // 用 oekit/pkg/cache.LocalCache 承载，理由与 pkg/auth/authority.go 的权威缓存同源：
 //
@@ -112,7 +112,7 @@ func evictAllAuthTimeEntries() {
 }
 
 // authorityCacheCreatedAtFor 读取条目构建时刻（diagnostics 展示用；
-// 对应原 KuboardUserAuthority.createdTime）。
+// 对应原 KubuddyUserAuthority.createdTime）。
 func authorityCacheCreatedAtFor(userID string) *time.Time {
 	if e := loadAuthTimeEntry(userID); e != nil {
 		copied := e.created

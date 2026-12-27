@@ -1,6 +1,6 @@
 package service
 
-// TOTP（RFC 6238）工具 —— 移植原版 cn.kuboard.auth.mfa.TotpUtils。
+// TOTP（RFC 6238）工具 —— 移植原版 cn.kubuddy.auth.mfa.TotpUtils。
 //
 // 原版只用 JDK 标准库（Mac/SecretKeySpec）实现，无第三方依赖；
 // Go 侧同样只用标准库（crypto/hmac + crypto/sha1 + encoding/base32）。

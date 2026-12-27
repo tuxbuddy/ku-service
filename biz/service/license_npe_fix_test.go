@@ -2,7 +2,7 @@ package service
 
 // ISSUE-058②：importLicense 空 content 的 500 文案参数名对齐原版。
 //
-// 原版取证（v4.3.7.1 活体实测，POST /api/license.kuboard.cn/v4/license
+// 原版取证（v4.3.7.1 活体实测，POST /api/license.kubuddy.cn/v4/license
 // body={"spec":{}}）：
 //   500 {"message":"Cannot invoke \"String.getBytes(java.nio.charset.Charset)\" because \"src\" is null",...}
 // 链路：LicenseService.importLicense → checkSignature(String content, String signData)
@@ -21,13 +21,13 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func TestImportLicenseNullContentNPEText(t *testing.T) {
 	const want = `Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "src" is null`
 	s := &Services{}
-	c := newFixCtx(http.MethodPost, "/api/license.kuboard.cn/v4/license")
+	c := newFixCtx(http.MethodPost, "/api/license.kubuddy.cn/v4/license")
 	fixJSONBody(c, `{"spec":{}}`)
 	s.importLicense(context.Background(), c)
 

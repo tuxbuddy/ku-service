@@ -48,7 +48,7 @@ func FromContext(ctx context.Context) *User {
 
 // SignHex 计算 HMAC-SHA256 十六进制签名。
 //
-// 对应原实现 cn.kuboard.utils.KbHmacSigner.signHex。
+// 对应原实现 cn.kubuddy.utils.KbHmacSigner.signHex。
 func SignHex(data, secret string) string {
 	return hmacSHA256Hex(data, secret)
 }

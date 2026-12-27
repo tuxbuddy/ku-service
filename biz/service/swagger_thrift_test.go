@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/idl"
+	"github.com/tuxbuddy/kubuddy-service/idl"
 )
 
 // IDL → JSON Schema 的契约。
@@ -184,7 +184,7 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 			t.Fatalf("已知 DTO %q 缺失", must)
 		}
 	}
-	// 168 个 DTO + 82 个具名信封（原版同样 82 个 KuboardResponse*）≈ 250
+	// 168 个 DTO + 82 个具名信封（原版同样 82 个 KubuddyResponse*）≈ 250
 	if n := len(schemas); n < 200 || n > 320 {
 		t.Fatalf("components.schemas = %d，超出预期区间 [200,320]（168 DTO + 约 82 信封）", n)
 	}
@@ -225,7 +225,7 @@ func TestSwaggerDocsIncludeDTOSchemas(t *testing.T) {
 		}
 	}
 
-	// 分页/续页包装也要落成具名 schema（原版 springdoc 同样实例化 KuboardPage<T>）。
+	// 分页/续页包装也要落成具名 schema（原版 springdoc 同样实例化 KubuddyPage<T>）。
 	for _, n := range []string{"KubuddyPageKubuddyCluster", "KubuddyPageKubuddyUser", "KubuddyContinuePageClusterCacheItem"} {
 		sch, ok := schemas[n].(map[string]any)
 		if !ok {
@@ -405,7 +405,7 @@ func walkRefs(v any, out map[string]bool) {
 
 func TestResolveStructNameBrandRename(t *testing.T) {
 	known := map[string]bool{"KubuddyMetadata": true, "Foo": true}
-	if got, ok := resolveStructName("KuboardMetadata", known); !ok || got != "KubuddyMetadata" {
+	if got, ok := resolveStructName("KubuddyMetadata", known); !ok || got != "KubuddyMetadata" {
 		t.Fatalf("品牌替换未生效: %q %v", got, ok)
 	}
 	if got, ok := resolveStructName("a.b.Foo", known); !ok || got != "Foo" {

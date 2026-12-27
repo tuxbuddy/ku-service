@@ -3,9 +3,9 @@ package service
 // OIDC 预绑定 + 首次登录合并的**契约钉测**。
 //
 // 上游真相源：
-//   - cn/kuboard/auth/oidc/OidcUserPrebindService.java（prebind / normalizeEmail /
+//   - cn/kubuddy/auth/oidc/OidcUserPrebindService.java（prebind / normalizeEmail /
 //     backfillFullName；email 冲突抛 409 USER_EMAIL_EXISTS）；
-//   - cn/kuboard/auth/oidc/OidcUserProvisioningService.java（ensureUser /
+//   - cn/kubuddy/auth/oidc/OidcUserProvisioningService.java（ensureUser /
 //     pickEmailMergeTarget / backfill / isProtectedAccount）。
 //
 // 本组用例钉住的是**复刻端曾经缺失、上游有的**行为：
@@ -24,9 +24,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // prebindBody 造 prebind 的 JSON 请求体（用 json.Marshal 避开转义地狱）。
@@ -51,7 +51,7 @@ func TestPrebindEmailDomainWithoutDotIsInvalid(t *testing.T) {
 		cfg.EnableOidc = true
 		cfg.OidcTrustEmail = true
 	})
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, prebindBody("a@b", ""))
 	prebindInvoke(s, c, "a@b", "")
 
@@ -66,7 +66,7 @@ func TestPrebindEmailDomainWithoutDotIsInvalid(t *testing.T) {
 
 // TestPrebindPlaceholderUsernameIsNull 钉住占位行 username = NULL。
 //
-// 上游语义（KuboardOidcPrebindRequest 的 Schema 描述）：「提前创建占位行
+// 上游语义（KubuddyOidcPrebindRequest 的 Schema 描述）：「提前创建占位行
 // （source='oidc', username=NULL, status='enabled'）」⇒ 拿 email 当 username 会让
 // OidcUserProvisioningService.pickEmailMergeTarget 匹配不上（它只认 username 为空的
 // 占位行）⇒ 预绑定承诺的「用户组绑定无缝生效」落空。
@@ -77,7 +77,7 @@ func TestPrebindPlaceholderUsernameIsNull(t *testing.T) {
 		cfg.OidcTrustEmail = true
 	})
 	email := "placeholder@example.com"
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, prebindBody(email, ""))
 	prebindInvoke(s, c, email, "")
 
@@ -115,7 +115,7 @@ func TestPrebindConflictWithNonOidcUser(t *testing.T) {
 		t.Fatalf("造 dao 行失败: %v", err)
 	}
 
-	c := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c, prebindBody(email, ""))
 	prebindInvoke(s, c, email, "")
 
@@ -147,14 +147,14 @@ func TestPrebindIdempotentBackfillsFullName(t *testing.T) {
 	})
 	email := "reuse@example.com"
 
-	c1 := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c1 := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c1, prebindBody(email, "原名"))
 	prebindInvoke(s, c1, email, "原名")
 	if code, msg, _ := loginTestEnvelope(t, c1); code != http.StatusOK {
 		t.Fatalf("首次 prebind 失败 code=%d msg=%s", code, msg)
 	}
 
-	c2 := newFixCtx(http.MethodPost, "/api/auth.kuboard.cn/v4/users/prebind-oidc")
+	c2 := newFixCtx(http.MethodPost, "/api/auth.kubuddy.cn/v4/users/prebind-oidc")
 	fixJSONBody(c2, prebindBody(email, "新名"))
 	prebindInvoke(s, c2, email, "新名")
 	if code, msg, _ := loginTestEnvelope(t, c2); code != http.StatusOK {

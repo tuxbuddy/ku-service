@@ -6,16 +6,16 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
 )
 
-// cn.kuboard.license.model.KuboardLicense
+// cn.kubuddy.license.model.KubuddyLicense
 type KubuddyLicense struct {
-	Spec       *KubuddyLicenseSpec    `thrift:"spec,1" form:"spec" json:"spec" query:"spec"`
-	Status     *KubuddyLicenseStatus  `thrift:"status,2" form:"status" json:"status" query:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata" query:"metadata"`
-	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion" query:"apiVersion"`
-	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind" query:"kind"`
+	Spec       *KubuddyLicenseSpec    `thrift:"spec,1,required" form:"spec,required" json:"spec,required" query:"spec,required"`
+	Status     *KubuddyLicenseStatus  `thrift:"status,2,required" form:"status,required" json:"status,required" query:"status,required"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,3,required" form:"metadata,required" json:"metadata,required" query:"metadata,required"`
+	ApiVersion string                 `thrift:"apiVersion,4,required" form:"apiVersion,required" json:"apiVersion,required" query:"apiVersion,required"`
+	Kind       string                 `thrift:"kind,5,required" form:"kind,required" json:"kind,required" query:"kind,required"`
 }
 
 func NewKubuddyLicense() *KubuddyLicense {
@@ -79,7 +79,7 @@ func (p *KubuddyLicense) String() string {
 	return fmt.Sprintf("KubuddyLicense(%+v)", *p)
 }
 
-// cn.kuboard.license.model.KuboardLicenseContent
+// cn.kubuddy.license.model.KubuddyLicenseContent
 type KubuddyLicenseContent struct {
 	ProductId             string                              `thrift:"productId,1" form:"productId" json:"productId" query:"productId"`
 	OrderId               string                              `thrift:"orderId,2" form:"orderId" json:"orderId" query:"orderId"`
@@ -91,7 +91,7 @@ type KubuddyLicenseContent struct {
 	CompanyId             string                              `thrift:"companyId,8" form:"companyId" json:"companyId" query:"companyId"`
 	ProductVersion        string                              `thrift:"productVersion,9" form:"productVersion" json:"productVersion" query:"productVersion"`
 	CompanyIcpCode        string                              `thrift:"companyIcpCode,10" form:"companyIcpCode" json:"companyIcpCode" query:"companyIcpCode"`
-	KuboardAccessEndpoint string                              `thrift:"kuboardAccessEndpoint,11" form:"kuboardAccessEndpoint" json:"kuboardAccessEndpoint" query:"kuboardAccessEndpoint"`
+	KubuddyAccessEndpoint string                              `thrift:"kubuddyAccessEndpoint,11" form:"kubuddyAccessEndpoint" json:"kubuddyAccessEndpoint" query:"kubuddyAccessEndpoint"`
 	ValidUntil            string                              `thrift:"validUntil,12" form:"validUntil" json:"validUntil" query:"validUntil"`
 	IssueDate             string                              `thrift:"issueDate,13" form:"issueDate" json:"issueDate" query:"issueDate"`
 	LicenseId             string                              `thrift:"licenseId,14" form:"licenseId" json:"licenseId" query:"licenseId"`
@@ -145,8 +145,8 @@ func (p *KubuddyLicenseContent) GetCompanyIcpCode() (v string) {
 	return p.CompanyIcpCode
 }
 
-func (p *KubuddyLicenseContent) GetKuboardAccessEndpoint() (v string) {
-	return p.KuboardAccessEndpoint
+func (p *KubuddyLicenseContent) GetKubuddyAccessEndpoint() (v string) {
+	return p.KubuddyAccessEndpoint
 }
 
 func (p *KubuddyLicenseContent) GetValidUntil() (v string) {
@@ -172,7 +172,7 @@ func (p *KubuddyLicenseContent) String() string {
 	return fmt.Sprintf("KubuddyLicenseContent(%+v)", *p)
 }
 
-// cn.kuboard.license.model.KuboardLicenseFeature
+// cn.kubuddy.license.model.KubuddyLicenseFeature
 type KubuddyLicenseFeature struct {
 	Description string `thrift:"description,1" form:"description" json:"description" query:"description"`
 	Color       string `thrift:"color,2" form:"color" json:"color" query:"color"`
@@ -200,7 +200,7 @@ func (p *KubuddyLicenseFeature) String() string {
 	return fmt.Sprintf("KubuddyLicenseFeature(%+v)", *p)
 }
 
-// cn.kuboard.license.model.KuboardLicenseSpec
+// cn.kubuddy.license.model.KubuddyLicenseSpec
 type KubuddyLicenseSpec struct {
 	Content  string `thrift:"content,1" form:"content" json:"content" query:"content"`
 	SignData string `thrift:"signData,2" form:"signData" json:"signData" query:"signData"`
@@ -228,9 +228,9 @@ func (p *KubuddyLicenseSpec) String() string {
 	return fmt.Sprintf("KubuddyLicenseSpec(%+v)", *p)
 }
 
-// cn.kuboard.license.model.KuboardLicenseStatus
+// cn.kubuddy.license.model.KubuddyLicenseStatus
 type KubuddyLicenseStatus struct {
-	Status  string                 `thrift:"status,1" form:"status" json:"status" query:"status"`
+	Status  string                 `thrift:"status,1,required" form:"status,required" json:"status,required" query:"status,required"`
 	Content *KubuddyLicenseContent `thrift:"content,2" form:"content" json:"content" query:"content"`
 }
 
@@ -265,7 +265,7 @@ func (p *KubuddyLicenseStatus) String() string {
 	return fmt.Sprintf("KubuddyLicenseStatus(%+v)", *p)
 }
 
-// KuboardPage<KuboardLicense> 具体化
+// KubuddyPage<KubuddyLicense> 具体化
 type KubuddyPageKubuddyLicense struct {
 	List     []*KubuddyLicense `thrift:"list,1,default,list<KubuddyLicense>" form:"list" json:"list" query:"list"`
 	PageNum  int64             `thrift:"pageNum,2" form:"pageNum" json:"pageNum" query:"pageNum"`
@@ -303,7 +303,7 @@ func (p *KubuddyPageKubuddyLicense) String() string {
 	return fmt.Sprintf("KubuddyPageKubuddyLicense(%+v)", *p)
 }
 
-// cn/kuboard/license/LicenseController.java :: LicenseController.listLicenses
+// LicenseController.listLicenses
 type LicenseControllerListLicensesReq struct {
 	PageNum   int32    `thrift:"pageNum,1" json:"pageNum" query:"pageNum"`
 	PageSize  int32    `thrift:"pageSize,2" json:"pageSize" query:"pageSize"`
@@ -346,7 +346,7 @@ func (p *LicenseControllerListLicensesReq) String() string {
 	return fmt.Sprintf("LicenseControllerListLicensesReq(%+v)", *p)
 }
 
-// cn/kuboard/license/LicenseController.java :: LicenseController.getLicenseById
+// LicenseController.getLicenseById
 type LicenseControllerGetLicenseByIdReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }
@@ -369,11 +369,11 @@ func (p *LicenseControllerGetLicenseByIdReq) String() string {
 	return fmt.Sprintf("LicenseControllerGetLicenseByIdReq(%+v)", *p)
 }
 
-// cn/kuboard/license/LicenseController.java :: LicenseController.importLicense
+// LicenseController.importLicense
 type LicenseControllerImportLicenseReq struct {
-	Spec       *KubuddyLicenseSpec    `thrift:"spec,1" form:"spec" json:"spec"`
-	Status     *KubuddyLicenseStatus  `thrift:"status,2" form:"status" json:"status"`
-	Metadata   *model.KubuddyMetadata `thrift:"metadata,3" form:"metadata" json:"metadata"`
+	Metadata   *model.KubuddyMetadata `thrift:"metadata,1" form:"metadata" json:"metadata"`
+	Spec       *KubuddyLicenseSpec    `thrift:"spec,2" form:"spec" json:"spec"`
+	Status     *KubuddyLicenseStatus  `thrift:"status,3" form:"status" json:"status"`
 	ApiVersion string                 `thrift:"apiVersion,4" form:"apiVersion" json:"apiVersion"`
 	Kind       string                 `thrift:"kind,5" form:"kind" json:"kind"`
 }
@@ -383,6 +383,15 @@ func NewLicenseControllerImportLicenseReq() *LicenseControllerImportLicenseReq {
 }
 
 func (p *LicenseControllerImportLicenseReq) InitDefault() {
+}
+
+var LicenseControllerImportLicenseReq_Metadata_DEFAULT *model.KubuddyMetadata
+
+func (p *LicenseControllerImportLicenseReq) GetMetadata() (v *model.KubuddyMetadata) {
+	if !p.IsSetMetadata() {
+		return LicenseControllerImportLicenseReq_Metadata_DEFAULT
+	}
+	return p.Metadata
 }
 
 var LicenseControllerImportLicenseReq_Spec_DEFAULT *KubuddyLicenseSpec
@@ -403,21 +412,16 @@ func (p *LicenseControllerImportLicenseReq) GetStatus() (v *KubuddyLicenseStatus
 	return p.Status
 }
 
-var LicenseControllerImportLicenseReq_Metadata_DEFAULT *model.KubuddyMetadata
-
-func (p *LicenseControllerImportLicenseReq) GetMetadata() (v *model.KubuddyMetadata) {
-	if !p.IsSetMetadata() {
-		return LicenseControllerImportLicenseReq_Metadata_DEFAULT
-	}
-	return p.Metadata
-}
-
 func (p *LicenseControllerImportLicenseReq) GetApiVersion() (v string) {
 	return p.ApiVersion
 }
 
 func (p *LicenseControllerImportLicenseReq) GetKind() (v string) {
 	return p.Kind
+}
+
+func (p *LicenseControllerImportLicenseReq) IsSetMetadata() bool {
+	return p.Metadata != nil
 }
 
 func (p *LicenseControllerImportLicenseReq) IsSetSpec() bool {
@@ -428,10 +432,6 @@ func (p *LicenseControllerImportLicenseReq) IsSetStatus() bool {
 	return p.Status != nil
 }
 
-func (p *LicenseControllerImportLicenseReq) IsSetMetadata() bool {
-	return p.Metadata != nil
-}
-
 func (p *LicenseControllerImportLicenseReq) String() string {
 	if p == nil {
 		return "<nil>"
@@ -439,7 +439,7 @@ func (p *LicenseControllerImportLicenseReq) String() string {
 	return fmt.Sprintf("LicenseControllerImportLicenseReq(%+v)", *p)
 }
 
-// cn/kuboard/license/LicenseController.java :: LicenseController.deleteLicenseById
+// LicenseController.deleteLicenseById
 type LicenseControllerDeleteLicenseByIdReq struct {
 	UID string `thrift:"uid,1" json:"uid" path:"uid"`
 }

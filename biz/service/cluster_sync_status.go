@@ -4,36 +4,36 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------
 // 集群详情的「同步状态富化」—— 对齐上游 ClusterService.getClusterByUid。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/ClusterService.java:376-415
+//   - cn/kubuddy/cluster/ClusterService.java:376-415
 //     （staleThresholdMinutes / cachedRowsByTask / 每个 task 的
 //       degradedInfo + failureInfo + cachedRows + lastSuccessEndTime
 //       + lastDataUpdateTime + stale；集群级 cachedRowsTotal /
 //       cachedRowsUpdatedAt / staleThresholdMinutes / importFailureInfo /
 //       failingResourceCount / pendingRetryCount）
-//   - cn/kuboard/cluster/task/SyncFreshness.java:12-45（新鲜度三函数）
-//   - cn/kuboard/cluster/task/SyncFailureEnricher.java:134-159（失败判定与计数）
-//   - cn/kuboard/cluster/task/SyncTaskRetrySelector.java:15-70（待重试判定）
-//   - cn/kuboard/cluster/task/SyncRowCountService.java:45-51,103-113（缓存行数快照）
-//   - cn/kuboard/cluster/model/KuboardClusterStatus.java:9-22（字段声明序）
-//   - cn/kuboard/cluster/model/KuboardClusterStatusSync.java:9-34（字段声明序）
+//   - cn/kubuddy/cluster/task/SyncFreshness.java:12-45（新鲜度三函数）
+//   - cn/kubuddy/cluster/task/SyncFailureEnricher.java:134-159（失败判定与计数）
+//   - cn/kubuddy/cluster/task/SyncTaskRetrySelector.java:15-70（待重试判定）
+//   - cn/kubuddy/cluster/task/SyncRowCountService.java:45-51,103-113（缓存行数快照）
+//   - cn/kubuddy/cluster/model/KubuddyClusterStatus.java:9-22（字段声明序）
+//   - cn/kubuddy/cluster/model/KubuddyClusterStatusSync.java:9-34（字段声明序）
 //
-// ⚠ 上游 KuboardClusterStatus.cachedRowsTotal(long) / staleThresholdMinutes(int)
-// 与 KuboardClusterStatusSync.cachedRows(long) / stale(boolean) 都是 **primitive**
+// ⚠ 上游 KubuddyClusterStatus.cachedRowsTotal(long) / staleThresholdMinutes(int)
+// 与 KubuddyClusterStatusSync.cachedRows(long) / stale(boolean) 都是 **primitive**
 // ⇒ Jackson 的 NON_NULL 策略也**恒输出**（不设 ⇒ 恒 0 / false）。
-// ⇒ list 路径（populateKuboardCluster 不设这两个字段）⇒ 恒 0 / 0；
+// ⇒ list 路径（populateKubuddyCluster 不设这两个字段）⇒ 恒 0 / 0；
 //   detail 路径（getClusterByUid 显式 set）⇒ 真实值。
 //
 // ⚠ 本仓**未移植**的上游字段（见 docs/ISSUES.md ISSUE-123）：
 //   degradedInfo / failureInfo / importFailureInfo / progress* 四组
-//   （上游依赖 SyncFailureEnricher 详情 + KuboardSyncDegradedInfoAdvisor
+//   （上游依赖 SyncFailureEnricher 详情 + KubuddySyncDegradedInfoAdvisor
 //     + FullSyncRunRegistry，本仓无对应运行时状态）。
 // ---------------------------------------------------------------------------
 

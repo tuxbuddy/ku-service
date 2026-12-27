@@ -4,13 +4,13 @@ package service
 // 同步任务的「最近失败日志」富化 —— 诊断页与集群详情页共用。
 //
 // 上游真相源：
-//   - cn/kuboard/diagnostics/DiagnosticsService.java:706-748
+//   - cn/kubuddy/diagnostics/DiagnosticsService.java:706-748
 //     （resolveIncrementalReplayLogs：只取 incremental_sync_status == processing
 //      的任务，再取每个任务最近一条失败日志 ⇒ lastFailureSyncType /
 //      lastFailureResponseCode / lastFailureAt）
-//   - cn/kuboard/cluster/task/SyncFailureEnricher.java:85-100
+//   - cn/kubuddy/cluster/task/SyncFailureEnricher.java:85-100
 //     （loadLatestFailedLogs ⇒ failureInfo 的数据来源）
-//   - cn/kuboard/cluster/mapper/ClusterSyncLogMapper.java:22-27
+//   - cn/kubuddy/cluster/mapper/ClusterSyncLogMapper.java:22-27
 //     （selectLatestFailedLogsByTaskIds 的 SQL 语义：response_code >= 400
 //      或 exception_message IS NOT NULL，按 cluster_sync_task_id 取最近一条）
 //
@@ -22,7 +22,7 @@ package service
 // ---------------------------------------------------------------------------
 
 import (
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // latestFailedLogsByTaskIDs 对齐上游 selectLatestFailedLogsByTaskIds。

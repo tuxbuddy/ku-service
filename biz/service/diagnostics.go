@@ -18,14 +18,14 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/encoding"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/leader"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/resources"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/version"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/leader"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/resources"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/version"
 )
 
 // init 注册健康诊断与反向代理探测路由。
@@ -53,7 +53,7 @@ var proxyProbeStore = struct {
 	probe *diagnosticsProxyProbe
 }{}
 
-// diagnosticsProxyProbe 对应原 KuboardDiagnosticsProxyProbe。
+// diagnosticsProxyProbe 对应原 KubuddyDiagnosticsProxyProbe。
 //
 // ⚠️ timestamp 是 java.util.Date：入参为 ISO 串（Jackson 解析），出参为 +08:00 格式，
 // evidence 里则用 Instant.toString()（UTC）。字段序对齐 DTO 声明序
@@ -145,7 +145,7 @@ func (s *Services) probeReachability(ctx context.Context, c *app.RequestContext)
 	response.OK(c, out)
 }
 
-// diagnosticsDatabaseOut 是 KuboardDiagnosticsDatabase。
+// diagnosticsDatabaseOut 是 KubuddyDiagnosticsDatabase。
 type diagnosticsDatabaseOut struct {
 	Driver  string `json:"driver,omitempty"`
 	Host    string `json:"host,omitempty"`
@@ -155,10 +155,10 @@ type diagnosticsDatabaseOut struct {
 	Pending int    `json:"pending"`
 }
 
-// diagnosticsPlatformOut 是 KuboardDiagnosticsPlatform。
+// diagnosticsPlatformOut 是 KubuddyDiagnosticsPlatform。
 type diagnosticsPlatformOut struct {
 	// Version 是**本产品版本**（KuBuddy 自己的版本号）—— 对外只报自己的版本，
-	// 不再冒充上游 Kuboard 的版本号。
+	// 不再冒充上游 Kubuddy 的版本号。
 	//
 	// 与原版的差异：原版这里是它的上游基线（v4.3.3.0）⇒ 值必然不同 ⇒
 	// 差分台按**路径级豁免**处理（见 tools/diff_probe.py 的
@@ -187,7 +187,7 @@ type diagnosticsPlatformOut struct {
 	AuditWritesInMinute  int64                   `json:"auditWritesInLastMinute"`
 }
 
-// diagnosticsCacheResourceOut 是 KuboardDiagnosticsCacheResource。
+// diagnosticsCacheResourceOut 是 KubuddyDiagnosticsCacheResource。
 type diagnosticsCacheResourceOut struct {
 	APIGroup                string `json:"apiGroup"`
 	Resource                string `json:"resource"`
@@ -195,7 +195,7 @@ type diagnosticsCacheResourceOut struct {
 	PollingIntervalInMinute int    `json:"pollingIntervalInMinutes"`
 }
 
-// diagnosticsLicenseOut 是 KuboardDiagnosticsLicense（字段序对齐 DTO 声明序
+// diagnosticsLicenseOut 是 KubuddyDiagnosticsLicense（字段序对齐 DTO 声明序
 // status,validUntil,issueDate,countPerSite,perSite,clusterCount,host；issueDate 恒不出现）。
 type diagnosticsLicenseOut struct {
 	Status       string         `json:"status"`
@@ -206,7 +206,7 @@ type diagnosticsLicenseOut struct {
 	Host         string         `json:"host,omitempty"`
 }
 
-// diagnosticsProxyOut 是 KuboardDiagnosticsProxy（字段序对齐 DTO 声明序）。
+// diagnosticsProxyOut 是 KubuddyDiagnosticsProxy（字段序对齐 DTO 声明序）。
 //
 // ⚠️ JSON 键必须是 `xforwardedFor` 这种**全小写前缀**形态：Jackson 对
 // `getXForwardedFor()` 的推导规则会把连续大写前缀整体降为小写（原版实测输出
@@ -223,7 +223,7 @@ type diagnosticsProxyOut struct {
 	BehindProxy    bool   `json:"behindProxy"`
 }
 
-// diagnosticsWebSocketOut 是 KuboardDiagnosticsWebSocket（字段序对齐 DTO 声明序）。
+// diagnosticsWebSocketOut 是 KubuddyDiagnosticsWebSocket（字段序对齐 DTO 声明序）。
 //
 // ⚠️ upgradeLostLastTime / handshakeRejectedLastTime 是 java.util.Date ⇒ 出参 +08:00 格式、
 // evidence 内 Instant.toString()；handshakeRejectedLastStatus 是 Integer（null 不出现）。
@@ -258,13 +258,13 @@ func (w diagnosticsWebSocketOut) MarshalJSON() ([]byte, error) {
 	return jsonMarshal(out)
 }
 
-// diagnosticsActionOut 是 KuboardDiagnosticsAction（{kind,params}，params 保插入序）。
+// diagnosticsActionOut 是 KubuddyDiagnosticsAction（{kind,params}，params 保插入序）。
 type diagnosticsActionOut struct {
 	Kind   string          `json:"kind"`
 	Params *orderedmap.Map `json:"params"`
 }
 
-// diagnosticsFindingOut 是 KuboardDiagnosticsFinding（字段序 id,severity,evidence,action,message）。
+// diagnosticsFindingOut 是 KubuddyDiagnosticsFinding（字段序 id,severity,evidence,action,message）。
 type diagnosticsFindingOut struct {
 	ID       string                `json:"id"`
 	Severity string                `json:"severity"`
@@ -273,7 +273,7 @@ type diagnosticsFindingOut struct {
 	Message  string                `json:"message,omitempty"`
 }
 
-// diagnosticsOut 是 KuboardDiagnostics。
+// diagnosticsOut 是 KubuddyDiagnostics。
 type diagnosticsOut struct {
 	Timestamp      string                         `json:"timestamp"`
 	Platform       *diagnosticsPlatformOut        `json:"platform,omitempty"`
@@ -283,14 +283,14 @@ type diagnosticsOut struct {
 	Proxy          *diagnosticsProxyOut           `json:"proxy,omitempty"`
 	WebSocket      *diagnosticsWebSocketOut       `json:"webSocket,omitempty"`
 	ProxyProbe     *diagnosticsProxyProbe         `json:"proxyProbe,omitempty"`
-	// 以下三项对应上游 KuboardDiagnostics 的同名字段（上游 DiagnosticsService:197-201）。
+	// 以下三项对应上游 KubuddyDiagnostics 的同名字段（上游 DiagnosticsService:197-201）。
 	MaxRequestHeaderBytes *int64                       `json:"maxRequestHeaderBytes,omitempty"`
 	RequestSizeFormula    *orderedmap.Map              `json:"requestSizeFormula,omitempty"`
 	RequestSizeProbe      *diagnosticsRequestSizeProbe `json:"requestSizeProbe,omitempty"`
 	Findings              []*diagnosticsFindingOut     `json:"findings"`
 }
 
-// getDiagnostics 实现 GET /api/health.kuboard.cn/v4/diagnostics。
+// getDiagnostics 实现 GET /api/health.kubuddy.cn/v4/diagnostics。
 //
 // 对应原 DiagnosticsController.getDiagnostics → DiagnosticsService.getDiagnostics。
 func (s *Services) getDiagnostics(ctx context.Context, c *app.RequestContext) {
@@ -332,7 +332,7 @@ func (s *Services) getDiagnostics(ctx context.Context, c *app.RequestContext) {
 }
 
 // maxHTTPRequestHeaderSizeBytes 对齐上游 DiagnosticsService.parseMaxHttpRequestHeaderSize
-// （cn/kuboard/diagnostics/DiagnosticsService.java:276-287）：
+// （cn/kubuddy/diagnostics/DiagnosticsService.java:276-287）：
 //
 //	读 server.max-http-request-header-size（Spring DataSize 字面量，默认 32KB）⇒ 字节数；
 //	未配置（空串）⇒ null；解析失败 ⇒ 上游记 warn 后返回 null。
@@ -413,7 +413,7 @@ func (s *Services) buildDiagnosticsPlatform() *diagnosticsPlatformOut {
 	runtime.ReadMemStats(&mem)
 
 	platform := &diagnosticsPlatformOut{
-		// 对外只报本产品版本（上游基线不进响应，见 UpstreamVersion 的说明）
+		// 对外只报本产品版本
 		Version:         version.Version(),
 		StartedAt:       response.FormatTime(processStartedAt),
 		UptimeSeconds:   int64(now.Sub(processStartedAt).Seconds()),
@@ -558,7 +558,7 @@ func (s *Services) buildDiagnosticsCacheResources() []*diagnosticsCacheResourceO
 	return out
 }
 
-// diagCluster 是 KuboardDiagnosticsCluster 的结构化形态（序列化按 DTO 声明序）。
+// diagCluster 是 KubuddyDiagnosticsCluster 的结构化形态（序列化按 DTO 声明序）。
 type diagCluster struct {
 	UID                       string
 	Name                      string
@@ -574,7 +574,7 @@ type diagCluster struct {
 	SyncTasks                 []*diagSyncTask
 }
 
-// diagSyncTask 是 KuboardDiagnosticsSyncTask 的结构化形态。
+// diagSyncTask 是 KubuddyDiagnosticsSyncTask 的结构化形态。
 type diagSyncTask struct {
 	ID                        string
 	APIGroup                  string
@@ -590,14 +590,14 @@ type diagSyncTask struct {
 	IncrementalSyncCycleCount int64
 	ObjectCount               int64
 	// k8sResourceVersion / degraded / degradedSince / degradedReason / degradedInfo
-	// 对齐上游 KuboardDiagnosticsSyncTask 的第 14~21 个字段（thrift tag 14/15/16/17/21）。
+	// 对齐上游 KubuddyDiagnosticsSyncTask 的第 14~21 个字段（thrift tag 14/15/16/17/21）。
 	K8sResourceVersion *string
 	Degraded           bool
 	DegradedSince      *time.Time
 	DegradedReason     *string
 	DegradedInfo       *orderedmap.Map
 	// lastFailureSyncType / lastFailureResponseCode / lastFailureAt
-	// 对齐上游 KuboardDiagnosticsSyncTask 的第 18~20 个字段（thrift tag 18/19/20）。
+	// 对齐上游 KubuddyDiagnosticsSyncTask 的第 18~20 个字段（thrift tag 18/19/20）。
 	LastFailureSyncType     *string
 	LastFailureResponseCode *int32
 	LastFailureAt           *time.Time
@@ -1496,7 +1496,7 @@ func isAllDigits(s string) bool {
 	return err == nil
 }
 
-// executeAction 实现 POST /api/health.kuboard.cn/v4/diagnostics/actions。
+// executeAction 实现 POST /api/health.kubuddy.cn/v4/diagnostics/actions。
 //
 // 对应原 DiagnosticsController.executeAction → DiagnosticsService.executeAction。
 func (s *Services) executeAction(ctx context.Context, c *app.RequestContext) {
@@ -1533,14 +1533,14 @@ func (s *Services) executeAction(ctx context.Context, c *app.RequestContext) {
 		var cleared []string
 		switch target {
 		case "menu":
-			cleared = append(cleared, "KuboardMenu")
+			cleared = append(cleared, "KubuddyMenu")
 			resetMenuLoaded()
 		case "authority":
-			cleared = append(cleared, "KuboardUserAuthority", "GroupsForUser")
+			cleared = append(cleared, "KubuddyUserAuthority", "GroupsForUser")
 			auth.EvictAllAuthority()
 			evictAllAuthTimeEntries()
 		case "all":
-			cleared = append(cleared, "KuboardMenu", "KuboardUserAuthority", "GroupsForUser",
+			cleared = append(cleared, "KubuddyMenu", "KubuddyUserAuthority", "GroupsForUser",
 				"SystemConfig", "ResourceNameToKind", "KindToResourceName")
 			auth.EvictAllAuthority()
 			evictAllAuthTimeEntries()
@@ -1662,7 +1662,7 @@ func cacheScope(provider string) string {
 	return "local"
 }
 
-// reportProxyProbe 实现 POST /api/health.kuboard.cn/v4/diagnostics/proxy-probe。
+// reportProxyProbe 实现 POST /api/health.kubuddy.cn/v4/diagnostics/proxy-probe。
 //
 // 对应原 DiagnosticsController.reportProxyProbe → DiagnosticsService.reportProxyProbe。
 func (s *Services) reportProxyProbe(ctx context.Context, c *app.RequestContext) {
@@ -1773,9 +1773,9 @@ func instantPtrFormat(t *time.Time) any {
 	return response.FormatTime(*t)
 }
 
-// —— 菜单装载 / 权限缓存时刻（对应 LoginServiceMenuLoader / KuboardUserAuthorityCacheSupport）——
+// —— 菜单装载 / 权限缓存时刻（对应 LoginServiceMenuLoader / KubuddyUserAuthorityCacheSupport）——
 
-// menuLoadState 记录 KuboardMenu 缓存装载时刻与定义哈希。
+// menuLoadState 记录 KubuddyMenu 缓存装载时刻与定义哈希。
 var menuLoadState = struct {
 	sync.Mutex
 	loadedAt *time.Time

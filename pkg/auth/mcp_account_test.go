@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 func TestCheckMCPAccountStatus(t *testing.T) {

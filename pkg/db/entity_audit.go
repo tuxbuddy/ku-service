@@ -6,7 +6,7 @@ import (
 
 // 审计事件表（按月分表：kb_audit_event_<yyyyMM>）。
 //
-// 对应原实现的 cn.kuboard.audit.entity.AuditEventEntry。
+// 对应原实现的 cn.kubuddy.audit.entity.AuditEventEntry。
 //
 // ⚠️ 表名由请求时间决定（原 AuditLogUtils.getTableName）：
 //

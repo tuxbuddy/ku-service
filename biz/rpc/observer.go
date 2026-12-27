@@ -1,7 +1,6 @@
 package rpc
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -15,9 +14,9 @@ import (
 
 	strictjson "sigs.k8s.io/json"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	rpc "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
-	"github.com/yi-nology/kubuddy-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	rpc "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 // A reserved AK namespace keeps a deployment observer separate from a user's
@@ -41,30 +40,16 @@ func isObserver(ctx context.Context) bool {
 	return strings.HasPrefix(rpcx.CallerCredentialFromContext(ctx), "obs-")
 }
 
-// The original single grant remains valid. An array assigns independent
-// scopes to services and supports overlapping keys during a rotation. Never
-// merge grants or select a scope using fields supplied by an RPC request.
+// Each credential is bound to exactly one policy entry. Never merge grants.
 func observerScope(token string, raw []byte, now time.Time) (*service.DeploymentScope, error) {
 	deny := NewBizError(CodeUnauthorized, "deployment observer unavailable")
 	if len(raw) == 0 || len(raw) > maxObserverPolicyBytes || !observerToken.MatchString(token) {
 		return nil, deny
 	}
-	policy := bytes.TrimSpace(raw)
 	var grants []observerGrant
-	if len(policy) > 0 && policy[0] == '[' {
-		if strict, err := strictjson.UnmarshalStrict(raw, &grants); err != nil || len(strict) != 0 ||
-			len(grants) == 0 || len(grants) > maxObserverGrants {
-			return nil, deny
-		}
-	} else {
-		var grant observerGrant
-		if len(raw) > 8192 {
-			return nil, deny
-		}
-		if strict, err := strictjson.UnmarshalStrict(raw, &grant); err != nil || len(strict) != 0 {
-			return nil, deny
-		}
-		grants = []observerGrant{grant}
+	if strict, err := strictjson.UnmarshalStrict(raw, &grants); err != nil || len(strict) != 0 ||
+		len(grants) == 0 || len(grants) > maxObserverGrants {
+		return nil, deny
 	}
 
 	actual := sha256.Sum256([]byte(token))

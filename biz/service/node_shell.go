@@ -4,19 +4,19 @@ package service
 //
 // 对应原实现的：
 //
-//	cn.kuboard.k8s.shell.NodeShellController
-//	  start        POST   /api/cluster.kuboard.cn/v4/node-shell/start
-//	  cleanup      DELETE /api/cluster.kuboard.cn/v4/node-shell/{podName}
-//	  listActive   GET    /api/cluster.kuboard.cn/v4/node-shell
-//	cn.kuboard.k8s.shell.PodDebugContainerController
-//	  injectDebugContainer POST /api/cluster.kuboard.cn/v4/pods/ephemeral-containers
+//	cn.kubuddy.k8s.shell.NodeShellController
+//	  start        POST   /api/cluster.kubuddy.cn/v4/node-shell/start
+//	  cleanup      DELETE /api/cluster.kubuddy.cn/v4/node-shell/{podName}
+//	  listActive   GET    /api/cluster.kubuddy.cn/v4/node-shell
+//	cn.kubuddy.k8s.shell.PodDebugContainerController
+//	  injectDebugContainer POST /api/cluster.kubuddy.cn/v4/pods/ephemeral-containers
 //
 // ⚠️ **业务错误码**：NodeShellController 自带 @ExceptionHandler，会把
 // "[NS_00x]" / "[DC_00x]" 形式的错误消息映射成**业务码**（40001/50001/…），
 // 而 HTTP 状态码仍是异常本身的 status。PodDebugContainerController 没有自己的
 // @ExceptionHandler ⇒ 走全局异常处理 ⇒ code == HTTP 状态码。
 //
-//	NodeShellController 的映射（原 NodeShellController.handleKuboardException）：
+//	NodeShellController 的映射（原 NodeShellController.handleKubuddyException）：
 //	  [NS_001] [NS_002] ⇒ 40001
 //	  [NS_003]         ⇒ 50001
 //	  [NS_004]         ⇒ 50002
@@ -42,11 +42,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func init() {
@@ -163,7 +163,7 @@ func nodeShellSafeName(nodeName string) string {
 func (s *Services) nodeShellClusterClient(clusterID string) (*cluster.Client, error) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
-		return nil, fmt.Errorf("cluster.kuboard.cn/v4/Cluster/%s is not found.", clusterID)
+		return nil, fmt.Errorf("cluster.kubuddy.cn/v4/Cluster/%s is not found.", clusterID)
 	}
 	cl, err := cluster.BuildClient(&row)
 	if err != nil {
@@ -192,7 +192,7 @@ func (s *Services) nodeShellConfig() (image string, namespace string) {
 }
 
 // ---------------------------------------------------------------------------
-// POST /api/cluster.kuboard.cn/v4/node-shell/start
+// POST /api/cluster.kubuddy.cn/v4/node-shell/start
 // ---------------------------------------------------------------------------
 
 // nodeShellStart 实现启动节点 Shell。
@@ -460,9 +460,9 @@ func nodeShellPodSpec(podName, namespace, containerName, image, nodeName string)
 		"name":      podName,
 		"namespace": namespace,
 		"labels": map[string]any{
-			"kuboard.kuboard.cn/managed-by":  "kuboard",
-			"kuboard.kuboard.cn/purpose":     "node-shell",
-			"kuboard.kuboard.cn/target-node": nodeName,
+			"kubuddy.kubuddy.cn/managed-by":  "kubuddy",
+			"kubuddy.kubuddy.cn/purpose":     "node-shell",
+			"kubuddy.kubuddy.cn/target-node": nodeName,
 		},
 	}
 	return map[string]any{
@@ -474,7 +474,7 @@ func nodeShellPodSpec(podName, namespace, containerName, image, nodeName string)
 }
 
 // ---------------------------------------------------------------------------
-// DELETE /api/cluster.kuboard.cn/v4/node-shell/{podName}
+// DELETE /api/cluster.kubuddy.cn/v4/node-shell/{podName}
 // ---------------------------------------------------------------------------
 
 // nodeShellCleanup 实现清理节点 Shell Pod。
@@ -525,7 +525,7 @@ func (s *Services) nodeShellDeletePod(clusterID, namespace, podName string) erro
 }
 
 // ---------------------------------------------------------------------------
-// GET /api/cluster.kuboard.cn/v4/node-shell
+// GET /api/cluster.kubuddy.cn/v4/node-shell
 // ---------------------------------------------------------------------------
 
 // nodeShellListActive 实现列取活跃的 Node Shell session。
@@ -552,7 +552,7 @@ func (s *Services) nodeShellFetchActive(clusterID, node string) ([]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	url := cl.Host + "/api/v1/pods?labelSelector=kuboard.kuboard.cn%2Fpurpose%3Dnode-shell"
+	url := cl.Host + "/api/v1/pods?labelSelector=kubuddy.kubuddy.cn%2Fpurpose%3Dnode-shell"
 	if node != "" {
 		url += "&fieldSelector=spec.nodeName%3D" + node
 	}
@@ -653,7 +653,7 @@ func nodeShellListItem(pod map[string]any) *orderedmap.Map {
 }
 
 // ---------------------------------------------------------------------------
-// POST /api/cluster.kuboard.cn/v4/pods/ephemeral-containers
+// POST /api/cluster.kubuddy.cn/v4/pods/ephemeral-containers
 // ---------------------------------------------------------------------------
 
 // podDebugInjectContainer 实现注入调试容器。

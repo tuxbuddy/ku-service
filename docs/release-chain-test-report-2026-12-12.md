@@ -85,8 +85,8 @@
 * 这是本轮最隐蔽的一个 bug，**症状**：`-X .../pkg/version.commit=...` 明明写了，产物里却没有。
 * 最小复现（现成可跑）：
   `bash`
-  go build -ldflags "-X github.com/yi-nology/kubuddy-service/pkg/version.commit=probe-commit-001 \
-                   -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=2026-12-12T02:00:00Z" -o probe .
+  go build -ldflags "-X github.com/tuxbuddy/kubuddy-service/pkg/version.commit=probe-commit-001 \
+                   -X github.com/tuxbuddy/kubuddy-service/pkg/version.buildTime=2026-12-12T02:00:00Z" -o probe .
   go tool nm probe | grep 'pkg/version\.'      # ⇒ 只有 version 一个符号
   strings probe | grep probe-commit-001        # ⇒ 找不到
   ```

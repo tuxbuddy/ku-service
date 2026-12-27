@@ -18,10 +18,10 @@ import (
 	"github.com/oekit/gormx/sqlitedrv"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/systemconfig"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func newExportTestDB(t *testing.T, models ...any) *gorm.DB {
@@ -76,8 +76,8 @@ func TestExportSnapshotSystemConfigsPreservesKeyOrder(t *testing.T) {
 	const stored = `{"zeta":"keep","oidcClientSecret":"s3cr3t","alpha":1,"webhookSharedSecret":"wh"}`
 	if err := d.Create(&db.TableSystemConfig{
 		ID: "00000000500", Name: "ConfigLogin", Value: stored,
-		IsCurrent: true, TargetType: "cn.kuboard.systemconfig.config.ConfigLogin",
-		TargetService: "kuboard-server", CreateTime: now, UpdateTime: now,
+		IsCurrent: true, TargetType: "cn.kubuddy.systemconfig.config.ConfigLogin",
+		TargetService: "kubuddy-server", CreateTime: now, UpdateTime: now,
 	}).Error; err != nil {
 		t.Fatalf("插入系统配置失败: %v", err)
 	}
@@ -116,7 +116,7 @@ func TestSystemConfigHistoryTrimmedTo10(t *testing.T) {
 			`{"metadata":{"uid":"00000000500"},"spec":{"data":{"enableOidc":%t,"initPasswordValidDays":3,"modifyPasswordValidDays":90}}}`,
 			i%2 == 0)
 		c := app.NewContext(0)
-		c.Request.SetRequestURI("/api/config.kuboard.cn/v4/system-config/00000000500")
+		c.Request.SetRequestURI("/api/config.kubuddy.cn/v4/system-config/00000000500")
 		fixJSONBody(c, body)
 		s.updateSystemConfigById(context.TODO(), c,
 			&systemconfig.SystemConfigControllerUpdateSystemConfigByIdReq{UID: "00000000500"})

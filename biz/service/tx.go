@@ -6,7 +6,7 @@ import (
 
 // ⚠ 2026-12-02 第十八轮：原 errClusterNotFound 哨兵已删除 ——
 // 上游 v4.3.7.1 的 ClusterService.deleteClusterById 已给「集群不存在」加 null 守卫
-// （cn/kuboard/cluster/ClusterService.java:495-498：if (clusterEntity != null) { … }）
+// （cn/kubuddy/cluster/ClusterService.java:495-498：if (clusterEntity != null) { … }）
 // ⇒ 删除不存在的集群返回 200 + data=0，**不再抛 NPE、不再出 500**。
 // 复刻端据此移除该哨兵（原先用它模拟上游旧版的 NPE ⇒ 500 形态）；
 // 副作用见台账 ISSUE-117（DELETE /cluster 的 null 守卫）。
@@ -22,13 +22,13 @@ import (
 //
 // 实证（两侧同请求、同 500 响应，库内结果不同）：
 //
-//	DELETE /api/cluster.kuboard.cn/v4/cluster?uid=nonexistent-cluster
+//	DELETE /api/cluster.kubuddy.cn/v4/cluster?uid=nonexistent-cluster
 //	  原版：500 NPE，kb_u_group_role(scope_cluster=nonexistent-cluster) 的行存活
 //	        （原版 @Transactional ⇒ NPE ⇒ 回滚）
 //	  复刻：500 NPE，同一行 deleted=1（副作用留存）
 //
-// 且这个副作用能打穿整个授权：uid 为空串时，命中的正是 kuboard 作用域的角色
-// 绑定（scope_cluster 为空串）⇒ admin 丢失 kuboard 作用域权限 ⇒ 全站 403。
+// 且这个副作用能打穿整个授权：uid 为空串时，命中的正是 kubuddy 作用域的角色
+// 绑定（scope_cluster 为空串）⇒ admin 丢失 kubuddy 作用域权限 ⇒ 全站 403。
 //
 // 语义对齐要点：
 //

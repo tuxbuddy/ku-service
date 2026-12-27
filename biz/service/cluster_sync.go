@@ -19,13 +19,13 @@ import (
 
 	"github.com/oekit/concurrency/retry"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
 
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
-// 集群缓存全量同步 —— 对齐原版 cn.kuboard.cluster.task.SyncTaskFullSyncResource。
+// 集群缓存全量同步 —— 对齐原版 cn.kubuddy.cluster.task.SyncTaskFullSyncResource。
 //
 // 原版语义（实测 + 源码）：
 //  1. 导入集群后 import_status = 'importing'；

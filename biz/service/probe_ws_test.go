@@ -5,7 +5,7 @@ package service
 // 判据：
 //   - 该路径在 permitAll 白名单里 ⇒ **无令牌也握手成功**，首帧 auth=false；
 //   - 有效令牌 ⇒ 首帧 auth=true；
-//   - 首帧恒为 {"type":"kuboard-probe-ok","auth":<bool>,"ts":<millis>}；
+//   - 首帧恒为 {"type":"kubuddy-probe-ok","auth":<bool>,"ts":<millis>}；
 //   - hold=1 ⇒ 约 1 秒后服务端主动关闭（上游 closeDelaySeconds）；
 //   - 配额耗尽（并发 64）⇒ 先发 ok 帧，随后以 1013 关闭。
 //

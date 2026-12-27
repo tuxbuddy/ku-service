@@ -8,7 +8,7 @@ import (
 )
 
 // 金标准来自 2026-12-04 对 43 环境原版实例（30895）的真实调用记录：
-//   POST /api/health.kuboard.cn/v4/diagnostics/actions
+//   POST /api/health.kubuddy.cn/v4/diagnostics/actions
 //   {action:"container-transfer-probe", clusterId, namespace, pod, dir:"/tmp", sizeBytes:65536}
 //   → {"success":true,"message":"容器可正常接收文件（一次 exec 会话写入 65536 字节）",
 //      "data":{"verdict":"OK","ddAvailable":true,"bytesRequested":65536,"bytesWritten":65536,

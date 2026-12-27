@@ -17,6 +17,7 @@
 
 退出码：0=全 PASS；1=有 FAIL；2=环境不可用（SKIP）。
 """
+import os
 import base64
 import json
 import sys
@@ -35,8 +36,8 @@ MINE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:19090"
 SSE_HOST = sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1:19095"
 AK_SK = "Bearer akprobe001.skprobe001"
 SSE = "text/event-stream, application/json"
-ADMIN = base64.b64encode(b"Kuboard123").decode()
-DIFFUSER = base64.b64encode(b"Kuboard123").decode()
+ADMIN = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
+DIFFUSER = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
 
 results = []
 
@@ -117,7 +118,7 @@ class MCP:
 
 
 def login(username, password_b64):
-    st, b = req("POST", MINE + "/api/login.kuboard.cn/v4/login",
+    st, b = req("POST", MINE + "/api/login.kubuddy.cn/v4/login",
                 body={"username": username, "password": password_b64, "userSource": "dao"})
     if st != 200:
         return None
@@ -135,7 +136,7 @@ def sse_connect(jwt, client_id=None):
     return ws, cid
 
 
-def subscribe(ws, scope="kuboard", cluster="default", kind="change-plan"):
+def subscribe(ws, scope="kubuddy", cluster="default", kind="change-plan"):
     ws.send(json.dumps({"instruction": "subscribe",
                         "topics": [{"scope": scope, "clusterId": cluster, "kind": kind}]}))
 
@@ -159,29 +160,29 @@ def sql(q):
     """docker mysql 直查（plan_rollback_e2e 同款依赖）。"""
     import subprocess
     out = subprocess.run(
-        ["docker", "exec", "kb-ddl-test-mysql", "mysql", "-uroot", "-pkuboard", "-N", "-e", q],
+        ["docker", "exec", "kb-ddl-test-mysql", "mysql", "-uroot", "-pkubuddy", "-N", "-e", q],
         capture_output=True, text=True)
     return out.stdout.strip()
 
 
 def seed_plan_via_sql():
     """AK 不可用时的降级：直插 PENDING plan + step（触发点仍是真实 REST approve）。"""
-    uid = sql("SELECT id FROM kuboard.kb_u_user WHERE username='admin' AND deleted=0 LIMIT 1")
+    uid = sql("SELECT id FROM kubuddy.kb_u_user WHERE username='admin' AND deleted=0 LIMIT 1")
     if not uid:
         return None, None
     pid = "sse-e2e-" + uuid.uuid4().hex[:20]
     sid = "sse-e2e-step-" + uuid.uuid4().hex[:16]
-    sql("INSERT INTO kuboard.kb_mcp_change_plan "
+    sql("INSERT INTO kubuddy.kb_mcp_change_plan "
         "(id, user_id, description, status, create_time, expires_at, resource_version) "
         "VALUES ('%s', '%s', 'e2e: plan sse', 'PENDING', NOW(), NOW() + INTERVAL 1 HOUR, 0)" % (pid, uid))
     # dry_run/apply_status_code 必须写 0：原版 toStepEntity 落 primitive int（默认 0），
     # 正常计划恒非空；不写 ⇒ NULL 是原版**造不出来**的脏数据，approve 会按原版
     # Integer 拆箱 NPE 返回 500（ISSUE-058③），探针就永远测不到正常批准流了。
-    sql("INSERT INTO kuboard.kb_mcp_change_plan_step "
+    sql("INSERT INTO kubuddy.kb_mcp_change_plan_step "
         "(id, plan_id, seq, tool_name, description, status, approved, "
         " dry_run_status_code, apply_status_code, create_time) "
         "VALUES ('%s', '%s', 1, 'apply_k8s', 'sse probe step', 'PENDING', 1, 0, 0, NOW())" % (sid, pid))
-    row = sql("SELECT status FROM kuboard.kb_mcp_change_plan WHERE id='%s'" % pid)
+    row = sql("SELECT status FROM kubuddy.kb_mcp_change_plan WHERE id='%s'" % pid)
     return (pid if row == "PENDING" else None), uid
 
 
@@ -259,7 +260,7 @@ def main():
             other_ws = None
 
     # 触发 plan 变化：REST approve。
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/approve" % pid,
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/approve" % pid,
                 token="Bearer " + jwt, body={})
     d = json.loads(b) if b.startswith("{") else {}
     check("S8 approve 200 + approvalToken", st == 200 and bool(d.get("approvalToken")), b[:220])
@@ -271,7 +272,7 @@ def main():
     else:
         data = frame.get("data") or {}
         ok = (frame.get("id") == "plan-approved-" + pid
-              and frame.get("scope") == "kuboard"
+              and frame.get("scope") == "kubuddy"
               and frame.get("clusterId") == "default"
               and frame.get("kind") == "change-plan"
               and data.get("type") == "plan_changed"
@@ -305,12 +306,12 @@ def main():
         check("S13 属主干净断开", False, str(e))
 
     # 清理：REJECTED 态（reject 允许 APPROVED），再 best-effort 删行。
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/reject" % pid,
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/reject" % pid,
                 token="Bearer " + jwt, body={"reason": "e2e cleanup"})
     check("S14 cleanup reject", st == 200, b[:160])
     try:
-        sql("DELETE FROM kuboard.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
-        sql("DELETE FROM kuboard.kb_mcp_change_plan WHERE id='%s'" % pid)
+        sql("DELETE FROM kubuddy.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
+        sql("DELETE FROM kubuddy.kb_mcp_change_plan WHERE id='%s'" % pid)
     except Exception:  # noqa: BLE001
         pass
 

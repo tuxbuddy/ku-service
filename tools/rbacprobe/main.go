@@ -8,7 +8,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 )
 
 func main() {
@@ -26,10 +26,10 @@ func main() {
 	fmt.Printf("Cluster authorities: %#v\n", a.Cluster)
 	fmt.Printf("Namespace authorities: %#v\n", a.Namespace)
 	for _, p := range []string{
-		"/api/auth.kuboard.cn/v4/user-group",
-		"/api/audit.kuboard.cn/v4/audit-event",
-		"/api/auth.kuboard.cn/v4/authority-option",
-		"/api/cluster.kuboard.cn/v4/cluster",
+		"/api/auth.kubuddy.cn/v4/user-group",
+		"/api/audit.kubuddy.cn/v4/audit-event",
+		"/api/auth.kubuddy.cn/v4/authority-option",
+		"/api/cluster.kubuddy.cn/v4/cluster",
 	} {
 		res, err := authz.AnalyzeK8sApi("GET", p)
 		if err != nil {

@@ -89,7 +89,7 @@ jobs:
           EXPECT_VERSION: ${{ steps.version.outputs.tag }}
         run: ./scripts/check-version-consistency.sh
 
-      - name: Verify CHANGELOG is in sync with tags
+      - name: Verify CHANGELOG matches release notes
         run: ./scripts/gen-changelog.sh --check
 
       # ⚠️ env: 的值**不做 shell 展开**（Actions 直接取字面量）——
@@ -126,9 +126,9 @@ jobs:
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
               go build -buildvcs=true -trimpath -tags timetzdata \
               -ldflags "-s -w \
-                -X github.com/yi-nology/kubuddy-service/pkg/version.version=${TAG} \
-                -X github.com/yi-nology/kubuddy-service/pkg/version.commit=${COMMIT} \
-                -X github.com/yi-nology/kubuddy-service/pkg/version.buildTime=${BUILD_TIME} \
+                -X github.com/tuxbuddy/kubuddy-service/pkg/version.version=${TAG} \
+                -X github.com/tuxbuddy/kubuddy-service/pkg/version.commit=${COMMIT} \
+                -X github.com/tuxbuddy/kubuddy-service/pkg/version.buildTime=${BUILD_TIME} \
                 -X github.com/oekit/core/version.Version=${TAG} \
                 -X github.com/oekit/core/version.BuildCommit=${COMMIT} \
                 -X github.com/oekit/core/version.BuildBranch=main \

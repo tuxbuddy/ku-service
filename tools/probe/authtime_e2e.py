@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kb-Auth-Time 入站校验 + 响应签名 —— 真机 e2e（ISSUE-047）。
 
-对齐原版 KuboardUserAuthorityFactory / KuboardUserAuthHeaderFilter：
+对齐原版 KubuddyUserAuthorityFactory / KubuddyUserAuthHeaderFilter：
 
   1. 响应头 Kb-Auth-Time = ts#md5(ts+盐)#md5(权限快照)（可回带）；
   2. 缺头 ⇒ 放行；回带合法头 ⇒ 放行；
@@ -18,8 +18,9 @@ try/finally 还原（buildAccessRules 每次直读库，无缓存失效链问题
 用法:
     python3 tools/probe/authtime_e2e.py [BASE_URL]
     # BASE_URL 默认 http://127.0.0.1:19090
-    # 依赖：后端连 MySQL 8（docker kb-ddl-test-mysql，kuboard/Kuboard123，库 kuboard）
+    # 依赖：后端连 MySQL 8（docker kb-ddl-test-mysql，kubuddy，环境变量 KB_TEST_PASS，库 kubuddy）
 """
+import os
 import base64
 import json
 import re
@@ -29,7 +30,7 @@ import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:19090"
-PASS_B64 = base64.b64encode(b"Kuboard123").decode()
+PASS_B64 = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
 FAIL = []
 
 AT_RE = re.compile(
@@ -59,7 +60,7 @@ def call(method, path, token=None, body=None, at=None):
 
 
 def login(user):
-    st, _, body = call("POST", "/api/login.kuboard.cn/v4/login",
+    st, _, body = call("POST", "/api/login.kubuddy.cn/v4/login",
                        body={"username": user, "password": PASS_B64, "userSource": "dao"})
     if st != 200:
         return None
@@ -68,7 +69,7 @@ def login(user):
 
 def mysql(sql):
     p = subprocess.run(
-        ["docker", "exec", "-i", "kb-ddl-test-mysql", "mysql", "-ukuboard", "-pKuboard123", "kuboard"],
+        ["docker", "exec", "-i", "kb-ddl-test-mysql", "mysql", "-ukubuddy", f"-p{os.environ['KB_TEST_PASS']}", "kubuddy"],
         input=sql, text=True, capture_output=True)
     return p.returncode, p.stdout, p.stderr
 
@@ -130,22 +131,22 @@ def main():
         return 1
 
     # —— 1. 响应头是合法签名值 ——
-    st, hdrs, _ = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token)
+    st, hdrs, _ = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token)
     check("admin cluster ⇒ 200", st == 200, st)
     at1 = hdrs.get("kb-auth-time", "")
     check("响应带 kb-auth-time", bool(at1), hdrs)
     check("kb-auth-time 形态 ts#md5#md5", bool(AT_RE.match(at1)), at1)
 
     # —— 2. 回带响应头 ⇒ 放行 ——
-    st, _, _ = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token, at=at1)
+    st, _, _ = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token, at=at1)
     check("回带响应头 ⇒ 200", st == 200, st)
 
     # —— 3. 缺头 ⇒ 放行 ——
-    st, _, _ = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token)
+    st, _, _ = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token)
     check("缺头 ⇒ 200", st == 200, st)
 
     # —— 4. login-menu：无 at、body authTimeAndSign 合法、回带放行 ——
-    st, hdrs, body = call("GET", "/api/login.kuboard.cn/v4/login-menu", token)
+    st, hdrs, body = call("GET", "/api/login.kubuddy.cn/v4/login-menu", token)
     check("login-menu ⇒ 200", st == 200, st)
     check("login-menu 响应无 kb-auth-time", "kb-auth-time" not in hdrs, hdrs.get("kb-auth-time"))
     try:
@@ -155,17 +156,17 @@ def main():
         check("menu authTimeAndSign 可取", False, str(e) + " :: " + body[:200])
     check("authTimeAndSign 形态合法", bool(AT_RE.match(menu_at)), menu_at)
     if menu_at:
-        st, _, _ = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token, at=menu_at)
+        st, _, _ = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token, at=menu_at)
         check("回带 authTimeAndSign ⇒ 200", st == 200, st)
 
     # —— 5. 格式错 ——
-    st, hdrs, body = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token, at="garbage")
+    st, hdrs, body = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token, at="garbage")
     check_reject("格式错", st, hdrs, body, MSG_FORMAT)
 
     # —— 6. 签名错（ts 合法、sign 全零） ——
     ts = at1.split("#", 1)[0]
     bad_sign = ts + "#" + "0" * 32 + "#" + at1.split("#", 2)[2]
-    st, hdrs, body = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token, at=bad_sign)
+    st, hdrs, body = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token, at=bad_sign)
     check_reject("签名错", st, hdrs, body, MSG_SIGN)
 
     # —— 7. 授权已变化：改规则 → menu 重建 → 旧头拒绝 → 还原 → 放行 ——
@@ -186,10 +187,10 @@ def main():
             check("变异角色规则", rc == 0, err)
 
             # 重建权威缓存条目（login-menu 直读库 ⇒ 新 hash、created 前进）
-            st, _, _ = call("GET", "/api/login.kuboard.cn/v4/login-menu", token)
+            st, _, _ = call("GET", "/api/login.kubuddy.cn/v4/login-menu", token)
             check("变异后 login-menu ⇒ 200", st == 200, st)
 
-            st, hdrs, body = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token, at=at1)
+            st, hdrs, body = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token, at=at1)
             check_reject("授权已变化", st, hdrs, body, MSG_CHANGED)
         finally:
             restore = "update kb_u_role set rules = '%s' where id = '%s';" % (
@@ -197,10 +198,10 @@ def main():
             rc, _, err = mysql(restore)
             check("还原角色规则", rc == 0, err)
 
-        st, _, _ = call("GET", "/api/login.kuboard.cn/v4/login-menu", token)
+        st, _, _ = call("GET", "/api/login.kubuddy.cn/v4/login-menu", token)
         check("还原后 login-menu ⇒ 200", st == 200, st)
         # hash 恢复相等 ⇒ 旧头重新放行（hash 短路，不看 ts 新旧）
-        st, _, _ = call("GET", "/api/cluster.kuboard.cn/v4/cluster", token, at=at1)
+        st, _, _ = call("GET", "/api/cluster.kubuddy.cn/v4/cluster", token, at=at1)
         check("还原后回带旧头 ⇒ 200", st == 200, st)
 
     print("\nFAIL=%d" % len(FAIL))

@@ -10,8 +10,8 @@ package service
 //	行为：JWT 校验（复用 KeyPair.Parse）→ RBAC 授权判定 → 集群客户端 follow 拉流 → chunked 泵出。
 //	CORS：浏览器从主后端页面跨端口访问，预检与响应均放行。
 //
-// RBAC（对齐原版 cn/kuboard/k8s/websocket/K8sLogWebSocket.java:157-186）：
-//	原版构造 KuboardUrlApiResourceRuntime（namespace 作用域 / group="" /
+// RBAC（对齐原版 cn/kubuddy/k8s/websocket/K8sLogWebSocket.java:157-186）：
+//	原版构造 KubuddyUrlApiResourceRuntime（namespace 作用域 / group="" /
 //	resource="pods/log" / cluster=clusterId.split(".")[0] / containsUid=true /
 //	verb=get）后调 userAuthority.evaluate，**不通过则置 403 + 写审计事件 +
 //	closeSession**。此前 Go 侧只做 JWT 认证（只证明"是谁"，不证明"能做什么"），
@@ -28,11 +28,11 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/obs"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/obs"
 )
 
 const logStreamPortDefault = "19095"

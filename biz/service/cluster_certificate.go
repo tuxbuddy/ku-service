@@ -1,15 +1,15 @@
 package service
 
-// 集群证书到期快照（对齐原 cn.kuboard.cluster.certificate.*，上游 v4.3.7.1 新增）。
+// 集群证书到期快照（对齐原 cn.kubuddy.cluster.certificate.*，上游 v4.3.7.1 新增）。
 //
 // 上游语义（ClusterCertificateService）：
 //
-//   · 零特权采集：apiserver 服务端证书靠**一次 TLS 握手**读取；Kuboard 客户端
+//   · 零特权采集：apiserver 服务端证书靠**一次 TLS 握手**读取；Kubuddy 客户端
 //     证书与集群 CA 由导入凭据（import_secret_info）本地解析。
 //   · 快照缓存 6 小时；过期时**后台异步**刷新，首访返回空列表并置 refreshing=true。
 //   · refresh 端点不阻塞：立即返回当前快照（refreshing=true），采完再读即可。
-//   · 集群不存在 ⇒ 404 "<uid> not found."（KuboardException，不是别处的
-//     "cluster.kuboard.cn/v4/Cluster/<name> is not found."——那文案属于别的路径）。
+//   · 集群不存在 ⇒ 404 "<uid> not found."（KubuddyException，不是别处的
+//     "cluster.kubuddy.cn/v4/Cluster/<name> is not found."——那文案属于别的路径）。
 
 import (
 	"context"
@@ -31,9 +31,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // ---------------------------------------------------------------------------
@@ -55,7 +55,7 @@ const (
 	certStatusUnknown     = "unknown"
 
 	// scope 取值。
-	certScopeKuboardClient = "kuboard-client"
+	certScopeKubuddyClient = "kubuddy-client"
 	certScopeCA            = "ca"
 	certScopeAccessToken   = "access-token"
 	certScopeAPIServer     = "apiserver"
@@ -130,7 +130,7 @@ func init() {
 // 端点实现
 // ---------------------------------------------------------------------------
 
-// getClusterCertificates 实现 GET /api/cluster.kuboard.cn/v4/cluster/{uid}/certificates。
+// getClusterCertificates 实现 GET /api/cluster.kubuddy.cn/v4/cluster/{uid}/certificates。
 //
 // 对齐上游 ClusterCertificateService.getReport：快照不新鲜 ⇒ 触发后台采集，
 // 本次返回**当前**快照（可能为空列表）+ refreshing=true。
@@ -337,7 +337,7 @@ func (s *Services) collectClusterCertificates(row *db.TableCluster) *certSnapsho
 //
 // 对齐上游 KubeconfigCertificateCollector：
 //
-//	kubeconfig 形态 ⇒ 客户端证书链（key=kuboard-client）+ CA 链（key=cluster-ca）
+//	kubeconfig 形态 ⇒ 客户端证书链（key=kubuddy-client）+ CA 链（key=cluster-ca）
 //	token 形态      ⇒ 解析 JWT exp ⇒ 一条 access-token 条目（不可解析 ⇒ 无条目）
 func collectKubeconfigCertificates(row *db.TableCluster) ([]*certItem, []*certWarning, error) {
 	warnings := []*certWarning{}
@@ -353,7 +353,7 @@ func collectKubeconfigCertificates(row *db.TableCluster) ([]*certItem, []*certWa
 			return nil, warnings, err
 		}
 		items := []*certItem{}
-		clientItems, warns := certItemsFromBase64PEM(kc.ClientCertificateData, "kuboard-client", certScopeKuboardClient, certSourceKubeconfigLocal, warnings)
+		clientItems, warns := certItemsFromBase64PEM(kc.ClientCertificateData, "kubuddy-client", certScopeKubuddyClient, certSourceKubeconfigLocal, warnings)
 		items = append(items, clientItems...)
 		caItems, warns2 := certItemsFromBase64PEM(kc.CertificateAuthorityData, "cluster-ca", certScopeCA, certSourceKubeconfigLocal, warnings)
 		items = append(items, caItems...)

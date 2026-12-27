@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ---------- #91 健康检查关停取消不写 error ----------
@@ -107,7 +107,7 @@ func TestClusterSyncFailureBackoff(t *testing.T) {
 	d := newFixTestDB(t)
 	fixMigrate(t, d, &db.TableSystemConfig{})
 	store := sysconf.New(d)
-	if err := store.Set("ConfigClusterSync", "cn.kuboard.systemconfig.config.ConfigClusterSync", "kuboard-server",
+	if err := store.Set("ConfigClusterSync", "cn.kubuddy.systemconfig.config.ConfigClusterSync", "kubuddy-server",
 		map[string]any{"fsyncDelayFailedTaskInMinutes": 2, "fsyncMaxDelayFailedTaskInMinutes": 5}); err != nil {
 		t.Fatalf("写 ConfigClusterSync 失败: %v", err)
 	}
@@ -213,7 +213,7 @@ func TestSyncDeletedCleanupRetentionUsesEventsConfig(t *testing.T) {
 	}
 	setKeep := func(eventsKeep int) {
 		t.Helper()
-		if err := store.Set("ConfigClusterSync", "cn.kuboard.systemconfig.config.ConfigClusterSync", "kuboard-server",
+		if err := store.Set("ConfigClusterSync", "cn.kubuddy.systemconfig.config.ConfigClusterSync", "kubuddy-server",
 			map[string]any{"cacheResources": []map[string]any{
 				{"apiGroup": "", "resource": "pods", "keepForHoursAfterDeletedInK8s": 1},
 				{"apiGroup": "", "resource": "events", "keepForHoursAfterDeletedInK8s": eventsKeep},
@@ -366,7 +366,7 @@ func TestClusterRestartAllCancelsInFlightRunsAndIncrementalLoops(t *testing.T) {
 		runningIncremental.Unlock()
 	}()
 
-	c := newFixCtx(http.MethodPost, "/api/cluster.kuboard.cn/v4/cluster/"+uid+"/restart-full-sync?scope=all")
+	c := newFixCtx(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/"+uid+"/restart-full-sync?scope=all")
 	s.restartFullSync(context.Background(), c, &cluster.ClusterControllerRestartFullSyncReq{UID: uid})
 	status, msg, data := restartEnvelope(t, c)
 	if status != http.StatusOK || msg != "" {

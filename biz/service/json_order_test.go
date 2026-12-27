@@ -7,7 +7,7 @@ import (
 
 // TestDecodeJSONPreserveOrderKeepsKeyOrder 钉住「键序 = 输入顺序」。
 //
-// 上游真相源：cn/kuboard/cluster/cache/MetricsServerController.java:270-306
+// 上游真相源：cn/kubuddy/cluster/cache/MetricsServerController.java:270-306
 // （proxy 原样透传；Jackson 绑定 Map<String,Object> ⇒ LinkedHashMap 保序）。
 // 反例（修复前）：json.Unmarshal 到 any 后键序变成字母序
 // apiVersion→items→kind→metadata。

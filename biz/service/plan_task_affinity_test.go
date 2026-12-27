@@ -11,10 +11,10 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newAffinityServices 起一套内存库服务集合（不依赖其它测试文件的脚手架）。
@@ -147,7 +147,7 @@ func TestPlanCheckTaskAffinity(t *testing.T) {
 		Name:       "ConfigMcp",
 		Value:      `{"enabled":false,"planTaskAffinityEnabled":false}`,
 		IsCurrent:  true,
-		TargetType: "cn.kuboard.systemconfig.config.ConfigMcp",
+		TargetType: "cn.kubuddy.systemconfig.config.ConfigMcp",
 	}).Error; err != nil {
 		t.Fatalf("写 ConfigMcp 行失败: %v", err)
 	}

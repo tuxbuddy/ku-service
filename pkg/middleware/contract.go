@@ -1,19 +1,4 @@
-// 框架契约闸 —— 复刻原版（Java/Spring Security + MVC）在进入业务路由之前
-// 与之后的全部框架层行为，逐字段对齐 819 例黄金矩阵。
-//
-// 层序（每一步都可能终止）：
-//  1. 方法闸：TRACE ⇒ 400+Allow；未知方法 ⇒ 400（均为零头空体）
-//  2. mcp 闸：/mcp* ⇒ 401 jsonrpc（仅 Content-Type，无 rid/安全头）
-//  3. rid + 安全 6 头；bearer 解析（垃圾令牌 ⇒ 401 长 WWW-Authenticate）
-//  4. CSRF 匿名写闸：非豁免匿名写 ⇒ denied 渲染（重跑分析器三分）
-//  5. 授权闸：permitAll / login*/** / 分析器（/api/、/k8s-*）
-//  6. Kb-Auth-Time（token 且 /api/、/k8s-api/ 前缀）
-//  7. k8s-api 边界（未知集群 404kr / 写 NPE500 / OPTIONS 200）
-//  8. 真路由 405 预检与 required_query 参数校验（400pd）
-//  9. 页面 405 形态分流（root/vue/spa 三种 controller）与 OPTIONS 应答
-//
-// 「凭空推机制」类行为（TE/CL 交付形态、content-disposition 规则等）按黄金
-// 实测值硬编码，不追机制。
+// Package middleware handles KuBuddy authentication, authorization and HTTP policy.
 package middleware
 
 import (
@@ -27,11 +12,11 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/routemeta"
-	"github.com/yi-nology/kubuddy-service/pkg/static"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/routemeta"
+	"github.com/tuxbuddy/kubuddy-service/pkg/static"
 )
 
 const (
@@ -65,6 +50,16 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 			return
 		}
 
+		// Keep unknown API groups out of authentication, authorization and the
+		// SPA catch-all. Kubernetes requests use /k8s-api and /k8s-proxy.
+		if rest, ok := strings.CutPrefix(path, "/api/"); ok {
+			group, _, _ := strings.Cut(rest, "/")
+			if !strings.HasSuffix(group, ".kubuddy.cn") {
+				c.AbortWithStatus(404)
+				return
+			}
+		}
+
 		// 2. mcp 闸：仅 Content-Type 的 jsonrpc 401（HEAD 无体）
 		//
 		// 无凭据 ⇒ 原版 McpAuthenticationFilter 的 401（黄金形态：仅 Content-Type）；
@@ -84,29 +79,6 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 			})
 			// 黄金：mcp 401 仅 Content-Type（RequestID 中间件设的 rid 也摘掉）
 			c.Response.Header.Del("Kb-Request-Id")
-			c.Abort()
-			return
-		}
-
-		// 2b. logout 闸：原版 LogoutFilter 在 Bearer 认证**之前**处理
-		//     POST /api/login.kuboard.cn/v4/logout ⇒ 200 空体 chunked（任何 auth 态，
-		//     含 garbage；黄金 POST /logout [garbage] 也是 200）。
-		if method == "POST" && path == "/api/login.kuboard.cn/v4/logout" {
-			// ⚠️ ISSUE-055 实测订正（2026-11-23）：**原版 logout 不拉黑**。
-			//
-			//	受控验证（原版 kb-orig@19080）：logout → 200、`kb_jwt_blacklist`
-			//	计数**始终 0**、同一 token 后续请求仍 200；容器日志里
-			//	KuboardLogoutHandler 自己的成功日志 "JWT 撤销成功" 命中 **0**。
-			//
-			//	源码里 handler 确实调 revoke，但 LogoutFilter 排在
-			//	BearerTokenAuthenticationFilter **之前**（过滤器堆栈可证）⇒ 走到
-			//	handler 时 authentication 未解析 ⇒ 落进 else 分支跳过撤销。
-			//
-			// ⇒ 这里**不再写黑名单**（ISSUE-041 当年把「复刻 0 行」当缺陷修，
-			// 前提判反，已随 ISSUE-055 订正）。响应形态不变：200 空体 chunked。
-			// 黄金 POST /logout [anon]/[garbage]：带 kb-request-id + 安全 6、无 ct、TE chunked
-			c.Response.Header.Set("Kb-Request-Id", contractRequestID(c))
-			response.EmptyOK(c, "", false, response.ModeChunked)
 			c.Abort()
 			return
 		}
@@ -137,7 +109,7 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 		}
 
 		// 4b. login 域方法矩阵（黄金 819 例逐格实测；不推机制，按表落）
-		if strings.HasPrefix(path, "/api/login.kuboard.cn/v4/") {
+		if strings.HasPrefix(path, "/api/login.kubuddy.cn/v4/") {
 			// 入站 Kb-Auth-Time 校验（原版 filter 在安全链通过后、控制器前跑；
 			// 精确 login-menu 被 needAuthTime 排除 ⇒ 与 filter 例外一致）。
 			if authState == authToken && !validateAuthTime(c, path, user) {
@@ -161,7 +133,7 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 			c.Abort()
 			return
 		}
-		// 5b. 踢出闸（StaleLogin/AccountExpired）：对齐原 KuboardUserAuthorityFactory
+		// 5b. 踢出闸（StaleLogin/AccountExpired）：对齐原 KubuddyUserAuthorityFactory
 		//     的调用时机 —— 真路由命中且走授权评估（非 permitAll、非 login 域）。
 		//     缓存命中放行（缓存盾）；未命中跑判定。失败渲染
 		//     CustomAccessDeniedHandler「[」分支：401 + body code 403（无 at、无 WA）。
@@ -280,8 +252,8 @@ func authorize(c *app.RequestContext, d *gorm.DB, path, method string, st authSt
 	if isPermitAll(path) {
 		return true
 	}
-	// /api/login.kuboard.cn/v4/**（除精确 login/logout）⇒ .authenticated()
-	if strings.HasPrefix(path, "/api/login.kuboard.cn/v4/") {
+	// /api/login.kubuddy.cn/v4/**（除精确 login/logout）⇒ .authenticated()
+	if strings.HasPrefix(path, "/api/login.kubuddy.cn/v4/") {
 		if st == authNone {
 			full401(c)
 			return false
@@ -306,7 +278,7 @@ func authorize(c *app.RequestContext, d *gorm.DB, path, method string, st authSt
 			full401(c)
 			return false
 		}
-		// ★ kuboard 作用域 RBAC 闸（原版 checkAuthority）。
+		// ★ kubuddy 作用域 RBAC 闸（原版 checkAuthority）。
 		// 2026-11-21 补齐 —— 此前 /api/ 域只认证不授权 ⇒ 任意登录用户可调
 		// 管理端点（越权）。admin 命中 "*->*" 不受影响。
 		return apiRBACGate(c, d, path, method, user)
@@ -353,18 +325,18 @@ func k8sPermitAll(path string) bool {
 
 // ---------- k8s-api 边界 ----------
 //
-// 原版（Spring Security + KuboardAuthorizationManagerUrl）的判定顺序：
+// 原版（Spring Security + KubuddyAuthorizationManagerUrl）的判定顺序：
 //
 //  1. ConfigSecurity 的 requestMatchers 白名单（permitAll / authenticated）
 //     —— 命中则**不**走 URL 分析器，也不做 RBAC：
 //     permitAll:    /k8s-api/*/version
 //     authenticated: /k8s-api/*/api, /k8s-api/*/api/v1, /k8s-api/*/apis,
 //     /k8s-api/*/apis/*/v*, /k8s-api/*/openapi/**
-//  2. KuboardAuthorizationManagerUrl.check：
+//  2. KubuddyAuthorizationManagerUrl.check：
 //     非 /api/ /k8s-api/ /k8s-ws/ /k8s-proxy/ 前缀 ⇒ 放行给已认证用户；
 //     /k8s-api/<alnum>/api 与 /k8s-api/<alnum>/apis/<group> ⇒ 放行；
 //     其余 ⇒ checkAuthority（跑分析器 + RBAC）
-//  3. 分析器（KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime）：
+//  3. 分析器（KubuddyUrlAnalyzeUtil.analyzePathPatternAtRuntime）：
 //     段数不足 ⇒ 抛 ⇒ 500 白标；
 //     尾段非 api/apis ⇒ resource=null ⇒ acceptable=false ⇒ 403「不支持此类请求URL」
 //
@@ -409,7 +381,7 @@ func k8sBoundary(c *app.RequestContext, path, method string, st authStateT) bool
 
 // clearAuthTime 去掉 Kb-Auth-Time。
 //
-// 原版的 KuboardUserAuthHeaderFilter 是 addFilterAfter(AuthorizationFilter)，
+// 原版的 KubuddyUserAuthHeaderFilter 是 addFilterAfter(AuthorizationFilter)，
 // 即**授权闸之后**才写该头；授权闸一旦拒绝（401/403/500），该过滤器根本不会执行 ⇒ 响应无 Kb-Auth-Time。
 func clearAuthTime(c *app.RequestContext) {
 	c.Response.Header.Del("Kb-Auth-Time")
@@ -537,7 +509,7 @@ func precheck(c *app.RequestContext, path, method, staticDir string) bool {
 		// @NotEmpty 的 query 参数：存在但**值为空串** ⇒ 400。
 		// 消息形如 "<控制器方法名>.<参数名>: must not be empty"，多个违规用 ", " 连接，
 		// 顺序按**参数声明逆序**（对齐 Spring 方法级校验的汇总顺序）。
-		// ⚠️ 这里用的是 KuboardResponse 信封（ConstraintViolationException 分支），
+		// ⚠️ 这里用的是 KubuddyResponse 信封（ConstraintViolationException 分支），
 		//    不是 ProblemDetail —— 与上面的「参数不存在」分支形态不同。
 		if notEmpty := r.NotEmptyQ[method]; len(notEmpty) > 0 {
 			methodName := r.MethodNames[method]
@@ -648,63 +620,26 @@ func spaPreflight(c *app.RequestContext, path, method, staticDir string) bool {
 	return true // 非 SPA ⇒ 静态 404（写方法同样 404）
 }
 
-// ---------- login 域方法矩阵（黄金实测，不推机制） ----------
-//
-//	/api/login.kuboard.cn/v4/login（精确，POST 真路由）：
-//	  POST⇒业务；GET⇒405 allow=POST chunked；HEAD⇒500 CL；OPTIONS/PUT/PATCH/DELETE⇒500 chunked
-//	/api/login.kuboard.cn/v4/logout（精确，POST 真路由）：
-//	  POST⇒200 chunked 空；GET⇒405 chunked；HEAD⇒500 CL；OPTIONS⇒500 chunked；PUT/PATCH/DELETE⇒405 close
-//	/api/login.kuboard.cn/v4/login/**：
-//	  anon 读(HEAD/OPTIONS 含)⇒401full；anon 写⇒CSRF 闸(403unsup)；
-//	  token GET⇒404nost chunked；token 写⇒404nost close；token HEAD/OPTIONS⇒500
-//	/api/login.kuboard.cn/v4/**（todo/oidc/zzz 等）：
-//	  anon GET⇒401full；anon HEAD/OPTIONS⇒500；anon 写⇒CSRF 闸；
-//	  token GET⇒404nost chunked；token 写⇒404nost close；token HEAD/OPTIONS⇒500
-//
-// 返回 true 表示已终止响应。
+// loginDomain handles login routes before dispatch to their handlers.
 func loginDomain(c *app.RequestContext, path, method string, st authStateT, user *auth.User) bool {
 	at := ""
 	if st == authToken {
 		at = signedAuthTime(user)
 	}
-	const pLogin = "/api/login.kuboard.cn/v4/login"
-	const pLogout = "/api/login.kuboard.cn/v4/logout"
+	const pLogin = "/api/login.kubuddy.cn/v4/login"
+	const pLogout = "/api/login.kubuddy.cn/v4/logout"
 
-	if path == pLogin {
-		switch method {
-		case "POST":
-			return false // 业务 handler（无效体 ⇒ 500 白标由 handler 发）
-		case "GET":
-			response.ProblemDetail(c, 405, "Method Not Allowed",
-				"Method 'GET' is not supported.", pLogin, ctProblem, "", "POST", false, response.ModeChunked)
-			if at != "" {
-				c.Response.Header.Set("Kb-Auth-Time", at)
-			}
-		case "HEAD":
-			white500At(c, pLogin, at)
-		default: // OPTIONS/PUT/PATCH/DELETE ⇒ 500 chunked
-			white500At(c, pLogin, at)
+	if path == pLogin || path == pLogout {
+		if method != "POST" {
+			c.Response.Header.Set("Allow", "POST")
+			c.AbortWithStatus(405)
+			return true
 		}
-		return true
-	}
-	if path == pLogout {
-		switch method {
-		case "POST":
-			response.EmptyOK(c, "", false, response.ModeChunked)
-		case "GET":
-			response.ProblemDetail(c, 405, "Method Not Allowed",
-				"Method 'GET' is not supported.", pLogout, ctProblem, "", "POST", false, response.ModeChunked)
-		case "HEAD":
-			white500At(c, pLogout, "")
-		default: // OPTIONS⇒500；PUT/PATCH/DELETE⇒405 close
-			if method == "OPTIONS" {
-				white500At(c, pLogout, "")
-			} else {
-				response.ProblemDetail(c, 405, "Method Not Allowed",
-					"Method '"+method+"' is not supported.", pLogout, ctProblem, "", "POST", false, response.ModeClose)
-			}
+		if path == pLogout && st != authToken {
+			c.AbortWithStatus(401)
+			return true
 		}
-		return true
+		return false
 	}
 
 	// 真实路由且方法匹配 ⇒ 落业务 handler（login-menu/login-get-profile/
@@ -787,9 +722,9 @@ func loginAnonDenyWrite(path, method string) bool {
 		return false
 	}
 	for _, p := range []string{
-		"/api/login.kuboard.cn/v4/login-mfa",
-		"/api/login.kuboard.cn/v4/login-backup-reminder/mute",
-		"/api/login.kuboard.cn/v4/user-key-secret",
+		"/api/login.kubuddy.cn/v4/login-mfa",
+		"/api/login.kubuddy.cn/v4/login-backup-reminder/mute",
+		"/api/login.kubuddy.cn/v4/user-key-secret",
 	} {
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true
@@ -837,8 +772,8 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 	// /api/ 前缀段数不足 ⇒ unacceptable
 	if strings.HasPrefix(path, "/api/") && len(segs) >= 5 {
 		// 原版 CustomAccessDeniedHandler 会**重跑**分析器再拼文案 ⇒ 本处的
-		// group/resource/verb 必须与分析器口径一致（mcp.kuboard.cn/change-plans
-		// ⇒ 资源[plans]、cluster-cache ⇒ 分组改写为 cluster.kuboard.cn、
+		// group/resource/verb 必须与分析器口径一致（mcp.kubuddy.cn/change-plans
+		// ⇒ 资源[plans]、cluster-cache ⇒ 分组改写为 cluster.kubuddy.cn、
 		// containsUid 感知的 get/list 动词）。
 		group, resource, v := segs[2], segs[4], verb(method)
 		if res, err := authz.AnalyzeK8sApi(method, path); err == nil {
@@ -850,7 +785,7 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 		}
 		// ⚠️ 原版 2026-12-05 重建后，这族 403 的**响应体形态**已变：
 		// 文案不再带用户名，且新增 data.required ⇒ 见 permission_deny.go。
-		renderPermissionDenied(c, "kuboard", group, resource, v, "", "")
+		renderPermissionDenied(c, "kubuddy", group, resource, v, "", "")
 		return
 	}
 	// k8s 前缀：用分析器判定 scopeType ⇒ 决定 403deny 的文案形态。
@@ -867,7 +802,7 @@ func deniedRender(c *app.RequestContext, path, method, userName string) {
 		}
 		if res.Acceptable && res.ScopeType != "" && res.Resource != "" {
 			// 2026-12-17 活体实测（43 原版 30895）：cluster / namespace 作用域与
-			// kuboard 作用域共用新文案模板 + data.required；核心组（res.Group==""）
+			// kubuddy 作用域共用新文案模板 + data.required；核心组（res.Group==""）
 			// 原版写作 "api"（实测 POST /k8s-api/<cid>/api/v1/nodes ⇒ apiGroup:"api"）。
 			group := res.Group
 			if group == "" {
@@ -910,9 +845,9 @@ func white500(c *app.RequestContext, path string, charsetUTF8, cookie bool) {
 //
 //   - [StaleLogin]/[AccountExpired]（AccessDeniedException）⇒ CustomAccessDeniedHandler
 //     "[" 分支：HTTP 401 + body code 403 + ctJSONLower（既有形态，黄金/kick 探针已证）；
-//   - UserRowMissingError（原 KbAssert ⇒ KuboardException，**非** AccessDenied）⇒
+//   - UserRowMissingError（原 KbAssert ⇒ KubuddyException，**非** AccessDenied）⇒
 //     本调用点在 security 链内（decide 位）或 filter 位，异常逃逸到容器错误派发 ⇒
-//     **500 白标** —— 与分析器 KuboardException 同型同位（KuboardException 无
+//     **500 白标** —— 与分析器 KubuddyException 同型同位（KubuddyException 无
 //     @ResponseStatus，容器对未捕获异常强制 500；黄金矩阵分析器 500 白标即此族）。
 //     controller 位（menu/k8s-proxy）不走本函数，走 @ExceptionHandler ⇒ 401+code401。
 func renderCheckAuthorityError(c *app.RequestContext, path string, err error) {
@@ -963,17 +898,17 @@ func isWrite(method string) bool {
 }
 
 func csrfExempt(path string) bool {
-	const login = "/api/login.kuboard.cn/v4/login"
+	const login = "/api/login.kubuddy.cn/v4/login"
 	if strings.HasPrefix(path, login) && !strings.HasPrefix(path, login+"/") {
 		return true // login*（不跨 /）
 	}
-	if path == "/api/login.kuboard.cn/v4/logout" {
+	if path == "/api/login.kubuddy.cn/v4/logout" {
 		return true
 	}
-	if strings.HasPrefix(path, "/api/anonymous.kuboard.cn/v4/oidc/") {
+	if strings.HasPrefix(path, "/api/anonymous.kubuddy.cn/v4/oidc/") {
 		return true
 	}
-	if strings.HasPrefix(path, "/api/auth.kuboard.cn/v4/oidc/") {
+	if strings.HasPrefix(path, "/api/auth.kubuddy.cn/v4/oidc/") {
 		return true
 	}
 	return false
@@ -987,15 +922,15 @@ func k8sPrefix(path string) bool {
 	return strings.HasPrefix(path, "/k8s-api/") || strings.HasPrefix(path, "/k8s-ws/") || strings.HasPrefix(path, "/k8s-proxy/")
 }
 
-// needAuthTime 排除 login-menu（原 KuboardUserAuthHeaderFilter 的例外）。
-// ⚠️ 实测：GET /api/login.kuboard.cn/v4/login-menu 的响应（200 与踢出 500）均无
+// needAuthTime 排除 login-menu（原 KubuddyUserAuthHeaderFilter 的例外）。
+// ⚠️ 实测：GET /api/login.kubuddy.cn/v4/login-menu 的响应（200 与踢出 500）均无
 // Kb-Auth-Time；排除前缀必须命中真实路由名 login-menu（旧前缀 /v4/menu 不匹配它）。
 func needAuthTime(path string) bool {
-	return hasAuthTime(path) && !strings.HasPrefix(path, "/api/login.kuboard.cn/v4/menu") &&
-		!strings.HasPrefix(path, "/api/login.kuboard.cn/v4/login-menu")
+	return hasAuthTime(path) && !strings.HasPrefix(path, "/api/login.kubuddy.cn/v4/menu") &&
+		!strings.HasPrefix(path, "/api/login.kubuddy.cn/v4/login-menu")
 }
 
-// gateClass 判定该路径是否走原版的授权评估（KuboardUserAuthorityFactory 被调用）：
+// gateClass 判定该路径是否走原版的授权评估（KubuddyUserAuthorityFactory 被调用）：
 //
 //   - /api/ 域：真路由命中且非 login 域（login 域 .authenticated() 不跑授权评估；
 //     login-menu 的踢出由控制器 evict+rebuild 触发 ⇒ 500 advice 形态）
@@ -1027,14 +962,14 @@ func hasAuthTime(path string) bool {
 // isPermitAll 对齐 ConfigSecurity 的 permitAll 列表。
 func isPermitAll(path string) bool {
 	switch path {
-	case "/api/login.kuboard.cn/v4/login", "/api/login.kuboard.cn/v4/logout",
+	case "/api/login.kubuddy.cn/v4/login", "/api/login.kubuddy.cn/v4/logout",
 		"/actuator/health", "/k8s-ws/probe", "/k8s-ws/reachability",
 		// /k8s-ws/request-size：上游 v4.3.7.1 起纳入 ConfigSecurity 的 permitAll
 		// （浏览器在**未登录**页也要用它量 request line 长度上限）。
 		"/k8s-ws/request-size":
 		return true
 	}
-	return strings.HasPrefix(path, "/api/anonymous.kuboard.cn/v4/")
+	return strings.HasPrefix(path, "/api/anonymous.kubuddy.cn/v4/")
 }
 
 // spaKind 判定页面 controller 归属。

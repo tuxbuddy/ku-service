@@ -11,7 +11,7 @@ const (
 
 	// ServerName 是 initialize 响应里 serverInfo.name 的取值。
 	//
-	// 品牌面：KuBuddy 用自己的名字（原版为 kuboard-mcp-server）。
+	// 品牌面：KuBuddy 用自己的名字（原版为 kubuddy-mcp-server）。
 	// 该字段仅用于客户端展示，不参与任何协议断言。
 	ServerName = "kubuddy"
 

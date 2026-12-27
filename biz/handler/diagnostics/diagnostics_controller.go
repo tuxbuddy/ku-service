@@ -5,15 +5,16 @@ package diagnostics
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	diagnostics "github.com/yi-nology/kubuddy-service/model/diagnostics"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	diagnostics "github.com/tuxbuddy/kubuddy-service/model/diagnostics"
 )
 
 // DiagnosticsControllerGetDiagnostics .
-// @router /api/health.kuboard.cn/v4/diagnostics [GET]
+// @router /api/health.kubuddy.cn/v4/diagnostics [GET]
 func DiagnosticsControllerGetDiagnostics(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req diagnostics.DiagnosticsControllerGetDiagnosticsReq
@@ -35,7 +36,7 @@ func DiagnosticsControllerGetDiagnostics(ctx context.Context, c *app.RequestCont
 }
 
 // DiagnosticsControllerExecuteAction .
-// @router /api/health.kuboard.cn/v4/diagnostics/actions [POST]
+// @router /api/health.kubuddy.cn/v4/diagnostics/actions [POST]
 func DiagnosticsControllerExecuteAction(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req diagnostics.DiagnosticsControllerExecuteActionReq
@@ -57,7 +58,7 @@ func DiagnosticsControllerExecuteAction(ctx context.Context, c *app.RequestConte
 }
 
 // DiagnosticsControllerReportProxyProbe .
-// @router /api/health.kuboard.cn/v4/diagnostics/proxy-probe [POST]
+// @router /api/health.kubuddy.cn/v4/diagnostics/proxy-probe [POST]
 func DiagnosticsControllerReportProxyProbe(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req diagnostics.DiagnosticsControllerReportProxyProbeReq
@@ -79,7 +80,7 @@ func DiagnosticsControllerReportProxyProbe(ctx context.Context, c *app.RequestCo
 }
 
 // DiagnosticsControllerReportRequestSizeProbe .
-// @router /api/health.kuboard.cn/v4/diagnostics/request-size-probe [POST]
+// @router /api/health.kubuddy.cn/v4/diagnostics/request-size-probe [POST]
 func DiagnosticsControllerReportRequestSizeProbe(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req diagnostics.DiagnosticsControllerReportRequestSizeProbeReq

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // allOidcFlavors 覆盖 IdpFlavor 枚举全部 11 值。

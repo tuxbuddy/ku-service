@@ -14,7 +14,7 @@ import (
 
 // 容器文件传输自检（container-transfer-probe）。
 //
-// 逐条移植上游 `ContainerTransferProbeService.java`（kuboard v4.3.7.1）：
+// 逐条移植上游 `ContainerTransferProbeService.java`（kubuddy v4.3.7.1）：
 //
 //	· 结论码集合、字段名、max attempts=5、尺寸 clamp(16KiB..8MiB，默认 256KiB) 全部一致；
 //	· 「一次写完 ⇒ OK」「多次续传写完 ⇒ STREAM_UNSTABLE」「写不完 ⇒ STREAM_UNSTABLE(部分)」
@@ -34,7 +34,7 @@ const (
 	ctProbeDefaultSize = 262144
 	ctProbeMinSize     = 16384
 	ctProbeMaxSize     = 8388608
-	ctProbeFilePrefix  = ".kuboard-transfer-probe-"
+	ctProbeFilePrefix  = ".kubuddy-transfer-probe-"
 	ctProbeResumeUnit  = 1024
 )
 
@@ -227,7 +227,7 @@ func (s *Services) ctProbeDDAvailable(clusterID, namespace, pod, container strin
 	return err == nil
 }
 
-// ctProbePath 生成探测文件路径（`<dir>/.kuboard-transfer-probe-<uid>`）。
+// ctProbePath 生成探测文件路径（`<dir>/.kubuddy-transfer-probe-<uid>`）。
 func ctProbePath(dir string) (string, string) {
 	base := strings.TrimSpace(dir)
 	if base == "" {

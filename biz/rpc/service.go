@@ -17,10 +17,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	kubuddyrpc "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	kubuddyrpc "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 )
 
 // DiscoveryName 是 RPC 端点在 NNS 的注册名（与 HTTP 服务名分名注册）。
@@ -270,9 +270,9 @@ func (s *Service) authorize(ctx context.Context) (*caller, error) {
 }
 
 // authorizeClusterRead 在 authorize（凭据 + 账号状态闸）之上按 REST apiRBACGate
-// 同尺做 kuboard 作用域 RBAC 判定（#111）：
+// 同尺做 kubuddy 作用域 RBAC 判定（#111）：
 //
-//	resource=cluster.kuboard.cn/cluster，verb=list/get，ScopeKubuddy。
+//	resource=cluster.kubuddy.cn/cluster，verb=list/get，ScopeKubuddy。
 //
 // 未授权 ⇒ CodeForbidden（对应 REST 403）。
 func (s *Service) authorizeClusterRead(ctx context.Context, verb authz.Verb, clusterID string) (*caller, error) {
@@ -286,7 +286,7 @@ func (s *Service) authorizeClusterRead(ctx context.Context, verb authz.Verb, clu
 	}
 	if !authority.Evaluate(&authz.ApiResource{
 		ScopeType:  authz.ScopeKubuddy,
-		Group:      "cluster.kuboard.cn",
+		Group:      "cluster.kubuddy.cn",
 		Resource:   "cluster",
 		Verb:       verb,
 		Cluster:    clusterID,

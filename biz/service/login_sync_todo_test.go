@@ -19,11 +19,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // newSyncTodoServices 起一套内存库服务集合（sqlite）。
@@ -72,7 +72,7 @@ func syncTodoUser(t *testing.T, s *Services, id string) {
 	}
 }
 
-// syncTodoEnvelope 解析 KuboardResponse 信封。
+// syncTodoEnvelope 解析 KubuddyResponse 信封。
 func syncTodoEnvelope(t *testing.T, c *app.RequestContext) map[string]any {
 	t.Helper()
 	body := c.Response.Body()
@@ -100,7 +100,7 @@ func syncTodoDataMap(t *testing.T, c *app.RequestContext) map[string]any {
 	return data
 }
 
-// syncTodoParseTime 解析响应里的静音截止时间（Kuboard 时间格式）。
+// syncTodoParseTime 解析响应里的静音截止时间（Kubuddy 时间格式）。
 func syncTodoParseTime(t *testing.T, raw string) time.Time {
 	t.Helper()
 	ts, err := time.ParseInLocation("2006-01-02T15:04:05.000Z07:00", raw, time.FixedZone("CST", 8*3600))
@@ -196,7 +196,7 @@ func TestSyncTodoMuteSyncFailedTodoConfiguredDays(t *testing.T) {
 	s := newSyncTodoServices(t)
 	syncTodoUser(t, s, "u1")
 	ctx := syncTodoCtx("u1")
-	if err := s.Conf.Set("ConfigClusterSync", "cn.kuboard.systemconfig.config.ConfigClusterSync", "kuboard-server",
+	if err := s.Conf.Set("ConfigClusterSync", "cn.kubuddy.systemconfig.config.ConfigClusterSync", "kubuddy-server",
 		map[string]any{"syncFailedTodoMuteDays": 3, "syncFailedTodoEnabled": true}); err != nil {
 		t.Fatalf("写 ConfigClusterSync 失败: %v", err)
 	}
@@ -252,7 +252,7 @@ func TestSyncTodoStatusTodoVisible(t *testing.T) {
 	syncTodoUser(t, s, "u1")
 	// 给用户授「集群列表」权限（cluster 范围，scope_cluster=c1）。
 	fixGrantScope(t, s.DB, "u1", "cluster", "c1", "",
-		`{"rules":[{"apiGroup":"cluster.kuboard.cn","resource":"cluster","verbs":["list"]}]}`)
+		`{"rules":[{"apiGroup":"cluster.kubuddy.cn","resource":"cluster","verbs":["list"]}]}`)
 	ctx := syncTodoCtx("u1")
 
 	// ① 没有失败任务 ⇒ count=0、todoVisible=false。
@@ -319,8 +319,8 @@ func TestSyncTodoStatusDisabledByConfig(t *testing.T) {
 	s := newSyncTodoServices(t)
 	syncTodoUser(t, s, "u1")
 	fixGrantScope(t, s.DB, "u1", "cluster", "c1", "",
-		`{"rules":[{"apiGroup":"cluster.kuboard.cn","resource":"cluster","verbs":["list"]}]}`)
-	if err := s.Conf.Set("ConfigClusterSync", "cn.kuboard.systemconfig.config.ConfigClusterSync", "kuboard-server",
+		`{"rules":[{"apiGroup":"cluster.kubuddy.cn","resource":"cluster","verbs":["list"]}]}`)
+	if err := s.Conf.Set("ConfigClusterSync", "cn.kubuddy.systemconfig.config.ConfigClusterSync", "kubuddy-server",
 		map[string]any{"syncFailedTodoEnabled": false}); err != nil {
 		t.Fatalf("写 ConfigClusterSync 失败: %v", err)
 	}

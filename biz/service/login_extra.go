@@ -2,17 +2,17 @@ package service
 
 // LoginController 的 4 条额外路由（已全部实现）：
 //
-//   - updateUserPassword      POST /api/login.kuboard.cn/v4/login-update-password?password=<base64>
-//   - updateUserProfile       POST /api/login.kuboard.cn/v4/login-update-profile
-//   - listLoginUserUserGroup  GET  /api/login.kuboard.cn/v4/login-list-user-group
-//   - muteBackupReminder      POST /api/login.kuboard.cn/v4/login-backup-reminder/mute
+//   - updateUserPassword      POST /api/login.kubuddy.cn/v4/login-update-password
+//   - updateUserProfile       POST /api/login.kubuddy.cn/v4/login-update-profile
+//   - listLoginUserUserGroup  GET  /api/login.kubuddy.cn/v4/login-list-user-group
+//   - muteBackupReminder      POST /api/login.kubuddy.cn/v4/login-backup-reminder/mute
 //
 // 关键语义（全部实测自原版）：
 //   - 密码是 **Base64 编码**的，且用的是 java.util.Base64 的宽松解码器：
 //     允许省略补位符，非法字符报 "Illegal base64 character <hex>"（500）。
 //   - 密码策略检查的 if/else 链有先后顺序：requireUpperCase 单独一段，
 //     之后 requireLowerCase / requireNumber / requireSpecialChar 是一条 else-if 链。
-//   - 更新密码时校验「不能与当前密码相同 / 不能是默认密码 Kuboard123 / 不能用过历史密码」。
+//   - 更新密码时校验「不能与当前密码相同 / 不能用过历史密码」。
 //   - updateUserProfile 用**请求里的 metadata.resourceVersion** 做乐观锁
 //     （缺失 ⇒ 原版 NPE ⇒ 500）。
 //   - listLoginUserUserGroup 的分页参数**没有** @Min（只有 pageSize 的 @Max(100)），
@@ -21,6 +21,7 @@ package service
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -28,18 +29,19 @@ import (
 	"strings"
 	"time"
 	"unicode/utf16"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	model_login "github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	model_login "github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册 LoginController 的 4 条路由。
@@ -214,15 +216,15 @@ func loginExtraUTF16Len(s string) int {
 	return len(utf16.Encode([]rune(s)))
 }
 
-// loginExtraCheckUserBody 校验 KuboardUser 请求体（返回结局 + Bean 违规字段）。
+// loginExtraCheckUserBody 校验 KubuddyUser 请求体（返回结局 + Bean 违规字段）。
 //
-// 对齐原版 `@Valid @RequestBody KuboardUser`（LoginController.java:129，**不带 groups**），
+// 对齐原版 `@Valid @RequestBody KubuddyUser`（LoginController.java:129，**不带 groups**），
 // 并保证**顺序**与原版一致：
 // 先 Jackson 解析（日期/枚举非法 ⇒ "Failed to read request" ProblemDetail，形态不动），
 // 再 **Default 组** Bean 校验（⇒ 400 ProblemDetail "Invalid request content."）。
 //
 // ⚠️ 这里必须用 authCheckUserBodyDefault 而不是 authCheckUserBody：
-// KuboardUserSpec 的 4 条 @NotNull 全在 OnCreate 组，Default 组不生效 ⇒ 缺 spec /
+// KubuddyUserSpec 的 4 条 @NotNull 全在 OnCreate 组，Default 组不生效 ⇒ 缺 spec /
 // `{"__probe__":true}` 这类体**不违规**，要进方法体再撞 uid 归属校验（403）。
 // 复用 OnCreate 口径会让它们全部退回 400（ISSUE-121 第 3 条的真缺陷）。
 func loginExtraCheckUserBody(body any) (authBodyCheck, []authValidField) {
@@ -336,14 +338,7 @@ func loginExtraPasswordExpiryDateAfterDays(days int) time.Time {
 // 处理器
 // ---------------------------------------------------------------------------
 
-// updateUserPassword 实现 POST /api/login.kuboard.cn/v4/login-update-password。
-//
-// 对齐原版 LoginServiceUserInfo.updateUserPassword：
-//  1. password 是 Base64 编码的新密码
-//  2. 长度必须在 [minLength, maxLength] 之间
-//  3. requireUpperCase 单独检查；随后 lower / number / specialChar 是一条 else-if 链
-//  4. 不能与当前密码相同、不能是默认密码、不能用过历史密码
-//  5. 成功后写密码、密码历史、密码有效期
+// updateUserPassword 实现 POST /api/login.kubuddy.cn/v4/login-update-password。
 func (s *Services) updateUserPassword(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*model_login.LoginControllerUpdateUserPasswordReq)
 	if !ok {
@@ -351,24 +346,33 @@ func (s *Services) updateUserPassword(ctx context.Context, c *app.RequestContext
 		return
 	}
 
-	// Content-Type 门（415）：原版对非 JSON 的 Content-Type 一律 415（实测口径）
-	if !jsonRequestContentType(c, len(bytes.TrimSpace(c.Request.Body())) > 0) {
-		return
-	}
 	u := auth.FromContext(ctx)
 	if u == nil {
 		response.Fail(c, http.StatusUnauthorized, "未认证")
 		return
 	}
+	s.setUserPassword(c, u.ID, r.Password, false)
+}
 
-	decoded, err := javaBase64Decode(r.Password)
-	if err != nil {
-		// 原版：IllegalArgumentException ⇒ 500
-		response.Fail(c, http.StatusInternalServerError, err.Error())
-		return
+// Both operations require a JSON body. Never accept credentials in URLs.
+func (s *Services) setUserPassword(c *app.RequestContext, userID, encoded string, reset bool) bool {
+	body := c.Request.Body()
+	if !jsonRequestContentType(c, len(body) > 0) {
+		return false
+	}
+	var input struct {
+		Password string `json:"password"`
+	}
+	if encoded == "" || len(c.Query("password")) != 0 || json.Unmarshal(body, &input) != nil || input.Password != encoded {
+		response.Fail(c, http.StatusBadRequest, "请在 JSON 请求体中提供新密码")
+		return false
+	}
+	decoded, err := base64.StdEncoding.Strict().DecodeString(encoded)
+	if err != nil || len(decoded) == 0 || len(decoded) > 72 || !utf8.Valid(decoded) {
+		response.Fail(c, http.StatusBadRequest, "密码格式或长度不正确")
+		return false
 	}
 	newPassword := string(decoded)
-
 	login := s.Conf.LoadConfigLogin()
 	policy := login.PasswordPolicy
 	if policy == nil {
@@ -379,42 +383,40 @@ func (s *Services) updateUserPassword(ctx context.Context, c *app.RequestContext
 		response.Fail(c, http.StatusBadRequest,
 			"密码长度必须在 "+strconv.Itoa(policy.MinLength)+" - "+
 				strconv.Itoa(policy.MaxLength)+" 之间")
-		return
+		return false
 	}
 	if policy.RequireUpperCase && !loginExtraHasUpper(newPassword) {
 		response.Fail(c, http.StatusBadRequest, "密码必须包含大写字母")
-		return
+		return false
 	}
 	if policy.RequireLowerCase && !loginExtraHasLower(newPassword) {
 		response.Fail(c, http.StatusBadRequest, "密码必须包含小写字母")
-		return
+		return false
 	} else if policy.RequireNumber && !loginExtraHasDigit(newPassword) {
 		response.Fail(c, http.StatusBadRequest, "密码必须包含数字")
-		return
+		return false
 	} else if policy.RequireSpecialChar && !loginExtraHasNonAlnumUnderscore(newPassword) {
 		response.Fail(c, http.StatusBadRequest, "密码必须包含特殊字符")
-		return
+		return false
 	}
 
-	// ---- 成功路径 ----
-	newHash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
-	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, "密码加密失败")
-		return
-	}
 	var user db.TableUser
-	if err := s.DB.Where("id = ?", u.ID).First(&user).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询用户失败")
-		return
+	if err := s.DB.Where("id = ?", userID).First(&user).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			response.Fail(c, http.StatusNotFound, "用户不存在")
+		} else {
+			response.Fail(c, http.StatusInternalServerError, "查询用户失败")
+		}
+		return false
+	}
+	if user.Source != UserSourceDAO {
+		response.Fail(c, http.StatusBadRequest, "仅本地账号可以设置密码")
+		return false
 	}
 	if user.Password != nil && *user.Password != "" &&
 		bcrypt.CompareHashAndPassword([]byte(*user.Password), []byte(newPassword)) == nil {
 		response.Fail(c, http.StatusBadRequest, "不能使用已有的密码进行更新，请使用新密码")
-		return
-	}
-	if newPassword == "Kuboard123" {
-		response.Fail(c, http.StatusBadRequest, "不能使用默认密码")
-		return
+		return false
 	}
 	history := loginExtraPasswordHistory(user.PasswordModifyHistory)
 	for _, old := range history {
@@ -423,32 +425,46 @@ func (s *Services) updateUserPassword(ctx context.Context, c *app.RequestContext
 		}
 		if bcrypt.CompareHashAndPassword([]byte(old), []byte(newPassword)) == nil {
 			response.Fail(c, http.StatusBadRequest, "不能使用曾经用过的密码，请使用新密码")
-			return
+			return false
 		}
 	}
-	history = append(history, string(newHash))
-	for len(history) > policy.PasswordHistoryCount {
-		history = history[1:]
+	newHash, err := bcrypt.GenerateFromPassword(decoded, bcrypt.DefaultCost)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, "密码加密失败")
+		return false
 	}
-
+	if user.Password != nil && *user.Password != "" && (len(history) == 0 || history[len(history)-1] != *user.Password) {
+		history = append(history, *user.Password)
+	}
+	history = append(history, string(newHash))
+	if limit := max(0, policy.PasswordHistoryCount); len(history) > limit {
+		history = history[len(history)-limit:]
+	}
+	updates := map[string]any{
+		"password":                string(newHash),
+		"password_modify_history": loginExtraMarshalHistory(history),
+		"password_expiry_date":    loginExtraPasswordExpiryDateAfterDays(login.ModifyPasswordValidDays),
+		"update_time":             time.Now(),
+		"resource_version":        user.ResourceVer + 1,
+	}
+	if reset {
+		updates["password_expiry_date"] = s.authPasswordExpiry()
+		updates["password_try_count"] = 0
+		updates["password_try_time"] = nil
+	}
 	res := s.DB.Model(&db.TableUser{}).
-		Where("id = ? AND resource_version = ?", u.ID, user.ResourceVer).
-		Updates(map[string]any{
-			"password":                string(newHash),
-			"password_modify_history": loginExtraMarshalHistory(history),
-			"password_expiry_date":    loginExtraPasswordExpiryDateAfterDays(login.ModifyPasswordValidDays),
-			"update_time":             time.Now(),
-			"resource_version":        user.ResourceVer + 1,
-		})
+		Where("id = ? AND resource_version = ?", userID, user.ResourceVer).Updates(updates)
 	if res.Error != nil {
 		response.Fail(c, http.StatusInternalServerError, "更新密码失败")
-		return
+		return false
 	}
 	if res.RowsAffected == 0 {
-		response.Fail(c, http.StatusInternalServerError, authMsgUpdateConflict)
-		return
+		response.Fail(c, http.StatusConflict, authMsgUpdateConflict)
+		return false
 	}
+	c.Header("Cache-Control", "no-store")
 	response.OK(c, "success")
+	return true
 }
 
 // sysconfDefaultPasswordPolicy 返回默认密码策略。
@@ -456,7 +472,7 @@ func sysconfDefaultPasswordPolicy() *sysconf.ConfigLoginPasswordPolicy {
 	return sysconf.DefaultPasswordPolicy()
 }
 
-// updateUserProfile 实现 POST /api/login.kuboard.cn/v4/login-update-profile。
+// updateUserProfile 实现 POST /api/login.kubuddy.cn/v4/login-update-profile。
 //
 // 对齐原版 LoginController.updateUserProfile + LoginServiceUserInfo.updateUserProfile：
 //  0. 参数绑定：Jackson 解析 → Default 组 Bean 校验（顺序见 loginExtraCheckUserBody）
@@ -529,7 +545,7 @@ func (s *Services) updateUserProfile(ctx context.Context, c *app.RequestContext,
 	response.OK(c, "success")
 }
 
-// listLoginUserUserGroup 实现 GET /api/login.kuboard.cn/v4/login-list-user-group。
+// listLoginUserUserGroup 实现 GET /api/login.kubuddy.cn/v4/login-list-user-group。
 //
 // 对齐原版 LoginController.listLoginUserUserGroup：
 // 只查**当前登录用户**所属的用户组（groupUid 传 null、userStatus 传 null）。
@@ -609,7 +625,7 @@ func (s *Services) listLoginUserUserGroup(ctx context.Context, c *app.RequestCon
 	response.OK(c, authPageOut(list, int64(pageNum), int64(pageSize), total))
 }
 
-// muteBackupReminder 实现 POST /api/login.kuboard.cn/v4/login-backup-reminder/mute。
+// muteBackupReminder 实现 POST /api/login.kubuddy.cn/v4/login-backup-reminder/mute。
 //
 // 对齐原版 BackupReminderService.mute：
 // 静音截止时间 = 当前时间 + 提醒周期（ConfigBackup.reminderIntervalDays，最小 1 天）。

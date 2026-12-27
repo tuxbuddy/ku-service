@@ -6,8 +6,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // seedAffectedRBAC 造两组两角色两用户：
@@ -27,10 +27,10 @@ func seedAffectedRBAC(t *testing.T) *gorm.DB {
 	mustCreate(&db.TableGroup{ID: "g1", Name: "g1", Description: "d", Status: "enabled"})
 	mustCreate(&db.TableGroup{ID: "g2", Name: "g2", Description: "d", Status: "enabled"})
 	rules := `{"rules":[{"apiGroup":"*","resource":"*","verbs":["list","get","create","update","delete"]}]}`
-	mustCreate(&db.TableRole{ID: "r1", Name: "r1", Description: "d", ScopeType: "kuboard", Rules: rules})
+	mustCreate(&db.TableRole{ID: "r1", Name: "r1", Description: "d", ScopeType: "kubuddy", Rules: rules})
 	// r2 只给无关的 configmaps list 权限 ⇒ u1 的 delete 授权只来自 g1/r1，
 	// 驱逐重算后必然掉权（否则 g2 也授予同规则会掩盖测试意图）。
-	mustCreate(&db.TableRole{ID: "r2", Name: "r2", Description: "d", ScopeType: "kuboard",
+	mustCreate(&db.TableRole{ID: "r2", Name: "r2", Description: "d", ScopeType: "kubuddy",
 		Rules: `{"rules":[{"apiGroup":"","resource":"configmaps","verbs":["list"]}]}`})
 	mustCreate(&db.TableUserGroup{ID: "ug1", KBUserID: "u1", KBUserSource: SourceDAO,
 		KBGroupID: "g1", Status: "enabled", ExpiryDate: &expiry})
@@ -101,7 +101,7 @@ func TestEvictAuthoritiesByGroupEvictsRealKey(t *testing.T) {
 		t.Fatalf("装配权限失败: %v", err)
 	}
 	if !granted(a1) {
-		t.Fatalf("首次装配应含 kuboard 域 delete 规则: %+v", a1.Kubuddy)
+		t.Fatalf("首次装配应含 kubuddy 域 delete 规则: %+v", a1.Kubuddy)
 	}
 	if err := d.Exec("DELETE FROM kb_u_group_role WHERE id = ?", "gr1").Error; err != nil {
 		t.Fatalf("删绑定失败: %v", err)

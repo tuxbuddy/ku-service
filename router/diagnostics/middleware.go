@@ -16,7 +16,7 @@ func _apiMw() []app.HandlerFunc {
 	return nil
 }
 
-func _health_kuboard_cnMw() []app.HandlerFunc {
+func _health_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

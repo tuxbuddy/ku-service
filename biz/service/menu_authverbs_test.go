@@ -3,7 +3,7 @@ package service
 import "testing"
 
 // TestAuthRoleRulesVerbsValid 钉住角色规则动词的枚举校验
-// （对齐 KuboardRoleSpecRuleVerbEnum 的 @JsonCreator：
+// （对齐 KubuddyRoleSpecRuleVerbEnum 的 @JsonCreator：
 // 常量 get/list/create/update/delete + 别名 apply/patch→update、
 // deletecollection→delete；非法值 Jackson 反序列化阶段 ⇒ 400）。
 func TestAuthRoleRulesVerbsValid(t *testing.T) {
@@ -50,7 +50,7 @@ func TestAuthRoleRulesVerbsValid(t *testing.T) {
 func TestAuthorizeMenuItemsUsesListVerb(t *testing.T) {
 	ev := newMenuAuthority([]*accessRuleOut{
 		{
-			ScopeType: "kuboard",
+			ScopeType: "kubuddy",
 			Rules: []accessRuleItem{
 				{APIGroup: "g", Resource: "r", Verbs: []string{"list"}},
 			},
@@ -60,11 +60,11 @@ func TestAuthorizeMenuItemsUsesListVerb(t *testing.T) {
 	items := []*menuNodeOut{
 		{
 			Path: "/x/detail",
-			Auth: &menuAuthOut{ScopeType: "kuboard", APIGroup: "g", Resource: "r", Verb: "get"},
+			Auth: &menuAuthOut{ScopeType: "kubuddy", APIGroup: "g", Resource: "r", Verb: "get"},
 		},
 		{
 			Path: "/y",
-			Auth: &menuAuthOut{ScopeType: "kuboard", APIGroup: "g", Resource: "other", Verb: "list"},
+			Auth: &menuAuthOut{ScopeType: "kubuddy", APIGroup: "g", Resource: "other", Verb: "list"},
 		},
 	}
 	got := authorizeMenuItemsOn(items, ev)

@@ -5,20 +5,18 @@ package login
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	login "github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	login "github.com/tuxbuddy/kubuddy-service/model/login"
 )
 
 // LoginControllerLogin .
-// @router /api/login.kuboard.cn/v4/login [POST]
+// @router /api/login.kubuddy.cn/v4/login [POST]
 func LoginControllerLogin(ctx context.Context, c *app.RequestContext) {
 	var req login.LoginControllerLoginReq
-	// 原版 v4.3.7.1 实测（43 集群对照 kb-orig）：登录端点的 body 解析/类型绑定失败
-	// ⇒ **白标 500**（不是 ProblemDetail 400）；只有 @Valid 语义失败才是 400。
-	// 判定与响应都在 service 层（BindLoginBody），handler 只负责转发。
 	if !service.BindLoginBody(c, &req) {
 		return
 	}
@@ -26,7 +24,7 @@ func LoginControllerLogin(ctx context.Context, c *app.RequestContext) {
 }
 
 // LoginControllerLoginRefreshToken .
-// @router /api/login.kuboard.cn/v4/login-refresh-token [POST]
+// @router /api/login.kubuddy.cn/v4/login-refresh-token [POST]
 func LoginControllerLoginRefreshToken(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerLoginRefreshTokenReq
@@ -48,7 +46,7 @@ func LoginControllerLoginRefreshToken(ctx context.Context, c *app.RequestContext
 }
 
 // LoginControllerLogout .
-// @router /api/login.kuboard.cn/v4/logout [POST]
+// @router /api/login.kubuddy.cn/v4/logout [POST]
 func LoginControllerLogout(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerLogoutReq
@@ -70,7 +68,7 @@ func LoginControllerLogout(ctx context.Context, c *app.RequestContext) {
 }
 
 // LoginControllerGetAuthorizedMenuList .
-// @router /api/login.kuboard.cn/v4/login-menu [GET]
+// @router /api/login.kubuddy.cn/v4/login-menu [GET]
 func LoginControllerGetAuthorizedMenuList(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerGetAuthorizedMenuListReq
@@ -92,7 +90,7 @@ func LoginControllerGetAuthorizedMenuList(ctx context.Context, c *app.RequestCon
 }
 
 // LoginControllerGetPasswordPolicy .
-// @router /api/login.kuboard.cn/v4/login-password-policy [GET]
+// @router /api/login.kubuddy.cn/v4/login-password-policy [GET]
 func LoginControllerGetPasswordPolicy(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerGetPasswordPolicyReq
@@ -114,7 +112,7 @@ func LoginControllerGetPasswordPolicy(ctx context.Context, c *app.RequestContext
 }
 
 // LoginControllerUpdateUserPassword .
-// @router /api/login.kuboard.cn/v4/login-update-password [POST]
+// @router /api/login.kubuddy.cn/v4/login-update-password [POST]
 func LoginControllerUpdateUserPassword(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerUpdateUserPasswordReq
@@ -132,21 +130,11 @@ func LoginControllerUpdateUserPassword(ctx context.Context, c *app.RequestContex
 		problem.BadRequest(c, "Failed to read request")
 		return
 	}
-	for _, name := range []string{"password"} {
-		// ISSUE-083：原版把「必填参数给空串」也判成 missing
-		//（?type= ⇒ Required parameter 'type' is not present.），
-		// 但 List<String> 参数的空串 ⇒ 空列表（不是 missing）。
-		if service.QueryParamMissing(c, "LoginController.updateUserPassword", name) {
-			problem.MissingParameter(c, name)
-			return
-		}
-	}
-
 	service.Invoke(ctx, c, "LoginController.updateUserPassword", &req)
 }
 
 // LoginControllerUpdateUserProfile .
-// @router /api/login.kuboard.cn/v4/login-update-profile [POST]
+// @router /api/login.kubuddy.cn/v4/login-update-profile [POST]
 func LoginControllerUpdateUserProfile(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerUpdateUserProfileReq
@@ -168,7 +156,7 @@ func LoginControllerUpdateUserProfile(ctx context.Context, c *app.RequestContext
 }
 
 // LoginControllerGetLoginUserProfile .
-// @router /api/login.kuboard.cn/v4/login-get-profile [GET]
+// @router /api/login.kubuddy.cn/v4/login-get-profile [GET]
 func LoginControllerGetLoginUserProfile(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerGetLoginUserProfileReq
@@ -190,7 +178,7 @@ func LoginControllerGetLoginUserProfile(ctx context.Context, c *app.RequestConte
 }
 
 // LoginControllerListLoginUserUserGroup .
-// @router /api/login.kuboard.cn/v4/login-list-user-group [GET]
+// @router /api/login.kubuddy.cn/v4/login-list-user-group [GET]
 func LoginControllerListLoginUserUserGroup(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerListLoginUserUserGroupReq
@@ -212,7 +200,7 @@ func LoginControllerListLoginUserUserGroup(ctx context.Context, c *app.RequestCo
 }
 
 // LoginControllerListTodo .
-// @router /api/login.kuboard.cn/v4/login-todo-list [GET]
+// @router /api/login.kubuddy.cn/v4/login-todo-list [GET]
 func LoginControllerListTodo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerListTodoReq
@@ -234,7 +222,7 @@ func LoginControllerListTodo(ctx context.Context, c *app.RequestContext) {
 }
 
 // LoginControllerMuteBackupReminder .
-// @router /api/login.kuboard.cn/v4/login-backup-reminder/mute [POST]
+// @router /api/login.kubuddy.cn/v4/login-backup-reminder/mute [POST]
 func LoginControllerMuteBackupReminder(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMuteBackupReminderReq
@@ -256,7 +244,7 @@ func LoginControllerMuteBackupReminder(ctx context.Context, c *app.RequestContex
 }
 
 // LoginControllerGetBackupReminderStatus .
-// @router /api/login.kuboard.cn/v4/login-backup-reminder/status [GET]
+// @router /api/login.kubuddy.cn/v4/login-backup-reminder/status [GET]
 func LoginControllerGetBackupReminderStatus(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerGetBackupReminderStatusReq
@@ -278,7 +266,7 @@ func LoginControllerGetBackupReminderStatus(ctx context.Context, c *app.RequestC
 }
 
 // LoginControllerMuteSyncDegradedTodo .
-// @router /api/login.kuboard.cn/v4/login-sync-degraded/mute [POST]
+// @router /api/login.kubuddy.cn/v4/login-sync-degraded/mute [POST]
 func LoginControllerMuteSyncDegradedTodo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMuteSyncDegradedTodoReq
@@ -300,7 +288,7 @@ func LoginControllerMuteSyncDegradedTodo(ctx context.Context, c *app.RequestCont
 }
 
 // LoginControllerMuteSyncFailedTodo .
-// @router /api/login.kuboard.cn/v4/login-sync-failed/mute [POST]
+// @router /api/login.kubuddy.cn/v4/login-sync-failed/mute [POST]
 func LoginControllerMuteSyncFailedTodo(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMuteSyncFailedTodoReq
@@ -322,7 +310,7 @@ func LoginControllerMuteSyncFailedTodo(ctx context.Context, c *app.RequestContex
 }
 
 // LoginControllerGetSyncFailedTodoStatus .
-// @router /api/login.kuboard.cn/v4/login-sync-failed/status [GET]
+// @router /api/login.kubuddy.cn/v4/login-sync-failed/status [GET]
 func LoginControllerGetSyncFailedTodoStatus(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerGetSyncFailedTodoStatusReq

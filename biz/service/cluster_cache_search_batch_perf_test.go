@@ -18,9 +18,9 @@ import (
 	"github.com/oekit/gormx/sqlitedrv"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 func TestSearchTypeTotalsBatchMatchesPerType(t *testing.T) {
@@ -119,7 +119,7 @@ func TestSearchHandlerAggregatesOnceAndSelectsLeanHitColumns(t *testing.T) {
 	if err := cb.Row().After("gorm:row").Register(cbName, record); err != nil {
 		t.Fatalf("注册 Row 回调失败: %v", err)
 	}
-	c := newFixCtx(http.MethodGet, "/api/cluster.kuboard.cn/v4/cluster-cache/search")
+	c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/search")
 	s.search(context.Background(), c, &cluster.ClusterCacheControllerSearchReq{Keyword: "alpha"})
 	_ = cb.Query().Remove(cbName)
 	_ = cb.Row().Remove(cbName)

@@ -9,19 +9,19 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------------------------------------------------------------------------
 // clusterClient 必须解析 cache_k8s_version（坏值 ⇒ 500）
 //
 // 上游真相源：
-//   cn/kuboard/cluster/client/ClusterBuilderCacheSupport.java:105-140
-//     populateKuboardCluster:113 无条件 KbObjectMapper.readObject(cacheK8sVersion)
-//   cn/kuboard/utils/KbObjectMapper.java:29-37
-//     解析异常 ⇒ KuboardException(INTERNAL_SERVER_ERROR, message)
-//   cn/kuboard/cluster/client/ClusterClientFactory.java:30-31
-//     buildClusterRestClient 第一步 = getClusterHttpClientBuilder ⇒ populateKuboardCluster
+//   cn/kubuddy/cluster/client/ClusterBuilderCacheSupport.java:105-140
+//     populateKubuddyCluster:113 无条件 KbObjectMapper.readObject(cacheK8sVersion)
+//   cn/kubuddy/utils/KbObjectMapper.java:29-37
+//     解析异常 ⇒ KubuddyException(INTERNAL_SERVER_ERROR, message)
+//   cn/kubuddy/cluster/client/ClusterClientFactory.java:30-31
+//     buildClusterRestClient 第一步 = getClusterHttpClientBuilder ⇒ populateKubuddyCluster
 //
 // 因此列值是坏 JSON 时，凡是走 buildClusterRestClient 的端点一律 500 ——
 // 而不是「继续访问 apiserver 拿 200」。实测原版 0.0.0.0:19080 对

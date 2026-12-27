@@ -5,24 +5,25 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // GroupRoleControllerCreateGroupRole .
-// @router /api/auth.kuboard.cn/v4/group-role [POST]
+// @router /api/auth.kubuddy.cn/v4/group-role [POST]
 func GroupRoleControllerCreateGroupRole(ctx context.Context, c *app.RequestContext) {
 	// 原版 @RequestBody List<auth.KubuddyGroupRoleCreate> ⇒ body 是**顶层 JSON 数组**。
 	// hz 的结构体绑定会把顶层数组当对象解 ⇒ 恒失败 ⇒ 这里不绑结构体；
-	// 解析与 @Valid 语义（400 + KuboardResponse 信封）全交给 service 层。
+	// 解析与 @Valid 语义（400 + KubuddyResponse 信封）全交给 service 层。
 	service.Invoke(ctx, c, "GroupRoleController.createGroupRole", &auth.GroupRoleControllerCreateGroupRoleReq{})
 }
 
 // GroupRoleControllerListGroupRole .
-// @router /api/auth.kuboard.cn/v4/group-role [GET]
+// @router /api/auth.kubuddy.cn/v4/group-role [GET]
 func GroupRoleControllerListGroupRole(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupRoleControllerListGroupRoleReq
@@ -44,7 +45,7 @@ func GroupRoleControllerListGroupRole(ctx context.Context, c *app.RequestContext
 }
 
 // GroupRoleControllerDeleteGroupRoleByUid .
-// @router /api/auth.kuboard.cn/v4/group-role [DELETE]
+// @router /api/auth.kubuddy.cn/v4/group-role [DELETE]
 func GroupRoleControllerDeleteGroupRoleByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.GroupRoleControllerDeleteGroupRoleByUidReq

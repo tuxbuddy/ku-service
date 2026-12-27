@@ -5,12 +5,12 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
 )
 
 // K8sCapabilityGate 可见性门：按集群能力决定 MCP 工具是否可见/受支持。
 //
-// 移植原 cn/kuboard/mcp/capability/K8sCapabilityGate.java（台账 ISSUE-049 L4
+// 移植原 cn/kubuddy/mcp/capability/K8sCapabilityGate.java（台账 ISSUE-049 L4
 // 遗留的前半；后半 plan SSE 通知另有归属）。门本身只做「查条目 + 判布尔」，
 // 能力解析复用 metrics_prometheus.go 的 resolveCapability（原
 // K8sCapabilityService 的完整移植：静态表/分档/preferredVersion/fallback）。
@@ -25,7 +25,7 @@ import (
 //	④ 其余（decision 不在集合 / value 非布尔串）⇒ true（白名单兜底，:57-64）。
 const (
 	// mcpGateHiddenSummary 是门隐藏返回串的 summary 字段，逐字对齐原版
-	// KuboardScopedToolCallbackProvider.java:281 的返回 JSON。
+	// KubuddyScopedToolCallbackProvider.java:281 的返回 JSON。
 	mcpGateHiddenSummary = "tool hidden by capability gate"
 )
 
@@ -79,7 +79,7 @@ func mcpBuildFeatureKey(capability, apiGroup, resource string) string {
 // null ⇒ ""）。
 //
 // ⚠️ meta 缺口：pkg/mcp/tools.go 是 tools/gen_mcp_tools.py 的生成物（禁改），
-// 其 ToolMeta 没有原注解的 capability() 字段（KuboardToolMeta.java:19），
+// 其 ToolMeta 没有原注解的 capability() 字段（KubuddyToolMeta.java:19），
 // 因此这里只能恒传空串 ⇒ 全部工具走 "cacheable.{apiGroup}.{resource}" fallback。
 // 生成器将来补上 capability 属性后，只需在此把 meta 的值传进 mcpBuildFeatureKey。
 func mcpToolFeatureKey(meta *mcp.ToolMeta) string {

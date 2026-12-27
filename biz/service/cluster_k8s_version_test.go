@@ -9,10 +9,10 @@ import (
 // 上游实测矩阵（原版实例 + 两侧同构假集群行，2026-12-02）。
 //
 // 真相源：
-//   - cn/kuboard/utils/KbObjectMapper.java:27-38（readObject 的失败语义）
-//   - cn/kuboard/cluster/ClusterService.java:472-474（populate 不吞异常 ⇒ 500）
-//   - cn/kuboard/cluster/cache/SelectorService.java:186-198（parseGitVersion 吞异常 ⇒ 200）
-//   - cn/kuboard/diagnostics/DiagnosticsService.java:791-803（gitVersionOf 吞异常 ⇒ null）
+//   - cn/kubuddy/utils/KbObjectMapper.java:27-38（readObject 的失败语义）
+//   - cn/kubuddy/cluster/ClusterService.java:472-474（populate 不吞异常 ⇒ 500）
+//   - cn/kubuddy/cluster/cache/SelectorService.java:186-198（parseGitVersion 吞异常 ⇒ 200）
+//   - cn/kubuddy/diagnostics/DiagnosticsService.java:791-803（gitVersionOf 吞异常 ⇒ null）
 func TestSelectClusterVersionMatrix(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -63,7 +63,7 @@ func TestSelectClusterVersionNeverFails(t *testing.T) {
 }
 
 // TestClusterK8sVersionPayloadMatrix 钉住 cluster 列表/详情路径的
-// populateKuboardCluster 语义（**不吞异常** ⇒ 500 + Jackson 文案）。
+// populateKubuddyCluster 语义（**不吞异常** ⇒ 500 + Jackson 文案）。
 func TestClusterK8sVersionPayloadMatrix(t *testing.T) {
 	cases := []struct {
 		name      string
@@ -159,39 +159,39 @@ func TestClusterK8sVersionPayloadJacksonMessages(t *testing.T) {
 		},
 		{
 			raw:  "123",
-			want: "Cannot construct instance of `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (123)\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot construct instance of `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (123)\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "3000000000",
-			want: "Cannot construct instance of `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` (although at least one Creator exists): no long/Long-argument constructor/factory method to deserialize from Number value (3000000000)\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot construct instance of `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` (although at least one Creator exists): no long/Long-argument constructor/factory method to deserialize from Number value (3000000000)\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "12345678901234567890",
-			want: "Cannot construct instance of `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` (although at least one Creator exists): no BigInteger-argument constructor/factory method to deserialize from Number value (12345678901234567890)\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot construct instance of `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` (although at least one Creator exists): no BigInteger-argument constructor/factory method to deserialize from Number value (12345678901234567890)\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "2.5",
-			want: "Cannot construct instance of `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` (although at least one Creator exists): no double/Double-argument constructor/factory method to deserialize from Number value (2.5)\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot construct instance of `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` (although at least one Creator exists): no double/Double-argument constructor/factory method to deserialize from Number value (2.5)\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "\"abc\"",
-			want: "Cannot construct instance of `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('abc')\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot construct instance of `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('abc')\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "true",
-			want: "Cannot construct instance of `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot construct instance of `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "[1,2]",
-			want: "Cannot deserialize value of type `cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion` from Array value (token `JsonToken.START_ARRAY`)\n at " + fmt.Sprintf(src, 1, 1),
+			want: "Cannot deserialize value of type `cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion` from Array value (token `JsonToken.START_ARRAY`)\n at " + fmt.Sprintf(src, 1, 1),
 		},
 		{
 			raw:  "{\"gitVersion\":[1,2]}",
-			want: "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at " + fmt.Sprintf(src, 1, 15) + " (through reference chain: cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion[\"gitVersion\"])",
+			want: "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at " + fmt.Sprintf(src, 1, 15) + " (through reference chain: cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion[\"gitVersion\"])",
 		},
 		{
 			raw:  "{\"gitVersion\":{\"a\":1}}",
-			want: "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at " + fmt.Sprintf(src, 1, 15) + " (through reference chain: cn.kuboard.cluster.model.KuboardClusterCacheK8sVersion[\"gitVersion\"])",
+			want: "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at " + fmt.Sprintf(src, 1, 15) + " (through reference chain: cn.kubuddy.cluster.model.KubuddyClusterCacheK8sVersion[\"gitVersion\"])",
 		},
 	}
 	for _, tc := range cases {

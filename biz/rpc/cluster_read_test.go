@@ -8,11 +8,11 @@ import (
 	"github.com/bytedance/gopkg/cloud/metainfo"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	gen "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	gen "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 // 普通机器凭据的 list/get 分开授权。只有获准读取详情的调用方才能区分集群不存在。
@@ -59,14 +59,14 @@ func TestMachineClusterReadPermissions(t *testing.T) {
 	future := time.Now().Add(48 * time.Hour)
 	must(d.Create(&db.TableGroup{ID: "g", Name: "readers", Status: "enabled"}).Error)
 	must(d.Create(&db.TableUserGroup{ID: "ug", KBUserID: uid, KBUserSource: auth.SourceDAO, KBGroupID: "g", Status: "enabled", ExpiryDate: &future}).Error)
-	must(d.Create(&db.TableRole{ID: "r", Name: "reader", ScopeType: "kuboard",
-		Rules: `{"rules":[{"apiGroup":"cluster.kuboard.cn","resource":"cluster","verbs":["list"]}]}`}).Error)
+	must(d.Create(&db.TableRole{ID: "r", Name: "reader", ScopeType: "kubuddy",
+		Rules: `{"rules":[{"apiGroup":"cluster.kubuddy.cn","resource":"cluster","verbs":["list"]}]}`}).Error)
 	must(d.Create(&db.TableGroupRole{ID: "gr", KBGroupID: "g", KBRoleID: "r"}).Error)
 	evict()
 	check(0, CodeForbidden)
 
 	must(d.Model(&db.TableRole{}).Where("id = ?", "r").Update("role_rules",
-		`{"rules":[{"apiGroup":"cluster.kuboard.cn","resource":"cluster","verbs":["get"]}]}`).Error)
+		`{"rules":[{"apiGroup":"cluster.kubuddy.cn","resource":"cluster","verbs":["get"]}]}`).Error)
 	evict()
 	check(CodeForbidden, CodeNotFound)
 

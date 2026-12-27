@@ -3,16 +3,16 @@ package service
 // 诊断页 clusters[].syncTasks[] 的字段补齐 —— 回归用例。
 //
 // 上游真相源：
-//   - cn/kuboard/diagnostics/model/KuboardDiagnosticsSyncTask.java:6-28
+//   - cn/kubuddy/diagnostics/model/KubuddyDiagnosticsSyncTask.java:6-28
 //     （字段声明序：id、apiGroup、resource、kind、syncType、fullSyncStatus、
 //       fullSyncStartTime、fullSyncEndTime、incrementalSyncStatus、
 //       incrementalSyncStartTime、incrementalSyncEndTime、incrementalSyncCycleCount、
 //       objectCount、k8sResourceVersion、degraded、degradedSince、degradedReason、
 //       lastFailureSyncType、lastFailureResponseCode、lastFailureAt、degradedInfo、failureInfo）
-//   - cn/kuboard/diagnostics/DiagnosticsService.java:646-661
+//   - cn/kubuddy/diagnostics/DiagnosticsService.java:646-661
 //     （setK8sResourceVersion / setDegraded(degradedInfo != null) /
 //       degradedSince / degradedReason / lastFailure*）
-//   - cn/kuboard/cluster/model/KuboardSyncDegradedInfoAdvisor.java:22-120
+//   - cn/kubuddy/cluster/model/KubuddySyncDegradedInfoAdvisor.java:22-120
 //     （受限同步的判据与 degradedInfo 的字段装配）
 //
 // ⚠️ 关键语义：
@@ -31,9 +31,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 var diagSyncTaskDBSeq atomic.Int64

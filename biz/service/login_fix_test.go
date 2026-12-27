@@ -3,7 +3,7 @@ package service
 // 登录面修复钉测（审计项 1-login / 2 / 6 / 7）：
 //
 //   - @Valid 空字段 ⇒ 400 RFC 7807 ProblemDetail（detail 固定
-//     "Invalid request content."）—— ISSUE-053 订正（原断言为 KuboardResponse）
+//     "Invalid request content."）—— ISSUE-053 订正（原断言为 KubuddyResponse）
 //   - dao 用户不存在恒回 "Bad credentials"（hideUserNotFoundExceptions 只管 webhook code=2）
 //   - 登录成功响应字段序 = Java 声明序（mfaBindRequired 在 mfaRecoveryCodesRemaining 之前）
 //   - last_login_ip 按 XFF → Proxy-Client-IP → WL-Proxy-Client-IP → remoteAddr
@@ -21,16 +21,16 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // loginTestEnvelope 解出响应的 code/message/content-type。
 //
-// 兼容两种形态（ISSUE-053）：KuboardResponse 信封取 code/message；
+// 兼容两种形态（ISSUE-053）：KubuddyResponse 信封取 code/message；
 // RFC 7807 ProblemDetail（请求体 @Valid 失败时原版即此形态）取 status/detail。
 // 两族键不相交（信封是 code/message/exception/data/timestamp），不会误判。
 func loginTestEnvelope(t *testing.T, c *app.RequestContext) (int, string, string) {
@@ -93,7 +93,7 @@ func setLoginTestConfig(t *testing.T, s *Services, mutate func(*sysconf.ConfigLo
 	t.Helper()
 	cfg := sysconf.DefaultConfigLogin()
 	mutate(cfg)
-	if err := s.Conf.Set("ConfigLogin", "kuboard-server", "kuboard-server", cfg); err != nil {
+	if err := s.Conf.Set("ConfigLogin", "kubuddy-server", "kubuddy-server", cfg); err != nil {
 		t.Fatalf("写入 ConfigLogin 失败: %v", err)
 	}
 }
@@ -108,19 +108,19 @@ func loginTestInvoke(s *Services, c *app.RequestContext, req *login.LoginControl
 // TestLoginValidEmptyFieldsSpringMessage 钉住 username/password 为空串时的逐字响应。
 func TestLoginValidEmptyFieldsSpringMessage(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"","username":"","userSource":"dao"}`)
 	loginTestInvoke(s, c, &login.LoginControllerLoginReq{UserSource: "dao"})
 
-	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardLoginResponse>" +
-		" cn.kuboard.login.LoginController.login(cn.kuboard.auth.model.KuboardLoginRequest) with 2 errors: " +
-		"[Field error in object 'kuboardLoginRequest' on field 'password': rejected value []; " +
-		"codes [NotEmpty.kuboardLoginRequest.password,NotEmpty.password,NotEmpty.java.lang.String,NotEmpty]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardLoginRequest.password,password]; arguments []; default message [password]]; " +
+	want := "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.model.KubuddyLoginResponse>" +
+		" cn.kubuddy.login.LoginController.login(cn.kubuddy.auth.model.KubuddyLoginRequest) with 2 errors: " +
+		"[Field error in object 'kubuddyLoginRequest' on field 'password': rejected value []; " +
+		"codes [NotEmpty.kubuddyLoginRequest.password,NotEmpty.password,NotEmpty.java.lang.String,NotEmpty]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyLoginRequest.password,password]; arguments []; default message [password]]; " +
 		"default message [must not be empty]] " +
-		"[Field error in object 'kuboardLoginRequest' on field 'username': rejected value []; " +
-		"codes [NotEmpty.kuboardLoginRequest.username,NotEmpty.username,NotEmpty.java.lang.String,NotEmpty]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardLoginRequest.username,username]; arguments []; default message [username]]; " +
+		"[Field error in object 'kubuddyLoginRequest' on field 'username': rejected value []; " +
+		"codes [NotEmpty.kubuddyLoginRequest.username,NotEmpty.username,NotEmpty.java.lang.String,NotEmpty]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyLoginRequest.username,username]; arguments []; default message [username]]; " +
 		"default message [must not be empty]] "
 	// ISSUE-053：请求体 @Valid 失败 ⇒ 400 ProblemDetail（want 只落日志）
 	assertBodyValidationProblem(t, c, want)
@@ -130,15 +130,15 @@ func TestLoginValidEmptyFieldsSpringMessage(t *testing.T) {
 // （Java 侧缺失字段是 null，不是空串）。
 func TestLoginValidMissingFieldRejectedNull(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw=="}`)
 	loginTestInvoke(s, c, &login.LoginControllerLoginReq{Password: "cGFzcw=="})
 
-	want := "Validation failed for argument [0] in public cn.kuboard.model.KuboardResponse<cn.kuboard.auth.model.KuboardLoginResponse>" +
-		" cn.kuboard.login.LoginController.login(cn.kuboard.auth.model.KuboardLoginRequest): " +
-		"[Field error in object 'kuboardLoginRequest' on field 'username': rejected value [null]; " +
-		"codes [NotEmpty.kuboardLoginRequest.username,NotEmpty.username,NotEmpty.java.lang.String,NotEmpty]; " +
-		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kuboardLoginRequest.username,username]; arguments []; default message [username]]; " +
+	want := "Validation failed for argument [0] in public cn.kubuddy.model.KubuddyResponse<cn.kubuddy.auth.model.KubuddyLoginResponse>" +
+		" cn.kubuddy.login.LoginController.login(cn.kubuddy.auth.model.KubuddyLoginRequest): " +
+		"[Field error in object 'kubuddyLoginRequest' on field 'username': rejected value [null]; " +
+		"codes [NotEmpty.kubuddyLoginRequest.username,NotEmpty.username,NotEmpty.java.lang.String,NotEmpty]; " +
+		"arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [kubuddyLoginRequest.username,username]; arguments []; default message [username]]; " +
 		"default message [must not be empty]] "
 	// ISSUE-053：请求体 @Valid 失败 ⇒ 400 ProblemDetail（want 只落日志）
 	assertBodyValidationProblem(t, c, want)
@@ -153,7 +153,7 @@ func TestLoginDaoUserNotFoundAlwaysBadCredentials(t *testing.T) {
 	setLoginTestConfig(t, s, func(cfg *sysconf.ConfigLogin) {
 		cfg.HideUserNotFoundExceptions = false // 修复前 Go 会走「用户名 ghost 不存在」
 	})
-	c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	fixJSONBody(c, `{"password":"cGFzcw==","username":"ghost","userSource":"dao"}`)
 	loginTestInvoke(s, c, &login.LoginControllerLoginReq{
 		Username: "ghost", Password: "cGFzcw==", UserSource: "dao",
@@ -161,7 +161,7 @@ func TestLoginDaoUserNotFoundAlwaysBadCredentials(t *testing.T) {
 
 	// ⚠️ 状态码是 **401**（不是 500）：上游 BadCredentialsException / UsernameNotFoundException
 	// 都由 CustomSecurityException.handleAuthenticationException 渲染成
-	// ResponseEntity.status(UNAUTHORIZED) + KuboardResponse（code=401）。
+	// ResponseEntity.status(UNAUTHORIZED) + KubuddyResponse（code=401）。
 	// 实测坐实（19080）：dao 错口令 / 用户不存在 ⇒ 401「用户名或密码错误」。
 	code, msg, _ := loginTestEnvelope(t, c)
 	if code != http.StatusUnauthorized {
@@ -207,10 +207,10 @@ func TestLoginResponseFieldOrder(t *testing.T) {
 				cfg.EnableMfa = tc.enableMfa
 				cfg.MfaBindRequired = tc.bindRequire
 			})
-			insertLoginTestUser(t, s, "u-order", "order_user", "Kuboard123")
+			insertLoginTestUser(t, s, "u-order", "order_user", "Fixture9Test")
 
-			pw := base64.StdEncoding.EncodeToString([]byte("Kuboard123"))
-			c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+			pw := base64.StdEncoding.EncodeToString([]byte("Fixture9Test"))
+			c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 			fixJSONBody(c, `{"password":"`+pw+`","username":"order_user","userSource":"dao"}`)
 			loginTestInvoke(s, c, &login.LoginControllerLoginReq{
 				Username: "order_user", Password: pw, UserSource: "dao",
@@ -264,10 +264,10 @@ func TestLoginLastLoginIPUsesForwardedChain(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			s := newLoginTestServices(t, &db.TableUser{})
-			insertLoginTestUser(t, s, "u-ip", "ip_user", "Kuboard123")
+			insertLoginTestUser(t, s, "u-ip", "ip_user", "Fixture9Test")
 
-			pw := base64.StdEncoding.EncodeToString([]byte("Kuboard123"))
-			c := newFixCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+			pw := base64.StdEncoding.EncodeToString([]byte("Fixture9Test"))
+			c := newFixCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 			for k, v := range tc.headers {
 				c.Request.Header.Set(k, v)
 			}

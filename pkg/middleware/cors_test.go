@@ -32,7 +32,7 @@ func TestMcpCORS(t *testing.T) {
 	}{
 		{
 			name: "非MCP路径带Origin-不发任何CORS头",
-			path: "/api/cluster.kuboard.cn/v4/cluster", method: "GET", origin: evil,
+			path: "/api/cluster.kubuddy.cn/v4/cluster", method: "GET", origin: evil,
 			allowed: []string{good}, wantStatus: 0, wantACAO: "", wantNext: true,
 		},
 		{

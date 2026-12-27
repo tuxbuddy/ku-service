@@ -5,15 +5,16 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // OidcLoginControllerLoginStart .
-// @router /api/anonymous.kuboard.cn/v4/oidc/login-start [GET]
+// @router /api/anonymous.kubuddy.cn/v4/oidc/login-start [GET]
 func OidcLoginControllerLoginStart(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.OidcLoginControllerLoginStartReq
@@ -35,7 +36,7 @@ func OidcLoginControllerLoginStart(ctx context.Context, c *app.RequestContext) {
 }
 
 // OidcLoginControllerCallback .
-// @router /api/anonymous.kuboard.cn/v4/oidc/callback [GET]
+// @router /api/anonymous.kubuddy.cn/v4/oidc/callback [GET]
 func OidcLoginControllerCallback(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.OidcLoginControllerCallbackReq
@@ -57,7 +58,7 @@ func OidcLoginControllerCallback(ctx context.Context, c *app.RequestContext) {
 }
 
 // OidcLoginControllerFinish .
-// @router /api/anonymous.kuboard.cn/v4/oidc/finish [POST]
+// @router /api/anonymous.kubuddy.cn/v4/oidc/finish [POST]
 func OidcLoginControllerFinish(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.OidcLoginControllerFinishReq

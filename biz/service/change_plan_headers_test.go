@@ -18,7 +18,7 @@ package service
 // 统一走 emitPlanJSON（response.Emit）后，这四项与原版逐项一致。
 //
 // 额外钉住**字节级响应体**：`{"list":[],"pageNum":1,"pageSize":20,"total":0}`
-// ——原版直接返回 Map（无 KuboardResponse 信封），键序固定。
+// ——原版直接返回 Map（无 KubuddyResponse 信封），键序固定。
 
 import (
 	"context"
@@ -30,9 +30,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/protocol"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // changePlanSecHeaders 是原版 ChangePlanController 响应的安全 6 头。
@@ -86,7 +86,7 @@ func assertChangePlanHeaders(t *testing.T, c *app.RequestContext) {
 // 响应头 + **字节级响应体**。
 func TestChangePlanListHeadersAlignOriginal(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{}, &db.TableMCPChangePlan{}, &db.TableMCPChangePlanStep{})
-	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans")
+	c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans")
 	// ⚠️ 需已认证上下文：change-plan 系列端点后续加了鉴权闸（ISSUE-049 P 面），
 	// 未认证 ⇒ 401 无信封（该形态由 change_plan_auth_fix_test.go 单独钉）。
 	s.listPlans(auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"}),
@@ -104,7 +104,7 @@ func TestChangePlanListHeadersAlignOriginal(t *testing.T) {
 		t.Fatalf("响应体与原版不逐字节一致\n got: %s\nwant: %s", got, want)
 	}
 	if strings.Contains(got, `"code"`) {
-		t.Fatalf("不应有 KuboardResponse 信封: %s", got)
+		t.Fatalf("不应有 KubuddyResponse 信封: %s", got)
 	}
 }
 
@@ -112,7 +112,7 @@ func TestChangePlanListHeadersAlignOriginal(t *testing.T) {
 // （{success,message}）——原版 ChangePlanController.error(msg) 同款。
 func TestChangePlanErrorShapeKeepsNoEnvelope(t *testing.T) {
 	s := newLoginTestServices(t, &db.TableUser{}, &db.TableMCPChangePlan{}, &db.TableMCPChangePlanStep{})
-	c := newFixCtx(http.MethodGet, "/api/mcp.kuboard.cn/v4/change-plans/nonexistent")
+	c := newFixCtx(http.MethodGet, "/api/mcp.kubuddy.cn/v4/change-plans/nonexistent")
 	// 同上：已认证上下文（未认证 ⇒ 401，不是这里的 error Map 形态）。
 	s.getPlan(auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"}),
 		c, &mcp.ChangePlanControllerGetPlanReq{PlanId: "nonexistent"})
@@ -127,6 +127,6 @@ func TestChangePlanErrorShapeKeepsNoEnvelope(t *testing.T) {
 		t.Fatalf("错误体应是 {success,message} 无信封形态: %s", body)
 	}
 	if strings.Contains(body, `"code"`) {
-		t.Fatalf("不应有 KuboardResponse 信封: %s", body)
+		t.Fatalf("不应有 KubuddyResponse 信封: %s", body)
 	}
 }

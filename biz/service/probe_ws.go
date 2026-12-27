@@ -2,10 +2,10 @@ package service
 
 // 反向代理探测 WebSocket 端点（对齐上游 V4.3.7.1 的 `K8sProbeWebSocket`）。
 //
-// 上游真相源：`server/src/cn/kuboard/k8s/websocket/K8sProbeWebSocket.java`
+// 上游真相源：`server/src/cn/kubuddy/k8s/websocket/K8sProbeWebSocket.java`
 //
 //	@ServerEndpoint(value = "/k8s-ws/probe")            // :31-34
-//	onOpen：立刻发一帧 {"type":"kuboard-probe-ok","auth":<boolean>,"ts":<millis>}
+//	onOpen：立刻发一帧 {"type":"kubuddy-probe-ok","auth":<boolean>,"ts":<millis>}
 //	                                                    // :52-55
 //	auth = principal instanceof JwtAuthenticationToken  // :121-124
 //	hold 查询参数 = 连接保持秒数：<=0 ⇒ 5s，上限 120s   // :67-70 / closeDelaySeconds :137-139
@@ -29,12 +29,12 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 const (
 	// probeMessageType 是上游 `K8sProbeWebSocket.PROBE_MESSAGE_TYPE`（:41）。
-	probeMessageType = "kuboard-probe-ok"
+	probeMessageType = "kubuddy-probe-ok"
 	// probeMaxHoldSeconds 对齐上游 MAX_HOLD_SECONDS（:42）。
 	probeMaxHoldSeconds = 120
 	// probeDefaultIdleCloseSeconds 对齐上游 DEFAULT_IDLE_CLOSE_SECONDS（:43）。

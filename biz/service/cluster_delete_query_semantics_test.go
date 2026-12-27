@@ -1,8 +1,8 @@
 package service
 
-// 议题 1 的表驱动单测：DELETE /api/cluster.kuboard.cn/v4/cluster 的**存在性语义**。
+// 议题 1 的表驱动单测：DELETE /api/cluster.kubuddy.cn/v4/cluster 的**存在性语义**。
 //
-// 上游真相源：cn/kuboard/cluster/ClusterService.java:482-506（deleteClusterById）
+// 上游真相源：cn/kubuddy/cluster/ClusterService.java:482-506（deleteClusterById）
 //
 //	ClusterEntity clusterEntity = (ClusterEntity)this.clusterMapper.selectById(uid);
 //	if (clusterEntity != null) {
@@ -22,7 +22,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // TestDeleteClusterExistenceSemantics 表驱动钉住「存在 ⇒ data=1 / 不存在 ⇒ data=0，

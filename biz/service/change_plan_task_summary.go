@@ -4,7 +4,7 @@ package service
 //
 // 上游出处：
 //
-//	ChangePlanController.java:102-111      taskSummary（GET /api/mcp.kuboard.cn/v4/change-plans/task-summary）
+//	ChangePlanController.java:102-111      taskSummary（GET /api/mcp.kubuddy.cn/v4/change-plans/task-summary）
 //	McpChangePlanService.java:395-417       taskSummary 聚合
 //	McpChangePlanService.java:1083-1160     TaskGroup（add / toView / SUMMARY_ORDER）
 //	McpChangePlanService.java:331-381       conflictsByPlan（只保留「更新的那个 plan」的冲突）
@@ -18,7 +18,7 @@ package service
 //	McpChangePlanRegistry.java:348-433      buildPlanListWrapper（status 非法 ⇒ null ⇒ 空列表）
 //	PlanStatus.java:4-20                    状态枚举与终态集合
 //
-// ⚠️ 返回**裸 JSON 数组**（上游签名是 List<Map<String,Object>>）⇒ 不套 KuboardResponse 信封，
+// ⚠️ 返回**裸 JSON 数组**（上游签名是 List<Map<String,Object>>）⇒ 不套 KubuddyResponse 信封，
 // 走 emitPlanJSON（与仓内其它 change-plan 端点同款：安全 6 头 + application/json;charset=UTF-8
 // + vary + chunked）。
 
@@ -34,11 +34,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gopkg.in/yaml.v3"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册任务分组摘要端点。
@@ -89,7 +89,7 @@ type planTaskGroup struct {
 	planIDs         []string
 }
 
-// taskSummary 实现 GET /api/mcp.kuboard.cn/v4/change-plans/task-summary。
+// taskSummary 实现 GET /api/mcp.kubuddy.cn/v4/change-plans/task-summary。
 //
 // 上游：resolveUserId() 失败 ⇒ McpChangePlanUnauthenticatedException ⇒ 401 + 无信封
 // （与仓内其它 change-plan 端点同款：changePlanUnauthenticated）。

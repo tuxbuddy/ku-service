@@ -1,8 +1,8 @@
 package service
 
-// LoginControllerMfa（/api/login.kuboard.cn/v4/login-mfa/**）的 4 条路由实现。
+// LoginControllerMfa（/api/login.kubuddy.cn/v4/login-mfa/**）的 4 条路由实现。
 //
-// 对齐原版 cn.kuboard.login.LoginControllerMfa + cn.kuboard.auth.mfa.MfaEnrollmentService：
+// 对齐原版 cn.kubuddy.login.LoginControllerMfa + cn.kubuddy.auth.mfa.MfaEnrollmentService：
 //
 //   - getEnroll                          GET    /login-mfa/enroll
 //   - postEnroll                         POST   /login-mfa/enroll
@@ -17,7 +17,7 @@ package service
 //   - **TOTP 码不是 6 位数字** ⇒ 原版 TotpUtils.verifyCode 抛 IllegalArgumentException
 //     ⇒ 500「code must be a 6-digit number」（不是 400）
 //   - 请求体 @Valid：postEnroll 需要 totpCode、deleteEnroll 需要 currentPassword、
-//     regenerate 需要 authCode ⇒ 缺失时是**绑定阶段**的 400：KuboardResponse
+//     regenerate 需要 authCode ⇒ 缺失时是**绑定阶段**的 400：KubuddyResponse
 //     信封 + Spring 校验 message（handleMethodArgumentNotValid），不是业务错误
 //     ——原版全仓没有 "Invalid request content. 字样
 //   - 恢复码：10 个 × 16 位 Base32 字符，落库时逐个 bcrypt 后存成 JSON 数组
@@ -40,11 +40,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册 MFA 的 4 条路由。
@@ -110,7 +110,7 @@ func (s *Services) mfaCurrentUser(ctx context.Context, c *app.RequestContext) (*
 	return &user, true
 }
 
-// mfaGetEnroll 实现 GET /api/login.kuboard.cn/v4/login-mfa/enroll。
+// mfaGetEnroll 实现 GET /api/login.kubuddy.cn/v4/login-mfa/enroll。
 //
 // 原版：未启用 MFA ⇒ 412「管理员未启用 MFA」；已绑定 ⇒ 409「MFA 已绑定」；
 // 否则生成 secret + otpauthUri（+ 恢复码）。
@@ -153,7 +153,7 @@ func (s *Services) mfaGetEnroll(ctx context.Context, c *app.RequestContext, req 
 	response.OK(c, out)
 }
 
-// mfaPostEnroll 实现 POST /api/login.kuboard.cn/v4/login-mfa/enroll。
+// mfaPostEnroll 实现 POST /api/login.kubuddy.cn/v4/login-mfa/enroll。
 //
 // 原版：已绑定 ⇒ 409；取（已生成的）pending secret，校验 TOTP ⇒ 失败 400；
 // 成功后写 mfa_secret / mfa_bound_at / mfa_recovery_codes。
@@ -163,7 +163,7 @@ func (s *Services) mfaPostEnroll(ctx context.Context, c *app.RequestContext, req
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	// @Valid：totpCode 必填（@NotEmpty：null 或 "" 才失败）⇒ 400 KuboardResponse
+	// @Valid：totpCode 必填（@NotEmpty：null 或 "" 才失败）⇒ 400 KubuddyResponse
 	// + Spring 校验 message（handleMethodArgumentNotValid）
 	if r.TotpCode == "" {
 		authValidationFail(c, authGenericMfaPostEnroll, 0, []authValidField{{
@@ -219,11 +219,11 @@ func (s *Services) mfaPostEnroll(ctx context.Context, c *app.RequestContext, req
 		return
 	}
 	// 原版 confirmEnrollment 绑定成功后自写审计（MfaEnrollmentService.java:105）
-	s.auditWriteMfaEvent(ctx, "login.kuboard.cn", "mfa-enroll", "create", "MFA enrolled")
+	s.auditWriteMfaEvent(ctx, "login.kubuddy.cn", "mfa-enroll", "create", "MFA enrolled")
 	response.OK(c, out)
 }
 
-// mfaDeleteEnroll 实现 DELETE /api/login.kuboard.cn/v4/login-mfa/enroll。
+// mfaDeleteEnroll 实现 DELETE /api/login.kubuddy.cn/v4/login-mfa/enroll。
 //
 // 原版：未绑定 ⇒ 409「MFA 未绑定」；webhook 来源跳过密码校验；
 // 其余校验 base64 密码 ⇒ 失败 400「密码错误」；成功后清空 mfa_* 三个字段。
@@ -233,7 +233,7 @@ func (s *Services) mfaDeleteEnroll(ctx context.Context, c *app.RequestContext, r
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	// @Valid：currentPassword 必填 ⇒ 400 KuboardResponse + Spring 校验 message
+	// @Valid：currentPassword 必填 ⇒ 400 KubuddyResponse + Spring 校验 message
 	if r.CurrentPassword == "" {
 		authValidationFail(c, authGenericMfaDeleteEnroll, 0, []authValidField{{
 			obj: "mfaUnbindRequest", field: "currentPassword", kind: authValidNotEmpty,
@@ -273,11 +273,11 @@ func (s *Services) mfaDeleteEnroll(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 	// 原版 unbindMfa 解绑成功后自写审计（MfaEnrollmentService.java:132）
-	s.auditWriteMfaEvent(ctx, "login.kuboard.cn", "mfa-enroll", "delete", "MFA unbound")
+	s.auditWriteMfaEvent(ctx, "login.kubuddy.cn", "mfa-enroll", "delete", "MFA unbound")
 	response.OK(c, "MFA 已解绑")
 }
 
-// mfaRegenerateRecoveryCodes 实现 POST /api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate。
+// mfaRegenerateRecoveryCodes 实现 POST /api/login.kubuddy.cn/v4/login-mfa/recovery-codes/regenerate。
 //
 // 原版：未绑定 ⇒ 409「MFA 未绑定」；authCode 是 6 位数字 ⇒ 按 TOTP 校验；
 // 否则按恢复码校验；都不通过 ⇒ 400「MFA 校验码无效」。
@@ -290,7 +290,7 @@ func (s *Services) mfaRegenerateRecoveryCodes(ctx context.Context, c *app.Reques
 		response.Fail(c, http.StatusBadRequest, "请求参数缺失")
 		return
 	}
-	// @Valid：authCode 必填 ⇒ 400 KuboardResponse + Spring 校验 message
+	// @Valid：authCode 必填 ⇒ 400 KubuddyResponse + Spring 校验 message
 	if r.AuthCode == "" {
 		authValidationFail(c, authGenericMfaRegenerate, 0, []authValidField{{
 			obj: "regenerateRecoveryCodesRequest", field: "authCode", kind: authValidNotEmpty,
@@ -323,7 +323,7 @@ func (s *Services) mfaRegenerateRecoveryCodes(ctx context.Context, c *app.Reques
 		return
 	}
 	// 原版 regenerateRecoveryCodes 重生成成功后自写审计（MfaEnrollmentService.java:177）
-	s.auditWriteMfaEvent(ctx, "login.kuboard.cn", "mfa", "update", "User regenerated MFA recovery codes")
+	s.auditWriteMfaEvent(ctx, "login.kubuddy.cn", "mfa", "update", "User regenerated MFA recovery codes")
 	response.OK(c, orderedmap.New().
 		Put("recoveryCodes", codes).
 		Put("remaining", len(codes)))

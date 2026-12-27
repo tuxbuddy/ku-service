@@ -5,7 +5,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册匿名域路由（免认证）。
@@ -21,7 +21,7 @@ func init() {
 	})
 }
 
-// getLoginConfig 实现 GET /api/anonymous.kuboard.cn/v4/login-config。
+// getLoginConfig 实现 GET /api/anonymous.kubuddy.cn/v4/login-config。
 //
 // 原实现返回 Map<String, Object>（LinkedHashMap，字段顺序固定），
 // 这里用有序结构体还原同样的键序与「null 即省略」语义。
@@ -52,7 +52,7 @@ func (s *Services) getLoginConfig(ctx context.Context, c *app.RequestContext) {
 	out.Put("enableOidc", cfg.EnableOidc)
 	if cfg.EnableOidc {
 		out.Put("oidcDisplayName", cfg.OidcDisplayName)
-		out.Put("oidcLoginUrl", "/api/anonymous.kuboard.cn/v4/oidc/login-start")
+		out.Put("oidcLoginUrl", "/api/anonymous.kubuddy.cn/v4/oidc/login-start")
 	}
 	out.Put("oidcSilentRefreshEnabled", cfg.OidcSilentRefreshEnabled)
 	out.Put("oidcSilentRefreshThresholdSeconds", cfg.OidcSilentRefreshThreshold())
@@ -61,12 +61,12 @@ func (s *Services) getLoginConfig(ctx context.Context, c *app.RequestContext) {
 	response.OK(c, out)
 }
 
-// getConfigBranding 实现 GET /api/anonymous.kuboard.cn/v4/branding。
+// getConfigBranding 实现 GET /api/anonymous.kubuddy.cn/v4/branding。
 func (s *Services) getConfigBranding(ctx context.Context, c *app.RequestContext) {
 	response.OK(c, s.Conf.LoadBranding())
 }
 
-// LoginStart 实现 GET /api/anonymous.kuboard.cn/v4/oidc/login-start（OidcLoginController.loginStart）。
+// LoginStart 实现 GET /api/anonymous.kubuddy.cn/v4/oidc/login-start（OidcLoginController.loginStart）。
 //
 // 黄金实测（未配置 OIDC 时）：503 {"code":503,"message":"oidc_not_configured"}，
 // ct=application/json（无 charset）、chunked、vary: accept-encoding、token 行带 Kb-Auth-Time。

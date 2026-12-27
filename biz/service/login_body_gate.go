@@ -6,7 +6,7 @@ package service
 //	43 集群对拍（对照原版 kb-orig v4.3.7.1）实测 ——
 //	  · body 是 **非 JSON 对象**（null / 数字 / 字符串 / 数组）⇒ **白标 500**；
 //	  · body 里字段类型与 DTO 不符（number 落在 string 字段上）⇒ **白标 500**；
-//	  · body 是合法 JSON 对象但字段值非法（缺 password / username 为空）⇒ **400**（KuboardResponse）；
+//	  · body 是合法 JSON 对象但字段值非法（缺 password / username 为空）⇒ **400**（KubuddyResponse）；
 //	  · body 合法且字段齐全但口令错 ⇒ **401**。
 //	即「**解析/类型绑定失败 ⇒ 500，只有 @Valid 语义失败才是 400**」。
 //
@@ -24,12 +24,12 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
 )
 
 // loginPath 是登录端点的路径（原版白标 500 的 path 字段取它）。
-const loginPath = "/api/login.kuboard.cn/v4/login"
+const loginPath = "/api/login.kubuddy.cn/v4/login"
 
 // ErrLoginBodyNotBindable 表示登录 body 无法按原版口径绑定（⇒ 白标 500）。
 var ErrLoginBodyNotBindable = errors.New("login body is not bindable")

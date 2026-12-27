@@ -1,7 +1,7 @@
 package sysconf
 
 // ConfigClusterSyncStaleThreshold 是上游 ConfigClusterSync 的 staleThresholdMinutes
-// 字段子集（上游 cn/kuboard/systemconfig/config/ConfigClusterSync.java:74：
+// 字段子集（上游 cn/kubuddy/systemconfig/config/ConfigClusterSync.java:74：
 //
 //	private int staleThresholdMinutes = 60;
 //	public static final int DEFAULT_STALE_THRESHOLD_MINUTES = 60;
@@ -14,13 +14,13 @@ type ConfigClusterSyncStaleThreshold struct {
 }
 
 // DefaultStaleThresholdMinutes 对齐上游 DEFAULT_STALE_THRESHOLD_MINUTES
-// （cn/kuboard/systemconfig/config/ConfigClusterSync.java:75）。
+// （cn/kubuddy/systemconfig/config/ConfigClusterSync.java:75）。
 const DefaultStaleThresholdMinutes = 60
 
 // ConfigClusterSyncFsyncWatchWindow 是上游 ConfigClusterSync 的
 // fsyncWatchCacheWindowSeconds 字段子集。
 //
-// 上游 cn/kuboard/systemconfig/config/ConfigClusterSync.java:61 + :158-160：
+// 上游 cn/kubuddy/systemconfig/config/ConfigClusterSync.java:61 + :158-160：
 //
 //	private int fsyncWatchCacheWindowSeconds;   // 无初值 ⇒ 默认 0
 //	public int getFsyncWatchCacheWindowSeconds() {
@@ -81,7 +81,7 @@ func (s *Store) ClusterSyncStaleThresholdMinutes() int {
 
 // ConfigClusterSyncDegradeWindow 是上游 ConfigClusterSync 的 degradeWindowMinutes 字段子集。
 //
-// 上游 cn/kuboard/systemconfig/config/ConfigClusterSync.java:57-58,151-152：
+// 上游 cn/kubuddy/systemconfig/config/ConfigClusterSync.java:57-58,151-152：
 //
 //	private int degradeWindowMinutes = 30;
 //	public static final int DEFAULT_DEGRADE_WINDOW_MINUTES = 30;
@@ -116,7 +116,7 @@ func (s *Store) ClusterSyncDegradeWindowMinutes() int {
 // ConfigClusterSyncNoProgress 是上游 ConfigClusterSync 的
 // fsyncRestartOnNoProgressInMinutes 字段子集。
 //
-// 上游 cn/kuboard/systemconfig/config/ConfigClusterSync.java:15,262-265：
+// 上游 cn/kubuddy/systemconfig/config/ConfigClusterSync.java:15,262-265：
 //
 //	private int fsyncRestartOnNoProgressInMinutes = 10;
 //	public int getFsyncRestartOnNoProgressInMinutes() { return this.fsyncRestartOnNoProgressInMinutes; }

@@ -6,12 +6,13 @@
   ⇒ beforeObj=ORIGINAL、集群=UPDATED → rollback ⇒ 集群恢复 ORIGINAL、step=ROLLED_BACK、
   plan 状态不变 → 负例矩阵 → cleanup。
 """
+import os
 import base64, json, subprocess, sys, time, urllib.request, urllib.error
 
 MINE = "http://127.0.0.1:19090"
 AK_SK = "Bearer akprobe001.skprobe001"
 SSE = "text/event-stream, application/json"
-ADMIN = base64.b64encode(b"Kuboard123").decode()
+ADMIN = base64.b64encode(os.environ["KB_PASS"].encode()).decode()
 CLUSTER = "9zqgtdd3ozcw"  # mine 的 k3s-rpi5 uid
 KUBECTL = ["kubectl", "--kubeconfig", "/Users/zhangyi/.kube/rpi5-021"]
 CM = "rollback-e2e-probe"
@@ -23,7 +24,7 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + ((" | " + detail[:260]) if detail and not ok else ""))
 
 def sql(q):
-    out = subprocess.run(["docker", "exec", "kb-ddl-test-mysql", "mysql", "-uroot", "-pkuboard", "-N", "-e", q],
+    out = subprocess.run(["docker", "exec", "kb-ddl-test-mysql", "mysql", "-uroot", "-pkubuddy", "-N", "-e", q],
                          capture_output=True, text=True)
     return out.stdout.strip()
 
@@ -122,7 +123,7 @@ def main():
     if not wait_for_tunnel():
         print("SKIP: tunnel not stable, rerun later")
         return 2
-    _, adm_jwt_b = req("POST", MINE + "/api/login.kuboard.cn/v4/login",
+    _, adm_jwt_b = req("POST", MINE + "/api/login.kubuddy.cn/v4/login",
                        body={"username": "admin", "password": ADMIN, "userSource": "dao"})
     jwt = json.loads(adm_jwt_b)["data"]["accessToken"]
     authz = "Bearer " + jwt
@@ -148,7 +149,7 @@ def main():
     p = m.tool("finalize_plan", {"planId": pid})
     check("R3 finalize", p.get("status") == "PENDING" or p.get("success") is not False, json.dumps(p)[:200])
 
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/approve" % pid, token=authz, body={})
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/approve" % pid, token=authz, body={})
     d = json.loads(b)
     tok = d.get("approvalToken")
     check("R4 approve", st == 200 and bool(tok), b[:200])
@@ -158,46 +159,46 @@ def main():
     cm_now = get_cm_data()
     check("R6 集群已变 UPDATED", cm_now == "UPDATED", "role=" + str(cm_now))
 
-    row = sql("SELECT before_obj_json IS NOT NULL AND before_obj_json != '' FROM kuboard.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
+    row = sql("SELECT before_obj_json IS NOT NULL AND before_obj_json != '' FROM kubuddy.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
     check("R7 beforeObj 已捕获", row == "1", "before_obj_json present=" + str(row))
 
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/rollback" % pid, token=authz, body={})
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/rollback" % pid, token=authz, body={})
     d = json.loads(b)
     check("R8 rollback 200 + plan 状态不变(APPLIED)", st == 200 and d.get("status") == "APPLIED",
           b[:220])
     cm_now = get_cm_data()
     check("R9 集群恢复 ORIGINAL", cm_now == "ORIGINAL", "role=" + str(cm_now))
-    step_st = sql("SELECT status FROM kuboard.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
+    step_st = sql("SELECT status FROM kubuddy.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
     check("R10 step=ROLLED_BACK", step_st == "ROLLED_BACK", step_st)
 
     # R11 重复回滚：step 已非 APPLIED ⇒ skipped 全部，plan 状态仍 APPLIED
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/rollback-e2e-ignore" % (), token=authz, body={}) if False else req(
-        "POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/rollback" % pid, token=authz, body={})
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/rollback-e2e-ignore" % (), token=authz, body={}) if False else req(
+        "POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/rollback" % pid, token=authz, body={})
     d = json.loads(b)
     check("R11 二次回滚 no-op", st == 200 and d.get("status") == "APPLIED" and d.get("plan", {}).get("steps", [{}])[0].get("status") == "ROLLED_BACK", b[:200])
 
     # R12 非回滚态 plan ⇒ 业务错 Map
     p2 = m.tool("create_plan", {"description": "e2e: not rollback-able"})
     pid2 = p2.get("planId")
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/rollback" % pid2, token=authz, body={})
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/rollback" % pid2, token=authz, body={})
     d = json.loads(b)
     check("R12 CREATED 态拒绝回滚", st == 200 and d.get("success") is False and "cannot be rolled back" in d.get("message", ""), b[:200])
 
     # R13 未知 plan ⇒ {success:false,message:plan not found}
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/no-such-plan/rollback", token=authz, body={})
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/no-such-plan/rollback", token=authz, body={})
     d = json.loads(b)
     check("R13 未知 plan", st == 200 and d.get("success") is False and "plan not found" in d.get("message", ""), b[:200])
 
     # R14 非 owner ⇒ 403 forbidden Map
-    _, db_b = req("POST", MINE + "/api/login.kuboard.cn/v4/login",
-                  body={"username": "diffuser", "password": base64.b64encode(b"Kuboard123").decode(), "userSource": "dao"})
+    _, db_b = req("POST", MINE + "/api/login.kubuddy.cn/v4/login",
+                  body={"username": "diffuser", "password": base64.b64encode(os.environ["KB_PASS"].encode()).decode(), "userSource": "dao"})
     djwt = json.loads(db_b)["data"]["accessToken"]
-    st, b = req("POST", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s/rollback" % pid, token="Bearer " + djwt, body={})
+    st, b = req("POST", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s/rollback" % pid, token="Bearer " + djwt, body={})
     d = json.loads(b)
     check("R14 非 owner 403", st == 403 and d.get("error") == "forbidden" and d.get("planId") == pid, b[:200])
 
     # R15 getPlan 非 owner 同款 403
-    st, b = req("GET", MINE + "/api/mcp.kuboard.cn/v4/change-plans/%s" % pid, token="Bearer " + djwt)
+    st, b = req("GET", MINE + "/api/mcp.kubuddy.cn/v4/change-plans/%s" % pid, token="Bearer " + djwt)
     d = json.loads(b)
     check("R15 getPlan 非 owner 403", st == 403 and d.get("error") == "forbidden", b[:200])
 
@@ -232,10 +233,10 @@ def main():
 
     # cleanup
     kubectl("delete", "configmap", CM, "-n", "default", "--ignore-not-found")
-    sql("DELETE FROM kuboard.kb_mcp_change_plan_step WHERE plan_id IN ('%s','%s')" % (pid, pid2))
-    sql("DELETE FROM kuboard.kb_mcp_change_plan WHERE id IN ('%s','%s')" % (pid, pid2))
-    sql("DELETE FROM kuboard.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
-    sql("DELETE FROM kuboard.kb_mcp_change_plan WHERE id='%s'" % pid)
+    sql("DELETE FROM kubuddy.kb_mcp_change_plan_step WHERE plan_id IN ('%s','%s')" % (pid, pid2))
+    sql("DELETE FROM kubuddy.kb_mcp_change_plan WHERE id IN ('%s','%s')" % (pid, pid2))
+    sql("DELETE FROM kubuddy.kb_mcp_change_plan_step WHERE plan_id='%s'" % pid)
+    sql("DELETE FROM kubuddy.kb_mcp_change_plan WHERE id='%s'" % pid)
 
     fails = [r for r in results if not r[1]]
     print("=== 总计 %d：PASS %d / FAIL %d ===" % (len(results), len(results) - len(fails), len(fails)))

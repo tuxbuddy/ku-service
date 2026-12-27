@@ -71,7 +71,7 @@ var upstreamStaticExts = map[string]bool{
 }
 
 // upstreamCacheControl 复刻上游 StaticResourceCacheControlFilter.resolveCacheControl
-// （cn/kuboard/config/StaticResourceCacheControlFilter.java:32-66）。
+// （cn/kubuddy/config/StaticResourceCacheControlFilter.java:32-66）。
 //
 // 返回值 = 该过滤器**预置**的 Cache-Control 值；空串表示「不预置」⇒
 // 交给 Spring Security 的 CacheControlHeadersWriter 写默认三头。

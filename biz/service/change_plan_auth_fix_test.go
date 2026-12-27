@@ -13,7 +13,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
 )
 
 func TestPlanMethodsUnauthenticatedNoEnvelope(t *testing.T) {
@@ -43,7 +43,7 @@ func TestPlanMethodsUnauthenticatedNoEnvelope(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			s := newGetPlanFixture(t)
-			c := newFixCtx(http.MethodPost, "/api/mcp.kuboard.cn/v4/change-plans/p1")
+			c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p1")
 			tc.call(s, c)
 			if got := c.Response.StatusCode(); got != http.StatusUnauthorized {
 				t.Fatalf("状态码 = %d, want 401 (body=%s)", got, c.Response.Body())

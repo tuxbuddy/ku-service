@@ -1,7 +1,7 @@
 package sysconf
 
-// OIDC 字段加密（对齐原实现 cn.kuboard.auth.oidc.OidcFieldCipher 与
-// cn.kuboard.auth.oidc.OidcProviderConfigCipher）。
+// OIDC 字段加密（对齐原实现 cn.kubuddy.auth.oidc.OidcFieldCipher 与
+// cn.kubuddy.auth.oidc.OidcProviderConfigCipher）。
 //
 // 规格（与原版逐项对齐）：
 //
@@ -44,7 +44,7 @@ const (
 	oidcClientSecretField = "oidcClientSecret"
 )
 
-// OidcFieldCipher 对齐原实现 cn.kuboard.auth.oidc.OidcFieldCipher。
+// OidcFieldCipher 对齐原实现 cn.kubuddy.auth.oidc.OidcFieldCipher。
 type OidcFieldCipher struct {
 	store *Store
 
@@ -143,7 +143,7 @@ func (c *OidcFieldCipher) keyV2Bytes() ([]byte, error) {
 	return key, nil
 }
 
-// OidcProviderConfigCipher 对齐原实现 cn.kuboard.auth.oidc.OidcProviderConfigCipher。
+// OidcProviderConfigCipher 对齐原实现 cn.kubuddy.auth.oidc.OidcProviderConfigCipher。
 type OidcProviderConfigCipher struct {
 	field *OidcFieldCipher
 }

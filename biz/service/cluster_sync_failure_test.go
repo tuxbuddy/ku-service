@@ -3,10 +3,10 @@ package service
 // 集群载荷面的「失败详情 / 受限同步详情 / 全量同步进度」移植回归用例。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/task/SyncFailureAdvisor.java（分类 + hints + advices + detail）
-//   - cn/kuboard/cluster/task/SyncFailureEnricher.java（resolve / attempts / importFailureInfo）
-//   - cn/kuboard/cluster/task/FullSyncRunRegistry.java（运行态与进度）
-//   - cn/kuboard/cluster/task/SyncProgressEnricher.java（progress* 三字段）
+//   - cn/kubuddy/cluster/task/SyncFailureAdvisor.java（分类 + hints + advices + detail）
+//   - cn/kubuddy/cluster/task/SyncFailureEnricher.java（resolve / attempts / importFailureInfo）
+//   - cn/kubuddy/cluster/task/FullSyncRunRegistry.java（运行态与进度）
+//   - cn/kubuddy/cluster/task/SyncProgressEnricher.java（progress* 三字段）
 //
 // ⚠️ 关键语义：
 //   · category 的判定**顺序**不可调换（上游 classify 的 if/else 链）；
@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // syncFailureLogPtr 造一条失败日志（可空字段按需给）。
@@ -205,7 +205,7 @@ func TestSyncFailureInfoShape(t *testing.T) {
 		t.Fatalf("advices 恒存在（上游构造即 new ArrayList）")
 	}
 	if _, ok := got["detail"]; !ok {
-		t.Fatalf("detail 恒存在（上游构造即 new KuboardSyncFailureDetail）")
+		t.Fatalf("detail 恒存在（上游构造即 new KubuddySyncFailureDetail）")
 	}
 }
 

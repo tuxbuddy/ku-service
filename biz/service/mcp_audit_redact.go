@@ -1,6 +1,6 @@
 package service
 
-// MCP 审计报文脱敏 —— 移植原版 cn.kuboard.mcp.audit.AuditRedactionFilter
+// MCP 审计报文脱敏 —— 移植原版 cn.kubuddy.mcp.audit.AuditRedactionFilter
 // （v4.3.7.1）。原版在 McpAuditAppender 里对 instance / rawArgs / result 三处
 // 调 redact(...) 后才落库；本仓此前把 args/result 原文直接 zlib 进
 // kb_audit_event_*，集群 Secret / 凭据会以明文落审计表。

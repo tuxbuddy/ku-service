@@ -210,7 +210,7 @@ func TestEncryptOidcClientSecretInJSON(t *testing.T) {
 	st := newTestStore(t, randomKey(t), "")
 	c := NewOidcProviderConfigCipher(st)
 
-	in := []byte(`{"enableOidc":true,"oidcClientSecret":"top-secret","oidcClientId":"kuboard","nested":{"a":"b,c{d}"}}`)
+	in := []byte(`{"enableOidc":true,"oidcClientSecret":"top-secret","oidcClientId":"kubuddy","nested":{"a":"b,c{d}"}}`)
 	out, err := c.EncryptOidcClientSecretInJSON(in)
 	if err != nil {
 		t.Fatalf("EncryptOidcClientSecretInJSON: %v", err)
@@ -225,7 +225,7 @@ func TestEncryptOidcClientSecretInJSON(t *testing.T) {
 	if !strings.HasPrefix(string(out), `{"enableOidc":true,"oidcClientSecret":`) {
 		t.Fatalf("键序被改动: %s", out)
 	}
-	if !strings.Contains(string(out), `"oidcClientId":"kuboard"`) {
+	if !strings.Contains(string(out), `"oidcClientId":"kubuddy"`) {
 		t.Fatalf("其它字段被改动: %s", out)
 	}
 	if !strings.Contains(string(out), `"nested":{"a":"b,c{d}"}`) {
@@ -245,7 +245,7 @@ func TestEncryptOidcClientSecretInJSONNoField(t *testing.T) {
 	st := newTestStore(t, randomKey(t), "")
 	c := NewOidcProviderConfigCipher(st)
 
-	in := []byte(`{"enableOidc":true,"oidcClientId":"kuboard"}`)
+	in := []byte(`{"enableOidc":true,"oidcClientId":"kubuddy"}`)
 	out, err := c.EncryptOidcClientSecretInJSON(in)
 	if err != nil {
 		t.Fatalf("EncryptOidcClientSecretInJSON: %v", err)

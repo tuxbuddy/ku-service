@@ -2,17 +2,16 @@ package service
 
 // OIDC 登录域（匿名）的三条路由：
 //
-//	GET  /api/anonymous.kuboard.cn/v4/oidc/callback
-//	POST /api/anonymous.kuboard.cn/v4/oidc/finish
+//	GET  /api/anonymous.kubuddy.cn/v4/oidc/callback
+//	POST /api/anonymous.kubuddy.cn/v4/oidc/finish
 //
-// 对齐原版 cn.kuboard.auth.oidc.OidcLoginController。
+// 对齐原版 cn.kubuddy.auth.oidc.OidcLoginController。
 //
 // 黄金实测（本机未配置 OIDC IdP，原版 127.0.0.1:19080 实测）：
 //
 //	GET  /oidc/callback              ⇒ 503 {"message":"oidc_not_configured","code":503,...}
 //	POST /oidc/finish?code=&state=   ⇒ 503 同上
 //	POST /oidc/finish（缺必填参数）     ⇒ 400 ProblemDetail（胶水层参数校验已处理）
-//	POST /oidc/logout                ⇒ 200 {"code":200,"data":{},"timestamp":...}
 //
 // 「是否配置了 IdP」的判定对齐原版 OidcProviderRegistry#currentProvider：
 // 仅当 ConfigLogin.enableOidc = true 且 oidcIssuerUri 非空时才有 provider，
@@ -26,9 +25,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册 OIDC 登录域（匿名）的三条路由。
@@ -68,9 +67,9 @@ func (s *Services) oidcAllowedOrigins() []string {
 	return cfg.OidcAllowedOrigins
 }
 
-// oidcCallback 实现 GET /api/anonymous.kuboard.cn/v4/oidc/callback。
+// oidcCallback 实现 GET /api/anonymous.kubuddy.cn/v4/oidc/callback。
 //
-// 原版流程：state → code → token → JWKS 验签 → 签 Kuboard JWT → 302 落地页。
+// 原版流程：state → code → token → JWKS 验签 → 签 Kubuddy JWT → 302 落地页。
 // 其中第一步（currentProvider）为空时直接 503。
 func (s *Services) oidcCallback(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.OidcLoginControllerCallbackReq)
@@ -80,7 +79,7 @@ func (s *Services) oidcCallback(ctx context.Context, c *app.RequestContext, req 
 	}
 
 	if !s.oidcProviderConfigured() {
-		// 原版：currentProvider() 为空 ⇒ KuboardException(503, "oidc_not_configured")
+		// 原版：currentProvider() 为空 ⇒ KubuddyException(503, "oidc_not_configured")
 		response.Fail(c, http.StatusServiceUnavailable, "oidc_not_configured")
 		return
 	}
@@ -104,9 +103,9 @@ func (s *Services) oidcCallback(ctx context.Context, c *app.RequestContext, req 
 	c.Abort()
 }
 
-// oidcFinish 实现 POST /api/anonymous.kuboard.cn/v4/oidc/finish。
+// oidcFinish 实现 POST /api/anonymous.kubuddy.cn/v4/oidc/finish。
 //
-// 原版流程：SPA 拿到 code 后调用，用 state 换 token、验签、签发 Kuboard JWT。
+// 原版流程：SPA 拿到 code 后调用，用 state 换 token、验签、签发 Kubuddy JWT。
 func (s *Services) oidcFinish(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*auth.OidcLoginControllerFinishReq)
 	if !ok {
@@ -116,7 +115,7 @@ func (s *Services) oidcFinish(ctx context.Context, c *app.RequestContext, req an
 	_ = r
 
 	if !s.oidcProviderConfigured() {
-		// 原版：currentProvider() 为空 ⇒ KuboardException(503, "oidc_not_configured")
+		// 原版：currentProvider() 为空 ⇒ KubuddyException(503, "oidc_not_configured")
 		response.Fail(c, http.StatusServiceUnavailable, "oidc_not_configured")
 		return
 	}
@@ -132,7 +131,7 @@ func (s *Services) oidcFinish(ctx context.Context, c *app.RequestContext, req an
 	}
 	policy := s.Conf.LoadConfigLogin()
 	_ = policy
-	// finish 返回 KuboardLoginResponse 形态（对齐原版 loginService.createJwtForUser 的响应）
+	// finish 返回 KubuddyLoginResponse 形态（对齐原版 loginService.createJwtForUser 的响应）
 	response.OK(c, map[string]any{
 		"accessToken":               token,
 		"tokenId":                   "", // 复刻的 issueToken 内部生成；保持字段存在对齐形态

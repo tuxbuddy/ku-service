@@ -1,9 +1,9 @@
 package service
 
-// 集群非敏感配置更新（对齐上游 Kuboard v4.3.7.1 新增的
-// PUT /api/cluster.kuboard.cn/v4/cluster/{uid}/config）。
+// 集群非敏感配置更新（对齐上游 Kubuddy v4.3.7.1 新增的
+// PUT /api/cluster.kubuddy.cn/v4/cluster/{uid}/config）。
 //
-// 上游语义（cn.kuboard.cluster.ClusterService#updateClusterConfig 反编译取证）：
+// 上游语义（cn.kubuddy.cluster.ClusterService#updateClusterConfig 反编译取证）：
 //
 //	· 集群不存在 ⇒ 404 "集群 {uid} 不存在"
 //	· 只改**非敏感**配置：description / timeZone / serviceNodePortRange；
@@ -24,10 +24,10 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func init() {
@@ -36,7 +36,7 @@ func init() {
 	})
 }
 
-// updateClusterConfig 实现 PUT /api/cluster.kuboard.cn/v4/cluster/{uid}/config。
+// updateClusterConfig 实现 PUT /api/cluster.kubuddy.cn/v4/cluster/{uid}/config。
 func (s *Services) updateClusterConfig(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.ClusterControllerUpdateClusterConfigReq)
 	if !ok {
@@ -44,7 +44,7 @@ func (s *Services) updateClusterConfig(ctx context.Context, c *app.RequestContex
 		return
 	}
 
-	// 请求体是 KuboardClusterConfigUpdate（生成器未把它绑进 req 结构体 ⇒ 读原始体）。
+	// 请求体是 KubuddyClusterConfigUpdate（生成器未把它绑进 req 结构体 ⇒ 读原始体）。
 	body, ok := decodeClusterConfigBody(c.Request.Body())
 	if !ok {
 		// 上游 @RequestBody 读不出来 ⇒ HttpMessageNotReadableException ⇒ 400 ProblemDetail
@@ -55,10 +55,10 @@ func (s *Services) updateClusterConfig(ctx context.Context, c *app.RequestContex
 
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", r.UID).First(&row).Error; err != nil {
-		// 上游 KbAssert.Exists（cn/kuboard/utils/KbAssert.java:9-27）**忽略传入的
+		// 上游 KbAssert.Exists（cn/kubuddy/utils/KbAssert.java:9-27）**忽略传入的
 		// message**，改用 "{apiVersion}/{kind}/{name} is not found." 格式
 		// （cluster 参数为 null ⇒ 不带集群段）⇒ 这里必须逐字同形。
-		response.Fail(c, http.StatusNotFound, "cluster.kuboard.cn/v4/Cluster/"+r.UID+" is not found.")
+		response.Fail(c, http.StatusNotFound, "cluster.kubuddy.cn/v4/Cluster/"+r.UID+" is not found.")
 		return
 	}
 

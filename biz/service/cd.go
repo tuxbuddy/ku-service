@@ -2,18 +2,18 @@ package service
 
 // CdController 的 2 条路由实现。
 //
-// 对应原实现的 cn.kuboard.k8s.cd.CdController：
+// 对应原实现的 cn.kubuddy.k8s.cd.CdController：
 //
-//	updateImageTag  POST /api/cd.kuboard.cn/v4/update-image-tag
-//	restartWorkload POST /api/cd.kuboard.cn/v4/restart-workload
+//	updateImageTag  POST /api/cd.kubuddy.cn/v4/update-image-tag
+//	restartWorkload POST /api/cd.kubuddy.cn/v4/restart-workload
 //
-// ⚠️ **原版有一个必须复刻的"坑"**：AuditFilter 在处理 cd.kuboard.cn 分组时会把
+// ⚠️ **原版有一个必须复刻的"坑"**：AuditFilter 在处理 cd.kubuddy.cn 分组时会把
 // 请求体当 Map 读，并直接 `reqObj.get("cluster").toString()` ——
 // 请求体缺 cluster / namespace / kind / name 任一字段时抛 **NPE**，
 // NPE 发生在 Filter 层 ⇒ 逃过 @ControllerAdvice ⇒ 由容器 /error 兜底 ⇒
-// **500 + Spring 默认错误体**（不是 KuboardResponse 信封）：
+// **500 + Spring 默认错误体**（不是 KubuddyResponse 信封）：
 //
-//	{"timestamp":"…","status":500,"error":"Internal Server Error","path":"/api/cd.kuboard.cn/v4/update-image-tag"}
+//	{"timestamp":"…","status":500,"error":"Internal Server Error","path":"/api/cd.kubuddy.cn/v4/update-image-tag"}
 //
 // 同样的 500 也出现在「请求体不是合法 JSON 对象」时（AuditFilter 的
 // KbObjectMapper.readObject 抛异常）。
@@ -36,11 +36,11 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // ---------------------------------------------------------------------------
@@ -73,7 +73,7 @@ func emitProblemDetail(c *app.RequestContext, status int, title, detail string) 
 	})
 }
 
-// emitErrorBody 输出 KuboardResponse 错误信封（message/code/timestamp，与原版字段序一致）。
+// emitErrorBody 输出 KubuddyResponse 错误信封（message/code/timestamp，与原版字段序一致）。
 func emitErrorBody(c *app.RequestContext, status, code int, msg string) {
 	response.Emit(c, response.Shape{
 		Status: status, CT: "application/json", Vary: "accept-encoding",
@@ -198,10 +198,10 @@ var cdWorkloadKinds = map[string]bool{
 //
 // 原 CdService.java:127,137 在容器循环里执行 req.getImages().entrySet()，images 为
 // null ⇒ NPE；Java 17+（JEP 358）的 getMessage() 文案固定为此串。NPE 抛在控制器
-// 方法内（非 Filter 层）⇒ 走 KuboardExceptionHandler 的 Exception 分支 ⇒ 500 +
-// KuboardResponse 信封（不是 AuditFilter 那种逃过 advice 的白标 500）。
+// 方法内（非 Filter 层）⇒ 走 KubuddyExceptionHandler 的 Exception 分支 ⇒ 500 +
+// KubuddyResponse 信封（不是 AuditFilter 那种逃过 advice 的白标 500）。
 var errCdImagesNPE = errors.New(
-	`Cannot invoke "java.util.Map.entrySet()" because the return value of "cn.kuboard.k8s.cd.model.UpdateImageTagRequest.getImages()" is null`)
+	`Cannot invoke "java.util.Map.entrySet()" because the return value of "cn.kubuddy.k8s.cd.model.UpdateImageTagRequest.getImages()" is null`)
 
 // errCdGetChildNPE 是原版 CdService.updateImageTag 的 getChild 链在 spec/template
 // 缺失时的 JEP 358 NPE 文案（CdService.java:119-121）：
@@ -233,17 +233,17 @@ type cdEndpoint struct {
 var (
 	cdUpdateImageTagEP = cdEndpoint{
 		method:  "updateImageTag",
-		reqType: "cn.kuboard.k8s.cd.model.UpdateImageTagRequest",
+		reqType: "cn.kubuddy.k8s.cd.model.UpdateImageTagRequest",
 		objName: "updateImageTagRequest",
 	}
 	cdRestartWorkloadEP = cdEndpoint{
 		method:  "restartWorkload",
-		reqType: "cn.kuboard.k8s.cd.model.RestartWorkloadRequest",
+		reqType: "cn.kubuddy.k8s.cd.model.RestartWorkloadRequest",
 		objName: "restartWorkloadRequest",
 	}
 )
 
-// cdAuditRequiredFields 是原 AuditFilter 在 cd.kuboard.cn 分组里无保护解引用的字段。
+// cdAuditRequiredFields 是原 AuditFilter 在 cd.kubuddy.cn 分组里无保护解引用的字段。
 var cdAuditRequiredFields = []string{"cluster", "namespace", "kind", "name"}
 
 // cdRequestBody 解析原始请求体。
@@ -364,7 +364,7 @@ func cdReadFields(c *app.RequestContext, body map[string]any) (cluster, namespac
 
 // generic 返回原版 MethodParameter.toGenericString() 形态的方法签名。
 func (ep cdEndpoint) generic() string {
-	return "public cn.kuboard.model.KuboardResponse<?> cn.kuboard.k8s.cd.CdController." +
+	return "public cn.kubuddy.model.KubuddyResponse<?> cn.kubuddy.k8s.cd.CdController." +
 		ep.method + "(" + ep.reqType + ",java.lang.Boolean)"
 }
 
@@ -399,8 +399,8 @@ func cdNotBlankFieldError(ep cdEndpoint, field, rejected string) string {
 //
 // 原版链路：Jackson 读体（含 kind 枚举）成功后，RequestResponseBodyMethodProcessor
 // 才触发 @Valid 校验抛 MethodArgumentNotValidException，由
-// KuboardExceptionHandler.handleMethodArgumentNotValid（KuboardExceptionHandler.java:
-// 168-184）渲染成 **400 + KuboardResponse 信封**（message＝异常 getMessage()），
+// KubuddyExceptionHandler.handleMethodArgumentNotValid（KubuddyExceptionHandler.java:
+// 168-184）渲染成 **400 + KubuddyResponse 信封**（message＝异常 getMessage()），
 // 不是 ProblemDetail "Failed to read request"（那只属于 HttpMessageNotReadable，
 // 即 kind 枚举读取失败，已由 cdCheckKind 承担）。
 //
@@ -465,7 +465,7 @@ func (s *Services) cdCheckAuthority(ctx context.Context, clusterID, namespace, k
 func (s *Services) cdClusterClient(clusterID string) (*cluster.Client, int, string) {
 	var row db.TableCluster
 	if err := s.DB.Where("id = ?", clusterID).First(&row).Error; err != nil {
-		return nil, http.StatusNotFound, "cluster.kuboard.cn/v4/Cluster/" + clusterID + " is not found."
+		return nil, http.StatusNotFound, "cluster.kubuddy.cn/v4/Cluster/" + clusterID + " is not found."
 	}
 	cl, err := cluster.BuildClient(&row)
 	if err != nil {
@@ -507,7 +507,7 @@ func cdDo(cl *cluster.Client, method, url, contentType string, body []byte) (int
 // 4xx ⇒ HttpClientErrorException ⇒ 502 + "targetUrl/response" 文案；
 // 5xx ⇒ HttpServerErrorException ⇒ 落 Exception handler ⇒ 500 + 仅状态行（无响应体）。
 //
-// 证据两侧：KuboardExceptionHandler.java:74-97（4xx 分支 :87-89 在请求上下文里
+// 证据两侧：KubuddyExceptionHandler.java:74-97（4xx 分支 :87-89 在请求上下文里
 // 无条件把 message 改写成 "<状态行> targetUrl: <请求URI> response: <响应体>"）；
 // HttpStatusCodeException.getMessage() 只有 "<状态码> <状态行>"（不含 body），
 // 5xx 无专用 handler ⇒ 落 :143-166 Exception 分支 ⇒ 500。
@@ -519,7 +519,7 @@ func cdFailCluster(c *app.RequestContext, status int, raw []byte) {
 }
 
 // ---------------------------------------------------------------------------
-// POST /api/cd.kuboard.cn/v4/update-image-tag
+// POST /api/cd.kubuddy.cn/v4/update-image-tag
 // ---------------------------------------------------------------------------
 
 // cdUpdateImageTag 实现更新工作负载镜像标签。
@@ -591,8 +591,8 @@ func (s *Services) cdUpdateImageTag(ctx context.Context, c *app.RequestContext, 
 		}
 	} else {
 		if err := cdApplyImages(workload, images); err != nil {
-			// 原版 NPE 抛在控制器方法内 ⇒ KuboardExceptionHandler(Exception)
-			// ⇒ 500 + KuboardResponse 信封（message 为 JEP 358 文案）。
+			// 原版 NPE 抛在控制器方法内 ⇒ KubuddyExceptionHandler(Exception)
+			// ⇒ 500 + KubuddyResponse 信封（message 为 JEP 358 文案）。
 			response.Fail(c, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -679,7 +679,7 @@ func cdApplyImages(workload map[string]any, images map[string]string) error {
 }
 
 // cdFailUpstreamIO 渲染 CD 侧连接/IO 失败：原版 RestClient 的连接错误是
-// ResourceAccessException，无专用 handler ⇒ 落 KuboardExceptionHandler:143-166
+// ResourceAccessException，无专用 handler ⇒ 落 KubuddyExceptionHandler:143-166
 // Exception 分支 ⇒ 500（不是 502）。
 //
 // 分型与文案复用同包 nodeInfoFailUpstream 的 status=0 分支（底层错误文本；
@@ -701,7 +701,7 @@ func cdJSONToAny(raw []byte) any {
 }
 
 // ---------------------------------------------------------------------------
-// POST /api/cd.kuboard.cn/v4/restart-workload
+// POST /api/cd.kubuddy.cn/v4/restart-workload
 // ---------------------------------------------------------------------------
 
 // cdRestartWorkload 实现重启工作负载。

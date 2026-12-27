@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 func TestBackupReminderTodoShortCircuitsBeforeAccessRules(t *testing.T) {
@@ -29,7 +29,7 @@ func TestBackupReminderTodoShortCircuitsBeforeAccessRules(t *testing.T) {
 		t.Fatalf("插入备份记录失败: %v", err)
 	}
 	user := &db.TableUser{ID: "u1", Source: "dao"}
-	c := newFixCtx(http.MethodGet, "/api/login.kuboard.cn/v4/login-todo-list")
+	c := newFixCtx(http.MethodGet, "/api/login.kubuddy.cn/v4/login-todo-list")
 	sqls := captureIncrementalSQL(t, d, func() {
 		if todo := s.backupReminderTodo(c, user); todo != nil {
 			t.Fatalf("最近已备份不应产生提醒待办: %+v", todo)

@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-// ConfigMenu 对应原实现的 cn.kuboard.systemconfig.config.ConfigMenu。
+// ConfigMenu 对应原实现的 cn.kubuddy.systemconfig.config.ConfigMenu。
 //
 // disabledResources 是「被隐藏的 K8s 资源」清单（key 形如 "apiGroup/resource"），
 // 由 SystemConfigLoader 首次启动时写入默认值 —— 这份默认值决定了

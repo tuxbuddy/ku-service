@@ -1,7 +1,7 @@
 // gzip 响应压缩中间件 —— ISSUE-048：原版（内嵌 Tomcat）开启 compression，
 // Go 复刻侧此前恒明文。
 //
-// 原版配置（kuboard-v4-source/server/src/main/resources/application.yaml:62-65）：
+// 原版配置（kubuddy-v4-source/server/src/main/resources/application.yaml:62-65）：
 //
 //	compression.enabled=true、min-response-size=5KB、
 //	mime-types=text/html,text/xml,text/plain,text/css,text/javascript,

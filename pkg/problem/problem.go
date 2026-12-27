@@ -1,6 +1,6 @@
 // Package problem 实现 Spring Boot 6 的 RFC 7807 ProblemDetail 错误格式。
 //
-// 原系统的**参数校验失败**与**静态资源未找到**不走 KuboardResponse，
+// 原系统的**参数校验失败**与**静态资源未找到**不走 KubuddyResponse，
 // 而是 Spring 的默认错误体：
 //
 //	{
@@ -8,14 +8,14 @@
 //	  "title": "Bad Request",
 //	  "status": 400,
 //	  "detail": "Required parameter 'startTime' is not present.",
-//	  "instance": "/api/audit.kuboard.cn/v4/audit-event"
+//	  "instance": "/api/audit.kubuddy.cn/v4/audit-event"
 //	}
 //
 // Content-Type 为 application/problem+json。
 //
-// ⚠️ 与 KuboardResponse 的区别很重要：KuboardResponse 用于**业务异常**
+// ⚠️ 与 KubuddyResponse 的区别很重要：KubuddyResponse 用于**业务异常**
 //
-//	（原 KuboardExceptionHandler），ProblemDetail 用于**框架层异常**
+//	（原 KubuddyExceptionHandler），ProblemDetail 用于**框架层异常**
 //	（参数缺失、资源不存在）。
 package problem
 
@@ -27,7 +27,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // ContentType 是 ProblemDetail 的响应类型。

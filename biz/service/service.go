@@ -1,4 +1,4 @@
-// Package service 承载 Kuboard 的业务实现。
+// Package service 承载 Kubuddy 的业务实现。
 //
 // 分层约定：
 //
@@ -17,11 +17,11 @@ import (
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/leader"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
-	"github.com/yi-nology/kubuddy-service/pkg/version"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/leader"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/version"
 )
 
 // Services 汇总全部业务服务。
@@ -106,7 +106,7 @@ func New(d *gorm.DB, cfg *config.Config) *Services {
 	}
 
 	// SSE 通道二选一（对齐原版 @ConditionalOnProperty
-	// prefix=kuboard.application.cache name=provider havingValue=redis）：
+	// prefix=kubuddy.application.cache name=provider havingValue=redis）：
 	//
 	//	redis ⇒ RedisSsePublisher 发到频道，RedisSseListener 订阅后扇出本地
 	//	其它 ⇒ MemorySsePublisher 进程内直连 listener
@@ -164,13 +164,5 @@ func (s *Services) isLeader() bool {
 	return s.Leader.IsLeader()
 }
 
-// Version 返回本产品（KuBuddy）的版本号，由构建期 ldflags 注入。
-//
-// ⚠️ 对外暴露的版本号**一律是它**：
-//
-//	· 诊断接口的 platform.version；
-//	· 备份导出的 metadata.kubuddyVersion。
-//
-// 上游基线（被复刻的 Kuboard 版本）见 version.UpstreamVersion ——
-// 那是**对打用的内部契约常量**，不出现在任何对外响应里。
+// Version returns the version used by diagnostics and configuration snapshots.
 func Version() string { return version.Version() }

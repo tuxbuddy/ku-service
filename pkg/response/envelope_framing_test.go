@@ -1,6 +1,6 @@
 package response
 
-// 业务信封（KuboardResponse）的交付形态与 Vary 口径钉测（43 集群对拍差异 D-7）。
+// 业务信封（KubuddyResponse）的交付形态与 Vary 口径钉测（43 集群对拍差异 D-7）。
 //
 // 依据（对照原版 kb-orig v4.3.7.1 实测）：
 //	GET/OPTIONS   ⇒ chunked + vary: accept-encoding
@@ -32,12 +32,12 @@ func TestEnvelopeModeByMethodAndPath(t *testing.T) {
 		wantMode     int
 		wantVary     string
 	}{
-		{"GET", "/api/anonymous.kuboard.cn/v4/login-config", ModeChunked, "accept-encoding"},
-		{"OPTIONS", "/api/anonexistent.kuboard.cn/v4/x", ModeChunked, "accept-encoding"},
-		{"POST", "/api/login.kuboard.cn/v4/login", ModeClose, ""},
-		{"PUT", "/api/cluster.kuboard.cn/v4/cluster", ModeClose, ""},
-		{"DELETE", "/api/cluster.kuboard.cn/v4/cluster", ModeClose, ""},
-		{"HEAD", "/api/anonymous.kuboard.cn/v4/login-config", ModeClose, "accept-encoding"},
+		{"GET", "/api/anonymous.kubuddy.cn/v4/login-config", ModeChunked, "accept-encoding"},
+		{"OPTIONS", "/api/anonexistent.kubuddy.cn/v4/x", ModeChunked, "accept-encoding"},
+		{"POST", "/api/login.kubuddy.cn/v4/login", ModeClose, ""},
+		{"PUT", "/api/cluster.kubuddy.cn/v4/cluster", ModeClose, ""},
+		{"DELETE", "/api/cluster.kubuddy.cn/v4/cluster", ModeClose, ""},
+		{"HEAD", "/api/anonymous.kubuddy.cn/v4/login-config", ModeClose, "accept-encoding"},
 		{"GET", "/index.html", ModeChunked, "accept-encoding"},
 	}
 	for _, tc := range cases {
@@ -62,7 +62,7 @@ func headerLookup(h interface{ VisitAll(f func(k, v []byte)) }, key string) stri
 
 // TestFailEnvelopeHeadersOnWriteMethod 写方法上的业务错误信封：Content-Length 交付且无 vary。
 func TestFailEnvelopeHeadersOnWriteMethod(t *testing.T) {
-	c := newEnvCtx(http.MethodPost, "/api/login.kuboard.cn/v4/login")
+	c := newEnvCtx(http.MethodPost, "/api/login.kubuddy.cn/v4/login")
 	Fail(c, http.StatusUnauthorized, "用户名或密码错误")
 
 	if got := headerLookup(&c.Response.Header, "vary"); got != "" {
@@ -78,7 +78,7 @@ func TestFailEnvelopeHeadersOnWriteMethod(t *testing.T) {
 
 // TestOKEnvelopeHeadersOnGet GET 的业务信封：chunked + vary。
 func TestOKEnvelopeHeadersOnGet(t *testing.T) {
-	c := newEnvCtx(http.MethodGet, "/api/anonymous.kuboard.cn/v4/login-config")
+	c := newEnvCtx(http.MethodGet, "/api/anonymous.kubuddy.cn/v4/login-config")
 	OK(c, map[string]string{"k": "v"})
 
 	if got := headerLookup(&c.Response.Header, "vary"); got != "accept-encoding" {

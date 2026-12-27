@@ -5,7 +5,7 @@ package cluster
 // 原版依据（逐行读过）：ClientBuilderUtils.getSslContext 的 token 分支
 // （ClientBuilderUtils.java:90-96）：
 //
-//	if (KuboardClusterImportTypeEnum.token.equals(...)) {
+//	if (KubuddyClusterImportTypeEnum.token.equals(...)) {
 //	   return SSLFactory.builder().withUnsafeTrustMaterial().withUnsafeHostnameVerifier().build().getSslContext();
 //	}
 //
@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // newSelfSignedTLSServer 起一个自签证书的假 apiserver，/version 返回最小 JSON。

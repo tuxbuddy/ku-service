@@ -6,10 +6,61 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/yi-nology/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
 )
 
-// cn/kuboard/anonymous/AnonymousController.java :: AnonymousController.getConfigBranding
+// OidcBackchannelLogoutService.BackchannelLogoutResult
+type BackchannelLogoutResult struct {
+	RevokedSessions int32 `thrift:"revokedSessions,1" form:"revokedSessions" json:"revokedSessions" query:"revokedSessions"`
+}
+
+func NewBackchannelLogoutResult() *BackchannelLogoutResult {
+	return &BackchannelLogoutResult{}
+}
+
+func (p *BackchannelLogoutResult) InitDefault() {
+}
+
+func (p *BackchannelLogoutResult) GetRevokedSessions() (v int32) {
+	return p.RevokedSessions
+}
+
+func (p *BackchannelLogoutResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("BackchannelLogoutResult(%+v)", *p)
+}
+
+// OidcLoginController.OidcLogoutResult
+type OidcLogoutResult struct {
+	Jti          string `thrift:"jti,1" form:"jti" json:"jti" query:"jti"`
+	IdpLogoutUrl string `thrift:"idpLogoutUrl,2" form:"idpLogoutUrl" json:"idpLogoutUrl" query:"idpLogoutUrl"`
+}
+
+func NewOidcLogoutResult() *OidcLogoutResult {
+	return &OidcLogoutResult{}
+}
+
+func (p *OidcLogoutResult) InitDefault() {
+}
+
+func (p *OidcLogoutResult) GetJti() (v string) {
+	return p.Jti
+}
+
+func (p *OidcLogoutResult) GetIdpLogoutUrl() (v string) {
+	return p.IdpLogoutUrl
+}
+
+func (p *OidcLogoutResult) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("OidcLogoutResult(%+v)", *p)
+}
+
+// AnonymousController.getConfigBranding
 type AnonymousControllerGetConfigBrandingReq struct {
 }
 
@@ -27,7 +78,7 @@ func (p *AnonymousControllerGetConfigBrandingReq) String() string {
 	return fmt.Sprintf("AnonymousControllerGetConfigBrandingReq(%+v)", *p)
 }
 
-// cn/kuboard/anonymous/AnonymousController.java :: AnonymousController.getLoginConfig
+// AnonymousController.getLoginConfig
 type AnonymousControllerGetLoginConfigReq struct {
 }
 

@@ -3,7 +3,7 @@ package service
 // cluster-cache/export 的内容协商单测。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/cache/export/ClusterCacheExportController.java:64-68
+//   - cn/kubuddy/cluster/cache/export/ClusterCacheExportController.java:64-68
 //     （@PostMapping(value = {"/export"}, produces = {"text/csv;charset=UTF-8"})）；
 //   - Spring 在映射阶段按 produces 协商 Accept，协商失败 ⇒ 406 +
 //     HttpMediaTypeNotAcceptableException，detail = "Acceptable representations: [...]."
@@ -13,7 +13,7 @@ package service
 //
 //	{"type":"about:blank","title":"Not Acceptable","status":406,
 //	 "detail":"Acceptable representations: [text/csv;charset=UTF-8].",
-//	 "instance":"/api/cluster.kuboard.cn/v4/cluster-cache/export"}
+//	 "instance":"/api/cluster.kubuddy.cn/v4/cluster-cache/export"}
 //
 // ⚠️ 此时请求体本身非法（导出列为空）**仍然**是 406 ⇒ 406 早于参数校验。
 
@@ -28,7 +28,7 @@ import (
 func newAcceptCtx(accept string) *app.RequestContext {
 	c := app.NewContext(0)
 	c.Request.SetMethod(http.MethodPost)
-	c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster-cache/export")
+	c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster-cache/export")
 	if accept != "" {
 		c.Request.Header.Set("Accept", accept)
 	}

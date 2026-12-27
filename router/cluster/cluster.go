@@ -5,7 +5,7 @@ package cluster
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	cluster "github.com/yi-nology/kubuddy-service/biz/handler/cluster"
+	cluster "github.com/tuxbuddy/kubuddy-service/biz/handler/cluster"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_cluster_kuboard_cn := _api.Group("/cluster.kuboard.cn", _cluster_kuboard_cnMw()...)
+			_cluster_kubuddy_cn := _api.Group("/cluster.kubuddy.cn", _cluster_kubuddy_cnMw()...)
 			{
-				_v4 := _cluster_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _cluster_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.DELETE("/cluster", append(_clustercontrollerdeleteclusterbyidMw(), cluster.ClusterControllerDeleteClusterById)...)
 				_v4.GET("/cluster", append(_clustercontrollerlistclustersMw(), cluster.ClusterControllerListClusters)...)
 				_v4.POST("/cluster", append(_clustercontrollerimportclusterMw(), cluster.ClusterControllerImportCluster)...)

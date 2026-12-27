@@ -5,17 +5,17 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // Kb-Auth-Time 的入站校验与响应签名。
 //
-// 原版两处协作（kuboard-v4-source）：
+// 原版两处协作（kubuddy-v4-source）：
 //
-//   - KuboardUserAuthHeaderFilter：/api/ 与 /k8s-api/（除精确 login-menu）响应
+//   - KubuddyUserAuthHeaderFilter：/api/ 与 /k8s-api/（除精确 login-menu）响应
 //     附带 Kb-Auth-Time = 权威缓存的 signedCreatedTime（ts#md5(ts+盐)#md5(权限快照)）；
-//   - KuboardUserAuthorityFactory.getKuboardUserAuthority：同一头的入站校验
+//   - KubuddyUserAuthorityFactory.getKubuddyUserAuthority：同一头的入站校验
 //     （格式 → 签名 → 快照 hash → 新旧比较），失败抛 AccessDeniedException
 //     "BAD_REQUEST …" ⇒ CustomAccessDeniedHandler 渲染 HTTP 400 + body code=403。
 //
@@ -70,7 +70,7 @@ func validateAuthTime(c *app.RequestContext, path string, user *auth.User) bool 
 		return true
 	}
 	// CustomAccessDeniedHandler 的 BAD_REQUEST 分支：HTTP 400、体三键
-	// code=403（KuboardResponse.error(FORBIDDEN, msg)）、CT 小写 utf-8
+	// code=403（KubuddyResponse.error(FORBIDDEN, msg)）、CT 小写 utf-8
 	//（黄金矩阵 403 deny 用例实测值）、无 at（filter 在 addHeader 前抛）、无 cookie。
 	response.Emit(c, response.Shape{
 		Status: 400, CT: ctJSONLower,

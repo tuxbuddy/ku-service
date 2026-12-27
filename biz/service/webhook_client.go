@@ -1,20 +1,20 @@
 package service
 
-// ISSUE-005 webhook 用户源客户端（对齐原版 cn.kuboard.webhook.KuboardUserDetailsWebhook）。
+// ISSUE-005 webhook 用户源客户端（对齐原版 cn.kubuddy.webhook.KubuddyUserDetailsWebhook）。
 //
-// 协议（KuboardWebhookUserSpi，外部 jar 实现）：
+// 协议（KubuddyWebhookUserSpi，外部 jar 实现）：
 //
-//	POST {baseUrl}                          认证：{"username","password"} → KuboardWebhookResponse<Void>
-//	GET  {baseUrl}?pageNum&pageSize&username 用户列表 → KuboardWebhookResponse<KuboardWebhookPage<...>>
+//	POST {baseUrl}                          认证：{"username","password"} → KubuddyWebhookResponse<Void>
+//	GET  {baseUrl}?pageNum&pageSize&username 用户列表 → KubuddyWebhookResponse<KubuddyWebhookPage<...>>
 //	GET  {baseUrl}?username=X                按 username 取用户（同页信封，取 list[0]）
 //
 // 共享密钥（ConfigLogin.webhookSharedSecret 非空时启用）：
 //
-//	请求头 X-Kuboard-Webhook-Signature: sha256=hex(HMAC-SHA256(body, secret))
-//	响应头 X-Kuboard-Webhook-Response-Signature 校验：
+//	请求头 X-Kubuddy-Webhook-Signature: sha256=hex(HMAC-SHA256(body, secret))
+//	响应头 X-Kubuddy-Webhook-Response-Signature 校验：
 //	  · 缺头或不匹配 ⇒ 502 WebhookError: response signature verification failed（fail-closed，旧版 fail-open 兼容已移除）
 //
-// 错误映射（KuboardWebhookResponse.code，对齐 codeToException）：
+// 错误映射（KubuddyWebhookResponse.code，对齐 codeToException）：
 //
 //	0 = ok
 //	1 = 500 "WebhookMsg: {message}    Details: {details}"（BadCredentialsException）
@@ -41,11 +41,11 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/webhook"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
-// webhook 协议信封（KuboardWebhookResponse<T>）。
+// webhook 协议信封（KubuddyWebhookResponse<T>）。
 type webhookResp struct {
 	Code    int             `json:"code"`
 	Message string          `json:"message"`
@@ -53,7 +53,7 @@ type webhookResp struct {
 	Data    json.RawMessage `json:"data"`
 }
 
-// webhookUser 对应 KuboardWebhookUser。
+// webhookUser 对应 KubuddyWebhookUser。
 type webhookUser struct {
 	Username   string          `json:"username"`
 	FullName   *string         `json:"fullName"`
@@ -62,7 +62,7 @@ type webhookUser struct {
 	CreateTime json.RawMessage `json:"createTime"`
 }
 
-// webhookPage 对应 KuboardWebhookPage<T>。
+// webhookPage 对应 KubuddyWebhookPage<T>。
 type webhookPage struct {
 	List     []webhookUser `json:"list"`
 	PageNum  int64         `json:"pageNum"`
@@ -75,8 +75,8 @@ var webhookHTTPClient = &http.Client{}
 
 // webhookHeaderRequestSignature / webhookHeaderResponseSignature 是协议签名头。
 const (
-	webhookHeaderRequestSignature  = "X-Kuboard-Webhook-Signature"
-	webhookHeaderResponseSignature = "X-Kuboard-Webhook-Response-Signature"
+	webhookHeaderRequestSignature  = "X-Kubuddy-Webhook-Signature"
+	webhookHeaderResponseSignature = "X-Kubuddy-Webhook-Response-Signature"
 )
 
 // webhookConfig 读取 webhook 配置（ConfigLogin 三字段）。
@@ -136,7 +136,7 @@ func webhookQueryURL(base string, params map[string]string) (string, error) {
 //	502 "WebhookError: {method} {url}{err or 协议不合规文案}"
 func webhookUnexpectedException(method, url, errMsg string) (int, string) {
 	if errMsg == "" {
-		errMsg = "Webhook Response doesnot comply with the KuboardWebhookUserSpi protocol"
+		errMsg = "Webhook Response doesnot comply with the KubuddyWebhookUserSpi protocol"
 	}
 	return http.StatusBadGateway, "WebhookError: " + method + " " + url + errMsg
 }
@@ -159,7 +159,7 @@ func (s *Services) webhookCodeToException(username, baseUrl string, resp *webhoo
 		return http.StatusInternalServerError,
 			"WebhookMsg: " + resp.Message + "    Details: " + resp.Details
 	case 3:
-		// KuboardException(BAD_GATEWAY)："POST " + baseUrl + message + "   " + details
+		// KubuddyException(BAD_GATEWAY)："POST " + baseUrl + message + "   " + details
 		// （baseUrl 后无空格，details 前 3 个空格）
 		return http.StatusBadGateway,
 			"WebhookError: POST " + baseUrl + resp.Message + "   " + resp.Details
@@ -176,7 +176,7 @@ func webhookSerializeAuthRequest(username, password string) string {
 	return string(data)
 }
 
-// webhookAuthenticate 对齐原版 authenticate(KuboardWebhookAuthenticateRequest)。
+// webhookAuthenticate 对齐原版 authenticate(KubuddyWebhookAuthenticateRequest)。
 // 返回 (0, "") 表示认证成功，否则 (httpStatus, message)。
 func (s *Services) webhookAuthenticate(username, password string) (int, string) {
 	baseUrl, secret, _ := s.webhookConfig()
@@ -228,7 +228,7 @@ func (s *Services) webhookAuthenticate(username, password string) (int, string) 
 }
 
 // webhookFindByUsername 对齐原版 findByUsername。
-// 成功返回用户；list 空 ⇒ 404 "Webhook user {username} not found"（KuboardException）。
+// 成功返回用户；list 空 ⇒ 404 "Webhook user {username} not found"（KubuddyException）。
 func (s *Services) webhookFindByUsername(username string) (*webhookUser, int, string) {
 	baseUrl, _, _ := s.webhookConfig()
 

@@ -10,8 +10,8 @@ import (
 	"github.com/oekit/pkg/encoding"
 	"github.com/oekit/pkg/ptrx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // newOrderedMap 创建一个保序 JSON 对象。
@@ -36,7 +36,7 @@ func base64Std(b []byte) string { return encoding.Base64EncodeBytes(b) }
 // derefStr 取字符串指针的值（oekit pkg/ptrx）。
 func derefStr(p *string) string { return ptrx.Deref(p, "") }
 
-// formatTimePtr 按 Kuboard 的时间格式渲染时间指针（nil → 空串）。
+// formatTimePtr 按 Kubuddy 的时间格式渲染时间指针（nil → 空串）。
 func formatTimePtr(t *time.Time) string {
 	if t == nil {
 		return ""
@@ -53,7 +53,7 @@ func fmtRandomToken(n int) string { return uidgen.RandomHex(n) }
 // containsString 判定字符串是否在切片中（标准库 slices.Contains 的薄封装）。
 func containsString(list []string, s string) bool { return slices.Contains(list, s) }
 
-// formatTime 按 Kuboard 的时间格式渲染时间。
+// formatTime 按 Kubuddy 的时间格式渲染时间。
 func formatTime(t time.Time) string {
 	return response.FormatTime(t)
 }

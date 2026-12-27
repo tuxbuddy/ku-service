@@ -5,15 +5,16 @@ package backup
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	backup "github.com/yi-nology/kubuddy-service/model/backup"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	backup "github.com/tuxbuddy/kubuddy-service/model/backup"
 )
 
 // BackupControllerExportSnapshot .
-// @router /api/config.kuboard.cn/v4/backup [GET]
+// @router /api/config.kubuddy.cn/v4/backup [GET]
 func BackupControllerExportSnapshot(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req backup.BackupControllerExportSnapshotReq
@@ -35,7 +36,7 @@ func BackupControllerExportSnapshot(ctx context.Context, c *app.RequestContext) 
 }
 
 // BackupControllerImportSnapshot .
-// @router /api/config.kuboard.cn/v4/backup [POST]
+// @router /api/config.kubuddy.cn/v4/backup [POST]
 func BackupControllerImportSnapshot(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req backup.BackupControllerImportSnapshotReq

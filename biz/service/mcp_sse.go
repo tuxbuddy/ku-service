@@ -2,14 +2,14 @@ package service
 
 // McpResourceSubscriptionSseController 的实现。
 //
-// 对应原实现的 cn.kuboard.mcp.resource.McpResourceSubscriptionSseController：
+// 对应原实现的 cn.kubuddy.mcp.resource.McpResourceSubscriptionSseController：
 //
 //	subscribeSse  GET /mcp-subscriptions/{subscriptionId}
 //
 // ⚠️ **响应形态**：
 //   - 订阅 id 非法 / 当前用户不是订阅的 owner ⇒ 403 +
 //     {"error":"forbidden","reason":"not owner of subscriptionId","subscriptionId":"…"}
-//     （普通 Map，**没有 KuboardResponse 信封**；由
+//     （普通 Map，**没有 KubuddyResponse 信封**；由
 //     McpSubscriptionExceptionHandler 渲染）
 //   - 合法 ⇒ text/event-stream 流，先推一条 id=subscriptionId / event=connected
 //     的事件，之后按需推送资源变更事件，25s 一次心跳注释。
@@ -36,9 +36,9 @@ import (
 	"github.com/oekit/logx"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/yi-nology/kubuddy-service/model/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func init() {

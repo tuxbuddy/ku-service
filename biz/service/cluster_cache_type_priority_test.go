@@ -3,7 +3,7 @@ package service
 // cluster-cache/searchable-types 的排序口径单测。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/cache/ClusterCacheSearchService.java:59-105
+//   - cn/kubuddy/cluster/cache/ClusterCacheSearchService.java:59-105
 //     （TYPE_PRIORITY 权重表，共 46 条）；
 //   - 同文件 :106（UNKNOWN_TYPE_RANK = 1100）；
 //   - 同文件 :157-160（typeRank：命中取权重，未命中一律 1100 —— 不是 0，
@@ -17,7 +17,7 @@ package service
 import (
 	"testing"
 
-	model_cluster "github.com/yi-nology/kubuddy-service/model/cluster"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // TestCacheSearchTypeRank 钉住「命中取权重 / 未命中 1100」。

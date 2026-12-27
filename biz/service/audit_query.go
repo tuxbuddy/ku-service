@@ -32,11 +32,11 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/middleware"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/middleware"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 const (
@@ -254,7 +254,7 @@ func (s *Services) auditQueryAuthenticate(r *http.Request) (*auth.User, bool) {
 // auditQueryAllowed 判定调用方是否有权读取审计事件。
 //
 // 口径与主端口审计列表一致（pkg/middleware/apiauthz.go → authz.AnalyzeK8sApi
-// 对 /api/audit.kuboard.cn/v4/audit-event 得出 group=audit.kuboard.cn /
+// 对 /api/audit.kubuddy.cn/v4/audit-event 得出 group=audit.kubuddy.cn /
 // resource=audit-event / verb=list）⇒ 对外面用同一把尺子，不另开口子。
 func (s *Services) auditQueryAllowed(u *auth.User) bool {
 	if s == nil || u == nil {
@@ -266,7 +266,7 @@ func (s *Services) auditQueryAllowed(u *auth.User) bool {
 	}
 	return authority.Evaluate(&authz.ApiResource{
 		ScopeType:  authz.ScopeKubuddy,
-		Group:      "audit.kuboard.cn",
+		Group:      "audit.kubuddy.cn",
 		Resource:   "audit-event",
 		Verb:       authz.VerbList,
 		Acceptable: true,

@@ -5,7 +5,7 @@ package anonymous
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	anonymous "github.com/yi-nology/kubuddy-service/biz/handler/anonymous"
+	anonymous "github.com/tuxbuddy/kubuddy-service/biz/handler/anonymous"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_anonymous_kuboard_cn := _api.Group("/anonymous.kuboard.cn", _anonymous_kuboard_cnMw()...)
+			_anonymous_kubuddy_cn := _api.Group("/anonymous.kubuddy.cn", _anonymous_kubuddy_cnMw()...)
 			{
-				_v4 := _anonymous_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _anonymous_kubuddy_cn.Group("/v4", _v4Mw()...)
 				_v4.GET("/branding", append(_anonymouscontrollergetconfigbrandingMw(), anonymous.AnonymousControllerGetConfigBranding)...)
 				_v4.GET("/login-config", append(_anonymouscontrollergetloginconfigMw(), anonymous.AnonymousControllerGetLoginConfig)...)
 			}

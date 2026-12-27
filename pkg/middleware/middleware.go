@@ -1,4 +1,4 @@
-// Package middleware 提供 Kuboard 的横切能力：请求 ID、panic 恢复、跨域、认证。
+// Package middleware 提供 Kubuddy 的横切能力：请求 ID、panic 恢复、跨域、认证。
 package middleware
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/protocol/consts"
 
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // RequestIDHeader 是请求 ID 的头名。
@@ -65,7 +65,7 @@ func sanitizeRequestID(v string) string {
 
 // Recovery 捕获 panic，转成 500 响应（不让进程崩溃）。
 //
-// 对应原实现的 Spring 全局异常处理；错误体保持 KuboardResponse 形状。
+// 对应原实现的 Spring 全局异常处理；错误体保持 KubuddyResponse 形状。
 func Recovery() app.HandlerFunc {
 	return func(ctx context.Context, c *app.RequestContext) {
 		defer func() {

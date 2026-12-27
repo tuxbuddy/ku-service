@@ -1,9 +1,9 @@
 // 登录/OIDC 限流中间件 —— 对齐原版两个 Spring 过滤器：
 //
-//   - cn.kuboard.security.LoginRateLimitFilter
-//     （精确路径 /api/login.kuboard.cn/v4/login，每 IP 默认 20 次/分钟）
-//   - cn.kuboard.auth.oidc.OidcRateLimitFilter
-//     （前缀 /api/anonymous.kuboard.cn/v4/oidc/，每 IP **共享**一张计数表：
+//   - cn.kubuddy.security.LoginRateLimitFilter
+//     （精确路径 /api/login.kubuddy.cn/v4/login，每 IP 默认 20 次/分钟）
+//   - cn.kubuddy.auth.oidc.OidcRateLimitFilter
+//     （前缀 /api/anonymous.kubuddy.cn/v4/oidc/，每 IP **共享**一张计数表：
 //     login-start 默认 30、callback/finish 默认 60、logout 默认 10；
 //     其余子路径不计数直接放行）
 //
@@ -14,7 +14,7 @@
 //     被截断的请求**也计数**（incrementAndCheck 先自增）。
 //   - IpWindow.lastAccessMs 只在创建时赋值、从不更新（Java 原样）⇒ 清扫按
 //     「创建 5 分钟后过期」；且仅当窗口表 ≥10000 项才清扫。
-//   - 429 体是**裸 ObjectMapper** 序列化的 KuboardResponse ⇒ timestamp 是**毫秒数**、
+//   - 429 体是**裸 ObjectMapper** 序列化的 KubuddyResponse ⇒ timestamp 是**毫秒数**、
 //     exception/data 为 null 原样输出（与应用级信封的 ISO 时间串/剔除 null 不同族）：
 //     {"message":...,"exception":null,"code":429,"data":null,"timestamp":<millis>}
 //     该响应由过滤器直接落盘 ⇒ **不带** Kb-Request-Id 与安全 6 头（实测原版429
@@ -33,7 +33,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ipWindow 对应 Java OidcRateLimitFilter.IpWindow / LoginRateLimitFilter.IpWindow。
@@ -113,7 +113,7 @@ func rateClientIP(c *app.RequestContext) string {
 	return host
 }
 
-// writeRateLimited 落 429（裸 ObjectMapper 的 KuboardResponse 形态）。
+// writeRateLimited 落 429（裸 ObjectMapper 的 KubuddyResponse 形态）。
 func writeRateLimited(c *app.RequestContext, message string) {
 	msg, _ := json.Marshal(message)
 	body := `{"message":` + string(msg) +
@@ -129,7 +129,7 @@ func writeRateLimited(c *app.RequestContext, message string) {
 func LoginRateLimit(store *sysconf.Store) app.HandlerFunc {
 	lim := newIPLimiter()
 	return func(ctx context.Context, c *app.RequestContext) {
-		if string(c.Request.URI().Path()) != "/api/login.kuboard.cn/v4/login" {
+		if string(c.Request.URI().Path()) != "/api/login.kubuddy.cn/v4/login" {
 			c.Next(ctx)
 			return
 		}
@@ -160,7 +160,7 @@ func OidcRateLimit(store *sysconf.Store) app.HandlerFunc {
 	lim := newIPLimiter()
 	return func(ctx context.Context, c *app.RequestContext) {
 		path := string(c.Request.URI().Path())
-		if !strings.HasPrefix(path, "/api/anonymous.kuboard.cn/v4/oidc/") {
+		if !strings.HasPrefix(path, "/api/anonymous.kubuddy.cn/v4/oidc/") {
 			c.Next(ctx)
 			return
 		}

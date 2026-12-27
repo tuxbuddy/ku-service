@@ -13,8 +13,8 @@ import (
 
 	"github.com/oekit/authx/uidgen"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // 弱密钥自愈阈值（对齐原 KeyRotationService 常量）。
@@ -25,7 +25,7 @@ const (
 	MinAuthSaltBytes = 32
 )
 
-// ConfigAuthToken 对应原实现的 cn.kuboard.systemconfig.config.ConfigAuthToken。
+// ConfigAuthToken 对应原实现的 cn.kubuddy.systemconfig.config.ConfigAuthToken。
 type ConfigAuthToken struct {
 	AuthTimeSalt       string `json:"authTimeSalt"`
 	JWTTokenPrivateKey string `json:"jwtTokenPrivateKey"`
@@ -64,7 +64,7 @@ func (m *KeyManager) Keys() (*KeyPair, error) {
 	}
 
 	var cfg ConfigAuthToken
-	created, err := m.store.GetOrCreate("ConfigAuthToken", "kuboard", "kuboard", &cfg, func() any {
+	created, err := m.store.GetOrCreate("ConfigAuthToken", "kubuddy", "kubuddy", &cfg, func() any {
 		priv, pub, err := GenerateKeyPair(2048)
 		if err != nil {
 			logx.Error("生成 JWT 密钥对失败", "err", err)
@@ -233,7 +233,7 @@ func (m *KeyManager) EnsureStrongKeys() (bool, error) {
 			msg += " JWT RSA 密钥已升级为 2048 bit（已签发 JWT 失效，用户需重新登录）。"
 		}
 		if weakSalt {
-			msg += " authTimeSalt 已升级为 32 字节（旧 KuboardProxy cookie 失效，刷新页面重签一次）。"
+			msg += " authTimeSalt 已升级为 32 字节（旧 KubuddyProxy cookie 失效，刷新页面重签一次）。"
 		}
 		logx.Warn(msg)
 	}

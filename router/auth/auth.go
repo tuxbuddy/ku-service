@@ -5,7 +5,7 @@ package auth
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	auth "github.com/yi-nology/kubuddy-service/biz/handler/auth"
+	auth "github.com/tuxbuddy/kubuddy-service/biz/handler/auth"
 )
 
 /*
@@ -21,9 +21,9 @@ func Register(r *server.Hertz) {
 	{
 		_api := root.Group("/api", _apiMw()...)
 		{
-			_anonymous_kuboard_cn := _api.Group("/anonymous.kuboard.cn", _anonymous_kuboard_cnMw()...)
+			_anonymous_kubuddy_cn := _api.Group("/anonymous.kubuddy.cn", _anonymous_kubuddy_cnMw()...)
 			{
-				_v4 := _anonymous_kuboard_cn.Group("/v4", _v4Mw()...)
+				_v4 := _anonymous_kubuddy_cn.Group("/v4", _v4Mw()...)
 				{
 					_oidc := _v4.Group("/oidc", _oidcMw()...)
 					_oidc.POST("/backchannel-logout", append(_oidcbackchannellogoutcontrollerbackchannellogoutMw(), auth.OidcBackchannelLogoutControllerBackchannelLogout)...)
@@ -34,9 +34,9 @@ func Register(r *server.Hertz) {
 			}
 		}
 		{
-			_auth_kuboard_cn := _api.Group("/auth.kuboard.cn", _auth_kuboard_cnMw()...)
+			_auth_kubuddy_cn := _api.Group("/auth.kubuddy.cn", _auth_kubuddy_cnMw()...)
 			{
-				_v40 := _auth_kuboard_cn.Group("/v4", _v40Mw()...)
+				_v40 := _auth_kubuddy_cn.Group("/v4", _v40Mw()...)
 				_v40.GET("/authority-option", append(_authorityoptioncontrollergetauthorityoptionsMw(), auth.AuthorityOptionControllerGetAuthorityOptions)...)
 				_v40.DELETE("/group", append(_groupcontrollerdeletegroupbyuidMw(), auth.GroupControllerDeleteGroupByUid)...)
 				_v40.GET("/group", append(_groupcontrollerlistgroupMw(), auth.GroupControllerListGroup)...)

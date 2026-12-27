@@ -5,15 +5,16 @@ package helm
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	helm "github.com/yi-nology/kubuddy-service/model/helm"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	helm "github.com/tuxbuddy/kubuddy-service/model/helm"
 )
 
 // HelmControllerListReleases .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases [GET]
 func HelmControllerListReleases(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerListReleasesReq
@@ -35,7 +36,7 @@ func HelmControllerListReleases(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerGetRelease .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name [GET]
 func HelmControllerGetRelease(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerGetReleaseReq
@@ -57,7 +58,7 @@ func HelmControllerGetRelease(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerGetReleaseResources .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/resources [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/resources [GET]
 func HelmControllerGetReleaseResources(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerGetReleaseResourcesReq
@@ -79,7 +80,7 @@ func HelmControllerGetReleaseResources(ctx context.Context, c *app.RequestContex
 }
 
 // HelmControllerGetManagedResources .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/managed-resources [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/managed-resources [GET]
 func HelmControllerGetManagedResources(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerGetManagedResourcesReq
@@ -101,7 +102,7 @@ func HelmControllerGetManagedResources(ctx context.Context, c *app.RequestContex
 }
 
 // HelmControllerListRevisions .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions [GET]
 func HelmControllerListRevisions(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerListRevisionsReq
@@ -123,7 +124,7 @@ func HelmControllerListRevisions(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerGetValues .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/values [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/values [GET]
 func HelmControllerGetValues(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerGetValuesReq
@@ -145,7 +146,7 @@ func HelmControllerGetValues(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerGetManifest .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/manifest [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/manifest [GET]
 func HelmControllerGetManifest(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerGetManifestReq
@@ -167,7 +168,7 @@ func HelmControllerGetManifest(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerGetNotes .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/notes [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/notes [GET]
 func HelmControllerGetNotes(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerGetNotesReq
@@ -189,7 +190,7 @@ func HelmControllerGetNotes(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerStreamEvents .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/events [GET]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/events [GET]
 func HelmControllerStreamEvents(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerStreamEventsReq
@@ -211,7 +212,7 @@ func HelmControllerStreamEvents(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerInstall .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases [POST]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases [POST]
 func HelmControllerInstall(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerInstallReq
@@ -233,7 +234,7 @@ func HelmControllerInstall(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerUploadChart .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/chart-upload [POST]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/chart-upload [POST]
 func HelmControllerUploadChart(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerUploadChartReq
@@ -255,7 +256,7 @@ func HelmControllerUploadChart(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerUpgrade .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name [PUT]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name [PUT]
 func HelmControllerUpgrade(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerUpgradeReq
@@ -277,7 +278,7 @@ func HelmControllerUpgrade(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerRollback .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/rollback [POST]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/rollback [POST]
 func HelmControllerRollback(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerRollbackReq
@@ -299,7 +300,7 @@ func HelmControllerRollback(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerUninstall .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name [DELETE]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name [DELETE]
 func HelmControllerUninstall(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerUninstallReq
@@ -321,7 +322,7 @@ func HelmControllerUninstall(ctx context.Context, c *app.RequestContext) {
 }
 
 // HelmControllerCancel .
-// @router /api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/sessions/:sessionId/cancel [POST]
+// @router /api/helm.kubuddy.cn/v4/:clusterId/namespaces/:ns/releases/:name/sessions/:sessionId/cancel [POST]
 func HelmControllerCancel(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req helm.HelmControllerCancelReq

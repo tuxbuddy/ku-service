@@ -17,13 +17,13 @@ import (
 	"github.com/oekit/pkg/cache"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/mcp"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // MCP 协议常量。
@@ -79,12 +79,12 @@ func (s *Services) RegisterMCP(c *app.RequestContext) {
 	s.handleMCP(c)
 }
 
-// mcpVisibleTools 对齐原版 KuboardScopedToolCallbackProvider.getToolCallbacks
+// mcpVisibleTools 对齐原版 KubuddyScopedToolCallbackProvider.getToolCallbacks
 // 的已认证分支（:162-227），四道过滤按原顺序：
 //
 //  1. 白名单（toolsWhiteList 非空 ⇒ 只保留名单内的工具，:175）；
 //  2. RBAC 裁剪（:178-197）：
-//     - kuboard 作用域 ⇒ KubuddySkipRbac 或 evaluateKubuddyScopeAuthority
+//     - kubuddy 作用域 ⇒ KubuddySkipRbac 或 evaluateKubuddyScopeAuthority
 //     （构造 scopeType/group/resource/verb 的 ApiResource 求值）；
 //     - cluster/namespace 作用域 ⇒ getAuthorizedClusterIdNamespace(...) 非空；
 //  3. capability 门（:199-202）：capabilityGate != null && !isVisible(meta, null)
@@ -120,7 +120,7 @@ func mcpVisibleTools(cfg *sysconf.ConfigMcp, authority *authz.Authority, s *Serv
 			continue // 白名单过滤（原版 :175-176）
 		}
 		meta := t.Meta
-		// 原版 scopeType 注解默认 kuboard（KuboardToolMeta.java:9）；
+		// 原版 scopeType 注解默认 kubuddy（KubuddyToolMeta.java:9）；
 		// 本仓 33 个工具都显式声明了，空串只在数据缺失时出现 ⇒ 按默认值兜底。
 		scope := authz.ScopeType(meta.ScopeType)
 		if scope == "" {
@@ -129,7 +129,7 @@ func mcpVisibleTools(cfg *sysconf.ConfigMcp, authority *authz.Authority, s *Serv
 		granted := false
 		switch {
 		case meta.KubuddySkipRbac:
-			// plan 工具跳过 Kuboard 自身 RBAC（原版 kuboardSkipRbac 短路，:182）
+			// plan 工具跳过 Kubuddy 自身 RBAC（原版 kubuddySkipRbac 短路，:182）
 			granted = true
 		case scope == authz.ScopeKubuddy:
 			// evaluateKubuddyScopeAuthority（原版 :376-388）
@@ -283,7 +283,7 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 		c.JSON(consts.StatusOK, jsonRPCResult(req.ID, map[string]any{}))
 
 	case "tools/list":
-		// 工具可见性对齐原版 KuboardScopedToolCallbackProvider.getToolCallbacks
+		// 工具可见性对齐原版 KubuddyScopedToolCallbackProvider.getToolCallbacks
 		// 的已认证分支（:162-227）：白名单 → RBAC 裁剪 → 审批门。
 		//
 		// ⚠️ 2026-11-21 修复：此前 Go 侧既不裁 RBAC（低权限用户能枚举出
@@ -467,7 +467,7 @@ func mcpWhiteLabel(c *app.RequestContext, status int, message string, firstLine 
 // 原版语义：**工具级失败不是 JSON-RPC error**，而是 result 里 isError=true
 // （或 success=false 的信封）；只有「工具名不存在」才是 JSON-RPC error 帧。
 //
-// 判定顺序对齐原版 KuboardScopedToolCallbackProvider 的注册期过滤(:175)
+// 判定顺序对齐原版 KubuddyScopedToolCallbackProvider 的注册期过滤(:175)
 // + 调用期能力门(:275-281) + 审批门(:325)：
 //
 //  1. 工具不存在 ⇒ Unknown tool（JSON-RPC error 帧）；
@@ -553,7 +553,7 @@ func mcpGateBlockedResult(name string, tool mcp.Tool, gateOn bool) *orderedmap.M
 }
 
 // mcpGateHiddenResult 构造 capability 门隐藏的工具结果——文本必须与原版
-// KuboardScopedToolCallbackProvider.java:281 的返回串**逐字**一致：
+// KubuddyScopedToolCallbackProvider.java:281 的返回串**逐字**一致：
 // {"success":false,"summary":"tool hidden by capability gate","data":null}
 // （键序 success → summary → data 与原版 LinkedHashMap 构造顺序一致。）
 func mcpGateHiddenResult() *orderedmap.Map {
@@ -596,12 +596,12 @@ func (s *Services) mcpAuditWrite(e *db.TableAuditEvent, what string) {
 }
 
 // mcpAuditToolCall 记一条 tools/call 审计，对齐原 McpAuditAppender.buildBaseEntry(:546)
-// + recordToolCall(:405-443) + KuboardScopedToolCallbackProvider.buildAuditContext(:390)：
+// + recordToolCall(:405-443) + KubuddyScopedToolCallbackProvider.buildAuditContext(:390)：
 //
-//   - app_name=kuboard-server、client_kind='mcp'、request_uri='/mcp/tools/<name>'
+//   - app_name=kubuddy-server、client_kind='mcp'、request_uri='/mcp/tools/<name>'
 //   - status=200（成功）/500（失败）
 //   - verb/apiGroup/resource/scopeType 取工具 meta，入参 apiGroup/resource 覆盖；
-//     kuboard 作用域且 apiGroup/resource 皆空 ⇒ mcp.kuboard.cn/plans（原 :415-418）
+//     kubuddy 作用域且 apiGroup/resource 皆空 ⇒ mcp.kubuddy.cn/plans（原 :415-418）
 //   - req_body/resp_body 按原版上限截断（req 16384 / resp 65536）后 zlib 压缩
 //     （AuditLogDbAppender:42-43 落库前压缩）
 //
@@ -631,7 +631,7 @@ func (s *Services) mcpAuditToolCall(c *app.RequestContext, user *auth.User, name
 		scope = string(authz.ScopeNamespace)
 	}
 	if scope == string(authz.ScopeKubuddy) && apiGroup == "" && resource == "" {
-		apiGroup, resource = "mcp.kuboard.cn", "plans"
+		apiGroup, resource = "mcp.kubuddy.cn", "plans"
 	}
 	verb := meta.Verb
 	if verb == "" {
@@ -672,7 +672,7 @@ func (s *Services) mcpAuditToolCall(c *app.RequestContext, user *auth.User, name
 	entry := &db.TableAuditEvent{
 		ID:            authNextUid(),
 		RequestID:     reqID,
-		AppName:       "kuboard-server",
+		AppName:       "kubuddy-server",
 		HostName:      strPtr(auditHostName),
 		UserID:        strPtr(userID),
 		UserName:      strPtr(userName),
@@ -732,7 +732,7 @@ func (s *Services) mcpAuditGateBlocked(c *app.RequestContext, user *auth.User, n
 	entry := &db.TableAuditEvent{
 		ID:          authNextUid(),
 		RequestID:   reqID,
-		AppName:     "kuboard-server",
+		AppName:     "kubuddy-server",
 		HostName:    strPtr(auditHostName),
 		UserID:      strPtr(userID),
 		UserName:    strPtr(userName),
@@ -757,7 +757,7 @@ func (s *Services) mcpAuditGateBlocked(c *app.RequestContext, user *auth.User, n
 // McpAuditAppender.recordHiddenByGate（McpAuditAppender.java:312-355）：
 // verb=list、method='MCP/gate_hidden'、request_uri='/mcp/tools/<name>'、
 // status=403、duration=0、namespace=null（原版唯一调用点
-// KuboardScopedToolCallbackProvider:278 传的就是 null）。
+// KubuddyScopedToolCallbackProvider:278 传的就是 null）。
 //
 // ⚠️ 与 gate_blocked 同款：原版该行独立构造 entry、不走 buildBaseEntry
 // ⇒ 不写 client_kind/scopeType/apiGroup/resource —— 照抄；
@@ -783,7 +783,7 @@ func (s *Services) mcpAuditGateHidden(c *app.RequestContext, user *auth.User, na
 	entry := &db.TableAuditEvent{
 		ID:          authNextUid(),
 		RequestID:   reqID,
-		AppName:     "kuboard-server",
+		AppName:     "kubuddy-server",
 		HostName:    strPtr(auditHostName),
 		UserID:      strPtr(userID),
 		UserName:    strPtr(userName),
@@ -904,7 +904,7 @@ func mcpLastClient(userID string) mcpClientInfo {
 	return mcpClientInfo{name: "unknown", version: "unknown"}
 }
 
-// mcpToolHTTPMethod 对齐原 KuboardScopedToolCallbackProvider.toolNameToHttpMethod(:435-492)。
+// mcpToolHTTPMethod 对齐原 KubuddyScopedToolCallbackProvider.toolNameToHttpMethod(:435-492)。
 func mcpToolHTTPMethod(name string) string {
 	switch name {
 	case "apply_k8s", "evict_pod", "apply_plan":
@@ -968,7 +968,7 @@ func (s *Services) authenticateMCP(c *app.RequestContext) (*auth.User, string, e
 	}
 	user, err := s.authenticateByAccessKey(accessKey)
 	// 第二返回值是 MCP 限流的计数键：对齐原 RateLimitFilter.resolveUserId 的
-	// auth.getName() = KuboardAccessKeyAuthentication.getName() = **kbUserId**
+	// auth.getName() = KubuddyAccessKeyAuthentication.getName() = **kbUserId**
 	//（不是凭据串！实测同一用户的两把 Key 共享同一个限流窗）。
 	rateKey := ""
 	if user != nil {
@@ -977,7 +977,7 @@ func (s *Services) authenticateMCP(c *app.RequestContext) (*auth.User, string, e
 	return user, rateKey, err
 }
 
-// authenticateByAccessKey 用 API Key 认证（对齐原 KuboardAccessKeyAuthenticationManager）。
+// authenticateByAccessKey 用 API Key 认证（对齐原 KubuddyAccessKeyAuthenticationManager）。
 //
 // 格式必须是 `<AK>.<SK>` 两段；secret 常量时间比较；检查过期。
 func (s *Services) authenticateByAccessKey(accessKey string) (*auth.User, error) {

@@ -65,7 +65,7 @@ type OutboundOptions struct {
 // 改动前一致（零回归）。
 //
 // ⚠ RetryMax 默认 1（只读请求额外重试 1 次 ⇒ 最多 2 次尝试）是 issue #30 新增的
-// 能力：原版**没有**重试。可用 KUBOARD_OUTBOUND_RETRY_MAX=0 关掉。
+// 能力：原版**没有**重试。可用 KUBUDDY_OUTBOUND_RETRY_MAX=0 关掉。
 func DefaultOutboundOptions() OutboundOptions {
 	return OutboundOptions{
 		MaxIdleConnsPerHost:   10,

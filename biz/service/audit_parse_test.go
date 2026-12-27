@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // 审计写入的路径解析必须与上游**逐字段**一致，否则审计行会串位。
 //
-// 上游证据：cn/kuboard/security/KuboardUrlAnalyzeUtil.java:126-215 —— 全程用
-// String.split("/") 的**定长下标**取值；cn/kuboard/audit/filter/AuditFilterConfig.java:24
+// 上游证据：cn/kubuddy/security/KubuddyUrlAnalyzeUtil.java:126-215 —— 全程用
+// String.split("/") 的**定长下标**取值；cn/kubuddy/audit/filter/AuditFilterConfig.java:24
 // 只注册 /api/* 与 /k8s-api/*。
 //
 // 真实缺陷（本次修复）：/k8s-api/{cid}/apis/apps/v1/namespaces/{ns}/deployments
@@ -27,41 +27,41 @@ func TestParseAuditMatchesUpstreamIndexing(t *testing.T) {
 		name, path, method string
 		want               want
 	}{
-		// ---- /api/ 分支（KuboardUrlAnalyzeUtil:131-176，下标 2/4/5/6）----
+		// ---- /api/ 分支（KubuddyUrlAnalyzeUtil:131-176，下标 2/4/5/6）----
 		{
-			name: "kuboard 列表", path: "/api/cluster.kuboard.cn/v4/cluster", method: "GET",
-			want: want{scope: "kuboard", group: "cluster.kuboard.cn", resource: "cluster", verb: "list"},
+			name: "kubuddy 列表", path: "/api/cluster.kubuddy.cn/v4/cluster", method: "GET",
+			want: want{scope: "kubuddy", group: "cluster.kubuddy.cn", resource: "cluster", verb: "list"},
 		},
 		{
-			name: "kuboard 单取带 uid", path: "/api/cluster.kuboard.cn/v4/cluster/abc", method: "GET",
-			want: want{scope: "kuboard", group: "cluster.kuboard.cn", resource: "cluster", verb: "get",
+			name: "kubuddy 单取带 uid", path: "/api/cluster.kubuddy.cn/v4/cluster/abc", method: "GET",
+			want: want{scope: "kubuddy", group: "cluster.kubuddy.cn", resource: "cluster", verb: "get",
 				instance: "abc", hasInstance: true},
 		},
 		{
 			// 段数 >6 ⇒ resource 拼子资源 [4]/[6]，uid 仍是 [5]
-			name: "kuboard 子资源", path: "/api/cluster.kuboard.cn/v4/cluster/abc/ping-apiserver", method: "POST",
-			want: want{scope: "kuboard", group: "cluster.kuboard.cn", resource: "cluster/ping-apiserver", verb: "create",
+			name: "kubuddy 子资源", path: "/api/cluster.kubuddy.cn/v4/cluster/abc/ping-apiserver", method: "POST",
+			want: want{scope: "kubuddy", group: "cluster.kubuddy.cn", resource: "cluster/ping-apiserver", verb: "create",
 				instance: "abc", hasInstance: true},
 		},
 		{
 			// 特例：resource 恒 plans；POST 带 uid ⇒ update（通用口径是 create）
-			name: "mcp change-plans 列表", path: "/api/mcp.kuboard.cn/v4/change-plans", method: "POST",
-			want: want{scope: "kuboard", group: "mcp.kuboard.cn", resource: "plans", verb: "create"},
+			name: "mcp change-plans 列表", path: "/api/mcp.kubuddy.cn/v4/change-plans", method: "POST",
+			want: want{scope: "kubuddy", group: "mcp.kubuddy.cn", resource: "plans", verb: "create"},
 		},
 		{
-			name: "mcp change-plans 带 uid", path: "/api/mcp.kuboard.cn/v4/change-plans/abc", method: "POST",
-			want: want{scope: "kuboard", group: "mcp.kuboard.cn", resource: "plans", verb: "update",
+			name: "mcp change-plans 带 uid", path: "/api/mcp.kubuddy.cn/v4/change-plans/abc", method: "POST",
+			want: want{scope: "kubuddy", group: "mcp.kubuddy.cn", resource: "plans", verb: "update",
 				instance: "abc", hasInstance: true},
 		},
 		{
 			// 特例：group 改写、verb 恒 list、**不置 uid**
-			name: "cluster-cache", path: "/api/cluster.kuboard.cn/v4/cluster-cache", method: "GET",
-			want: want{scope: "kuboard", group: "cluster.kuboard.cn", resource: "cluster-cache", verb: "list"},
+			name: "cluster-cache", path: "/api/cluster.kubuddy.cn/v4/cluster-cache", method: "GET",
+			want: want{scope: "kubuddy", group: "cluster.kubuddy.cn", resource: "cluster-cache", verb: "list"},
 		},
 		{
-			// 短路径：原版先置 scopeType=kuboard 再校验长度 ⇒ 仍落审计行（verb 为 null）
+			// 短路径：原版先置 scopeType=kubuddy 再校验长度 ⇒ 仍落审计行（verb 为 null）
 			name: "短 /api 路径", path: "/api/foo", method: "GET",
-			want: want{scope: "kuboard"},
+			want: want{scope: "kubuddy"},
 		},
 
 		// ---- /k8s-api/ core 组（:189-231）----
@@ -198,11 +198,11 @@ func TestParseAuditMatchesUpstreamIndexing(t *testing.T) {
 
 // cd 域（变更下发）必须用请求体覆盖作用域字段，否则 revision-history 查不到。
 //
-// 上游证据：cn/kuboard/audit/filter/AuditFilter.java:134-141 ——
+// 上游证据：cn/kubuddy/audit/filter/AuditFilter.java:134-141 ——
 // cluster = body.cluster、namespace = body.namespace、instance = kind + "/" + name。
 // 实测：orig 库 kb_audit_event_202612 的 update-image-tag 行是
-// (kuboard, update-image-tag, cluster=kbvm-cluster, ns=default, instance=deployment/nope)，
-// 修复前复刻端同一请求落成 (kuboard, update-image-tag, "", "", "")。
+// (kubuddy, update-image-tag, cluster=kbvm-cluster, ns=default, instance=deployment/nope)，
+// 修复前复刻端同一请求落成 (kubuddy, update-image-tag, "", "", "")。
 func TestAuditCDFillOverridesScopeFromBody(t *testing.T) {
 	empty := ""
 	row := &db.TableAuditEvent{ClusterID: &empty, Namespace: &empty, Instance: &empty}

@@ -5,15 +5,16 @@ package auth
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	auth "github.com/yi-nology/kubuddy-service/model/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // UserControllerResetMfa .
-// @router /api/auth.kuboard.cn/v4/users/:uid/reset-mfa [POST]
+// @router /api/auth.kubuddy.cn/v4/users/:uid/reset-mfa [POST]
 func UserControllerResetMfa(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerResetMfaReq
@@ -35,7 +36,7 @@ func UserControllerResetMfa(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerCreateUser .
-// @router /api/auth.kuboard.cn/v4/users [POST]
+// @router /api/auth.kubuddy.cn/v4/users [POST]
 func UserControllerCreateUser(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerCreateUserReq
@@ -57,7 +58,7 @@ func UserControllerCreateUser(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerPrebindOidcUser .
-// @router /api/auth.kuboard.cn/v4/users/prebind-oidc [POST]
+// @router /api/auth.kubuddy.cn/v4/users/prebind-oidc [POST]
 func UserControllerPrebindOidcUser(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerPrebindOidcUserReq
@@ -79,7 +80,7 @@ func UserControllerPrebindOidcUser(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerListUser .
-// @router /api/auth.kuboard.cn/v4/users [GET]
+// @router /api/auth.kubuddy.cn/v4/users [GET]
 func UserControllerListUser(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerListUserReq
@@ -101,7 +102,7 @@ func UserControllerListUser(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerGetUserByUid .
-// @router /api/auth.kuboard.cn/v4/users/:uid [GET]
+// @router /api/auth.kubuddy.cn/v4/users/:uid [GET]
 func UserControllerGetUserByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerGetUserByUidReq
@@ -123,7 +124,7 @@ func UserControllerGetUserByUid(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerUpdateUser .
-// @router /api/auth.kuboard.cn/v4/users/:uid [PUT]
+// @router /api/auth.kubuddy.cn/v4/users/:uid [PUT]
 func UserControllerUpdateUser(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerUpdateUserReq
@@ -145,7 +146,7 @@ func UserControllerUpdateUser(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerUnlock .
-// @router /api/auth.kuboard.cn/v4/users/:uid/unlock [POST]
+// @router /api/auth.kubuddy.cn/v4/users/:uid/unlock [POST]
 func UserControllerUnlock(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerUnlockReq
@@ -167,7 +168,7 @@ func UserControllerUnlock(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerResetUserPassword .
-// @router /api/auth.kuboard.cn/v4/users/:uid/reset-password [POST]
+// @router /api/auth.kubuddy.cn/v4/users/:uid/reset-password [POST]
 func UserControllerResetUserPassword(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerResetUserPasswordReq
@@ -189,7 +190,7 @@ func UserControllerResetUserPassword(ctx context.Context, c *app.RequestContext)
 }
 
 // UserControllerDeleteUserByUid .
-// @router /api/auth.kuboard.cn/v4/users [DELETE]
+// @router /api/auth.kubuddy.cn/v4/users [DELETE]
 func UserControllerDeleteUserByUid(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerDeleteUserByUidReq
@@ -221,7 +222,7 @@ func UserControllerDeleteUserByUid(ctx context.Context, c *app.RequestContext) {
 }
 
 // UserControllerReviewUserAccessRule .
-// @router /api/auth.kuboard.cn/v4/users/:uid/review-access-rule [GET]
+// @router /api/auth.kubuddy.cn/v4/users/:uid/review-access-rule [GET]
 func UserControllerReviewUserAccessRule(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req auth.UserControllerReviewUserAccessRuleReq

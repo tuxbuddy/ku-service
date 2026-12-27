@@ -10,21 +10,21 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ---------------------------------------------------------------------------
 // 集群载荷（list / detail）的同步状态富化 —— 回归用例。
 //
 // 上游真相源：
-//   cn/kuboard/cluster/ClusterService.java:376-416
-//   cn/kuboard/cluster/task/SyncFreshness.java:12-45
-//   cn/kuboard/cluster/task/SyncFailureEnricher.java:134-159
-//   cn/kuboard/cluster/task/SyncTaskRetrySelector.java:15-70
-//   cn/kuboard/cluster/model/KuboardClusterStatus.java:9-22
-//   cn/kuboard/cluster/model/KuboardClusterStatusSync.java:9-34
+//   cn/kubuddy/cluster/ClusterService.java:376-416
+//   cn/kubuddy/cluster/task/SyncFreshness.java:12-45
+//   cn/kubuddy/cluster/task/SyncFailureEnricher.java:134-159
+//   cn/kubuddy/cluster/task/SyncTaskRetrySelector.java:15-70
+//   cn/kubuddy/cluster/model/KubuddyClusterStatus.java:9-22
+//   cn/kubuddy/cluster/model/KubuddyClusterStatusSync.java:9-34
 // ---------------------------------------------------------------------------
 
 var clusterSyncStatusDBSeq atomic.Int64
@@ -73,8 +73,8 @@ func payloadJSON(t *testing.T, payload any) (string, map[string]any) {
 
 // TestClusterListPayloadPrimitiveStatusFields 钉住 list 路径的两个 primitive 字段。
 //
-// 上游 KuboardClusterStatus.cachedRowsTotal(long) / staleThresholdMinutes(int)
-// 是 primitive ⇒ Jackson NON_NULL 也恒输出；list 路径的 populateKuboardCluster
+// 上游 KubuddyClusterStatus.cachedRowsTotal(long) / staleThresholdMinutes(int)
+// 是 primitive ⇒ Jackson NON_NULL 也恒输出；list 路径的 populateKubuddyCluster
 // 不设 ⇒ 恒 0 / 0。
 func TestClusterListPayloadPrimitiveStatusFields(t *testing.T) {
 	s := newClusterSyncStatusServices(t)
@@ -98,7 +98,7 @@ func TestClusterListPayloadPrimitiveStatusFields(t *testing.T) {
 		t.Errorf("list 路径不该有 synchronizeStatus（上游 populate 不带）")
 	}
 
-	// spec 键序 = 上游 KuboardClusterSpec 声明序：description 在 importType 之前。
+	// spec 键序 = 上游 KubuddyClusterSpec 声明序：description 在 importType 之前。
 	di := strings.Index(raw, "\"description\"")
 	ii := strings.Index(raw, "\"importType\"")
 	if di < 0 || ii < 0 || di > ii {
@@ -314,7 +314,7 @@ func TestSyncTaskPendingRetry(t *testing.T) {
 
 // clusterPayloadOrFail 调载荷构造器并把错误转成用例失败。
 //
-// 载荷构造器现在会返回 error（对齐上游 populateKuboardCluster 不吞异常 ⇒ 500），
+// 载荷构造器现在会返回 error（对齐上游 populateKubuddyCluster 不吞异常 ⇒ 500），
 // 但这几个用例只关心成功路径的字段形态。
 func clusterPayloadOrFail(t *testing.T, s *Services, row *db.TableCluster, tasks []db.TableClusterSyncTask, ctx *syncStatusContext) any {
 	t.Helper()

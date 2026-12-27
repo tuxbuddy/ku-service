@@ -9,12 +9,12 @@ import (
 
 	"github.com/oekit/logx"
 
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
 )
 
 // ---------------------------------------------------------------------------
 // Prometheus HTTP 取数（逐字对齐上游
-// cn/kuboard/mcp/tool/prometheus/PrometheusHttpClient.java 的 doGet）
+// cn/kubuddy/mcp/tool/prometheus/PrometheusHttpClient.java 的 doGet）
 //
 // 三条在上游很明确、早先复刻端漏掉的语义：
 //

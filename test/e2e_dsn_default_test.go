@@ -5,10 +5,7 @@ import (
 	"testing"
 )
 
-// TestE2EDSNNormalDefault 钉住 E2E 连接串的**默认行为不变**：
-// 抽出 helper 之前，4 个 E2E 文件写死的是下列字面量；
-// 抽出之后，未设任何 KB_TEST_* 环境变量时必须逐字复现，
-// 否则「把端口改成环境变量可配」就会悄悄改掉既有 CI 行为。
+// The harness never supplies a built-in database password.
 func TestE2EDSNNormalDefault(t *testing.T) {
 	for _, key := range []string{
 		"KB_TEST_HOST",
@@ -27,12 +24,12 @@ func TestE2EDSNNormalDefault(t *testing.T) {
 		t.Setenv(key, "")
 	}
 
-	const wantMySQL = "mysql://kuboard:Kuboard123@127.0.0.1:13306/kuboard"
+	const wantMySQL = "mysql://kubuddy:@127.0.0.1:13306/kubuddy"
 	if got := mysqlTestDSN(); got != wantMySQL {
 		t.Errorf("默认 MySQL DSN 变了:\n got = %q\nwant = %q", got, wantMySQL)
 	}
 
-	const wantPG = "host=127.0.0.1 port=15432 user=kuboard password=Kuboard123 dbname=kuboard sslmode=disable"
+	const wantPG = "host=127.0.0.1 port=15432 user=kubuddy password= dbname=kubuddy sslmode=disable"
 	if got := postgresTestDSN(); got != wantPG {
 		t.Errorf("默认 PostgreSQL DSN 变了:\n got = %q\nwant = %q", got, wantPG)
 	}

@@ -87,8 +87,8 @@
 | # | 文件:行 | 替换前 | 替换后 | 理由 |
 |---|---|---|---|---|
 | 1 | `pkg/sysconf/config_system.go`（defaultConfigBrandingJSON） | 种子 JSON 内嵌**上游 Kuboard 品牌图标**：一段 base64 PNG（33780 字节，sha256 `f3f48912…`，与原版 `GET /branding` 返回的 favicon **逐字节相同**） | favicon 留空 | 用户可见资源（浏览器页签图标 + 侧栏品牌位）。留空后前端按既有口径回落**本地 KuBuddy 静态图标**（`store/branding.ts`：favicon 为空 ⇒ `/logo.svg`）。同时从仓内移除 34KB 上游二进制 |
-| 2 | `pkg/sysconf/config_system.go` | `"foot":"https://kuboard.cn"` | `"foot":"https://yi-nology.github.io/kubuddy/"` | `/branding` 响应体里的**页脚链接**字段 |
-| 3 | `pkg/sysconf/config_login.go`（`ConfigBranding.Foot` 的 `default` 标签） | `default:"https://kuboard.cn"` | `default:"https://yi-nology.github.io/kubuddy/"` | 同上（未配置时的缺省值） |
+| 2 | `pkg/sysconf/config_system.go` | `"foot":"https://kuboard.cn"` | `"foot":"https://tuxbuddy.github.io/kubuddy/"` | `/branding` 响应体里的**页脚链接**字段 |
+| 3 | `pkg/sysconf/config_login.go`（`ConfigBranding.Foot` 的 `default` 标签） | `default:"https://kuboard.cn"` | `default:"https://tuxbuddy.github.io/kubuddy/"` | 同上（未配置时的缺省值） |
 | 4 | `biz/service/mcp_tools_plan_events.go` | `still pending: ask the user to approve in Kuboard UI, …` | `… approve in KuBuddy UI, …` | MCP 工具返回给调用方的**用户可见文案** |
 | 5 | `biz/service/mcp_tools_plan_events.go` | `the approvalToken from the Kuboard UI and call apply_plan …` | `the approvalToken from the KuBuddy UI and …` | 同上 |
 

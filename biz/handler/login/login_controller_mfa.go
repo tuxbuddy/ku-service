@@ -5,15 +5,16 @@ package login
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	login "github.com/yi-nology/kubuddy-service/model/login"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	login "github.com/tuxbuddy/kubuddy-service/model/login"
 )
 
 // LoginControllerMfaGetEnroll .
-// @router /api/login.kuboard.cn/v4/login-mfa/enroll [GET]
+// @router /api/login.kubuddy.cn/v4/login-mfa/enroll [GET]
 func LoginControllerMfaGetEnroll(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMfaGetEnrollReq
@@ -35,7 +36,7 @@ func LoginControllerMfaGetEnroll(ctx context.Context, c *app.RequestContext) {
 }
 
 // LoginControllerMfaPostEnroll .
-// @router /api/login.kuboard.cn/v4/login-mfa/enroll [POST]
+// @router /api/login.kubuddy.cn/v4/login-mfa/enroll [POST]
 func LoginControllerMfaPostEnroll(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMfaPostEnrollReq
@@ -57,7 +58,7 @@ func LoginControllerMfaPostEnroll(ctx context.Context, c *app.RequestContext) {
 }
 
 // LoginControllerMfaDeleteEnroll .
-// @router /api/login.kuboard.cn/v4/login-mfa/enroll [DELETE]
+// @router /api/login.kubuddy.cn/v4/login-mfa/enroll [DELETE]
 func LoginControllerMfaDeleteEnroll(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMfaDeleteEnrollReq
@@ -79,7 +80,7 @@ func LoginControllerMfaDeleteEnroll(ctx context.Context, c *app.RequestContext) 
 }
 
 // LoginControllerMfaPostLoginMfaRecoveryCodesRegenerate .
-// @router /api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate [POST]
+// @router /api/login.kubuddy.cn/v4/login-mfa/recovery-codes/regenerate [POST]
 func LoginControllerMfaPostLoginMfaRecoveryCodesRegenerate(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req login.LoginControllerMfaPostLoginMfaRecoveryCodesRegenerateReq

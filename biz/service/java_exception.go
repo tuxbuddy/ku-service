@@ -6,16 +6,16 @@ import (
 	"net"
 	"net/url"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
 )
 
 // javaExceptionSimpleName 把 Go 传输层错误映射成原版（Spring WebClient）抛出的
 // 异常**简单名**，用于复刻 k8s-api 代理 502 的错误文案。
 //
-// 原版取证（cn/kuboard/k8s/api/KubeApiController.java:240-243）：
+// 原版取证（cn/kubuddy/k8s/api/KubeApiController.java:240-243）：
 //
 //	responseStatus.setStatus(HttpStatus.BAD_GATEWAY.value());
-//	KuboardResponse<Void> r = KuboardResponse.error(
+//	KubuddyResponse<Void> r = KubuddyResponse.error(
 //	    HttpStatus.BAD_GATEWAY,
 //	    "连接[" + clusterIdFinal + " - " + client.getApiServer() + "]失败" + t.getMessage());
 //

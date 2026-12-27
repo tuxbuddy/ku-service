@@ -6,14 +6,14 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestLoadAuthorityFilters 钉住规则装配的过滤口径。
 //
-// 原版 AuthMapper.selectUserGroupRole（cn/kuboard/auth/mapper/AuthMapper.java:10）的
+// 原版 AuthMapper.selectUserGroupRole（cn/kubuddy/auth/mapper/AuthMapper.java:10）的
 // 过滤条件共 8 条：
 //
 //	and ug.deleted =0 / and g.deleted = 0 / and gr.deleted = 0 / and r.deleted = 0
@@ -49,10 +49,10 @@ func TestLoadAuthorityFilters(t *testing.T) {
 
 			seedAuthzFixtures(t, d, roleID, groupID, grID, ugID, userID)
 
-			// 判定对象：kuboard 作用域，auth.kuboard.cn/users 的 list 动词
+			// 判定对象：kubuddy 作用域，auth.kubuddy.cn/users 的 list 动词
 			res := &authz.ApiResource{
 				ScopeType:  authz.ScopeKubuddy,
-				Group:      "auth.kuboard.cn",
+				Group:      "auth.kubuddy.cn",
 				Resource:   "users",
 				Verb:       authz.VerbList,
 				Acceptable: true,
@@ -64,7 +64,7 @@ func TestLoadAuthorityFilters(t *testing.T) {
 				t.Fatalf("LoadAuthority 失败: %v", err)
 			}
 			if !auth.Evaluate(res) {
-				t.Fatal("正常成员应拿到 auth.kuboard.cn->users 的 list 权限")
+				t.Fatal("正常成员应拿到 auth.kubuddy.cn->users 的 list 权限")
 			}
 
 			// ② 组被禁用 ⇒ 权限立即收回
@@ -115,7 +115,7 @@ func TestLoadAuthorityFilters(t *testing.T) {
 	}
 }
 
-// TestAuthorityEvaluateGranularity 钉住 kuboard 作用域权限判定的**粒度**：
+// TestAuthorityEvaluateGranularity 钉住 kubuddy 作用域权限判定的**粒度**：
 // 同一用户对不同 (分组,资源,动词) 组合的放行/拒绝必须逐条不同，
 // 否则 /api/ 域的 RBAC 闸会变成"一刀切"。
 func TestAuthorityEvaluateGranularity(t *testing.T) {
@@ -134,10 +134,10 @@ func TestAuthorityEvaluateGranularity(t *testing.T) {
 	cleanupAuthzFixtures(t, d, roleID, groupID, grID, ugID)
 	defer cleanupAuthzFixtures(t, d, roleID, groupID, grID, ugID)
 
-	// 只授 auth.kuboard.cn/users 的 list（不给 get、不给别的资源）
-	rules := `{"rules":[{"apiGroup":"auth.kuboard.cn","resource":"users","verbs":["list"]}]}`
+	// 只授 auth.kubuddy.cn/users 的 list（不给 get、不给别的资源）
+	rules := `{"rules":[{"apiGroup":"auth.kubuddy.cn","resource":"users","verbs":["list"]}]}`
 	if err := d.Create(&db.TableRole{
-		ID: roleID, Name: "e2e-gran-role", Description: "e2e", ScopeType: "kuboard", Rules: rules,
+		ID: roleID, Name: "e2e-gran-role", Description: "e2e", ScopeType: "kubuddy", Rules: rules,
 	}).Error; err != nil {
 		t.Fatalf("建角色失败: %v", err)
 	}
@@ -169,16 +169,16 @@ func TestAuthorityEvaluateGranularity(t *testing.T) {
 		wantPass bool
 	}{
 		{"授到的资源+授到的动词-放行", &authz.ApiResource{
-			ScopeType: authz.ScopeKubuddy, Group: "auth.kuboard.cn", Resource: "users",
+			ScopeType: authz.ScopeKubuddy, Group: "auth.kubuddy.cn", Resource: "users",
 			Verb: authz.VerbList, Acceptable: true}, true},
 		{"同一资源未授的动词-拒绝", &authz.ApiResource{
-			ScopeType: authz.ScopeKubuddy, Group: "auth.kuboard.cn", Resource: "users",
+			ScopeType: authz.ScopeKubuddy, Group: "auth.kubuddy.cn", Resource: "users",
 			Verb: authz.VerbGet, Acceptable: true}, false},
 		{"未授的分组-拒绝", &authz.ApiResource{
-			ScopeType: authz.ScopeKubuddy, Group: "role.kuboard.cn", Resource: "roles",
+			ScopeType: authz.ScopeKubuddy, Group: "role.kubuddy.cn", Resource: "roles",
 			Verb: authz.VerbList, Acceptable: true}, false},
 		{"未授的资源-拒绝", &authz.ApiResource{
-			ScopeType: authz.ScopeKubuddy, Group: "auth.kuboard.cn", Resource: "groups",
+			ScopeType: authz.ScopeKubuddy, Group: "auth.kubuddy.cn", Resource: "groups",
 			Verb: authz.VerbList, Acceptable: true}, false},
 	}
 	for _, tc := range cases {
@@ -203,9 +203,9 @@ func assertNoAuthority(t *testing.T, d *gorm.DB, userID string, res *authz.ApiRe
 
 func seedAuthzFixtures(t *testing.T, d *gorm.DB, roleID, groupID, grID, ugID, userID string) {
 	t.Helper()
-	rules := `{"rules":[{"apiGroup":"auth.kuboard.cn","resource":"users","verbs":["list","get"]}]}`
+	rules := `{"rules":[{"apiGroup":"auth.kubuddy.cn","resource":"users","verbs":["list","get"]}]}`
 	if err := d.Create(&db.TableRole{
-		ID: roleID, Name: "e2e-authz-role", Description: "e2e", ScopeType: "kuboard", Rules: rules,
+		ID: roleID, Name: "e2e-authz-role", Description: "e2e", ScopeType: "kubuddy", Rules: rules,
 	}).Error; err != nil {
 		t.Fatalf("建角色失败: %v", err)
 	}

@@ -20,17 +20,17 @@ import (
 	"github.com/oekit/pkg/mathx"
 	"github.com/oekit/pkg/pathx"
 
-	"github.com/yi-nology/kubuddy-service/model/cluster"
-	pkgcluster "github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
-	"github.com/yi-nology/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // ClusterCacheController 的 11 条路由（selectCluster / selectNamespace /
 // listCachedResources / cacheStatus / searchableTypes 已在 cluster_cache.go 实现）。
 //
-// 对应原 cn.kuboard.cluster.cache.ClusterCacheController。
+// 对应原 cn.kubuddy.cluster.cache.ClusterCacheController。
 func init() {
 	Register("ClusterCacheController.deleteClusterCacheItems", func(ctx context.Context, c *app.RequestContext, req any) {
 		Current().deleteClusterCacheItems(ctx, c, req)
@@ -71,7 +71,7 @@ func init() {
 // 通用类型
 // ---------------------------------------------------------------------------
 
-// availabilityHint 对应原 KuboardResourceAvailabilityHint。
+// availabilityHint 对应原 KubuddyResourceAvailabilityHint。
 type availabilityHint struct {
 	ResourceKey    string
 	ComponentName  string
@@ -101,13 +101,13 @@ type kindInfo struct {
 	Namespaced bool
 }
 
-// kbError 是带 HTTP 状态码的业务错误（对应原 KuboardException）。
+// kbError 是带 HTTP 状态码的业务错误（对应原 KubuddyException）。
 type kbError struct {
 	status  int
 	message string
 	// upstream4xxBody 非 nil ⇒ 该错误源自原版 HttpClientErrorException（4xx）：
 	// 构造点在 service 深处拿不到请求上下文，message 只存状态行；targetUrl/response
-	// 由 writeKBError 渲染时按 KuboardExceptionHandler.java:87-89 注入（原版 handler
+	// 由 writeKBError 渲染时按 KubuddyExceptionHandler.java:87-89 注入（原版 handler
 	// 在渲染时读 request.getRequestURI()，Go 侧等价物是当前请求路径）。
 	upstream4xxBody *string
 }
@@ -118,11 +118,11 @@ func newKBError(status int, message string) *kbError {
 	return &kbError{status: status, message: message}
 }
 
-// writeKBError 把业务错误写回客户端（HTTP 状态码 + KuboardResponse 信封）。
+// writeKBError 把业务错误写回客户端（HTTP 状态码 + KubuddyResponse 信封）。
 //
 // 4xx 上游错误（kbError.upstream4xxBody 非 nil）在这里补 targetUrl/response：
 // 原版 handleHttpClientErrorException 也是在渲染时读 request.getRequestURI()
-// 再改写 message（KuboardExceptionHandler.java:87-89），构造点拿不到请求上下文。
+// 再改写 message（KubuddyExceptionHandler.java:87-89），构造点拿不到请求上下文。
 func writeKBError(c *app.RequestContext, err error) {
 	e := &kbError{}
 	if errors.As(err, &e) {
@@ -177,7 +177,7 @@ func apiIOFailureMessageMethod(method, clusterID, url string, err error) string 
 }
 
 // apiIOFailure 构造原版 apiserver I/O 错误（ResourceAccessException ⇒
-// 全局 Exception 处理器输出 KuboardResponse.error(500, e.getMessage())）。
+// 全局 Exception 处理器输出 KubuddyResponse.error(500, e.getMessage())）。
 //
 // 消息形态（实测原版）：
 //
@@ -191,7 +191,7 @@ func apiIOFailure(clusterID, url string, err error) error {
 //
 // 原版该方法不捕获任何异常，按异常类型分流：
 //   - HttpClientErrorException（4xx）⇒ handleHttpClientErrorException ⇒ 502 +
-//     "<状态行> targetUrl: <请求URI> response: <响应体>"（KuboardExceptionHandler.java:
+//     "<状态行> targetUrl: <请求URI> response: <响应体>"（KubuddyExceptionHandler.java:
 //     74-97，:87-89 在渲染时注入 targetUrl/response——构造点无请求上下文，存
 //     upstream4xxBody 由 writeKBError 补）；
 //   - HttpServerErrorException（5xx）⇒ 无专用 handler ⇒ Exception handler ⇒ 500 +
@@ -223,7 +223,7 @@ func httpClientErrorMessage(e *apiServerError) string {
 // deleteClusterCacheItems
 // ---------------------------------------------------------------------------
 
-// deleteClusterCacheItems 实现 DELETE /api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache。
+// deleteClusterCacheItems 实现 DELETE /api/cluster.kubuddy.cn/v4/cluster-cache/cluster-cache。
 //
 // 对应原 ClusterCacheService.deleteClusterCacheItems：按 id 硬删除缓存行，返回删除行数。
 func (s *Services) deleteClusterCacheItems(ctx context.Context, c *app.RequestContext, req any) {
@@ -249,7 +249,7 @@ func (s *Services) deleteClusterCacheItems(ctx context.Context, c *app.RequestCo
 // getClusterNamespaceTree
 // ---------------------------------------------------------------------------
 
-// getClusterNamespaceTree 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree。
+// getClusterNamespaceTree 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/cluster-namespace-tree。
 //
 // 对应原 ClusterCacheController.getClusterNamespaceTree：
 // 返回「当前用户可见的集群 → 命名空间」树 + 该资源类型是否被缓存。
@@ -398,9 +398,9 @@ func (s *Services) resourceExistsInCluster(cl *db.TableCluster, apiGroup, resour
 // checkResourceAvailable
 // ---------------------------------------------------------------------------
 
-// checkResourceAvailable 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available。
+// checkResourceAvailable 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/check-resource-available。
 //
-// ⚠️ 原版返回的是 **裸 KuboardAvailabilityResponse**（不走 KuboardResponse 信封）。
+// ⚠️ 原版返回的是 **裸 KubuddyAvailabilityResponse**（不走 KubuddyResponse 信封）。
 func (s *Services) checkResourceAvailable(ctx context.Context, c *app.RequestContext, req any) {
 	r, ok := req.(*cluster.ClusterCacheControllerCheckResourceAvailableReq)
 	if !ok {
@@ -566,7 +566,7 @@ func lookupAvailabilityHint(apiGroup, resource string) *availabilityHint {
 
 // availabilityHintPayload 构造 hint 的 JSON（null 字段不出现）。
 //
-// 原版 KuboardResourceAvailabilityHint 的未设置字段是 null（Jackson NON_NULL 省略）；
+// 原版 KubuddyResourceAvailabilityHint 的未设置字段是 null（Jackson NON_NULL 省略）；
 // Go 侧用空串表示「未设置」⇒ 空串跳过，generic hint 因此只出现三个字段。
 func availabilityHintPayload(h *availabilityHint) *orderedmap.Map {
 	if h == nil {
@@ -592,7 +592,7 @@ func availabilityHintPayload(h *availabilityHint) *orderedmap.Map {
 // crdPrinterColumns
 // ---------------------------------------------------------------------------
 
-// crdPrinterColumns 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns。
+// crdPrinterColumns 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/crd-printer-columns。
 //
 // 对应原 CrdPrinterColumnService.listPrinterColumns：从缓存里取 CRD 的
 // additionalPrinterColumns。
@@ -731,7 +731,7 @@ func parseCrdPrinterColumns(content, apiVersion string) []*cluster.CrdPrinterCol
 // mapKindToResourceName / mapResourceNameToKind
 // ---------------------------------------------------------------------------
 
-// mapKindToResourceName 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name。
+// mapKindToResourceName 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/kind-to-resource-name。
 //
 // 对应原 ClusterCacheService.mapKindToResourceName。
 func (s *Services) mapKindToResourceName(ctx context.Context, c *app.RequestContext, req any) {
@@ -748,7 +748,7 @@ func (s *Services) mapKindToResourceName(ctx context.Context, c *app.RequestCont
 	response.OK(c, kindInfoPayload(info))
 }
 
-// mapResourceNameToKind 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind。
+// mapResourceNameToKind 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/resource-name-to-kind。
 //
 // 对应原 ClusterCacheService.mapResourceNameToKindByApiGroup。
 func (s *Services) mapResourceNameToKind(ctx context.Context, c *app.RequestContext, req any) {
@@ -792,7 +792,7 @@ func kindInfoPayload(info *kindInfo) *orderedmap.Map {
 //     异常、静态 map 也不写哨兵）⇒ 逐次重放。
 //
 // ⚠️ 不接 ConfigCache 的 500 条 / 30 分钟（CaffeineConfig 给 KindToResourceName /
-// ResourceNameToKind 注册的是 kuboardUserAuthority 参数）：那是 Spring @Cacheable
+// ResourceNameToKind 注册的是 kubuddyUserAuthority 参数）：那是 Spring @Cacheable
 // 的**外层**，key 含 clusterId（方法参数 SimpleKey），而方法体内先查上面两张静态
 // map（ClusterCacheService.java:1168 / 1283）——外层过期只会重新进方法并命中静态
 // map，不产生 apiserver 调用 ⇒ 对调用方不可观测（既不缩短陈旧窗口，也不增加负载）。
@@ -1043,12 +1043,12 @@ func (s *Services) mapResourceNameToKindByApiGroup(clusterID, apiGroup, resource
 			kindMapStore(key, info) // 原版 1103 put(key, result)
 			return info, nil
 		}
-		// 原版 for 循环里只 catch KuboardException（400 类）空吞；
+		// 原版 for 循环里只 catch KubuddyException（400 类）空吞；
 		// HttpClientErrorException/HttpServerErrorException 向上抛出 ⇒ 502/500。
 		// 2026-11-22 订正：此前 errors.As 一律 continue，会把上游 4xx/5xx 的
 		// kbError（本轮 mapApiGroupCallError 分型产物）吞成末位 notFound 400。
-		// ISSUE-086：集群不存在（KbAssert.Exists → 404 KuboardException）**也**属
-		// KuboardException ⇒ 原版同样空吞 ⇒ 最终落到末尾的 400「不能找到对应的
+		// ISSUE-086：集群不存在（KbAssert.Exists → 404 KubuddyException）**也**属
+		// KubuddyException ⇒ 原版同样空吞 ⇒ 最终落到末尾的 400「不能找到对应的
 		// apiGroup 和 resource」。上游 HTTP 错由 mapApiGroupCallError 分型成
 		// 502/500（不会是 404）⇒ 用 404 精确区分「集群不存在」。
 		e := &kbError{}
@@ -1133,7 +1133,7 @@ func (s *Services) mapResourceNameToKindByApiVersionUncached(ctx context.Context
 // listK8sObjectDirectly
 // ---------------------------------------------------------------------------
 
-// listK8sObjectDirectly 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/direct。
+// listK8sObjectDirectly 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/direct。
 //
 // 对应原 ClusterCacheDirectService.listK8sObjectDirectly（分块版）。
 func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestContext, req any) {
@@ -1165,9 +1165,9 @@ func (s *Services) listK8sObjectDirectly(ctx context.Context, c *app.RequestCont
 	if err != nil {
 		// 原版 ClusterCacheDirectService.fetchRawList（155-179）：
 		// buildClusterRestClient 在 try 内 ⇒ 集群不存在（KbAssert.Exists →
-		// 404 KuboardException）被 catch(Throwable) 包成 502
+		// 404 KubuddyException）被 catch(Throwable) 包成 502
 		// 「调用集群 X 的接口失败 <url>」。实测原版日志 Caused by 链：
-		//   KuboardException(404 cluster not found)
+		//   KubuddyException(404 cluster not found)
 		//     ← ClusterBuilderCacheSupport.getClusterHttpClientBuilderFromSimpleCacheManager
 		//     ← ClusterClientFactory.buildClusterRestClient
 		//     ← ClusterCacheDirectService.fetchRawList
@@ -1290,7 +1290,7 @@ func orderedOwnerUIDMatched(meta *orderedmap.Map, ownerUID string) bool {
 // search
 // ---------------------------------------------------------------------------
 
-// search 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/search。
+// search 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/search。
 //
 // 对应原 ClusterCacheSearchService.search：跨资源类型按名称检索，结果按 Kind 分组。
 func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
@@ -1301,7 +1301,7 @@ func (s *Services) search(ctx context.Context, c *app.RequestContext, req any) {
 	}
 	startedAt := time.Now()
 
-	// 原版 normalizeKeyword：trim 后为空 ⇒ KuboardException(400, "keyword 不能为空白字符")。
+	// 原版 normalizeKeyword：trim 后为空 ⇒ KubuddyException(400, "keyword 不能为空白字符")。
 	// （空串本身在契约闸就被拦下：@NotEmpty ⇒ "search.keyword: must not be empty"）
 	keyword := strings.TrimSpace(r.Keyword)
 	if keyword == "" {
@@ -1727,7 +1727,7 @@ func (s *Services) readyClusters(clusterIDs []string) []db.TableCluster {
 // cacheDataCount
 // ---------------------------------------------------------------------------
 
-// cacheDataCount 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count。
+// cacheDataCount 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/cache-data-count。
 //
 // 对应原 ClusterCacheService.cacheDataCount：按资源类型统计缓存行数。
 func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, req any) {
@@ -1775,7 +1775,7 @@ func (s *Services) cacheDataCount(ctx context.Context, c *app.RequestContext, re
 // podCountOnNodes / requestOnNodes
 // ---------------------------------------------------------------------------
 
-// podCountOnNodes 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes。
+// podCountOnNodes 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/pod-count-on-nodes。
 //
 // 对应原 ClusterSyncDataMapper.podCountOnNodes 的 SQL。
 func (s *Services) podCountOnNodes(ctx context.Context, c *app.RequestContext, req any) {
@@ -1803,7 +1803,7 @@ func (s *Services) podCountOnNodes(ctx context.Context, c *app.RequestContext, r
 	response.OK(c, out)
 }
 
-// requestOnNodes 实现 GET /api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes。
+// requestOnNodes 实现 GET /api/cluster.kubuddy.cn/v4/cluster-cache/request-on-nodes。
 //
 // 对应原 ClusterSyncDataMapper.requestOnNodes 的 SQL。
 func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, req any) {
@@ -1853,16 +1853,16 @@ func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, re
 //
 // ⚠️ 建客户端前必须解析 cache_k8s_version（坏值 ⇒ 500）。
 //
-// 上游 ClusterBuilderCacheSupport.populateKuboardCluster:113 在**装配客户端时**
+// 上游 ClusterBuilderCacheSupport.populateKubuddyCluster:113 在**装配客户端时**
 // 无条件解析该列：
 //
 //	if (entity.getCacheK8sVersion() != null) {
-//	   KuboardClusterCacheK8sVersion version =
+//	   KubuddyClusterCacheK8sVersion version =
 //	       KbObjectMapper.readObject(entity.getCacheK8sVersion(), ...);   // 不吞异常
 //
-// KbObjectMapper.readObject:29-37 的异常统一包成 KuboardException(500)，而
+// KbObjectMapper.readObject:29-37 的异常统一包成 KubuddyException(500)，而
 // buildClusterRestClient（ClusterClientFactory.java:30-31）的第一步就是
-// getClusterHttpClientBuilder ⇒ populateKuboardCluster。因此凡是走
+// getClusterHttpClientBuilder ⇒ populateKubuddyCluster。因此凡是走
 // buildClusterRestClient 的端点，列值是坏 JSON 时一律 500，而不是继续访问 apiserver。
 //
 // 本函数只覆盖 buildClusterRestClient 这一等价面（全部调用点都是「建 apiserver

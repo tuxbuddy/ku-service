@@ -2,8 +2,8 @@ package service
 
 // plan SSE 通道的帧模型（ISSUE-049 L4 后半），逐字对齐原版：
 //
-//	cn.kuboard.sse.model.{SseTopicName, SseEvent, SseChannelCommand}
-//	cn.kuboard.sse.SseTopicUtils
+//	cn.kubuddy.sse.model.{SseTopicName, SseEvent, SseChannelCommand}
+//	cn.kubuddy.sse.SseTopicUtils
 //
 // 协议事实（原版 SseWebSocket.java + 前端 frontend/dist/sse.js 实证）：
 //
@@ -139,7 +139,7 @@ func nowSseArrivalTime() string {
 }
 
 // sseLogTopic 是原版 ChangePlanSseNotifier 调试日志里的 topic 展示形态
-// （"kuboard/default/change-plan" 段拼接），仅用于日志。
+// （"kubuddy/default/change-plan" 段拼接），仅用于日志。
 func sseLogTopic(t SseTopicName) string {
 	return fmt.Sprintf("%s/%s/%s", t.Scope, t.ClusterID, t.Kind)
 }

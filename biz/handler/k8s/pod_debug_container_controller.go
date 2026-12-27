@@ -5,15 +5,16 @@ package k8s
 import (
 	"context"
 
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/biz/service"
-	k8s "github.com/yi-nology/kubuddy-service/model/k8s"
-	"github.com/yi-nology/kubuddy-service/pkg/problem"
+	k8s "github.com/tuxbuddy/kubuddy-service/model/k8s"
 )
 
 // PodDebugContainerControllerInjectDebugContainer .
-// @router /api/cluster.kuboard.cn/v4/pods/ephemeral-containers [POST]
+// @router /api/cluster.kubuddy.cn/v4/pods/ephemeral-containers [POST]
 func PodDebugContainerControllerInjectDebugContainer(ctx context.Context, c *app.RequestContext) {
 	var err error
 	var req k8s.PodDebugContainerControllerInjectDebugContainerReq

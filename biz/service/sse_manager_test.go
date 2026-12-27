@@ -40,15 +40,15 @@ func (f *fakeEmitter) events() []SseEvent {
 // planTopic 是 plan 事件的订阅 topic 键（发布方与订阅方同一函数 ⇒ 自洽）。
 func planTopic() string {
 	return sseTopicNameOf(SseTopicName{
-		Scope: "kuboard", ClusterID: "default", Kind: planSseTopicKind,
+		Scope: "kubuddy", ClusterID: "default", Kind: planSseTopicKind,
 	})
 }
 
 func TestSseTopicNameFormat(t *testing.T) {
 	// 对齐 SseTopicUtils：五段四井号、各段 null ⇒ 空串
 	// （原版 clusterId==null ? "" : ...；namespace/apiGroup 空 ⇒ 相邻井号相连）。
-	got := sseTopicNameOf(SseTopicName{Scope: "kuboard", ClusterID: "default", Kind: "change-plan"})
-	if want := "kuboard#default###change-plan"; got != want {
+	got := sseTopicNameOf(SseTopicName{Scope: "kubuddy", ClusterID: "default", Kind: "change-plan"})
+	if want := "kubuddy#default###change-plan"; got != want {
 		t.Fatalf("topic = %q, want %q", got, want)
 	}
 	// 全空段也按 5 段拼（原版无长度校验）。
@@ -58,7 +58,7 @@ func TestSseTopicNameFormat(t *testing.T) {
 	// 前端 sse.js 的 getTopicName 用不同默认值（clusterId/namespace 缺省
 	// "default"、apiGroup 缺省 ""）——只影响浏览器本地端口分发，与服务端
 	// 键无关；这里钉住服务端键 = 发布/订阅两侧一致即可。
-	if !strings.HasPrefix(planTopic(), "kuboard#default#") {
+	if !strings.HasPrefix(planTopic(), "kubuddy#default#") {
 		t.Fatalf("plan topic 键异常: %q", planTopic())
 	}
 }
@@ -107,7 +107,7 @@ func TestSseManagerRoutesByTopic(t *testing.T) {
 	m.AddEmitter("c1", planTopic(), sub)
 	m.AddEmitter("c2", "noise#x##", other)
 
-	topic := SseTopicName{Scope: "kuboard", ClusterID: "default", Kind: "change-plan"}
+	topic := SseTopicName{Scope: "kubuddy", ClusterID: "default", Kind: "change-plan"}
 	m.Send(SseEvent{SseTopicName: topic, ID: "plan-approved-p1"})
 	if got := sub.events(); len(got) != 1 || got[0].ID != "plan-approved-p1" {
 		t.Fatalf("订阅者收到 %d 帧 (%+v), want 1 帧 plan-approved-p1", len(got), got)
@@ -130,7 +130,7 @@ func TestSseManagerOwnerFilter(t *testing.T) {
 	m.AddEmitter("c1", planTopic(), owner)
 	m.AddEmitter("c2", planTopic(), stranger)
 
-	topic := SseTopicName{Scope: "kuboard", ClusterID: "default", Kind: "change-plan"}
+	topic := SseTopicName{Scope: "kubuddy", ClusterID: "default", Kind: "change-plan"}
 	evt := func(data any) SseEvent {
 		return SseEvent{SseTopicName: topic, Data: data}
 	}
@@ -155,7 +155,7 @@ func TestSseManagerOwnerFilter(t *testing.T) {
 }
 
 func TestSseEventFrameFormat(t *testing.T) {
-	topic := SseTopicName{Scope: "kuboard", ClusterID: "default", Kind: "change-plan"}
+	topic := SseTopicName{Scope: "kubuddy", ClusterID: "default", Kind: "change-plan"}
 	ev := SseEvent{
 		SseTopicName: topic,
 		ID:           "plan-approved-p1",
@@ -172,7 +172,7 @@ func TestSseEventFrameFormat(t *testing.T) {
 	s := string(raw)
 
 	// 字段序对齐原版（父类 topic 字段先行 → id → data → arrivalTime）。
-	wantPrefix := `{"scope":"kuboard","clusterId":"default","kind":"change-plan","id":"plan-approved-p1","data":{`
+	wantPrefix := `{"scope":"kubuddy","clusterId":"default","kind":"change-plan","id":"plan-approved-p1","data":{`
 	if !strings.HasPrefix(s, wantPrefix) {
 		t.Fatalf("帧前缀 = %s, want %s", s[:min(len(s), len(wantPrefix)+8)], wantPrefix)
 	}
@@ -215,7 +215,7 @@ func TestSseChannelCommandParse(t *testing.T) {
 	}
 
 	// 订阅：topics 逐段还原（前端 sse.js subscribeTopics 形态）。
-	sub := `{"instruction":"subscribe","topics":[{"scope":"kuboard","clusterId":"default","kind":"change-plan"}]}`
+	sub := `{"instruction":"subscribe","topics":[{"scope":"kubuddy","clusterId":"default","kind":"change-plan"}]}`
 	if err := json.Unmarshal([]byte(sub), &cmd); err != nil {
 		t.Fatalf("subscribe 解析失败: %v", err)
 	}
@@ -227,7 +227,7 @@ func TestSseChannelCommandParse(t *testing.T) {
 	}
 
 	// 退订。
-	unsub := `{"instruction":"unsubscribe","topics":[{"scope":"kuboard","kind":"change-plan"}]}`
+	unsub := `{"instruction":"unsubscribe","topics":[{"scope":"kubuddy","kind":"change-plan"}]}`
 	if err := json.Unmarshal([]byte(unsub), &cmd); err != nil {
 		t.Fatalf("unsubscribe 解析失败: %v", err)
 	}

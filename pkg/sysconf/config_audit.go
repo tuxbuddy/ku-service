@@ -8,10 +8,10 @@ import (
 
 // 审计策略（ConfigAudit）。
 //
-// 对应原实现的 cn.kuboard.systemconfig.config.ConfigAudit 及其校验逻辑
+// 对应原实现的 cn.kubuddy.systemconfig.config.ConfigAudit 及其校验逻辑
 // （原 SystemConfigController.validateConfigAudit / validateAuditRules）。
 //
-// ⚠️ verbs 是 Java 的 HashSet<KuboardRoleSpecRuleVerbEnum>，
+// ⚠️ verbs 是 Java 的 HashSet<KubuddyRoleSpecRuleVerbEnum>，
 // 序列化后的数组顺序由 HashMap 桶序决定 ⇒ 默认值用**原样 JSON 文本**保存。
 
 // ConfigAuditActionEnum 是审计动作。
@@ -23,7 +23,7 @@ const (
 	ConfigAuditActionPass  ConfigAuditActionEnum = "pass"
 )
 
-// ConfigAuditRuleKubuddy 是 scopeType=kuboard 作用域的审计规则。
+// ConfigAuditRuleKubuddy 是 scopeType=kubuddy 作用域的审计规则。
 type ConfigAuditRuleKubuddy struct {
 	Action    ConfigAuditActionEnum `json:"action"`
 	Verbs     []string              `json:"verbs"`
@@ -56,15 +56,15 @@ type ConfigAudit struct {
 	MonthsToReserve      int                        `json:"monthsToReserve"`
 	MaxReqBodyLength     int                        `json:"maxReqBodyLength"`
 	MaxRespBodyLength    int                        `json:"maxRespBodyLength"`
-	KubuddyRules         []ConfigAuditRuleKubuddy   `json:"kuboardRules"`
+	KubuddyRules         []ConfigAuditRuleKubuddy   `json:"kubuddyRules"`
 	ClusterRules         []ConfigAuditRuleCluster   `json:"clusterRules"`
 	NamespaceRules       []ConfigAuditRuleNamespace `json:"namespaceRules"`
 }
 
 // defaultConfigAudit 是 ConfigAudit 的默认值（原样 JSON 文本）。
-const defaultConfigAudit = `{"namespaceRules":[{"action":"pass","verbs":["get","update","create","list"],"apiGroup":"api","resources":["pods/exec"],"cluster":"*"},{"action":"block","verbs":["get","list"],"apiGroup":"*","cluster":"*"}],"clusterRules":[{"action":"block","verbs":["get","list"],"apiGroup":"*","clusters":["*"]}],"kuboardRules":[{"action":"pass","verbs":["delete","create","update"],"apiGroup":"mcp.kuboard.cn","resources":["*"]},{"action":"block","verbs":["get","list"],"apiGroup":"mcp.kuboard.cn","resources":["*"]},{"action":"pass","verbs":["create","get","list","delete","update"],"apiGroup":"config.kuboard.cn","resources":["backup"]},{"action":"block","verbs":["get","list"],"apiGroup":"*"},{"action":"block","verbs":["create"],"apiGroup":"login.kuboard.cn","resources":["login-refresh-token"]},{"action":"pass","verbs":["create","delete"],"apiGroup":"login.kuboard.cn","resources":["mfa-enroll"]},{"action":"block","verbs":["create"],"apiGroup":"login.kuboard.cn","resources":["mfa-verify"]},{"action":"pass","verbs":["create"],"apiGroup":"auth.kuboard.cn","resources":["users"]}],"enableDatabaseLogger":true,"enableFileLogger":false,"monthsToReserve":6,"maxReqBodyLength":4096,"maxRespBodyLength":4096}`
+const defaultConfigAudit = `{"namespaceRules":[{"action":"pass","verbs":["get","update","create","list"],"apiGroup":"api","resources":["pods/exec"],"cluster":"*"},{"action":"block","verbs":["get","list"],"apiGroup":"*","cluster":"*"}],"clusterRules":[{"action":"block","verbs":["get","list"],"apiGroup":"*","clusters":["*"]}],"kubuddyRules":[{"action":"pass","verbs":["delete","create","update"],"apiGroup":"mcp.kubuddy.cn","resources":["*"]},{"action":"block","verbs":["get","list"],"apiGroup":"mcp.kubuddy.cn","resources":["*"]},{"action":"pass","verbs":["create","get","list","delete","update"],"apiGroup":"config.kubuddy.cn","resources":["backup"]},{"action":"block","verbs":["get","list"],"apiGroup":"*"},{"action":"block","verbs":["create"],"apiGroup":"login.kubuddy.cn","resources":["login-refresh-token"]},{"action":"pass","verbs":["create","delete"],"apiGroup":"login.kubuddy.cn","resources":["mfa-enroll"]},{"action":"block","verbs":["create"],"apiGroup":"login.kubuddy.cn","resources":["mfa-verify"]},{"action":"pass","verbs":["create"],"apiGroup":"auth.kubuddy.cn","resources":["users"]}],"enableDatabaseLogger":true,"enableFileLogger":false,"monthsToReserve":6,"maxReqBodyLength":4096,"maxRespBodyLength":4096}`
 
-// AuditValidationError 是审计策略校验失败（对应原 KuboardException(BAD_REQUEST, …)）。
+// AuditValidationError 是审计策略校验失败（对应原 KubuddyException(BAD_REQUEST, …)）。
 type AuditValidationError struct {
 	Message string
 }
@@ -102,7 +102,7 @@ func ValidateConfigAudit(data any) error {
 		return &AuditValidationError{Message: "monthsToReserve 不能小于 0"}
 	}
 
-	if err := validateAuditRules(configData["kuboardRules"], "kuboard"); err != nil {
+	if err := validateAuditRules(configData["kubuddyRules"], "kubuddy"); err != nil {
 		return err
 	}
 	if err := validateAuditRules(configData["clusterRules"], "cluster"); err != nil {

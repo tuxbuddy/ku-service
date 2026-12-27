@@ -8,8 +8,8 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
-	"github.com/yi-nology/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 )
 
 // authorityErrorFamily 把 CheckAuthority 的错误归成一族名（只用于安全日志，
@@ -29,38 +29,38 @@ func authorityErrorFamily(err error) string {
 	return "Other"
 }
 
-// apiRBACGate 对齐原版 KuboardAuthorizationManagerUrl.checkAuthority 在
+// apiRBACGate 对齐原版 KubuddyAuthorizationManagerUrl.checkAuthority 在
 // /api/ 前缀下的完整判定链。
 //
-// 原版（kuboard-v4-source/server/src/main/java/cn/kuboard/security/
-// KuboardAuthorizationManagerUrl.java:60-84）逐条为：
+// 原版（kubuddy-v4-source/server/src/main/java/cn/kubuddy/security/
+// KubuddyAuthorizationManagerUrl.java:60-84）逐条为：
 //
 //	apiResource = resolveApiResource(method, url)                     ⇒ authz.AnalyzeK8sApi
 //	if (!apiResource.isAcceptable())                        ⇒ deny（403 不支持此类请求URL）
 //	else if (apiResource.getResource() == null)              ⇒ grant（已认证即放行，**不碰权限缓存**）
-//	else if (resource=="cluster-cache" && group=="cluster.kuboard.cn") ⇒ grant
-//	else if (group=="mcp.kuboard.cn")                       ⇒ grant
+//	else if (resource=="cluster-cache" && group=="cluster.kubuddy.cn") ⇒ grant
+//	else if (group=="mcp.kubuddy.cn")                       ⇒ grant
 //	else {
-//	    evaluator = authorityCache.getKuboardUserAuthority()  ← 踢出闸（StaleLogin/AccountExpired）在此
+//	    evaluator = authorityCache.getKubuddyUserAuthority()  ← 踢出闸（StaleLogin/AccountExpired）在此
 //	    grant = evaluator.evaluate(apiResource)
 //	    ⇒ grant ? 放行 : deny（403 权限文案）
 //	}
 //
 // ⚠️ 2026-11-21 新增。此前 Go 侧对 /api/ 域**只做认证不做授权**：
-// 任意已登录用户（哪怕零角色）都能调 /api/auth.kuboard.cn/v4/users 等
+// 任意已登录用户（哪怕零角色）都能调 /api/auth.kubuddy.cn/v4/users 等
 // 管理端点 ⇒ 越权。真机复现：零权限用户 noperm 登录后
-// GET /api/auth.kuboard.cn/v4/users 返回 200 + 全量用户列表（原版应 403）。
+// GET /api/auth.kubuddy.cn/v4/users 返回 200 + 全量用户列表（原版应 403）。
 //
 // ⚠️ 两条「放行特例」原版带 userId != "anonymousUser" 条件；本函数只在
 // **已认证**分支被调用（框架层先出 401）⇒ 条件恒真，等价于无条件放行。
 //
-// ⚠️ 管理员（kuboard 作用域角色规则 apiGroup=* / resource=* / 五个动词）
-// 命中 "*->*" ⇒ 不受本闸影响（黄金矩阵 GET /api/cluster.kuboard.cn/v4/cluster
+// ⚠️ 管理员（kubuddy 作用域角色规则 apiGroup=* / resource=* / 五个动词）
+// 命中 "*->*" ⇒ 不受本闸影响（黄金矩阵 GET /api/cluster.kubuddy.cn/v4/cluster
 // [token] → 200 即依赖这一点）。
 func apiRBACGate(c *app.RequestContext, d *gorm.DB, path, method string, user *auth.User) bool {
 	res, err := authz.AnalyzeK8sApi(method, path)
 	if err != nil {
-		// 原版：分析器抛 ⇒ KuboardException(500) ⇒ 500 白标。
+		// 原版：分析器抛 ⇒ KubuddyException(500) ⇒ 500 白标。
 		white500(c, path, false, false)
 		return false
 	}
@@ -72,15 +72,15 @@ func apiRBACGate(c *app.RequestContext, d *gorm.DB, path, method string, user *a
 		return true // resource==null ⇒ 已认证即放行（原版不碰权限缓存）
 	}
 	// 管理器层放行特例（对已认证用户）
-	if res.Resource == "cluster-cache" && res.Group == "cluster.kuboard.cn" {
+	if res.Resource == "cluster-cache" && res.Group == "cluster.kubuddy.cn" {
 		return true
 	}
-	if res.Group == "mcp.kuboard.cn" {
+	if res.Group == "mcp.kubuddy.cn" {
 		return true
 	}
 
-	// 踢出闸：原版在 evaluate **之前**跑（KuboardUserAuthorityFactory
-	// .getKuboardUserAuthority 内抛 AccessDeniedException("[StaleLogin]…")）
+	// 踢出闸：原版在 evaluate **之前**跑（KubuddyUserAuthorityFactory
+	// .getKubuddyUserAuthority 内抛 AccessDeniedException("[StaleLogin]…")）
 	// ⇒ 拒绝形态是 401 + body code 403（CustomAccessDeniedHandler 的「[」分支）。
 	if err := auth.CheckAuthority(d, user); err != nil {
 		logx.Warn("授权闸拒绝", "user", user.ID, "path", path, "family", authorityErrorFamily(err))
@@ -96,7 +96,7 @@ func apiRBACGate(c *app.RequestContext, d *gorm.DB, path, method string, user *a
 		return false
 	}
 
-	// 权限内容取**缓存**（对齐上游 @Cacheable("KuboardUserAuthority")）：
+	// 权限内容取**缓存**（对齐上游 @Cacheable("KubuddyUserAuthority")）：
 	// 上游授权判定读的是缓存里的规则，不是当前库的规则 ⇒ 不经 RBAC 写路径的
 	// 库变更（典型：cluster 删除直接删 kb_u_group_role 行）在缓存过期 / 被驱逐前
 	// 不生效 ⇒ 与上游一致（上游同样不驱逐这个缓存）。

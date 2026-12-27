@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // kind 形态三分（ISSUE-045 留档「kind 空串形态未读到决定性证据」的收口）：
@@ -26,7 +26,7 @@ func TestCdKindShapeEvidenceBacked(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("kind 缺失 ⇒ AuditFilter NPE 500 白标", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+		c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 		nicdSetJSONBody(c, "{\"cluster\":\"c1\",\"namespace\":\"ns\",\"name\":\"d1\"}")
 		s.cdUpdateImageTag(ctx, c, nil)
 
@@ -43,7 +43,7 @@ func TestCdKindShapeEvidenceBacked(t *testing.T) {
 	})
 
 	t.Run("kind 空串 ⇒ Failed to read request（ProblemDetail）", func(t *testing.T) {
-		c := newFixCtx(http.MethodPost, "/api/cd.kuboard.cn/v4/update-image-tag")
+		c := newFixCtx(http.MethodPost, "/api/cd.kubuddy.cn/v4/update-image-tag")
 		nicdSetJSONBody(c, "{\"cluster\":\"c1\",\"namespace\":\"ns\",\"kind\":\"\",\"name\":\"d1\"}")
 		s.cdUpdateImageTag(ctx, c, nil)
 

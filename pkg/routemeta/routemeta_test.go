@@ -107,14 +107,14 @@ func TestMatchMatchesLegacyLinearScan(t *testing.T) {
 		"/auth", "/auth/", "/auth/login", "/auth/a/b/c",
 		"/k8s-proxy/c/api/v1/namespaces/ns/pods/p/proxy/80",
 		"/k8s-proxy/c/api/v1/namespaces/ns/svc/s:80:http/proxy/foo",
-		"/api/auth.kuboard.cn/v4/users/u-123",
-		"/api/auth.kuboard.cn/v4/users/u-123/reset-password",
-		"/api/auth.kuboard.cn/v4/users/u-123/reset-password/extra",
-		"/api/auth.kuboard.cn/v4/users/",
-		"/api/auth.kuboard.cn/v4//users//u-123",
-		"/api/auth.kuboard.cn/v4/users/u-123/",
-		"/api/cluster.kuboard.cn/v4/cluster-cache/cluster/c1",
-		"/api/cluster.kuboard.cn/v4/cluster/abc/whatever",
+		"/api/auth.kubuddy.cn/v4/users/u-123",
+		"/api/auth.kubuddy.cn/v4/users/u-123/reset-password",
+		"/api/auth.kubuddy.cn/v4/users/u-123/reset-password/extra",
+		"/api/auth.kubuddy.cn/v4/users/",
+		"/api/auth.kubuddy.cn/v4//users//u-123",
+		"/api/auth.kubuddy.cn/v4/users/u-123/",
+		"/api/cluster.kubuddy.cn/v4/cluster-cache/cluster/c1",
+		"/api/cluster.kubuddy.cn/v4/cluster/abc/whatever",
 		"/api/does.not.exist/v4/foo",
 		"/unknown/a/b",
 		"/mcp", "/mcp/sub", "/mcp-subscriptions/sub-1", "/mcp-subscriptions/a/b",
@@ -152,7 +152,7 @@ func TestMatchSpecificityOrderPreserved(t *testing.T) {
 }
 
 func BenchmarkMatchDynamicPath(b *testing.B) {
-	const path = "/api/auth.kuboard.cn/v4/users/u-123"
+	const path = "/api/auth.kubuddy.cn/v4/users/u-123"
 	b.Run("legacy-linear", func(b *testing.B) {
 		b.ReportAllocs()
 		for range b.N {

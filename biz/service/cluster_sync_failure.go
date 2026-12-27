@@ -4,26 +4,26 @@ package service
 // 同步失败的分类与富化 —— 对齐上游 SyncFailureAdvisor（371 行）+ SyncFailureEnricher。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/task/SyncFailureAdvisor.java:1-371
+//   - cn/kubuddy/cluster/task/SyncFailureAdvisor.java:1-371
 //     （classify / isClusterUnreachable / isAuthRejected / isPaginationExpired /
 //      isClusterTimeout / isPayloadTooLarge / isDbWriteFailed / severityOf /
 //      buildHints / buildAdvices / buildDetail / parseStatus / silentSeconds /
 //      truncate）
-//   - cn/kuboard/cluster/task/SyncFailureEnricher.java:29-199
+//   - cn/kubuddy/cluster/task/SyncFailureEnricher.java:29-199
 //     （resolve / loadLatestFailedLogs / loadFailureCounts / attemptsOf /
 //      isFailed / countFailingResources / pickImportFailureInfo）
-//   - cn/kuboard/cluster/mapper/ClusterSyncLogMapper.java:22-30
+//   - cn/kubuddy/cluster/mapper/ClusterSyncLogMapper.java:22-30
 //     （selectLatestFailedLogsByTaskIds 与 countRecentFailuresByTaskIds 的 SQL）
-//   - cn/kuboard/cluster/model/KuboardSyncFailureInfo.java:1-30
+//   - cn/kubuddy/cluster/model/KubuddySyncFailureInfo.java:1-30
 //     （字段声明序：category / severity / failedAt / silentSeconds / attempts /
 //      hints / advices / detail）
-//   - cn/kuboard/cluster/model/KuboardSyncFailureHint.java:1-12
+//   - cn/kubuddy/cluster/model/KubuddySyncFailureHint.java:1-12
 //     （code + params）
-//   - cn/kuboard/cluster/model/KuboardSyncFailureDetail.java:1-13
+//   - cn/kubuddy/cluster/model/KubuddySyncFailureDetail.java:1-13
 //     （requestUrl / responseCode / message / logId / logTime）
 //
 // ⚠️ hints / advices / detail 三个字段在上游**恒非空**（构造即 new ArrayList /
-//   new KuboardSyncFailureDetail）⇒ 即使列表为空也渲染成 []，字段不出现与否
+//   new KubuddySyncFailureDetail）⇒ 即使列表为空也渲染成 []，字段不出现与否
 //   只取决于对象本身为不为 nil。
 // ---------------------------------------------------------------------------
 
@@ -35,8 +35,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
-	"github.com/yi-nology/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // 失败分类（对齐上游 SyncFailureAdvisor 的 CATEGORY_*）。

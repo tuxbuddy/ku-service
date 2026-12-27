@@ -16,7 +16,7 @@ func _apiMw() []app.HandlerFunc {
 	return nil
 }
 
-func _anonymous_kuboard_cnMw() []app.HandlerFunc {
+func _anonymous_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }
@@ -51,7 +51,7 @@ func _oidclogincontrollerloginstartMw() []app.HandlerFunc {
 	return nil
 }
 
-func _auth_kuboard_cnMw() []app.HandlerFunc {
+func _auth_kubuddy_cnMw() []app.HandlerFunc {
 	// your code...
 	return nil
 }

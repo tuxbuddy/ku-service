@@ -6,21 +6,21 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // CheckAuthority 拒绝的两族渲染（ISSUE-050 收口）：
-//   - missing-row（KbAssert ⇒ KuboardException，非 AccessDenied）⇒ 500 白标
+//   - missing-row（KbAssert ⇒ KubuddyException，非 AccessDenied）⇒ 500 白标
 //     （chain/filter 位容器错误派发，与分析器同族）；
 //   - [StaleLogin]/[AccountExpired]（AccessDeniedException）⇒ 401 + body code 403。
 func TestRenderCheckAuthorityError(t *testing.T) {
 	newCtx := func() *app.RequestContext {
 		c := app.NewContext(0)
 		c.Request.SetMethod("GET")
-		c.Request.SetRequestURI("/api/cluster.kuboard.cn/v4/cluster")
+		c.Request.SetRequestURI("/api/cluster.kubuddy.cn/v4/cluster")
 		return c
 	}
-	const p = "/api/cluster.kuboard.cn/v4/cluster"
+	const p = "/api/cluster.kubuddy.cn/v4/cluster"
 
 	t.Run("missing-row ⇒ 500 白标且不带原始文案与 at", func(t *testing.T) {
 		c := newCtx()

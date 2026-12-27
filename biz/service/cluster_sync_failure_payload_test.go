@@ -3,8 +3,8 @@ package service
 // 集群详情载荷面的接线回归：failureInfo / degradedInfo / progress* 三组字段。
 //
 // 上游真相源：
-//   - cn/kuboard/cluster/ClusterService.java:376-415（getClusterByUid 的装配顺序）
-//   - cn/kuboard/cluster/model/KuboardClusterStatusSync.java:9-34（字段声明序）
+//   - cn/kubuddy/cluster/ClusterService.java:376-415（getClusterByUid 的装配顺序）
+//   - cn/kubuddy/cluster/model/KubuddyClusterStatusSync.java:9-34（字段声明序）
 
 import (
 	"encoding/json"
@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestSyncStatusPayloadFailureInfoWiring 钉住 failureInfo 只出现在失败任务上。
@@ -60,7 +60,7 @@ func TestSyncStatusPayloadFailureInfoWiring(t *testing.T) {
 }
 
 // TestSyncStatusPayloadProgressWiring 钉住 progress* 只在有在飞全量同步时出现，
-// 且字段序在 stale 之后（上游 KuboardClusterStatusSync 声明序）。
+// 且字段序在 stale 之后（上游 KubuddyClusterStatusSync 声明序）。
 func TestSyncStatusPayloadProgressWiring(t *testing.T) {
 	s := newDiagSyncTaskServices(t)
 	task := db.TableClusterSyncTask{ID: "t1", ClusterID: "c1", K8sAPIGroup: "apps", K8sResourceName: "deployments", FullSyncStatus: "processing"}

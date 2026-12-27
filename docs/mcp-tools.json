@@ -48,7 +48,7 @@
         "dangerLevel": "MEDIUM",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -69,7 +69,7 @@
           },
           "approvalToken": {
             "type": "string",
-            "description": "用户在 Kuboard UI 审批后下发的 approvalToken"
+            "description": "用户在 Kubuddy UI 审批后下发的 approvalToken"
           },
           "taskId": {
             "type": "string",
@@ -92,7 +92,7 @@
         "dangerLevel": "HIGH",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -135,7 +135,7 @@
         "dangerLevel": "HIGH",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -180,7 +180,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -223,7 +223,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -273,7 +273,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -370,7 +370,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -381,7 +381,7 @@
     },
     {
       "name": "diagnose_workload",
-      "description": "对一个 K8s 工作负载做组合诊断：汇总对象状态、Pod 明细、Event、Prometheus 指标与审计变更史，返回「结论 + 证据链」。只读，不产生任何变更。Prometheus 未配置或不可达时会自动跳过指标证据。示例：diagnose_workload(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"nginx\")",
+      "description": "对一个 K8s 工作负载做组合诊断：汇总对象状态、Pod 明细、Event、Prometheus 指标与审计变更史，返回「结论 + 证据链」。只读，不产生任何变更。Prometheus 未配置或不可达时会自动跳过指标证据。示例：diagnose_workload(clusterId=\"kubuddy-dev-128\", namespace=\"default\", name=\"nginx\")",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -507,7 +507,7 @@
     },
     {
       "name": "finalize_plan",
-      "description": "把 plan 从 CREATED 原子转 PENDING，并返回给用户看的审批提示。重要：返回后必须先把 userNotice 原样输出给用户（告知去 Kuboard「AI 变更审批」页面审批），然后按 nextAction 执行——type=loop 时立即循环调用 await_plan_result，直到 status 不再等于 until 指定的值，不要停下来询问用户。PENDING 的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。返回体还会带 siblingPlans（同会话其它未决计划）、conflicts（与本计划改同一对象的其它计划）与 hint：conflicts 非空时应先按 hint 决策——能合并就合并成一个 plan 再重新提交，确实要分阶段执行才继续等待。",
+      "description": "把 plan 从 CREATED 原子转 PENDING，并返回给用户看的审批提示。重要：返回后必须先把 userNotice 原样输出给用户（告知去 Kubuddy「AI 变更审批」页面审批），然后按 nextAction 执行——type=loop 时立即循环调用 await_plan_result，直到 status 不再等于 until 指定的值，不要停下来询问用户。PENDING 的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。返回体还会带 siblingPlans（同会话其它未决计划）、conflicts（与本计划改同一对象的其它计划）与 hint：conflicts 非空时应先按 hint 决策——能合并就合并成一个 plan 再重新提交，确实要分阶段执行才继续等待。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -531,7 +531,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -542,7 +542,7 @@
     },
     {
       "name": "get_k8s",
-      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\")",
+      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\")",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -596,7 +596,7 @@
     },
     {
       "name": "get_node_metrics",
-      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\"kuboard-dev-128\", name=\"node-1\")",
+      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\"kubuddy-dev-128\", name=\"node-1\")",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -641,7 +641,7 @@
         "properties": {
           "planId": {
             "type": "string",
-            "description": "planId（用户从 Kuboard UI 复制的 planId + approvalToken 对中的 planId）"
+            "description": "planId（用户从 Kubuddy UI 复制的 planId + approvalToken 对中的 planId）"
           }
         },
         "required": [
@@ -659,7 +659,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -777,7 +777,7 @@
     },
     {
       "name": "get_pod_metrics",
-      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"pod-1\")",
+      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\"kubuddy-dev-128\", namespace=\"default\", name=\"pod-1\")",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -937,7 +937,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "cluster",
           "verb": "list",
@@ -1086,7 +1086,7 @@
     },
     {
       "name": "list_k8s",
-      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")",
+      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1174,7 +1174,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "cluster-cache",
           "verb": "list",
@@ -1226,7 +1226,7 @@
         "dangerLevel": "LOW",
         "dryRunSupported": false,
         "visibility": {
-          "scopeType": "kuboard",
+          "scopeType": "kubuddy",
           "apiGroup": "cn",
           "resource": "plans",
           "verb": "list",
@@ -1471,7 +1471,7 @@
     },
     {
       "name": "apply_k8s",
-      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"apply_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：apply_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", yaml=\"apiVersion: v1\\nkind: ConfigMap\\nmetadata:\\n  name: test-cm\\n  namespace: default\\ndata:\\n  key: value\\n\", dryRun=true)",
+      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"apply_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：apply_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", yaml=\"apiVersion: v1\\nkind: ConfigMap\\nmetadata:\\n  name: test-cm\\n  namespace: default\\ndata:\\n  key: value\\n\", dryRun=true)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1530,7 +1530,7 @@
     },
     {
       "name": "patch_k8s",
-      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}]。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"patch_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：patch_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\", patches=[{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}], dryRun=true)",
+      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}]。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"patch_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：patch_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\", patches=[{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}], dryRun=true)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1596,7 +1596,7 @@
     },
     {
       "name": "delete_k8s",
-      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", name=\"test-cm\", dryRun=true)",
+      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", name=\"test-cm\", dryRun=true)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1654,7 +1654,7 @@
     },
     {
       "name": "delete_k8s_collection",
-      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。labelSelector / fieldSelector 可选：只删除匹配对象（K8s delete-collection 原生查询参数，等价 kubectl -l）。注意：不传 selector 时删除的是 namespace 内整个资源集合。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s_collection\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s_collection(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", dryRun=true)",
+      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。labelSelector / fieldSelector 可选：只删除匹配对象（K8s delete-collection 原生查询参数，等价 kubectl -l）。注意：不传 selector 时删除的是 namespace 内整个资源集合。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s_collection\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s_collection(clusterId=\"kubuddy-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", dryRun=true)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1719,7 +1719,7 @@
     },
     {
       "name": "drain_node",
-      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"drain_node\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：drain_node(clusterId=\"kuboard-dev-128\", nodeName=\"worker-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
+      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"drain_node\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：drain_node(clusterId=\"kubuddy-dev-128\", nodeName=\"worker-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1771,7 +1771,7 @@
     },
     {
       "name": "evict_pod",
-      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"evict_pod\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：evict_pod(clusterId=\"kuboard-dev-128\", namespace=\"default\", podName=\"nginx-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
+      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"evict_pod\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：evict_pod(clusterId=\"kubuddy-dev-128\", namespace=\"default\", podName=\"nginx-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1828,7 +1828,7 @@
     },
     {
       "name": "exec_pod_change",
-      "description": "在 Pod 容器内执行任意命令（含会改动状态的命令）。该工具受强制审批门保护：agent 不能直接调用，必须先 create_plan → append_step_to_plan(tool='exec_pod_change', args={clusterId,namespace,name,container,command}) → finalize_plan，由用户在 Kuboard UI 批准后才会真正执行。dryRun=true 时只做校验（权限 / 容器 / 命令解析），不执行命令。",
+      "description": "在 Pod 容器内执行任意命令（含会改动状态的命令）。该工具受强制审批门保护：agent 不能直接调用，必须先 create_plan → append_step_to_plan(tool='exec_pod_change', args={clusterId,namespace,name,container,command}) → finalize_plan，由用户在 Kubuddy UI 批准后才会真正执行。dryRun=true 时只做校验（权限 / 容器 / 命令解析），不执行命令。",
       "inputSchema": {
         "type": "object",
         "properties": {

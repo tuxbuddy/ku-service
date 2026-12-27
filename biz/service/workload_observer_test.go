@@ -12,9 +12,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/yi-nology/kubuddy-service/pkg/cluster"
-	"github.com/yi-nology/kubuddy-service/pkg/config"
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const workloadDeployments = `{"kind":"DeploymentList","metadata":{"resourceVersion":"10"},"items":[
@@ -90,7 +90,7 @@ func TestObserveWorkloadTree(t *testing.T) {
 	}
 	scope := DeploymentScope{ClusterID: row.ID, APIServer: upstream.URL, Namespace: "work",
 		Targets:   map[string]string{"web": "app"},
-		Resources: []string{"replicasets", "pods", "events", "services"}}
+		Resources: []string{"deployments", "replicasets", "pods", "events", "services"}}
 
 	sets, err := svc.ObserveReplicaSets(t.Context(), scope, "")
 	if err != nil || len(sets) != 1 {
@@ -162,7 +162,7 @@ func TestObserveWorkloadTree(t *testing.T) {
 
 	// 未登记 resources 的旧策略保持 deployments-only。
 	narrow := scope
-	narrow.Resources = nil
+	narrow.Resources = []string{"deployments"}
 	if _, err = svc.ObserveReplicaSets(t.Context(), narrow, ""); err == nil {
 		t.Fatal("replica sets allowed without resources")
 	}
@@ -177,11 +177,11 @@ func TestObserveWorkloadTree(t *testing.T) {
 	}
 
 	invalid := scope
-	invalid.Resources = []string{"events", "events"}
+	invalid.Resources = []string{"deployments", "events", "events"}
 	if invalid.Valid() {
 		t.Fatal("duplicate resources accepted")
 	}
-	invalid.Resources = []string{"secrets"}
+	invalid.Resources = []string{"deployments", "secrets"}
 	if invalid.Valid() {
 		t.Fatal("unknown resource accepted")
 	}
@@ -228,7 +228,7 @@ func TestObservePodsPerDeploymentCap(t *testing.T) {
 		t.Fatal(err)
 	}
 	scope := DeploymentScope{ClusterID: row.ID, APIServer: upstream.URL, Namespace: "work",
-		Targets: map[string]string{"web": "app"}, Resources: []string{"pods"}}
+		Targets: map[string]string{"web": "app"}, Resources: []string{"deployments", "pods"}}
 	if _, err = svc.ObservePods(t.Context(), scope, ""); err == nil {
 		t.Fatal("pod cap not enforced")
 	}

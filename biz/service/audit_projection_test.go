@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // 审计事件的「列表 / 历史投影」与「详情全量」必须区分开。
 //
-// 上游证据（cn/kuboard/audit/AuditEventService.java）：
+// 上游证据（cn/kubuddy/audit/AuditEventService.java）：
 //   - 列表	listAuditEvents   :194-226 的 qw.select(...) **不含**
 //     app_name / host_name / request_uri / user_agent；
 //   - 历史	listRevisionHistory :374-406 的列清单与列表逐项相同；
@@ -22,10 +22,10 @@ import (
 //
 // 本测试钉住两条：slim 投影不掉别的字段、full 投影四项齐在。
 func TestAuditEventListProjectionOmitsRequestMeta(t *testing.T) {
-	app := "KuboardServer"
-	host := "kuboard-server"
+	app := "KubuddyServer"
+	host := "kubuddy-server"
 	ua := "Mozilla/5.0"
-	uri := "/api/cluster.kuboard.cn/v4/cluster"
+	uri := "/api/cluster.kubuddy.cn/v4/cluster"
 	uid := "u-1"
 	status := 200
 	row := &db.TableAuditEvent{
@@ -60,7 +60,7 @@ func TestAuditEventListProjectionOmitsRequestMeta(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal full: %v", err)
 	}
-	for _, want := range []string{`"appName":"KuboardServer"`, `"hostName":"kuboard-server"`, `"userAgent":"Mozilla/5.0"`, `"url":"/api/cluster.kuboard.cn/v4/cluster"`} {
+	for _, want := range []string{`"appName":"KubuddyServer"`, `"hostName":"kubuddy-server"`, `"userAgent":"Mozilla/5.0"`, `"url":"/api/cluster.kubuddy.cn/v4/cluster"`} {
 		if !strings.Contains(string(fullJSON), want) {
 			t.Errorf("详情投影应包含 %s：%s", want, fullJSON)
 		}

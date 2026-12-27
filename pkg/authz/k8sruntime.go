@@ -13,7 +13,7 @@ import (
 //	strings.Split("/k8s-api/c/", "/") ⇒ ["", "k8s-api", "c", ""]（长度 4）
 //
 // 这个差异是 k8s-api 边界判定的根因：原版
-// KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime 用 Java split，
+// KubuddyUrlAnalyzeUtil.analyzePathPatternAtRuntime 用 Java split，
 // 于是 "/k8s-api/c/" 的数组长度是 3（不是 4），落到「段数不足 ⇒ 抛异常 ⇒ 500 白标」；
 // 而 Go 侧若保留空串会误判成长度 4，进入下一分支 ⇒ 403/404/500 全错。
 func JavaSplit(path string) []string {
@@ -27,7 +27,7 @@ func JavaSplit(path string) []string {
 }
 
 // AnalyzeK8sRuntime 忠实移植原版
-// KuboardUrlAnalyzeUtil.analyzePathPatternAtRuntime 中
+// KubuddyUrlAnalyzeUtil.analyzePathPatternAtRuntime 中
 // pathPattern.startsWith("/k8s-api/") / "/k8s-ws/" / "/k8s-proxy/" 分支。
 //
 // 与原版的逐步对应：
@@ -40,11 +40,11 @@ func JavaSplit(path string) []string {
 //	if (apiResource.getResource() == null) setAcceptable(false)
 //
 // 最后一条是关键：**尾段不是 api/apis 时，原版把 acceptable 置为 false**，
-// 于是 KuboardAuthorizationManagerUrl.checkAuthority 走
+// 于是 KubuddyAuthorizationManagerUrl.checkAuthority 走
 // 「Deny → CustomAccessDeniedHandler → 403 不支持此类请求URL」。
 //
 // 段数不足（< 4）时原版会抛 ArrayIndexOutOfBounds（被 catch 成
-// KuboardException 500），这里用 err 表达，由调用方渲染 500 白标。
+// KubuddyException 500），这里用 err 表达，由调用方渲染 500 白标。
 func AnalyzeK8sRuntime(method, pathPattern string) (*ApiResource, error) {
 	r := &ApiResource{Path: pathPattern, Acceptable: true}
 
@@ -110,7 +110,7 @@ func AnalyzeK8sRuntime(method, pathPattern string) (*ApiResource, error) {
 		r.Group = parts[4]
 		r.GroupUnset = false
 		if len(parts) < 6 {
-			return nil, fmt.Errorf("Kuboard doesnot proxy this url %s", pathPattern)
+			return nil, fmt.Errorf("Kubuddy doesnot proxy this url %s", pathPattern)
 		}
 		if len(parts) == 6 {
 			r.Verb = VerbList
@@ -120,9 +120,9 @@ func AnalyzeK8sRuntime(method, pathPattern string) (*ApiResource, error) {
 		case "namespaces":
 			// 原版此处直接取 splicedPathx[8]/[7] ⇒ 段数不足时抛
 			// ArrayIndexOutOfBounds ⇒ 被 catch (Throwable) 包成
-			// KuboardException(500, "analyzePathPatternAtRuntime ERROR, ...")。
+			// KubuddyException(500, "analyzePathPatternAtRuntime ERROR, ...")。
 			// Go 侧原先无守卫 ⇒ 直接 panic（落到 Hertz recovery ⇒ 500 但**空响应体**，
-			// 与原版的 KuboardResponse 信封形态不一致）。2026-11-21 补守卫。
+			// 与原版的 KubuddyResponse 信封形态不一致）。2026-11-21 补守卫。
 			if len(parts) < 9 {
 				return nil, analyzeError(method, pathPattern)
 			}

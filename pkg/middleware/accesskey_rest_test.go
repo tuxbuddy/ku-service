@@ -8,7 +8,7 @@ import (
 	"github.com/oekit/gormx/sqlitedrv"
 	"gorm.io/gorm"
 
-	"github.com/yi-nology/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---- 显式开关 ----
@@ -51,11 +51,11 @@ func TestAccessKeyRESTAllowedPath(t *testing.T) {
 		path string
 		want bool
 	}{
-		{"/api/cluster.kuboard.cn/v4/cluster", true},
-		{"/api/cluster.kuboard.cn/v4/cluster/abc", true},
+		{"/api/cluster.kubuddy.cn/v4/cluster", true},
+		{"/api/cluster.kubuddy.cn/v4/cluster/abc", true},
 		{"/k8s-api/prod/api/v1/namespaces", true},
-		{"/api/login.kuboard.cn/v4/login", false},
-		{"/api/login.kuboard.cn/v4/login/todo-list", false},
+		{"/api/login.kubuddy.cn/v4/login", false},
+		{"/api/login.kubuddy.cn/v4/login/todo-list", false},
 		{"/k8s-ws/logstream", false},
 		{"/", false},
 		{"", false},

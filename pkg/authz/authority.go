@@ -8,7 +8,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// Rule 是一条权限规则（对应原 KuboardRoleSpecRule）。
+// Rule 是一条权限规则（对应原 KubuddyRoleSpecRule）。
 type Rule struct {
 	APIGroup string   `json:"apiGroup"`
 	Resource string   `json:"resource"`
@@ -19,7 +19,7 @@ type Rule struct {
 //
 // 三张表对应原实现的三个 map：
 //
-//	kuboardAuthorities    map["group->resource"] → verbs
+//	kubuddyAuthorities    map["group->resource"] → verbs
 //	clusterAuthorities    map["group->resource"] → map[cluster] → verbs
 //	namespaceAuthorities  map["group->resource"] → map["cluster->namespace"] → verbs
 type Authority struct {
@@ -33,7 +33,7 @@ type Authority struct {
 
 // LoadAuthority 由「用户 → 用户组 → 角色」推导授权集合。
 //
-// 对应原 UserAccessRuleService + KuboardUserAuthorityCacheSupport 的规则装配。
+// 对应原 UserAccessRuleService + KubuddyUserAuthorityCacheSupport 的规则装配。
 func LoadAuthority(d *gorm.DB, userID string) (*Authority, error) {
 	a := &Authority{
 		Kubuddy:   map[string]map[string]bool{},
@@ -131,7 +131,7 @@ func setVerbs(m map[string]map[string]bool, key string, verbs []string) {
 	}
 }
 
-// normalizeRuleVerb 对齐 KuboardRoleSpecRuleVerbEnum.fromString（@JsonCreator）。
+// normalizeRuleVerb 对齐 KubuddyRoleSpecRuleVerbEnum.fromString（@JsonCreator）。
 //
 // 角色规则 JSON 里的 verbs 经 Jackson 绑定到枚举时会做别名折叠：
 // apply/patch ⇒ update、deletecollection ⇒ delete，其余按枚举名取值。
@@ -164,10 +164,10 @@ func ParseRules(raw string) []Rule {
 
 // Evaluate 判定资源访问是否被允许。
 //
-// 对齐原 KuboardUserAuthority.evaluate：
+// 对齐原 KubuddyUserAuthority.evaluate：
 //
 //	group 为空 ⇒ 置为 "api"
-//	kuboard 作用域：依次查 "{group}->{resource}" / "{group}->*" / "*->*"
+//	kubuddy 作用域：依次查 "{group}->{resource}" / "{group}->*" / "*->*"
 //	cluster 作用域：同上，但还要匹配 cluster（或 "*"）
 //	namespace 作用域：同上，但还要匹配 "cluster->namespace"（或 "*"）
 //
@@ -177,15 +177,15 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 	if !r.Acceptable {
 		return true
 	}
-	// ⚠ 原版 propNotFound 只判 **null**（KuboardUserAuthority.evaluate 的
+	// ⚠ 原版 propNotFound 只判 **null**（KubuddyUserAuthority.evaluate 的
 	//  `propNotFound(resourceRuntime, "resource", resourceRuntime.getResource())`
 	//  —— 空串**不算缺**）⇒ resource="" 仍继续走三键匹配。
 	// 复刻端此前把空串当缺 ⇒ 少一次放行：
-	// GET /api/k8s.kuboard.cn/v4/list-nodes?clusterId=&resource= 原版 502（鉴权过、
+	// GET /api/k8s.kubuddy.cn/v4/list-nodes?clusterId=&resource= 原版 502（鉴权过、
 	// 建客户端失败）/ 复刻 403（鉴权没过）。
 	//
 	// 「resource 为 null ⇒ 已认证即放行」这条在上游位于 **checkAuthority**
-	// （KuboardAuthorizationManagerUrl.java:63-64，判 null 后直接 grant），
+	// （KubuddyAuthorizationManagerUrl.java:63-64，判 null 后直接 grant），
 	// 本仓对应 pkg/middleware/apiauthz.go 的 `res.Resource == ""` 分支
 	// ⇒ 真正的 null 语义在那一层，本函数不必再兜。
 	switch r.ScopeType {
@@ -196,20 +196,20 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 				return true
 			}
 		}
-		// 特例放行（原 evaluate 硬编码）：audit.kuboard.cn 的 audit-event get 恒放行
-		if groupOf(r) == "audit.kuboard.cn" && r.Verb == VerbGet && r.Resource == "audit-event" {
+		// 特例放行（原 evaluate 硬编码）：audit.kubuddy.cn 的 audit-event get 恒放行
+		if groupOf(r) == "audit.kubuddy.cn" && r.Verb == VerbGet && r.Resource == "audit-event" {
 			return true
 		}
 		return false
 
 	case ScopeCluster:
 		// ⚠ 原版 propNotFound 只判 **null**
-		// （KuboardUserAuthority.evaluate 的
+		// （KubuddyUserAuthority.evaluate 的
 		//  `propNotFound(resourceRuntime, "cluster", resourceRuntime.getCluster())`
 		//  —— 空串**不算缺**）⇒ cluster="" 仍继续走三键匹配，最终落到 "*" 兜底。
 		//
 		// 复刻端此前把空串当缺 ⇒ 少一次放行 ⇒ 与原版差一个状态码：
-		// GET /api/k8s.kuboard.cn/v4/list-nodes?clusterId= 原版 502（鉴权过、
+		// GET /api/k8s.kubuddy.cn/v4/list-nodes?clusterId= 原版 502（鉴权过、
 		// 建客户端失败）/ 复刻 403（鉴权没过）。
 		//
 		// 本仓所有 ApiResource 构造点都传**真实值**（URL 段 / 查询参数），
@@ -227,8 +227,8 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 			}
 		}
 		// 特例放行（原 evaluate 硬编码）：
-		// api/list/kuboardaddons 与 apiregistration.k8s.io/list/apiservices 恒放行
-		if groupOf(r) == "api" && r.Verb == VerbList && r.Resource == "kuboardaddons" {
+		// api/list/kubuddyaddons 与 apiregistration.k8s.io/list/apiservices 恒放行
+		if groupOf(r) == "api" && r.Verb == VerbList && r.Resource == "kubuddyaddons" {
 			return true
 		}
 		if groupOf(r) == "apiregistration.k8s.io" && r.Verb == VerbList && r.Resource == "apiservices" {
@@ -241,7 +241,7 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 			return false
 		}
 		keys := []string{r.Key(), groupOf(r) + "->*", "*->*"}
-		// 原版 namespaceKeys 只有 k0/k1/key2 三项（KuboardUserAuthority.evaluate），
+		// 原版 namespaceKeys 只有 k0/k1/key2 三项（KubuddyUserAuthority.evaluate），
 		// **不含** "*->{ns}" —— 只授 "*" 集群 + 具名 ns 的规则在 evaluate 下不放行
 		// （它只经 getAuthorizedClusterIdNamespace 折叠路径生效，见 selectCluster）。
 		candidates := []string{
@@ -261,9 +261,9 @@ func (a *Authority) Evaluate(r *ApiResource) bool {
 			}
 		}
 		// 特例放行（原 evaluate 末尾硬编码）：
-		// apiGroup=api、verb=get|list、namespace=kuboard、resource=services/proxy
+		// apiGroup=api、verb=get|list、namespace=kubuddy、resource=services/proxy
 		if groupOf(r) == "api" && (r.Verb == VerbGet || r.Verb == VerbList) &&
-			r.Namespace == "kuboard" && r.Resource == "services/proxy" {
+			r.Namespace == "kubuddy" && r.Resource == "services/proxy" {
 			return true
 		}
 		return false
@@ -293,7 +293,7 @@ func groupOf(r *ApiResource) string {
 	return g
 }
 
-// GetAuthorizedClusterIdNamespace 对齐 KuboardUserAuthority.getAuthorizedClusterIdNamespace。
+// GetAuthorizedClusterIdNamespace 对齐 KubuddyUserAuthority.getAuthorizedClusterIdNamespace。
 //
 // namespaced=true  ⇒ 返回 "clusterId/namespace" 集合（TreeSet ⇒ 有序去重）；
 // namespaced=false ⇒ 返回 clusterId 集合。

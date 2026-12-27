@@ -2,9 +2,9 @@ package service
 
 // Redis 连接装配（ISSUE-007 Redis 模式后半）。
 //
-// 对齐原版 cn.kuboard.config.cache.RedisConfig：按 kuboard.application.cache.provider
+// 对齐原版 cn.kubuddy.config.cache.RedisConfig：按 kubuddy.application.cache.provider
 // 决定是否启用 Redis 通道。本仓的对应配置面是 config.CacheProvider（YAML
-// kuboard.cache.provider，默认 caffeine）。
+// kubuddy.cache.provider，默认 caffeine）。
 
 import (
 	"errors"
@@ -17,7 +17,7 @@ import (
 
 	"github.com/oekit/tracing/redisotel"
 
-	"github.com/yi-nology/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
 )
 
 // redisCmdTimeout 是单次发布命令的上下文预算。
@@ -65,7 +65,7 @@ func newRedisClient(cfg *config.Config) (*redis.Client, error) {
 }
 
 // isRedisCache 判断是否启用 Redis 通道（对齐原版
-// @ConditionalOnProperty(prefix="kuboard.application.cache", name="provider", havingValue="redis")）。
+// @ConditionalOnProperty(prefix="kubuddy.application.cache", name="provider", havingValue="redis")）。
 func isRedisCache(cfg *config.Config) bool {
 	return cfg != nil && strings.EqualFold(cfg.CacheProvider, "redis")
 }

@@ -3,10 +3,10 @@ package response
 // 议题 2 的单测：信封的 warnings 键语义。
 //
 // 上游真相源：
-//   - cn/kuboard/model/KuboardResponse.java:19 `private List<String> warnings;`
+//   - cn/kubuddy/model/KubuddyResponse.java:19 `private List<String> warnings;`
 //     ⇒ Jackson 全局 NON_NULL ⇒ **没 setWarnings 的端点没有这个键**；
-//   - cn/kuboard/auth/AuthorityOptionController.java:63 `response.setWarnings(result.getWarnings());`
-//   - cn/kuboard/auth/model/KuboardAuthorityOptionResult.java:9
+//   - cn/kubuddy/auth/AuthorityOptionController.java:63 `response.setWarnings(result.getWarnings());`
+//   - cn/kubuddy/auth/model/KubuddyAuthorityOptionResult.java:9
 //     `private List<String> warnings = new ArrayList<>();`
 //     ⇒ 该端点的 warnings 默认是**空数组** ⇒ 键必须出现且值为 []。
 //
@@ -65,7 +65,7 @@ func TestResponseWarningsKeySemantics(t *testing.T) {
 }
 
 // TestResponseWarningsKeyOrder 对齐 Jackson 的声明序：
-// KuboardResponse 把 warnings 声明在 timestamp **之后** ⇒ 序列化序里 warnings 是最后一个键。
+// KubuddyResponse 把 warnings 声明在 timestamp **之后** ⇒ 序列化序里 warnings 是最后一个键。
 func TestResponseWarningsKeyOrder(t *testing.T) {
 	raw, err := json.Marshal(SuccessWithWarnings(1, []string{"w"}))
 	if err != nil {

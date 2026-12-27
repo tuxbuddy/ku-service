@@ -2,7 +2,7 @@ package service
 
 // plan SSE WebSocket 端点（ISSUE-049 L4 后半）。
 //
-// 原版协议（cn.kuboard.sse.SseWebSocket.java + 前端 frontend/dist/sse.js 实证）：
+// 原版协议（cn.kubuddy.sse.SseWebSocket.java + 前端 frontend/dist/sse.js 实证）：
 //
 //	浏览器 → 后端 WS：{ws,wss}://{host}/k8s-ws/sse/{clientId}?access_token={JWT}
 //	  （clientId = 前端 crypto.randomUUID() 去横线；JWT 走 query——浏览器 WS
@@ -32,7 +32,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/oekit/logx"
 
-	"github.com/yi-nology/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 const (
@@ -81,7 +81,7 @@ type sseConn struct {
 // UserID 返回握手 JWT 的 subject（owner 过滤键，对齐 getUserId()）。
 func (c *sseConn) UserID() string { return c.userID }
 
-// SendEvent 同步写一帧（对齐 synchronized sendKuboardEvent）。
+// SendEvent 同步写一帧（对齐 synchronized sendKubuddyEvent）。
 //
 // 写失败 ⇒ 关连接：读循环随即退出并走 RemoveEmitter 清理注册
 // （原版 IOException ⇒ session.close ⇒ @OnClose removeEmitter 同链路）。

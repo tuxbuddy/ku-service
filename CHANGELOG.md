@@ -3,6 +3,28 @@
 > 本文件由 `scripts/gen-changelog.sh` 从 git tag + 提交信息自动生成，请勿手工编辑。
 > 发布流程：`git tag vX.Y.Z && git push origin vX.Y.Z && ./scripts/gen-changelog.sh`。
 
+## [v0.5.5] - 2026-12-27
+
+### 修复
+
+- 按目标版本标签解析提交后再双架构构建与合并 (bd39166)
+
+### 文档
+
+- 对齐机器凭据与部署观察凭据的权限说明 (0d1e784)
+
+### 测试
+
+- 补充机器集群读取 list/get 分开授权回归 (94abb66)
+
+### 杂项
+
+- 升级 oekit bootstrap/pkg/concurrency 至最新修复版本 (f5689e6)
+
+### 其他
+
+- Merge pull request #143 from yi-nology/chore/release-v0.5.4 (d0804cf)
+
 ## [v0.5.4] - 2026-12-26
 
 ### 修复

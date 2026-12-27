@@ -515,10 +515,12 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
   全量载荷。
 - **一份实现，两个面**：REST 与 RPC 调**同一套**业务核（`biz/service/rpc_query.go`）
   ⇒ 不会漂移；REST 面的状态码 / 文案 / 字段序逐字不变，由**逐字节相等**的用例钉住。
-- **服务身份**：**机器 API Key（AK.SK）**，与 REST 面同一套凭据表
-  （`kb_u_key_secret`）⇒ 不引入第二套身份体系；凭据经 RPC metadata 传递
-  （`x-kubuddy-access-key`）；缺/无效 ⇒ 401 业务错误，不静默放行。变更计划类接口
-  按**凭据归属的用户**做 owner 校验（与 REST 面同口径）。
+- **普通机器身份**。RPC metadata `x-kubuddy-access-key` 携带 `AK.SK`，与 REST 共用
+  `kb_u_key_secret`。从 v0.5.1 起，账号须已启用且未过期。密钥或账号无效返回 `40101`。
+  在 `kuboard` 作用域按需授予 `cluster.kuboard.cn/cluster` 的 `list`（集群列表、
+  缓存对象查询）或 `get`（集群详情）。权限不足返回 `40301`。变更计划只允许所属用户读取。
+- **部署观察身份**。只需核对指定 Deployment 和 Pod 时，使用[独立观察凭据](docs/deployment-observer.md)。
+  授权范围由观察策略限定，无需授予集群级角色。
 - **发现**：NNS **分名注册** —— HTTP 端点 `kubuddy-service`、RPC 端点
   `kubuddy-rpc`（NNS 的 Instance 是单端口模型，两个端点各占一个名字）。
   **端口随实例元数据下发 ⇒ 消费方无须写死端口**。
@@ -680,10 +682,10 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 | --- | --- | --- |
 | `github.com/yi-nology/kubuddy-sdk/go` | REST 主端口（9090）`/api/**`、`/k8s-api/**` + 19095 运维查询面（审计 / 探针 / 指标） | `<AK>.<SK>` 只读（需本仓 `AUTH_ACCEPT_ACCESS_KEY=1`）或人类 JWT |
 | `github.com/yi-nology/kubuddy-sdk/go/mcp` | MCP `POST /mcp`（同 9090，JSON-RPC 2.0 + SSE，会话自动重建） | 只认 `<AK>.<SK>` |
-| `github.com/yi-nology/kubuddy-sdk/go/rpc` | Kitex 只读 RPC（9091，NNS 名 `kubuddy-rpc`） | metadata `x-kubuddy-access-key` = `<AK>.<SK>` |
+| `github.com/yi-nology/kubuddy-sdk/go/rpc` | Kitex 只读 RPC（9091，NNS 名 `kubuddy-rpc`） | 普通查询用机器账号 `AK.SK`，限定部署核对用专用观察凭据 |
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@latest
+go get github.com/yi-nology/kubuddy-sdk/go@v0.5.1
 ```
 
 安装、代码示例、错误 / 重试口径与 RPC 契约同步步骤见该仓

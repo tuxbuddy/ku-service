@@ -60,7 +60,7 @@
 
 ## 按目标读取资源树和事件
 
-服务端 v0.6.2 与 [Go SDK v0.10.1](https://github.com/tuxbuddy/ku-sdk/releases/tag/go/v0.10.1) 提供以下聚合读取。授权失败、目标变化、超时或缺少对象 UID 时停止本次读取，禁止改用权限更大的凭据。
+服务端 v0.6.3 与 [Go SDK v0.10.1](https://github.com/tuxbuddy/ku-sdk/releases/tag/go/v0.10.1) 提供以下聚合读取。授权失败、目标变化、超时或缺少对象 UID 时停止本次读取，禁止改用权限更大的凭据。
 
 | Go 调用 | `apiGroup` / `resource` | 策略 `resources` 必须包含 | 返回内容 |
 | --- | --- | --- | --- |

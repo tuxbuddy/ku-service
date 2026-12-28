@@ -4,6 +4,8 @@
 
 `resources` 明确声明该身份可以读取的对象类型。最小授权为 `["deployments"]`。需要读取资源树时追加副本集、Pod 与 Service，事件可以独立追加。
 
+要核对重建、重新导入和撤权后的身份，请参阅[字段与正反例](observer-identity.md)。
+
 ## 服务端策略
 
 将 Secret 作为目录只读挂载到 `/var/run/secrets/kubuddy-observer`。服务端每次请求都读取 `policy.json`，其中只存令牌指纹、过期时间和授权范围。文件必须是 1 至 32 项的数组，上限 128 KiB。以下示例中的指纹和有效期需要由签发工具生成。

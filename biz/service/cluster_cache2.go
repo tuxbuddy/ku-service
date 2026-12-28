@@ -1607,6 +1607,7 @@ var searchResourceMetaByType = map[string]struct {
 	"apps/deployments":  {"apps/v1", "Deployment"},
 	"apps/daemonsets":   {"apps/v1", "DaemonSet"},
 	"apps/statefulsets": {"apps/v1", "StatefulSet"},
+	"apps/replicasets":  {"apps/v1", "ReplicaSet"},
 	"apiextensions.k8s.io/customresourcedefinitions": {"apiextensions.k8s.io/v1", "CustomResourceDefinition"},
 	"/services":                              {"v1", "Service"},
 	"/endpoints":                             {"v1", "Endpoints"},

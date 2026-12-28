@@ -25,6 +25,7 @@ func TestSearchTypeListMetadata(t *testing.T) {
 		{"/nodes", "Node", "v1", false},
 		{"/events", "Event", "v1", true},
 		{"apps/deployments", "Deployment", "apps/v1", true},
+		{"apps/replicasets", "ReplicaSet", "apps/v1", true},
 		{"apps/statefulsets", "StatefulSet", "apps/v1", true},
 		{"batch/cronjobs", "CronJob", "batch/v1", true},
 		{"autoscaling/horizontalpodautoscalers", "HorizontalPodAutoscaler", "autoscaling/v2", true},
@@ -67,7 +68,7 @@ func TestSearchTypeListResourceFilterKey(t *testing.T) {
 func TestSearchTypeListOrder(t *testing.T) {
 	s := &Services{}
 	list := s.searchTypeList(nil, nil)
-	wantPrefix := []string{"/pods", "apps/deployments", "apps/statefulsets", "apps/daemonsets", "batch/jobs", "batch/cronjobs", "/services"}
+	wantPrefix := []string{"/pods", "apps/deployments", "apps/statefulsets", "apps/daemonsets", "apps/replicasets", "batch/jobs", "batch/cronjobs", "/services"}
 	for i, want := range wantPrefix {
 		got := list[i].apiGroup + "/" + list[i].resource
 		if got != want {

@@ -590,8 +590,7 @@ type mcpHistoryRow struct {
 
 // mcpReplicaSetHistory 列 Deployment 的 ReplicaSet 历史（按 revision 倒序）。
 //
-// 直查 apiserver：ClusterSync 的资源清单里没有 replicasets，
-// 读同步缓存永远得到 0 条（原实现即因此恒返回空）。
+// 继续直查 apiserver，避免在滚动期间把尚未刷新的缓存当作实时版本历史。
 func mcpReplicaSetHistory(cl *cluster.Client, namespace, name string) []mcpHistoryRow {
 	listRaw, err := mcpApiserverGetJSON(cl, mcpK8sPath("apps", "replicasets", namespace, ""))
 	if err != nil {

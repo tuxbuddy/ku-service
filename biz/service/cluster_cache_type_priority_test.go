@@ -4,7 +4,7 @@ package service
 //
 // 上游真相源：
 //   - cn/kubuddy/cluster/cache/ClusterCacheSearchService.java:59-105
-//     （TYPE_PRIORITY 权重表，共 46 条）；
+//     （TYPE_PRIORITY 权重表，本地额外列出 ReplicaSet）；
 //   - 同文件 :106（UNKNOWN_TYPE_RANK = 1100）；
 //   - 同文件 :157-160（typeRank：命中取权重，未命中一律 1100 —— 不是 0，
 //     也不是「排到最后」）；
@@ -53,6 +53,7 @@ func TestCacheSearchTypePriorityTable(t *testing.T) {
 		"apps/deployments":                               200,
 		"apps/statefulsets":                              210,
 		"apps/daemonsets":                                220,
+		"apps/replicasets":                               230,
 		"batch/jobs":                                     300,
 		"batch/cronjobs":                                 310,
 		"/services":                                      400,

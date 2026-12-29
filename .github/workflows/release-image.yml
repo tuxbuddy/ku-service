@@ -221,25 +221,6 @@ jobs:
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
 
       # 清单锚点由发布时生成（tag + digest 双锚定）⇒ 仓内不手写镜像 tag。
-      - name: Publish the same index under the old image path
-        if: github.repository == 'tuxbuddy/kubuddy-service'
-        env:
-          TAG: ${{ needs.resolve.outputs.tag }}
-          DIGEST: ${{ steps.manifest.outputs.digest }}
-          REPO: ghcr.io/${{ github.repository }}
-          LEGACY: ghcr.io/tuxbuddy/ku-service
-        run: |
-          set -euo pipefail
-          # Copy the verified index, including its attestations, without rebuilding.
-          inspect() { docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$1"; }
-          if previous="$(inspect "$LEGACY:$TAG" 2>inspect.err)"; then
-            test "$previous" = "$DIGEST" || { echo "::error::legacy tag already differs"; exit 1; }
-          else
-            grep -Eqi 'not found|manifest unknown|404' inspect.err || { cat inspect.err; exit 1; }
-            docker buildx imagetools create -t "$LEGACY:$TAG" "$REPO@$DIGEST"
-          fi
-          test "$(inspect "$LEGACY:$TAG")" = "$DIGEST"
-
       - name: Render deploy manifest
         env:
           TAG: ${{ needs.resolve.outputs.tag }}

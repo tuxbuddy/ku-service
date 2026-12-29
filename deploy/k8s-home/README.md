@@ -1,6 +1,6 @@
 # KuBuddy 单实例部署
 
-该模板适用于 KuBuddy v0.6.3，包含控制台、服务端和独立的 RPC 服务。先选择测试集群并建立 `kubuddy` 命名空间，准备一个新数据库和专属数据库用户。请勿把环境变量文件加入仓库。
+该模板适用于 KuBuddy v0.6.5，包含控制台、服务端和独立的 RPC 服务。先选择测试集群并建立 `kubuddy` 命名空间，准备一个新数据库和专属数据库用户。请勿把环境变量文件加入仓库。
 
 | `kubuddy-install` Secret 中的键 | 说明 |
 | --- | --- |
@@ -14,7 +14,7 @@
 ```sh
 kubectl -n kubuddy create secret generic kubuddy-install --from-env-file=install.env
 # 在 ku-service 仓库根目录运行。DIGEST 使用已校验的多架构镜像摘要。
-./scripts/render-deploy-manifest.sh v0.6.3 "$DIGEST" kubuddy.yaml
+./scripts/render-deploy-manifest.sh v0.6.5 "$DIGEST" kubuddy.yaml
 kubectl apply -f kubuddy.yaml
 kubectl -n kubuddy rollout status deployment/ku-service
 kubectl -n kubuddy port-forward service/kubuddy 9090:80 19095:19095

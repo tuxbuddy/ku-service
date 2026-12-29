@@ -262,7 +262,7 @@ func syncTaskPendingRetry(t *db.TableClusterSyncTask, notFinishedMinutes, noProg
 	if t == nil || syncIsAPIDiscoveryTask(t) {
 		return false
 	}
-	if t.SyncDegraded == 1 {
+	if t.SyncDegraded == 1 || (t.FullSyncStatus == "success" && derefStr(t.IncrementalSyncStatus) == "failed") {
 		return true
 	}
 	switch t.FullSyncStatus {

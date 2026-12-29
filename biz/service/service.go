@@ -26,10 +26,11 @@ import (
 
 // Services 汇总全部业务服务。
 type Services struct {
-	DB   *gorm.DB
-	Cfg  *config.Config
-	Keys *auth.KeyManager
-	Conf *sysconf.Store
+	syncScopes map[string]clusterSyncScope
+	DB         *gorm.DB
+	Cfg        *config.Config
+	Keys       *auth.KeyManager
+	Conf       *sysconf.Store
 	// Leader 是调度 leader 租约（ISSUE-007）：多实例部署时只有租约持有者
 	// 执行调度类 worker（健康检查 / 集群同步 / 审计月表 / 归档清理 / 计划恢复）。
 	Leader *leader.Lease

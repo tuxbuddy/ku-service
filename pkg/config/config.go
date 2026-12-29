@@ -87,6 +87,9 @@ const (
 // 默认值 = default tag（原字面量默认值），环境变量名 = env tag（沿用原
 // application.yaml 的命名）。装载顺序见 Load。
 type Config struct {
+	// ClusterSyncScopes is startup-only JSON keyed by cluster UID.
+	ClusterSyncScopes string `env:"KUBUDDY_CLUSTER_SYNC_SCOPES"`
+
 	// Server
 	Port        int           `default:"9090" env:"SERVER_PORT"`
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`

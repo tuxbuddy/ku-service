@@ -264,7 +264,7 @@ struct SelectClusterItem {
   2: string name,
   3: string version,
   4: string timeZone,
-  5: string importStatus (api.desc = "集群导入状态。首页集群卡片据此区分「正在导入 / 导入失败」，失败 / 导入中的集群在 select-cluster 默认（includeAllImportStatus=false）结果里不出现", api.enum = "failed|importing|success"),
+  5: string importStatus (api.desc = "集群导入状态。首页集群卡片据此区分「正在导入 / 导入失败」，仅实时访问 / 失败 / 导入中的集群在 select-cluster 默认（includeAllImportStatus=false）结果里不出现", api.enum = "failed|importing|success|live"),
   6: string healthStatus (api.desc = "集群健康状态（ready / error / unknown），为空时按 unknown 处理", api.enum = "error|ready|unknown"),
   7: string healthStatusReason (api.desc = "集群健康状态原因。通常是最近一次健康检查抛出的异常消息，用于首页展示「该集群的问题是什么」"),
   8: string healthStatusLastCheckTime (api.format = "date-time", api.desc = "最近一次健康检查时间"),
@@ -386,7 +386,7 @@ struct KubuddyClusterSpec {
 // cn.kubuddy.cluster.model.KubuddyClusterStatus
 struct KubuddyClusterStatus {
   1: required string status (api.enum = "error|ready|unknown"),
-  2: string importStatus (api.enum = "failed|importing|success"),
+  2: string importStatus (api.enum = "failed|importing|success|live"),
   3: KubuddyClusterCacheK8sVersion k8sVersion,
   4: string cacheLastUpdateTime (api.format = "date-time"),
   5: list<KubuddyClusterStatusSync> synchronizeStatus,
@@ -398,6 +398,8 @@ struct KubuddyClusterStatus {
   11: i64 cachedRowsTotal,
   12: string cachedRowsUpdatedAt (api.format = "date-time"),
   13: i32 staleThresholdMinutes,
+  14: optional string syncMode (api.enum = "selected|live", api.desc = "仅配置了连接同步范围时返回。selected 按列表缓存，live 仅实时访问"),
+  15: optional list<string> syncResources (api.desc = "已选缓存资源，格式为 group/resource，核心组使用 core"),
 }
 
 // cn.kubuddy.cluster.model.KubuddyClusterStatusSync

@@ -1925,6 +1925,8 @@ type KubuddyClusterStatus struct {
 	CachedRowsTotal           int64                          `thrift:"cachedRowsTotal,11" form:"cachedRowsTotal" json:"cachedRowsTotal" query:"cachedRowsTotal"`
 	CachedRowsUpdatedAt       string                         `thrift:"cachedRowsUpdatedAt,12" form:"cachedRowsUpdatedAt" json:"cachedRowsUpdatedAt" query:"cachedRowsUpdatedAt"`
 	StaleThresholdMinutes     int32                          `thrift:"staleThresholdMinutes,13" form:"staleThresholdMinutes" json:"staleThresholdMinutes" query:"staleThresholdMinutes"`
+	SyncMode                  *string                        `thrift:"syncMode,14,optional" form:"syncMode" json:"syncMode,omitempty" query:"syncMode"`
+	SyncResources             []string                       `thrift:"syncResources,15,optional,list<string>" form:"syncResources" json:"syncResources,omitempty" query:"syncResources"`
 }
 
 func NewKubuddyClusterStatus() *KubuddyClusterStatus {
@@ -1996,12 +1998,38 @@ func (p *KubuddyClusterStatus) GetStaleThresholdMinutes() (v int32) {
 	return p.StaleThresholdMinutes
 }
 
+var KubuddyClusterStatus_SyncMode_DEFAULT string
+
+func (p *KubuddyClusterStatus) GetSyncMode() (v string) {
+	if !p.IsSetSyncMode() {
+		return KubuddyClusterStatus_SyncMode_DEFAULT
+	}
+	return *p.SyncMode
+}
+
+var KubuddyClusterStatus_SyncResources_DEFAULT []string
+
+func (p *KubuddyClusterStatus) GetSyncResources() (v []string) {
+	if !p.IsSetSyncResources() {
+		return KubuddyClusterStatus_SyncResources_DEFAULT
+	}
+	return p.SyncResources
+}
+
 func (p *KubuddyClusterStatus) IsSetK8sVersion() bool {
 	return p.K8sVersion != nil
 }
 
 func (p *KubuddyClusterStatus) IsSetImportFailureInfo() bool {
 	return p.ImportFailureInfo != nil
+}
+
+func (p *KubuddyClusterStatus) IsSetSyncMode() bool {
+	return p.SyncMode != nil
+}
+
+func (p *KubuddyClusterStatus) IsSetSyncResources() bool {
+	return p.SyncResources != nil
 }
 
 func (p *KubuddyClusterStatus) String() string {

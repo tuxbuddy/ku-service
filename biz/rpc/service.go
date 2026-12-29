@@ -17,10 +17,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/tuxbuddy/ku-service/biz/service"
-	kubuddyrpc "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	kubuddyrpc "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 )
 
 // DiscoveryName 是 RPC 端点在 NNS 的注册名（与 HTTP 服务名分名注册）。

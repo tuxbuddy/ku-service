@@ -13,13 +13,13 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/ku-service/model/audit"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/authz"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/problem"
-	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/audit"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // init 注册审计日志相关路由。

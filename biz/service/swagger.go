@@ -12,7 +12,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/idl"
+	"github.com/tuxbuddy/kubuddy-service/idl"
 )
 
 // Swagger / OpenAPI —— 对齐原版（Java springdoc）暴露的三个端点：

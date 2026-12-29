@@ -33,8 +33,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // diagSyncConfigPath 是上游 advice 的配置页路径（KubuddySyncDegradedAdvice.SYNC_CONFIG_PATH）。

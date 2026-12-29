@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tuxbuddy/ku-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
 )
 
 // cn.kubuddy.diagnostics.model.KubuddyDiagnostics

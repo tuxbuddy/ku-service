@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tuxbuddy/ku-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
 )
 
 // cn.kubuddy.auth.AdminResetMfaRequest

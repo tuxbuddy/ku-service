@@ -6626,7 +6626,7 @@ ISSUE-122 题头写「⑨ 密钥与账号 10 条」，实际清单只有 **9 条
 ### 取证（上游 Java ＋ 原版 SPA，逐字）
 
 - 后端：`AnonymousController.getConfigBranding:43-49` 直接返回 `systemConfig.getSystemConfig(ConfigBranding.class)`（**未配置时 data 为 null**），只在 `gaEnabled == null` 时补 `true`；实体 `ConfigBranding.java:10-34` 的声明序 = 响应键序（title / paletteId / productName / foot / favicon / terminalTheme / gaEnabled）。
-- 原版实例（本机 19080）实测：`{"title":"Kuboard","paletteId":"kuboard","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/ku/","favicon":"data:image/png;base64,…(45062 字符)","terminalTheme":{…},"gaEnabled":true}`。
+- 原版实例（本机 19080）实测：`{"title":"Kuboard","paletteId":"kuboard","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/kubuddy/","favicon":"data:image/png;base64,…(45062 字符)","terminalTheme":{…},"gaEnabled":true}`。
 - 原版 SPA 消费点：
   - App 启动 `index-8E-ewyVQ.js` @2021932：存进持久化 store `kuboard-kb-global-cache`（@1603962）⇒ `loadBrandTheme()` ⇒ 取/建 `link[rel*=icon]` 写 `href=favicon` ⇒ `document.title=title` ⇒ 按 `gaEnabled` 启停 GA；路由守卫 @1556924 再写「路由标题 - 品牌标题」。
   - 侧栏 `index-B2288723.js` @53997（折叠）/ @54079（经典）/ @56298（水平）/ @58500（分栏）：`img.logo-img :src=favicon` ＋ `span.logo-text=title`。
@@ -7803,7 +7803,7 @@ apiserver 而非本地假绿。现场已清理（ns 删除 / 服务停止 / 库 
 
 ### ISSUE-141 列表排序缺唯一 tiebreaker ⇒ 并发写入下 offset 翻页漏记录 / 重复记录（P1 · 行为）—— ✅ 已修（2026-12-14）
 
-**来源**：`tuxbuddy/ku-service#25`（fuxi 平台接入第四批：平台侧要同步变更计划状态，
+**来源**：`tuxbuddy/kubuddy-service#25`（fuxi 平台接入第四批：平台侧要同步变更计划状态，
 拉列表 + 拉详情 + SSE 订阅）。
 
 **现象**：变更计划 / 审计列表只按时间排序 ⇒ 同值记录的相对次序**未定义** ⇒ 并发写入下
@@ -9691,7 +9691,7 @@ OidcGuide / `oidc-probe` 未复刻；列表页写操作（新增/编辑/删除�
      UPDATE 条件里带「旧哈希仍是默认」⇒ 并发安全（影响 0 行则跳过）；
   8. 新密码不满足密码策略 ⇒ **只 warn 仍按原值应用**。
   外层整个 try/catch，任何异常不影响启动（文案「【初始密码】启动检查失败，admin 密码保持现状（不影响 Kuboard 启动）」）。
-- **issue #744 原文**（`https://github.com/eip-work/kuboard-press/issues/744` 已抓到 `/tmp/i744.html`）、changelog v4.3.7.3（`https://tuxbuddy.github.io/ku/zh/changelog/v4.x` → `/tmp/kbcl.html`）互证：本条真是 v4.3.7.3 的新特性。
+- **issue #744 原文**（`https://github.com/eip-work/kuboard-press/issues/744` 已抓到 `/tmp/i744.html`）、changelog v4.3.7.3（`https://tuxbuddy.github.io/kubuddy/zh/changelog/v4.x` → `/tmp/kbcl.html`）互证：本条真是 v4.3.7.3 的新特性。
 - **复刻实现（ku-service）**
   - 新增 `biz/service/admin_default_password.go`：常量 `kuboardAdminDefaultPasswordEnv="KUBOARD_ADMIN_DEFAULT_PASSWORD"` / `kuboardAdminUsername="admin"` /
     `kuboardAdminSource="dao"` / `kuboardBuiltInDefaultPassword="Kuboard123"` / `kuboardBcryptMaxPasswordBytes=72` / `kuboardFallbackInitPasswordValidDays=3`；

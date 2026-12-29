@@ -35,11 +35,11 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/k8s"
-	"github.com/tuxbuddy/ku-service/model/mcp"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------- 修复 1a：CD 上游 4xx/55xx 文案 ----------

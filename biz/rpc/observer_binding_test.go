@@ -17,12 +17,12 @@ import (
 	"github.com/bytedance/gopkg/cloud/metainfo"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/ku-service/biz/service"
-	gen "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc"
-	"github.com/tuxbuddy/ku-service/pkg/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	gen "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 // Exercise the restricted RPC branch with its real policy parser, cached root

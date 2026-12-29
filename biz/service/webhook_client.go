@@ -41,8 +41,8 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/webhook"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // webhook 协议信封（KubuddyWebhookResponse<T>）。

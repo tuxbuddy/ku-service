@@ -14,7 +14,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // diagnoseTestEnvelope 取工具结果信封。

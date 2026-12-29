@@ -1,6 +1,6 @@
 # C04 · 在哪些情况下必须停止跨站查证
 
-[原议题 #150](https://github.com/tuxbuddy/ku-service/issues/150) · [评审 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [Manage #162](https://github.com/tuxbuddy/manage-service/issues/162) · [用户往返 #120](https://github.com/tuxbuddy/ku-frontend/issues/120)
+[原议题 #150](https://github.com/tuxbuddy/kubuddy-service/issues/150) · [评审 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · [Manage #162](https://github.com/tuxbuddy/manage-service/issues/162) · [用户往返 #120](https://github.com/tuxbuddy/kubuddy-frontend/issues/120)
 
 **仅用于离线评审。** [RFC-0004](https://github.com/tuxbuddy/TuxBuddy/blob/af032d52e74768257862be575b089d9a28677c8c/docs/RFCs/RFC-0004-workload-host-evidence.md) 和[用户身份草案](https://github.com/tuxbuddy/TuxBuddy/blob/af032d52e74768257862be575b089d9a28677c8c/docs/RFCs/RFC-0005-user-identity.md) 均待采纳。可试点的版本集合为空。未签发票据，没有请求入口、服务调用、权限变更或部署开关。原站仍可独立查看授权对象。
 

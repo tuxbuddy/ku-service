@@ -14,9 +14,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/ku-service/pkg/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const observerRS = `{"kind":"PartialObjectMetadataList","metadata":{"resourceVersion":"83"},"items":[

@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	pkgcluster "github.com/tuxbuddy/ku-service/pkg/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // mcpPromDisabled 判定 ConfigMcp.prometheus.enabled（缺省 true，原版同款）。

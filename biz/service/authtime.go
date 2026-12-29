@@ -8,8 +8,8 @@ import (
 	"github.com/oekit/concurrency/singleflight"
 	"github.com/oekit/pkg/cache"
 
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // Kb-Auth-Time 的签名与入站校验（ISSUE-047）。

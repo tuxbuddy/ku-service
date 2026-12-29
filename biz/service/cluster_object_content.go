@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 // ---------------------------------------------------------------------------

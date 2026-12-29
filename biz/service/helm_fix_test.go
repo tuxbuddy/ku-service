@@ -30,9 +30,9 @@ import (
 
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/ku-service/model/helm"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------- 公共脚手架 ----------

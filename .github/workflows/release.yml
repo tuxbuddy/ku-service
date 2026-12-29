@@ -122,13 +122,13 @@ jobs:
           trap 'rm -rf -- "$build_dir"' EXIT
           for target in linux/amd64 linux/arm64 darwin/arm64; do
             os="${target%/*}"; arch="${target#*/}"
-            binary="${build_dir}/ku-${os}-${arch}"
+            binary="${build_dir}/kubuddy-${os}-${arch}"
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
               go build -buildvcs=true -trimpath -tags timetzdata \
               -ldflags "-s -w \
-                -X github.com/tuxbuddy/ku-service/pkg/version.version=${TAG} \
-                -X github.com/tuxbuddy/ku-service/pkg/version.commit=${COMMIT} \
-                -X github.com/tuxbuddy/ku-service/pkg/version.buildTime=${BUILD_TIME} \
+                -X github.com/tuxbuddy/kubuddy-service/pkg/version.version=${TAG} \
+                -X github.com/tuxbuddy/kubuddy-service/pkg/version.commit=${COMMIT} \
+                -X github.com/tuxbuddy/kubuddy-service/pkg/version.buildTime=${BUILD_TIME} \
                 -X github.com/oekit/core/version.Version=${TAG} \
                 -X github.com/oekit/core/version.BuildCommit=${COMMIT} \
                 -X github.com/oekit/core/version.BuildBranch=main \
@@ -140,8 +140,15 @@ jobs:
             fi
           done
           mkdir -p dist
-          mv "${build_dir}"/ku-* dist/
-          ( cd dist && shasum -a 256 ./* > ku-checksums.txt )
+          mv "${build_dir}"/kubuddy-* dist/
+          (
+            cd dist
+            for binary in kubuddy-*; do
+              cp "$binary" "ku-${binary#kubuddy-}"
+            done
+            shasum -a 256 kubuddy-* > kubuddy-checksums.txt
+            shasum -a 256 ku-* > ku-checksums.txt
+          )
 
       # 机器可读的「产物清单」：版本 ↔ 提交 ↔ 每个二进制的 sha256 一一对应，
       # 供部署端/验收端按 tag 精确回溯到具体产物（2026-12-12 新增）。
@@ -165,16 +172,22 @@ jobs:
               return h.hexdigest()
           artifacts = []
           for name in sorted(os.listdir("dist")):
-              if not name.startswith("ku-") or name == "ku-checksums.txt":
+              if not name.startswith("kubuddy-") or name == "kubuddy-checksums.txt":
                   continue
               p = os.path.join("dist", name)
+              alias = "ku-" + name.removeprefix("kubuddy-")
+              if sha(p) != sha(os.path.join("dist", alias)):
+                  raise SystemExit("legacy binary differs: " + alias)
               artifacts.append({
+                  "alias": alias,
                   "file": name,
                   "bytes": os.path.getsize(p),
                   "sha256": sha(p),
               })
+          if len(artifacts) != 3:
+              raise SystemExit("expected three platform binaries")
           manifest = {
-              "product": "ku-service",
+              "product": "kubuddy-service",
               "version": TAG,
               "commit": COMMIT,
               "buildTime": BUILD_TIME,
@@ -189,7 +202,7 @@ jobs:
       - name: Upload binaries
         uses: actions/upload-artifact@v7
         with:
-          name: ku-binaries
+          name: kubuddy-binaries
           path: dist/
           retention-days: 30
 
@@ -199,9 +212,9 @@ jobs:
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
-            dist/ku-linux-amd64
-            dist/ku-linux-arm64
-            dist/ku-darwin-arm64
+            dist/kubuddy-linux-amd64
+            dist/kubuddy-linux-arm64
+            dist/kubuddy-darwin-arm64
 
       - name: Generate release notes
         run: ./scripts/release-notes.sh ${{ steps.version.outputs.tag }}
@@ -213,12 +226,13 @@ jobs:
           name: KuBuddy Server ${{ steps.version.outputs.tag }}
           body_path: release-notes.md
           # ⚠ 资产清单**不可重叠**（2026-12-14 v0.3.5 实测踩坑）：
-          #   dist/ku-* 已经覆盖 ku-checksums.txt，再显式列一次 ⇒
+          #   dist/kubuddy-* 已经覆盖 kubuddy-checksums.txt，再显式列一次 ⇒
           #   同一资产被上传两次 ⇒ 第二次走「更新已有资产」路径 ⇒ PATCH 404
           #   （Not Found）⇒ 该资产被删且**没有补回** ⇒ release 只剩 4 个资产、
           #   缺 checksums，且停在 draft 发不出去（v0.3.4 只是侥幸没触发）。
-          #   ⇒ 这里只写两组**不重叠**的资产：ku-* 家族 + build-manifest.json。
+          #   ⇒ 分开上传新旧文件名与 build-manifest.json，通配符不重叠。
           files: |
+            dist/kubuddy-*
             dist/ku-*
             dist/build-manifest.json
         env:
@@ -226,7 +240,7 @@ jobs:
 
       # 交付验收（fail-closed）：「上传动作成功」≠「资产齐全」——
       # 上一步的踩坑就是「动作报错 + 资产被删」，这里再兜一层：
-      # 期望集 = build-manifest.json 里列的每个二进制 + ku-checksums.txt
+      # 期望集 = build-manifest.json 里列的每个二进制 + kubuddy-checksums.txt
       #          + build-manifest.json 自身；缺任何一项 ⇒ 判红。
       - name: Verify release assets
         env:
@@ -245,7 +259,8 @@ jobs:
               sys.exit(1)
           manifest = json.load(open("dist/build-manifest.json", encoding="utf-8"))
           want = {a["file"] for a in manifest["artifacts"]}
-          want |= {"ku-checksums.txt", "build-manifest.json"}
+          want |= {a["alias"] for a in manifest["artifacts"]}
+          want |= {"kubuddy-checksums.txt", "ku-checksums.txt", "build-manifest.json"}
           got = {a["name"] for a in rel.get("assets", [])}
           missing = sorted(want - got)
           if missing:

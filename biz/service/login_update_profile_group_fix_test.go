@@ -20,8 +20,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/model/login"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // TestUpdateUserProfileDefaultGroupForbidden 钉住「Default 组不校验 spec 字段」：

@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/biz/service"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // Exercise the real schema, including the database collation, soft-delete

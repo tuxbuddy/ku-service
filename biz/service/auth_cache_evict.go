@@ -23,8 +23,8 @@ package service
 // 就查不到成员了。
 
 import (
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // authAffectedGroupUsers 收集某组下全部成员的权限缓存引用。

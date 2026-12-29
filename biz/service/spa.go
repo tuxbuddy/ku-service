@@ -7,8 +7,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/model"
-	"github.com/tuxbuddy/ku-service/pkg/static"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/pkg/static"
 )
 
 // init 注册 SPA / Vue 兜底路由。

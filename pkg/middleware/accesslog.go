@@ -34,7 +34,7 @@ import (
 	"github.com/oekit/logx"
 	"github.com/oekit/pkg/stringx"
 
-	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 const (

@@ -14,7 +14,7 @@ cp -R idl "$work/"
 cp tools/{dommap,patch_model,patch_handlers,gen_query_spec}.py "$work/tools/"
 cd "$work"
 idls=(idl/*.thrift)
-module=github.com/tuxbuddy/ku-service
+module=github.com/tuxbuddy/kubuddy-service
 hz new -f -I idl --idl "${idls[0]}" --service kubuddy --sort_router \
   --module "$module" --model_dir model --handler_dir biz/handler --router_dir router \
   --out_dir . --thriftgo template=slim

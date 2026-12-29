@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // oidcUnsignedIDToken 造一枚只用于 claim 解析的假 ID Token（不验签）。

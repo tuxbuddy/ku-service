@@ -1,4 +1,4 @@
-"""Compare Ku observation rows with a historical review snapshot, never a live binding."""
+"""Compare KuBuddy observation rows with a historical review snapshot, never a live binding."""
 import argparse
 from dataclasses import replace
 import hashlib

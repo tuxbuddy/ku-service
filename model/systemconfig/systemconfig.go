@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/tuxbuddy/ku-service/model/model"
+	"github.com/tuxbuddy/kubuddy-service/model/model"
 )
 
 // cn.kubuddy.systemconfig.MenuTreeNode

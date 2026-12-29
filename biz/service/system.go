@@ -19,14 +19,14 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"gopkg.in/yaml.v3"
 
-	"github.com/tuxbuddy/ku-service/model/systemconfig"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
-	"github.com/tuxbuddy/ku-service/pkg/problem"
-	"github.com/tuxbuddy/ku-service/pkg/resources"
-	"github.com/tuxbuddy/ku-service/pkg/response"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/systemconfig"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/pkg/resources"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册系统配置与 K8s 资源禁用相关路由。

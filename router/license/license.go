@@ -5,7 +5,7 @@ package license
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	license "github.com/tuxbuddy/ku-service/biz/handler/license"
+	license "github.com/tuxbuddy/kubuddy-service/biz/handler/license"
 )
 
 /*

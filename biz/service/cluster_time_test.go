@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // withResponseTimezone 临时把响应时区切到指定 IANA 名（测试结束恢复）。

@@ -5,7 +5,7 @@ package k8s
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	k8s "github.com/tuxbuddy/ku-service/biz/handler/k8s"
+	k8s "github.com/tuxbuddy/kubuddy-service/biz/handler/k8s"
 )
 
 /*

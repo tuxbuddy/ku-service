@@ -5,12 +5,12 @@ package auth
 import (
 	"context"
 
-	"github.com/tuxbuddy/ku-service/biz/service"
-	"github.com/tuxbuddy/ku-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	auth "github.com/tuxbuddy/ku-service/model/auth"
+	auth "github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // UserGroupControllerCreateUserGroup .

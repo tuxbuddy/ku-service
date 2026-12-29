@@ -40,8 +40,8 @@ import (
 	"github.com/oekit/concurrency/singleflight"
 	"github.com/oekit/pkg/cache"
 
-	"github.com/tuxbuddy/ku-service/pkg/authz"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ErrStaleLogin 对齐原 AccessDeniedException("[StaleLogin] …")。

@@ -31,9 +31,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/diagnostics"
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
-	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/model/diagnostics"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 // requestSizeProbeStore 存最近一次上报（对齐上游 InMemoryProbeResultStore 的单槽位语义）。

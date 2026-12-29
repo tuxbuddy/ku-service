@@ -5,7 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 )
 
 // cacheListAccess is derived from the authenticated user, independently of the

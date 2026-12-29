@@ -25,8 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestFullSyncClusterPerResourceStartTime 是本条的主断言。

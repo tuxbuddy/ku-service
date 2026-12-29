@@ -9,7 +9,7 @@ import (
 
 	"github.com/oekit/logx"
 
-	pkgcluster "github.com/tuxbuddy/ku-service/pkg/cluster"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
 )
 
 // ---------------------------------------------------------------------------

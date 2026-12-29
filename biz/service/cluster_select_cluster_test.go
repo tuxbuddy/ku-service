@@ -11,8 +11,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	model_cluster "github.com/tuxbuddy/ku-service/model/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // ---------------------------------------------------------------------------

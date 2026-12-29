@@ -197,7 +197,7 @@ jobs:
           import json, os, sys
           tag, commit, repository, digest, source = sys.argv[1:6]
           manifest = {
-              "product": "ku-service",
+              "product": "kubuddy-service",
               "version": tag,
               "commit": commit,
               "image": {
@@ -221,13 +221,32 @@ jobs:
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
 
       # 清单锚点由发布时生成（tag + digest 双锚定）⇒ 仓内不手写镜像 tag。
+      - name: Publish the same index under the old image path
+        if: github.repository == 'tuxbuddy/kubuddy-service'
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+          REPO: ghcr.io/${{ github.repository }}
+          LEGACY: ghcr.io/tuxbuddy/ku-service
+        run: |
+          set -euo pipefail
+          # Copy the verified index, including its attestations, without rebuilding.
+          inspect() { docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$1"; }
+          if previous="$(inspect "$LEGACY:$TAG" 2>inspect.err)"; then
+            test "$previous" = "$DIGEST" || { echo "::error::legacy tag already differs"; exit 1; }
+          else
+            grep -Eqi 'not found|manifest unknown|404' inspect.err || { cat inspect.err; exit 1; }
+            docker buildx imagetools create -t "$LEGACY:$TAG" "$REPO@$DIGEST"
+          fi
+          test "$(inspect "$LEGACY:$TAG")" = "$DIGEST"
+
       - name: Render deploy manifest
         env:
           TAG: ${{ needs.resolve.outputs.tag }}
           DIGEST: ${{ steps.manifest.outputs.digest }}
         run: |
           set -euo pipefail
-          ./scripts/render-deploy-manifest.sh "${TAG}" "${DIGEST}" "dist/deploy/ku-${TAG}.yaml" "ghcr.io/${{ github.repository }}"
+          ./scripts/render-deploy-manifest.sh "${TAG}" "${DIGEST}" "dist/deploy/kubuddy-${TAG}.yaml" "ghcr.io/${{ github.repository }}"
 
       - name: Verify image manifest
         run: python3 scripts/check-image-manifest.py image-manifest.json
@@ -235,7 +254,7 @@ jobs:
       - name: Upload image manifest and rendered deploy manifest
         uses: actions/upload-artifact@v7
         with:
-          name: ku-image
+          name: kubuddy-image
           path: |
             image-manifest.json
             dist/deploy/
@@ -252,5 +271,5 @@ jobs:
             printf '%s\n' '### 镜像已发布' ''
             printf -- "- 镜像 \`%s:%s\`\n" "$REPOSITORY" "$TAG"
             printf -- "- 摘要 \`%s\`\n" "$DIGEST"
-            printf -- "- 部署清单位于 \`ku-image\` 的 \`dist/deploy/ku-%s.yaml\`\n" "$TAG"
+            printf -- "- 部署清单位于 \`kubuddy-image\` 的 \`dist/deploy/kubuddy-%s.yaml\`\n" "$TAG"
           } >> "$GITHUB_STEP_SUMMARY"

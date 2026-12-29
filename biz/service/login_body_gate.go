@@ -24,8 +24,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/login"
-	"github.com/tuxbuddy/ku-service/pkg/problem"
+	"github.com/tuxbuddy/kubuddy-service/model/login"
+	"github.com/tuxbuddy/kubuddy-service/pkg/problem"
 )
 
 // loginPath 是登录端点的路径（原版白标 500 的 path 字段取它）。

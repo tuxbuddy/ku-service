@@ -10,8 +10,8 @@ import (
 
 	"github.com/bytedance/gopkg/cloud/metainfo"
 
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
-	"github.com/tuxbuddy/ku-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 // TestResolveCaller_MissingCredential 缺凭据 ⇒ 401 业务错误（不静默放行）。

@@ -22,7 +22,7 @@ package service
 // ---------------------------------------------------------------------------
 
 import (
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // latestFailedLogsByTaskIDs 对齐上游 selectLatestFailedLogsByTaskIds。

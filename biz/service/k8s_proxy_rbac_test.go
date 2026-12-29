@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 )
 
 // ISSUE-023：RBAC 分析面必须剥掉 query（原版 getRequestURI() 不含 query）。

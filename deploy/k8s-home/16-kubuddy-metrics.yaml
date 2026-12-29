@@ -4,11 +4,11 @@ metadata:
   name: kubuddy-metrics
   namespace: kubuddy
   labels:
-    app: ku-service
+    app: kubuddy-service
 spec:
   clusterIP: None
   selector:
-    app: ku-service
+    app: kubuddy-service
   ports:
     - name: metrics
       port: 19095

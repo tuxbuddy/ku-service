@@ -7,9 +7,9 @@ import (
 	ekitkitex "github.com/oekit/kitex"
 	kitexotel "github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel"
 
-	"github.com/tuxbuddy/ku-service/biz/service"
-	kubuddyrpcservice "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc/kubuddyrpcservice"
-	"github.com/tuxbuddy/ku-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	kubuddyrpcservice "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc/kubuddyrpcservice"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 // rpcxDiscoveryName 是 rpcx 包的发现名（服务端注册与客户端发现共用同一常量）。

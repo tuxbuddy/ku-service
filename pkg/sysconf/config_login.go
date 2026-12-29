@@ -164,7 +164,7 @@ type ConfigBranding struct {
 	Title         string         `json:"title" default:"KuBuddy"`
 	PaletteID     string         `json:"paletteId" default:"kubuddy"`
 	ProductName   string         `json:"productName" default:"Kubernetes 多集群管理"`
-	Foot          string         `json:"foot" default:"https://tuxbuddy.github.io/ku/"`
+	Foot          string         `json:"foot" default:"https://tuxbuddy.github.io/kubuddy/"`
 	Favicon       string         `json:"favicon"`
 	TerminalTheme *TerminalTheme `json:"terminalTheme"`
 	GaEnabled     *bool          `json:"gaEnabled"`

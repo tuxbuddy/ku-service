@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/idl"
+	"github.com/tuxbuddy/kubuddy-service/idl"
 )
 
 // IDL → JSON Schema 的契约。

@@ -19,7 +19,7 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // backupNullableStr 把可空快照字符串转成 Updates map 的值：nil ⇒ SQL NULL

@@ -56,11 +56,11 @@
 {"clusterId":"cluster-1","clusterName":"example","token":"<service-a 的完整令牌>"}
 ```
 
-[Go SDK](https://github.com/tuxbuddy/ku-sdk/tree/main/go) 通过 `ListK8sObjects` 发起查询。Deployment 核对请求固定集群 ID、`apps`、`deployments`、第一页和每页 32 项。其他资源均按需授权。
+[Go SDK](https://github.com/tuxbuddy/kubuddy-sdk/tree/main/go) 通过 `ListK8sObjects` 发起查询。Deployment 核对请求固定集群 ID、`apps`、`deployments`、第一页和每页 32 项。其他资源均按需授权。
 
 ## 按目标读取资源树和事件
 
-服务端 v0.6.5 与 [Go SDK v0.10.1](https://github.com/tuxbuddy/ku-sdk/releases/tag/go/v0.10.1) 提供以下聚合读取。授权失败、目标变化、超时或缺少对象 UID 时停止本次读取，禁止改用权限更大的凭据。
+服务端 v0.6.6 与 [Go SDK v0.10.2](https://github.com/tuxbuddy/kubuddy-sdk/releases/tag/go/v0.10.2) 提供以下聚合读取。授权失败、目标变化、超时或缺少对象 UID 时停止本次读取，禁止改用权限更大的凭据。
 
 | Go 调用 | `apiGroup` / `resource` | 策略 `resources` 必须包含 | 返回内容 |
 | --- | --- | --- | --- |

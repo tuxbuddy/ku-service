@@ -6,7 +6,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/pkg/routemeta"
+	"github.com/tuxbuddy/kubuddy-service/pkg/routemeta"
 )
 
 func TestRetiredAPIGroupsCannotReachHandlers(t *testing.T) {

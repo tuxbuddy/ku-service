@@ -425,12 +425,17 @@ func (s *Services) importOrUpdateCluster(uid string, meta clusterMetadataBody, s
 	var existing db.TableCluster
 	found := s.DB.Where("id = ?", uid).First(&existing).Error == nil
 	if found {
+		uid = existing.ID
+		importStatus := "importing"
+		if s.liveOnly(uid) {
+			importStatus = liveImportStatus
+		}
 		upd := map[string]any{
 			"name":                            name,
 			"description":                     spec.Description,
 			"import_type":                     *spec.ImportType,
 			"import_secret_info":              *spec.ImportSecretInfo,
-			"import_status":                   "importing",
+			"import_status":                   importStatus,
 			"cache_health_status":             "unknown",
 			"api_server_url":                  *spec.APIServerURL,
 			"proxy_url":                       spec.ProxyURL,
@@ -474,6 +479,9 @@ func (s *Services) importOrUpdateCluster(uid string, meta clusterMetadataBody, s
 	// 旧指纹条目不会自动消失），再（Redis 模式下）广播给其它实例。
 	// 对齐原版 ClusterService 两处 clusterClientEvictPublisher.publish(uid)。
 	s.evictClusterClient(uid)
+	if s.liveOnly(uid) {
+		return uid, nil
+	}
 
 	// 同步任务：id = uid（apiSyncTaskManger）
 	var task db.TableClusterSyncTask
@@ -556,6 +564,17 @@ func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext,
 		return
 	}
 	uid := r.UID
+	if len(s.syncScopes) > 0 {
+		canonical, err := s.syncClusterID(uid)
+		if err != nil {
+			response.Fail(c, http.StatusInternalServerError, "查询连接失败")
+			return
+		}
+		if _, ok := s.syncScopes[canonical]; ok {
+			response.Fail(c, http.StatusConflict, "请先从 KUBUDDY_CLUSTER_SYNC_SCOPES 移除该连接并重启服务")
+			return
+		}
+	}
 
 	// ISSUE-079：原版 deleteClusterById 带 @Transactional ⇒ 第 5 步抛 NPE 时
 	// 前四步的写全部回滚。复刻此前没有事务边界 ⇒ 半截副作用留在库里
@@ -746,6 +765,21 @@ func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, r
 		return
 	}
 
+	uid := r.UID
+	if len(s.syncScopes) > 0 {
+		canonical, err := s.syncClusterID(uid)
+		if err != nil {
+			response.Fail(c, http.StatusInternalServerError, "查询连接失败")
+			return
+		}
+		if s.liveOnly(canonical) {
+			response.Fail(c, http.StatusConflict, "此连接仅实时访问，未启用缓存同步")
+			return
+		}
+		if canonical != "" {
+			uid = canonical
+		}
+	}
 	scopeRaw := clusterRestartScopeQuery(c, r)
 	scope := clusterRestartScopeParse(scopeRaw)
 	if scope == "" {
@@ -755,15 +789,15 @@ func (s *Services) restartFullSync(ctx context.Context, c *app.RequestContext, r
 	}
 	switch scope {
 	case "all":
-		s.clusterRestartAll(c, r.UID)
+		s.clusterRestartAll(c, uid)
 	case "selected":
 		if clusterRestartAllBlank(clusterRestartTaskIDQuery(c, r)) {
 			response.Fail(c, http.StatusBadRequest, "scope=selected 时必须提供 taskIds")
 			return
 		}
-		s.clusterRestartSelected(c, r.UID, clusterRestartTaskIDQuery(c, r))
+		s.clusterRestartSelected(c, uid, clusterRestartTaskIDQuery(c, r))
 	default:
-		s.clusterRestartFailed(c, r.UID)
+		s.clusterRestartFailed(c, uid)
 	}
 }
 
@@ -810,7 +844,11 @@ func newClusterRestartResult(scope string) *clusterRestartResult {
 // scope, requestedCount, retriedResources, skippedResources, retriedCount,
 // skippedCount, skippedReasons, nothingToDo。
 func (r *clusterRestartResult) write(c *app.RequestContext) {
-	response.OK(c, orderedmap.New().
+	response.OK(c, r.payload())
+}
+
+func (r *clusterRestartResult) payload() *orderedmap.Map {
+	return orderedmap.New().
 		Put("scope", r.scope).
 		Put("requestedCount", r.requestedCount).
 		Put("retriedResources", r.retriedResources).
@@ -818,7 +856,7 @@ func (r *clusterRestartResult) write(c *app.RequestContext) {
 		Put("retriedCount", r.retriedCount).
 		Put("skippedCount", r.skippedCount).
 		Put("skippedReasons", r.skippedReasons).
-		Put("nothingToDo", r.nothingToDo))
+		Put("nothingToDo", r.nothingToDo)
 }
 
 // clusterRestartScopeQuery 取 scope；上游是 @RequestParam(value="scope",
@@ -920,12 +958,20 @@ func clusterRestartNormalizeTaskIDs(ids []string) []string {
 //
 // 只读同步任务表、不碰 cluster 实体 ⇒ 集群不存在时自然得到 200 + nothingToDo。
 func (s *Services) clusterRestartFailed(c *app.RequestContext, uid string) {
+	result, err := s.retryFailedTasks(uid)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	result.write(c)
+}
+
+func (s *Services) retryFailedTasks(uid string) (*clusterRestartResult, error) {
 	now := time.Now()
 	result := newClusterRestartResult("retryFailed")
 	tasks, err := s.listResourceSyncTasks(uid)
 	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, "查询同步任务失败")
-		return
+		return nil, errors.New("查询同步任务失败")
 	}
 	notFinished := s.clusterSyncNotFinishedMinutes()
 	targets := make([]db.TableClusterSyncTask, 0, len(tasks))
@@ -939,14 +985,12 @@ func (s *Services) clusterRestartFailed(c *app.RequestContext, uid string) {
 	result.skippedCount = len(result.skippedResources)
 	if len(targets) == 0 {
 		result.nothingToDo = true
-		result.write(c)
-		return
+		return result, nil
 	}
 	if err := s.rebuildSyncTasks(uid, targets, now, result); err != nil {
-		response.Fail(c, http.StatusInternalServerError, "重启同步失败")
-		return
+		return nil, errors.New("重启同步失败")
 	}
-	result.write(c)
+	return result, nil
 }
 
 // clusterRestartSelected 对齐上游 ClusterService.restartSelected（scope=selected）。
@@ -1101,35 +1145,50 @@ func (s *Services) rebuildSyncTasks(uid string, targets []db.TableClusterSyncTas
 		// fullSyncRunRegistry.cancel / incrementalSyncWatchRegistry.cancel）。
 		cancelResourceSync(uid, targets[i].K8sAPIGroup, targets[i].K8sResourceName)
 	}
-	if err := s.DB.Where("cluster_id = ? AND id IN ?", uid, ids).
-		Delete(&db.TableClusterSyncTask{}).Error; err != nil {
-		return err
-	}
-	for i := range targets {
-		t := targets[i]
-		row := db.TableClusterSyncTask{
-			ID:                t.ClusterID + "_" + t.K8sAPIVersion + "_" + t.K8sResourceName,
-			ClusterID:         t.ClusterID,
-			K8sAPIGroup:       t.K8sAPIGroup,
-			K8sAPIVersion:     t.K8sAPIVersion,
-			K8sKind:           t.K8sKind,
-			K8sResourceName:   t.K8sResourceName,
-			ObjectCount:       0,
-			FullSyncStatus:    "created",
-			FullSyncStartTime: &now,
-			CreateTime:        now,
-		}
-		if err := s.DB.Create(&row).Error; err != nil {
+	err := s.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("cluster_id = ? AND id IN ?", uid, ids).
+			Delete(&db.TableClusterSyncTask{}).Error; err != nil {
 			return err
 		}
-		result.retriedResources = append(result.retriedResources, t.K8sResourceName)
+		for i := range targets {
+			t := targets[i]
+			row := db.TableClusterSyncTask{
+				ID:                t.ClusterID + "_" + t.K8sAPIVersion + "_" + t.K8sResourceName,
+				ClusterID:         t.ClusterID,
+				K8sAPIGroup:       t.K8sAPIGroup,
+				K8sAPIVersion:     t.K8sAPIVersion,
+				K8sKind:           t.K8sKind,
+				K8sResourceName:   t.K8sResourceName,
+				ObjectCount:       0,
+				FullSyncStatus:    "created",
+				FullSyncStartTime: &now,
+				CreateTime:        now,
+			}
+			if err := tx.Create(&row).Error; err != nil {
+				return err
+			}
+			result.retriedResources = append(result.retriedResources, t.K8sResourceName)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
+	// A manual retry is eligible on the next leader tick instead of waiting
+	// out this instance's last periodic refresh or failure backoff.
+	lastClusterSync.Lock()
+	delete(lastClusterSync.at, uid)
+	delete(lastClusterSync.failures, uid)
+	lastClusterSync.Unlock()
 	result.retriedCount = len(result.retriedResources)
 	return nil
 }
 
 // restartSync 是 restartFullSync 的内部复用入口（原版 updateCluster 会调用它）。
 func (s *Services) restartSync(uid string) {
+	if s.liveOnly(uid) {
+		return
+	}
 	// #96：与 scope=all 同语义 —— 先取消在途全量轮次/增量循环再删任务行。
 	s.cancelClusterSync(uid)
 	_ = s.DB.Where("cluster_id = ? AND k8s_api_version <> ?", uid, "apiSyncTaskManger").
@@ -1352,6 +1411,13 @@ func (s *Services) kubuddyClusterPayload(row *db.TableCluster, tasks []db.TableC
 	status := orderedmap.New()
 	putStr(status, "status", row.CacheHealthStatus)
 	putStr(status, "importStatus", row.ImportStatus)
+	if scope, ok := s.syncScopes[row.ID]; ok {
+		if len(scope) == 0 {
+			status.Put("syncMode", liveImportStatus)
+		} else {
+			status.Put("syncMode", "selected").Put("syncResources", scope.resources())
+		}
+	}
 	// ⚠️ 上游 populateKubuddyCluster 对 cache_k8s_version **不吞异常** ⇒ 坏值 ⇒ 500。
 	k8sVersion, err := clusterK8sVersionPayload(row.CacheK8sVersion)
 	if err != nil {

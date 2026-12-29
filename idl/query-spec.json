@@ -1407,7 +1407,8 @@
     "enum_values": [
      "failed",
      "importing",
-     "success"
+     "success",
+     "live"
     ]
    },
    {

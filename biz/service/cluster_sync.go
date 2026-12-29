@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"sort"
 	"strings"
@@ -117,6 +118,9 @@ func (s *Services) syncPendingClusters() {
 			break
 		}
 		row := rows[i]
+		if s.liveOnly(row.ID) {
+			continue
+		}
 		isReady := row.ImportStatus != nil && *row.ImportStatus == "success"
 		// #92：就绪集群按 5 分钟周期（失败后按退避，至少 5 分钟）；导入未完成的
 		// 集群无失败时每轮都跑（尽快推进到 success），失败后同样按退避重试。
@@ -217,6 +221,17 @@ func mcpDiscoverCacheableResources(ctx context.Context, cli *pkgcluster.Client, 
 }
 
 func discoverSyncResources(ctx context.Context, cli *pkgcluster.Client, cfg map[string]string) ([]mcpDiscoveredResource, bool) {
+	return discoverScopedResources(ctx, cli, cfg, false)
+}
+
+func discoverScopedResources(ctx context.Context, cli *pkgcluster.Client, cfg map[string]string, selected bool) ([]mcpDiscoveredResource, bool) {
+	wanted := make(map[string]bool)
+	if selected {
+		for key := range cfg {
+			group, _, _ := strings.Cut(key, "/")
+			wanted[group] = true
+		}
+	}
 	out := make([]mcpDiscoveredResource, 0, len(cfg))
 	raw, err := mcpClusterGet(ctx, cli, "/apis")
 	if err != nil {
@@ -239,16 +254,21 @@ func discoverSyncResources(ctx context.Context, cli *pkgcluster.Client, cfg map[
 			continue
 		}
 		name, _ := gm["name"].(string)
+		if selected && !wanted[name] {
+			continue
+		}
 		pv, _ := gm["preferredVersion"].(map[string]any)
 		gv, _ := pv["groupVersion"].(string)
-		if name == "" || gv == "" {
+		if name == "" || gv == "" || (selected && !strings.HasPrefix(gv, name+"/")) {
 			complete = false
 			continue
 		}
 		groups = append(groups, apiGroup{name, gv})
 	}
 	// core group 追加在最后（对齐原 apiGroups.add(v1Group)）
-	groups = append(groups, apiGroup{"", "v1"})
+	if !selected || wanted[""] {
+		groups = append(groups, apiGroup{"", "v1"})
+	}
 	// 各 group 的 discovery GET 用有界并发（k3s43 有 42 个 group；串行 RTT 累加是
 	// 每次全量同步的主要延迟源）。结果按 /apis 原序 + core 末尾装配，失败跳过
 	// 语义与原串行实现一致 ⇒ 任务行创建顺序不变。
@@ -347,6 +367,9 @@ func (s *Services) cachedResourceMap() map[string]string {
 
 // fullSyncCluster 对单个集群做全量同步：按 apiserver 发现顺序建任务 → 逐种落库。
 func (s *Services) fullSyncCluster(row *db.TableCluster) error {
+	if s.liveOnly(row.ID) {
+		return nil
+	}
 	ctx, cancel := context.WithTimeout(s.workerContext(), syncClusterTimeout)
 	defer cancel()
 	// #96：把集群当前同步代次绑到 ctx —— 重启全量同步（scope=all / restartSync）
@@ -360,12 +383,16 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 	if err != nil {
 		return err
 	}
+	scope, selected := s.syncScopes[row.ID]
 	cfg := s.cachedResourceMap()
-	discovered, complete := discoverSyncResources(ctx, cli, cfg)
+	if selected {
+		cfg = scope
+	}
+	discovered, complete := discoverScopedResources(ctx, cli, cfg, selected)
 	if err := s.checkSync(ctx); err != nil {
 		return err
 	}
-	if len(discovered) == 0 {
+	if len(discovered) == 0 && !selected {
 		return errors.New("发现集群可缓存资源失败")
 	}
 
@@ -376,6 +403,15 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 	var failures []error
 	if !complete {
 		failures = append(failures, errors.New("集群资源发现不完整，保留已有任务"))
+	}
+	if selected {
+		missing := maps.Clone(scope)
+		for _, d := range discovered {
+			delete(missing, d.APIGroup+"/"+d.Resource)
+		}
+		if len(missing) > 0 {
+			failures = append(failures, fmt.Errorf("未发现已选择的缓存资源: %s", strings.Join(missing.resources(), ", ")))
+		}
 	}
 	var statusError bool
 	for _, d := range discovered {
@@ -404,7 +440,7 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 		if status != http.StatusGone && isApiserverStatusError(err) {
 			statusError = true
 		}
-		if isDenied {
+		if isDenied && !selected {
 			denied++
 			continue
 		}
@@ -420,9 +456,14 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 		return err
 	}
 	// 纯传输或存储故障不改变已有的导入状态。部分成功时按任务报告异常。
-	if successful > 0 || statusError {
+	// An explicit scope is a contract: missing resources and permission
+	// errors must remain visible, even when another list succeeded.
+	if selected && len(ids) != len(discovered) && len(failures) == 0 {
+		failures = append(failures, errors.New("选定资源同步未完成"))
+	}
+	if selected || successful > 0 || statusError {
 		status := "success"
-		if successful == 0 {
+		if successful == 0 || (selected && len(failures) > 0) {
 			status = "failed"
 		}
 		if err := s.DB.Model(&db.TableCluster{}).Where("id = ?", row.ID).Update("import_status", status).Error; err != nil {
@@ -443,6 +484,9 @@ func (s *Services) fullSyncCluster(row *db.TableCluster) error {
 }
 
 func (s *Services) syncDiscoveredResource(ctx context.Context, cli *pkgcluster.Client, row *db.TableCluster, cr *cluster.CachedResourceConfig, d mcpDiscoveredResource) (string, error) {
+	if !s.syncAllowed(row.ID, d.APIGroup, d.Resource) {
+		return "", errors.New("资源不在连接缓存范围内")
+	}
 	unlock, err := s.lockSync(ctx, row.ID, d.APIGroup, d.Resource)
 	if err != nil {
 		return "", err
@@ -954,7 +998,7 @@ func runningIncrementalCount() int {
 // 异步执行：不能阻塞代理请求（原版跑在独立线程池里）。
 // 集群/缓存不可用时静默跳过（不 panic、不影响请求本身）。
 func (s *Services) scheduleTemporarySync(clusterID, apiGroup, resource string) {
-	if clusterID == "" || resource == "" {
+	if clusterID == "" || resource == "" || !s.syncAllowed(clusterID, apiGroup, resource) {
 		return
 	}
 	cr := s.cachedResourceConfig(apiGroup, resource)
@@ -1069,6 +1113,10 @@ type incrementalListItemMeta struct {
 
 // incrementalSyncOnce 仅在集群或任务确已删除时通知常驻循环退出。临时数据库故障允许下轮重试。
 func (s *Services) incrementalSyncOnce(clusterID, taskID string, cr *cluster.CachedResourceConfig) (removed bool) {
+	// Includes Redis-forwarded temporary requests and stale loop wakeups.
+	if !s.syncAllowed(clusterID, cr.ApiGroup, cr.Resource) {
+		return true
+	}
 	// #96：同样绑定集群代次 —— 增量轮次执行中若遇到 restartSync 推进代次，
 	// 后续 checkSync 会中止并返回 errSyncRestarted，不再把旧进度写回新任务行。
 	ctx := withClusterSyncEpoch(s.workerContext(), clusterID)

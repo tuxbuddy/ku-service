@@ -19,6 +19,8 @@ import (
 	"github.com/oekit/pkg/encoding"
 
 	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/ku-service/pkg/authz"
+	pkgcluster "github.com/tuxbuddy/ku-service/pkg/cluster"
 	"github.com/tuxbuddy/ku-service/pkg/config"
 	"github.com/tuxbuddy/ku-service/pkg/db"
 	"github.com/tuxbuddy/ku-service/pkg/leader"
@@ -1134,7 +1136,11 @@ func detectDiagClusters(ctx *diagContext, findings *[]*diagnosticsFindingOut) {
 				Put("healthStatus", *cluster.HealthStatus)
 			putStr(f.Evidence, "healthStatusReason", cluster.HealthStatusReason)
 			putAny(f.Evidence, "healthStatusLastCheckTime", isoInstantPtr(cluster.HealthStatusLastCheckTime))
-			f.Action = actionOf("cluster-sync-restart").with("clusterId", cluster.UID)
+			if derefStr(cluster.ImportStatus) == liveImportStatus {
+				f.Action = actionOf("cluster-ping").with("clusterId", cluster.UID)
+			} else {
+				f.Action = actionOf("cluster-sync-restart").with("clusterId", cluster.UID)
+			}
 			*findings = append(*findings, f)
 		}
 
@@ -1563,12 +1569,18 @@ func (s *Services) executeAction(ctx context.Context, c *app.RequestContext) {
 			response.Fail(c, http.StatusBadRequest, "缺少参数：clusterId")
 			return
 		}
-		out := newOrderedMap().
-			Put("action", "cluster-sync-restart").
-			Put("success", true).
-			Put("message", "已触发集群 "+clusterID+" 的全量同步重建").
-			Put("data", newOrderedMap().Put("clusterId", clusterID))
-		response.OK(c, out)
+		// The diagnostics action alone does not grant cluster write access.
+		u := auth.FromContext(ctx)
+		if u == nil {
+			response.Fail(c, http.StatusUnauthorized, "需要登录")
+			return
+		}
+		authority, err := auth.GetAuthority(s.DB, u.Source, u.ID)
+		if err != nil {
+			response.Fail(c, http.StatusInternalServerError, "查询权限失败")
+			return
+		}
+		s.diagnosticSyncRetry(c, clusterID, authority)
 	case "cluster-ping":
 		clusterID := strings.TrimSpace(fmt.Sprint(params["clusterId"]))
 		if clusterID == "" || clusterID == "<nil>" {
@@ -1580,13 +1592,18 @@ func (s *Services) executeAction(ctx context.Context, c *app.RequestContext) {
 			response.Fail(c, http.StatusNotFound, "集群不存在："+clusterID)
 			return
 		}
+		reachable := diagnosticClusterReachable(ctx, &row)
+		message := "集群连通性检测失败，请检查连接和健康检查权限"
+		if reachable {
+			message = "集群 " + row.ID + " 连通正常"
+		}
 		out := newOrderedMap().
 			Put("action", "cluster-ping").
-			Put("success", true).
-			Put("message", "集群 "+clusterID+" 连通正常").
+			Put("success", reachable).
+			Put("message", message).
 			Put("data", newOrderedMap().
-				Put("clusterId", clusterID).
-				Put("pingResult", newOrderedMap().Put("reachable", false)))
+				Put("clusterId", row.ID).
+				Put("pingResult", newOrderedMap().Put("reachable", reachable)))
 		response.OK(c, out)
 	case "container-transfer-probe":
 		// 对应上游 DiagnosticsService.doContainerTransferProbe +
@@ -1872,4 +1889,53 @@ func (s *Services) applyBackupDiagContext(dctx *diagContext) {
 	critical := backupCfg.CriticalThresholdDays
 	dctx.backupReminderIntervalDays = &interval
 	dctx.backupCriticalThresholdDays = &critical
+}
+
+// Use the normal restart-full-sync permission and retryFailed implementation.
+// Never return an acknowledgement for an operation we did not schedule.
+func (s *Services) diagnosticSyncRetry(c *app.RequestContext, id string, a *authz.Authority) {
+	res, err := authz.AnalyzeK8sApi(http.MethodPost, "/api/cluster.kubuddy.cn/v4/cluster/:uid/restart-full-sync")
+	if err != nil || !res.Acceptable || a == nil || !a.Evaluate(res) {
+		response.Fail(c, http.StatusForbidden, "没有重试集群同步的权限")
+		return
+	}
+	uid, err := s.syncClusterID(id)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, "查询连接失败")
+		return
+	}
+	if uid == "" {
+		response.Fail(c, http.StatusNotFound, "集群不存在")
+		return
+	}
+	if s.liveOnly(uid) {
+		response.Fail(c, http.StatusConflict, "此连接仅实时访问，未启用缓存同步")
+		return
+	}
+	result, err := s.retryFailedTasks(uid)
+	if err != nil {
+		response.Fail(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	message := fmt.Sprintf("已重新排队 %d 个同步任务", result.retriedCount)
+	if result.nothingToDo {
+		message = "没有需要重试的资源任务"
+	}
+	response.OK(c, newOrderedMap().Put("action", "cluster-sync-restart").Put("success", true).Put("message", message).Put("data", result.payload().Put("clusterId", uid)))
+}
+
+// Match the worker's two read-only checks without updating cached status or
+// returning an API server response body to the caller.
+func diagnosticClusterReachable(ctx context.Context, row *db.TableCluster) bool {
+	ctx, cancel := context.WithTimeout(ctx, healthProbeTimeout)
+	defer cancel()
+	cli, err := pkgcluster.BuildClient(row)
+	if err != nil {
+		return false
+	}
+	if _, err := clusterHTTPGet(ctx, cli, cli.Host+"/api"); err != nil {
+		return false
+	}
+	body, err := clusterHTTPGet(ctx, cli, cli.Host+"/healthz")
+	return err == nil && body == "ok"
 }

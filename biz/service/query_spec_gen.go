@@ -202,7 +202,7 @@ var queryParamSpecs = map[string]map[string]queryParamSpec{
 		"uid":          {Kind: queryKindString, Required: false},
 		"name":         {Kind: queryKindString, Required: false},
 		"importType":   {Kind: queryKindEnum, Required: false, Enum: []string{"kubeconfig", "token"}},
-		"importStatus": {Kind: queryKindEnum, Required: false, Enum: []string{"failed", "importing", "success"}},
+		"importStatus": {Kind: queryKindEnum, Required: false, Enum: []string{"failed", "importing", "success", "live"}},
 		"healthStatus": {Kind: queryKindEnum, Required: false, Enum: []string{"error", "ready", "unknown"}},
 		"startTime":    {Kind: queryKindDate, Required: false, DateLayout: "2006-01-02T15:04:05.000Z07:00"},
 		"endTime":      {Kind: queryKindDate, Required: false, DateLayout: "2006-01-02T15:04:05.000Z07:00"},

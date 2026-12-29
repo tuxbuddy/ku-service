@@ -4,7 +4,8 @@
 
 ### KuBuddy 命名与升级
 
-- 服务端模块恢复为 `github.com/tuxbuddy/kubuddy-service`。镜像 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.6` 内置 [同版控制台](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.6)。旧镜像地址保留，两个名称应指向同一索引摘要。
+- 服务端模块恢复为 `github.com/tuxbuddy/kubuddy-service`。镜像 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.6` 内置 [同版控制台](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.6)。
+- 镜像统一使用 `ghcr.io/tuxbuddy/kubuddy-service`。旧镜像路径不提供重定向。v0.6.2、v0.6.3、v0.6.5 和 v0.6.6 的标签和摘要保持不变。切换和回退时都请使用新地址，记得更新部署、镜像缓存及回退脚本。
 - 二进制使用 `kubuddy-*`，旧脚本仍可下载 `ku-*`。用对应前缀的校验文件核对，两个名称的内容相同。容器内可执行 `kubuddy` 或 `ku`。
 - 新部署的工作负载和 Nacos HTTP 默认名为 `kubuddy-service`。旧部署请[保留原选择器和注册名](https://github.com/tuxbuddy/kubuddy-service/blob/v0.6.6/deploy/k8s-home/README.md#旧实例原位升级)，回切时恢复原镜像摘要和配置。RPC 仍为 `kubuddy-rpc`，不修改数据库结构、存量品牌配置或凭据。
 - 原 Go 客户端可固定在 `github.com/tuxbuddy/ku-sdk/go@v0.10.1`。迁移请更新所有导入并使用 `github.com/tuxbuddy/kubuddy-sdk/go@v0.10.2`。
@@ -21,7 +22,7 @@
 
 - 升级前阅读[同步范围说明](https://github.com/tuxbuddy/ku-service/blob/v0.6.5/docs/cluster-sync-scopes.md)，保留可恢复的数据库副本、原配置及镜像摘要。此改动不增加数据库表或列。切换策略时先停止旧同步进程，所有副本使用相同配置。
 - 对照集群详情、资源任务和独立的连接健康检查验收。仅实时访问的连接应返回 `importStatus=live` 和空的任务列表，保留已有实时操作权限。
-- 镜像 `ghcr.io/tuxbuddy/ku-service:v0.6.5` 包含同版本控制台。二进制部署请另行下载并校验对应控制台压缩包。
+- 镜像 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.5` 包含同版本控制台。二进制部署请另行下载并校验对应控制台压缩包。
 
 ## [v0.6.3] - 2026-12-29
 
@@ -32,7 +33,7 @@
 
 ### 安装与核验
 
-- 镜像 `ghcr.io/tuxbuddy/ku-service:v0.6.3` 支持 Linux amd64 和 arm64，包含[同版本控制台](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.3)。安装请按[部署说明](https://github.com/tuxbuddy/ku-service/tree/v0.6.3/deploy/k8s-home)核对镜像摘要。
+- 镜像 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.3` 支持 Linux amd64 和 arm64，包含[同版本控制台](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.3)。安装请按[部署说明](https://github.com/tuxbuddy/ku-service/tree/v0.6.3/deploy/k8s-home)核对镜像摘要。
 - 从 v0.6.2 升级无需迁移数据库。首次同步完成后，检查 `apps/replicasets` 全量状态、增量计数和访问范围。共享计划开关与观察策略均保持现有配置。
 
 ## [v0.6.2] - 2026-12-28
@@ -44,7 +45,7 @@
 
 ### 安装和接入
 
-- Linux AMD64 和 ARM64 镜像为 `ghcr.io/tuxbuddy/ku-service:v0.6.2`，内置同版控制台。部署时核对镜像摘要。下载独立程序时，请使用 `ku-checksums.txt` 校验，并参考[安装说明](https://github.com/tuxbuddy/ku-service/tree/v0.6.2/deploy/k8s-home)。
+- Linux AMD64 和 ARM64 镜像为 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.2`，内置同版控制台。部署时核对镜像摘要。下载独立程序时，请使用 `ku-checksums.txt` 校验，并参考[安装说明](https://github.com/tuxbuddy/ku-service/tree/v0.6.2/deploy/k8s-home)。
 - 数据库结构版本不变。新装请使用独立空库，首次启动设置 `KUBUDDY_ADMIN_DEFAULT_PASSWORD`。结构不匹配时启动会停止，请保留原实例和原库。旧 Kuboard 数据库不支持原地升级。
 - 继续使用 [Go SDK v0.10.1](https://github.com/tuxbuddy/ku-sdk/releases/tag/go/v0.10.1)。开放共享访问前，请以受限账号核对资源列表、详情、撤权和重新登录。
 

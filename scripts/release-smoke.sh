@@ -100,6 +100,7 @@ has main.go 'version\.BuildTime\(\)' "main.go 引用 version.BuildTime()"
 has tools/templates/main.go.tmpl 'version\.Commit\(\)' "main.go 模板同步（避免重新生成后回退）"
 
 sec "4) 镜像与部署清单"
+hasnt "$WFF" 'ghcr[.]io/tuxbuddy/ku-service' "镜像发布流程不再引用旧仓库"
 has "$WFF" 'scripts/fetch-console.sh' "打包匹配的控制台"
 has Dockerfile 'COPY --from=builder /src/public /app/public' "控制台静态资源随镜像分发"
 out="$(mktemp -d)"

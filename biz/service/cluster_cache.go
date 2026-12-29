@@ -315,11 +315,8 @@ func (s *Services) listCachedResources(ctx context.Context, c *app.RequestContex
 
 // cachedResources 返回缓存资源清单。
 //
-// ⚠️ 这份清单与顺序取自**上游真相源**
-// cn.kubuddy.systemconfig.loader.SystemConfigLoader 的默认缓存资源清单：
-// 上游 SystemConfigLoader.java:189-254，按 cacheResources.add 调用顺序，共 33 项。
-//
-//	它并不等于 menu-k8s.yaml 的全部资源 —— 原版只缓存其中一部分。
+// 保留上游 SystemConfigLoader 默认清单的相对顺序。额外同步 ReplicaSet，
+// 供只读查询按 ownerReferences 连接 Deployment 和 Pod。
 var cachedResourceList = []cachedResource{
 	{"", "pods", "watch"},
 	{"", "namespaces", "polling"},
@@ -328,6 +325,7 @@ var cachedResourceList = []cachedResource{
 	{"apps", "deployments", "watch"},
 	{"apps", "daemonsets", "watch"},
 	{"apps", "statefulsets", "watch"},
+	{"apps", "replicasets", "watch"},
 	{"apiextensions.k8s.io", "customresourcedefinitions", "polling"},
 	{"", "services", "watch"},
 	{"", "endpoints", "watch"},
@@ -520,7 +518,7 @@ func putCacheTime(m *orderedmap.Map, key string, t *time.Time) *orderedmap.Map {
 	return m.Put(key, formatTimePtr(t))
 }
 
-// cacheSearchTypePriority 对齐原 ClusterCacheSearchService.TYPE_PRIORITY
+// cacheSearchTypePriority 沿用原 ClusterCacheSearchService.TYPE_PRIORITY 并为 ReplicaSet 增加排序项
 // （cn/kubuddy/cluster/cache/ClusterCacheSearchService.java:59-105）：
 // key = apiGroup + "/" + resource（core 组 apiGroup 为空 ⇒ "/pods"）。
 var cacheSearchTypePriority = map[string]int{
@@ -528,6 +526,7 @@ var cacheSearchTypePriority = map[string]int{
 	"apps/deployments":                               200,
 	"apps/statefulsets":                              210,
 	"apps/daemonsets":                                220,
+	"apps/replicasets":                               230,
 	"batch/jobs":                                     300,
 	"batch/cronjobs":                                 310,
 	"/services":                                      400,

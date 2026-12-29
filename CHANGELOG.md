@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.6.3] - 2026-12-29
+
+### ReplicaSet 缓存
+
+- 发现 `apps/v1` 的 ReplicaSet 后，全量同步会为它建立独立任务，后续增量同步会更新副本状态并归档已删除的对象。缓存保留 UID、控制器引用和修订号，便于核对 Deployment、ReplicaSet 和 Pod 的归属。
+- 查询仍沿用原有权限。集群连接身份缺少列举 ReplicaSet 的权限时，先检查任务状态，再判断版本历史是否为空。用户只获准查看 Deployment 时不能据此列出 ReplicaSet。
+
+### 安装与核验
+
+- 镜像 `ghcr.io/tuxbuddy/ku-service:v0.6.3` 支持 Linux amd64 和 arm64，包含[同版本控制台](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.3)。安装请按[部署说明](https://github.com/tuxbuddy/ku-service/tree/v0.6.3/deploy/k8s-home)核对镜像摘要。
+- 从 v0.6.2 升级无需迁移数据库。首次同步完成后，检查 `apps/replicasets` 全量状态、增量计数和访问范围。共享计划开关与观察策略均保持现有配置。
+
 ## [v0.6.2] - 2026-12-28
 
 ### 权限与控制台

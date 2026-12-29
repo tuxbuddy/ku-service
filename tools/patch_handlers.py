@@ -224,7 +224,7 @@ def patch_file(path, keymap, tds, pkgs):
         # goimports runs in an isolated directory without the service packages.
         imports = []
         for alias, module in (("service", "biz/service"), ("problem", "pkg/problem")):
-            full = "github.com/tuxbuddy/ku-service/" + module
+            full = "github.com/tuxbuddy/kubuddy-service/" + module
             if alias + "." in new_text and full not in new_text:
                 imports.append(f'\t"{full}"\n')
         if imports:

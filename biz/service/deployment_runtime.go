@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
 )
 
 type observerOwner struct {

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // 审计写入的路径解析必须与上游**逐字段**一致，否则审计行会串位。

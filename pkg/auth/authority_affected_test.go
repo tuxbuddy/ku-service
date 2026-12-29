@@ -6,8 +6,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/ku-service/pkg/authz"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // seedAffectedRBAC 造两组两角色两用户：

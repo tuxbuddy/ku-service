@@ -23,12 +23,12 @@ import (
 	sqlitedriver "github.com/glebarez/go-sqlite"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/ku-service/model/cluster"
-	"github.com/tuxbuddy/ku-service/model/k8s"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	pkgcluster "github.com/tuxbuddy/ku-service/pkg/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/model/k8s"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	pkgcluster "github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // init 注册 sqlite 侧的 now() 函数。

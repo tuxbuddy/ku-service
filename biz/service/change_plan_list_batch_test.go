@@ -20,8 +20,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/ku-service/model/mcp"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/mcp"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // newPlanBatchFixture 造 planCount 条计划（owner=u1，每条 stepsPerPlan 个步骤）。

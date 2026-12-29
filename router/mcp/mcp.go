@@ -5,7 +5,7 @@ package mcp
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	mcp "github.com/tuxbuddy/ku-service/biz/handler/mcp"
+	mcp "github.com/tuxbuddy/kubuddy-service/biz/handler/mcp"
 )
 
 /*

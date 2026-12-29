@@ -25,9 +25,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/auth"
-	"github.com/tuxbuddy/ku-service/pkg/response"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // init 注册 OIDC 登录域（匿名）的三条路由。

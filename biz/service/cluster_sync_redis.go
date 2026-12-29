@@ -6,7 +6,7 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // Redis 的发布频道跨逻辑库共享，频道内只传任务 ID。接收方按自己的库重新确认目标。

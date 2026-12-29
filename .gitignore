@@ -38,7 +38,7 @@ dumped_hertz_remote_config.json
 # ---- kubuddy 复刻版：本地构建产物与历史备份（不入库）----
 # 顶层旧二进制（本地 go build 产物，>100MB）
 /kubuddy-go
-/ku-service
+/kubuddy-service
 /kubuddy
 # 前端静态目录的历史备份（public.bak-<stamp>，每个 ~17MB × 117 个 ≈ 2GB）
 /public.bak-*
@@ -50,8 +50,8 @@ dumped_hertz_remote_config.json
 /kubuddy-bundle.tgz
 *.tar.gz
 
-# 前端静态目录（**派生产物**）：由 ku-frontend 构建产出后同步到此供本地运行；
-# 不入库 —— 它的来源是前端仓，部署时从 ku-frontend/dist 组包。
+# 前端静态目录（**派生产物**）：由 kubuddy-frontend 构建产出后同步到此供本地运行；
+# 不入库 —— 它的来源是前端仓，部署时从 kubuddy-frontend/dist 组包。
 /public/
 
 # 构建产物

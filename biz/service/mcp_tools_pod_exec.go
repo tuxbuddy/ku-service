@@ -36,10 +36,10 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/authz"
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // ---------- 策略常量（对应 PodExecPolicy.java） ----------

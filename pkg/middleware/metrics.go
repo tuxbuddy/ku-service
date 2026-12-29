@@ -6,7 +6,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/pkg/obs"
+	"github.com/tuxbuddy/kubuddy-service/pkg/obs"
 )
 
 // Metrics 入站请求观测中间件（issue #17 判据 1：请求延迟分位）。

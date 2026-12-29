@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestGetLoginConfigOmitsUnsetWebhookURL 未配置时该键必须不出现。

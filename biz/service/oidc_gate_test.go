@@ -30,10 +30,10 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/oekit/gormx/sqlitedrv"
 
-	"github.com/tuxbuddy/ku-service/model/auth"
-	pkgauth "github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkgauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 const (

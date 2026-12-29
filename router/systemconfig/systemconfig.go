@@ -5,7 +5,7 @@ package systemconfig
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	systemconfig "github.com/tuxbuddy/ku-service/biz/handler/systemconfig"
+	systemconfig "github.com/tuxbuddy/kubuddy-service/biz/handler/systemconfig"
 )
 
 /*

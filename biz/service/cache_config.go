@@ -3,7 +3,7 @@ package service
 import (
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // ConfigCache（kb_system_config 行）→ Go 侧缓存实例的接线。

@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.6.6] - 2026-12-29
+
+### KuBuddy 命名与升级
+
+- 服务端模块恢复为 `github.com/tuxbuddy/kubuddy-service`。镜像 `ghcr.io/tuxbuddy/kubuddy-service:v0.6.6` 内置 [同版控制台](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.6)。旧镜像地址保留，两个名称应指向同一索引摘要。
+- 二进制使用 `kubuddy-*`，旧脚本仍可下载 `ku-*`。用对应前缀的校验文件核对，两个名称的内容相同。容器内可执行 `kubuddy` 或 `ku`。
+- 新部署的工作负载和 Nacos HTTP 默认名为 `kubuddy-service`。旧部署请[保留原选择器和注册名](https://github.com/tuxbuddy/kubuddy-service/blob/v0.6.6/deploy/k8s-home/README.md#旧实例原位升级)，回切时恢复原镜像摘要和配置。RPC 仍为 `kubuddy-rpc`，不修改数据库结构、存量品牌配置或凭据。
+- 原 Go 客户端可固定在 `github.com/tuxbuddy/ku-sdk/go@v0.10.1`。迁移请更新所有导入并使用 `github.com/tuxbuddy/kubuddy-sdk/go@v0.10.2`。
+
 ## [v0.6.5] - 2026-12-29
 
 ### 按连接设置缓存范围

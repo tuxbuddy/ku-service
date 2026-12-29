@@ -1,7 +1,7 @@
 # 审计分表生命周期与对外查询契约（ISSUE-27）
 
 > 面向**平台侧**（fuxi 平台接入第五批）的契约说明。
-> 来源 issue：`tuxbuddy/ku-service#27`（P1 · feat(audit)）。
+> 来源 issue：`tuxbuddy/kubuddy-service#27`（P1 · feat(audit)）。
 > 落定时间：2026-12-15。
 >
 > 本文声明四件事：**月表怎么建**、**跨月写入落哪张表**、**历史表留多久**、

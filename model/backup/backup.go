@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tuxbuddy/ku-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
 )
 
 // cn.kubuddy.backup.model.KubuddyBackupReminderStatus

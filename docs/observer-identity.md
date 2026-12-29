@@ -1,12 +1,12 @@
 # 受限观察能证明哪些对象身份
 
-[ku-service#150](https://github.com/tuxbuddy/ku-service/issues/150) · [组织评审 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · B05 · 2026-12-28 UTC
+[kubuddy-service#150](https://github.com/tuxbuddy/kubuddy-service/issues/150) · [组织评审 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47) · B05 · 2026-12-28 UTC
 
 **结论**　0.6.2 能在指定登记记录和观察策略内返回一棵带 UID 的工作负载树。跨实例的集群身份、事件发生时的绑定以及发起人的双边授权仍然缺少证据。保持两套入口独立，未开放引用的签发或兑换。
 
 ## 取值与归属
 
-本次针对 [0.6.2 的服务实现](https://github.com/tuxbuddy/ku-service/tree/b35bc35f1622765059930496e331b11b066417be)。使用测试专用观察身份，策略只准读取登记 reg-1、命名空间 work、Deployment web 的 app 容器。树权限须同时具备 deployments、replicasets、pods、services，事件另行授权。访问边界见[观察策略](deployment-observer.md)和 [RPC 分派](../biz/rpc/observer.go)。
+本次针对 [0.6.2 的服务实现](https://github.com/tuxbuddy/kubuddy-service/tree/b35bc35f1622765059930496e331b11b066417be)。使用测试专用观察身份，策略只准读取登记 reg-1、命名空间 work、Deployment web 的 app 容器。树权限须同时具备 deployments、replicasets、pods、services，事件另行授权。访问边界见[观察策略](deployment-observer.md)和 [RPC 分派](../biz/rpc/observer.go)。
 
 | 要找的证据 | 实际可取得的值 | 可信范围或缺口 |
 | --- | --- | --- |

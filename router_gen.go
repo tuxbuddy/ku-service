@@ -4,7 +4,7 @@ package main
 
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
-	router "github.com/tuxbuddy/ku-service/router"
+	router "github.com/tuxbuddy/kubuddy-service/router"
 )
 
 // register registers all routers.

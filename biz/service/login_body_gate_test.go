@@ -21,7 +21,7 @@ import (
 	"net/http"
 	"testing"
 
-	login "github.com/tuxbuddy/ku-service/model/login"
+	login "github.com/tuxbuddy/kubuddy-service/model/login"
 )
 
 // TestBindLoginBodyRejectsUnbindableBodies 不可绑定的 body ⇒ 白标 500。

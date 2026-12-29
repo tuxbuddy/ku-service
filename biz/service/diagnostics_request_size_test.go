@@ -24,7 +24,7 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/diagnostics"
+	"github.com/tuxbuddy/kubuddy-service/model/diagnostics"
 )
 
 // requestSizeCallProbe 调一次 GET /k8s-ws/request-size。

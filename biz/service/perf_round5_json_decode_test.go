@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/orderedmap"
+	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 )
 
 func legacyDecodeJSONValue(dec *json.Decoder) (any, error) {

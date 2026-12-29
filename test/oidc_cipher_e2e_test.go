@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestOidcClientSecretCipherE2E 验证 OIDC client_secret 的「加密落盘 → 读回解密」

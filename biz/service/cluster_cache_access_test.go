@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/pkg/authz"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // Exercise the real WHERE, COUNT and pagination code with two clusters,

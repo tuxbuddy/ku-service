@@ -29,7 +29,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // planEventFullSnapshotEvents 是「携带**全量** step 快照」的事件名集合

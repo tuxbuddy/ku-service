@@ -5,7 +5,7 @@ package login
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	login "github.com/tuxbuddy/ku-service/biz/handler/login"
+	login "github.com/tuxbuddy/kubuddy-service/biz/handler/login"
 )
 
 /*

@@ -7,8 +7,12 @@ tag="${1:?expected console tag}"
 [ ! -e public ] || { echo "refusing to overwrite public/" >&2; exit 1; }
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
-zip="ku-frontend-$tag.zip"
-repo=tuxbuddy/ku-frontend
+zip="kubuddy-frontend-$tag.zip"
+# Published short-name archives are immutable. Never fall back on checksum failure.
+case "$tag" in
+  v0.6.[1-5]) zip="ku-frontend-$tag.zip" ;;
+esac
+repo=tuxbuddy/kubuddy-frontend
 gh release download "$tag" --repo "$repo" --dir "$dir" --pattern "$zip" --pattern "$zip.sha256"
 python3 - "$dir" "$zip" <<'PY'
 import hashlib, pathlib, shutil, stat, sys, zipfile

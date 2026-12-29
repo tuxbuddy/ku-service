@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tuxbuddy/ku-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
 )
 
 func writeHelmMarketIndexFile(t *testing.T, path, version string) {

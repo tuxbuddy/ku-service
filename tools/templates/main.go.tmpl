@@ -31,18 +31,18 @@ import (
 
 	"gorm.io/gorm"
 
-	rpcrepo "github.com/tuxbuddy/ku-service/biz/rpc"
-	"github.com/tuxbuddy/ku-service/biz/service"
-	"github.com/tuxbuddy/ku-service/pkg/auth"
-	"github.com/tuxbuddy/ku-service/pkg/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/config"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/ddl"
-	"github.com/tuxbuddy/ku-service/pkg/middleware"
-	"github.com/tuxbuddy/ku-service/pkg/obs"
-	"github.com/tuxbuddy/ku-service/pkg/response"
-	"github.com/tuxbuddy/ku-service/pkg/static"
-	"github.com/tuxbuddy/ku-service/pkg/version"
+	rpcrepo "github.com/tuxbuddy/kubuddy-service/biz/rpc"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/ddl"
+	"github.com/tuxbuddy/kubuddy-service/pkg/middleware"
+	"github.com/tuxbuddy/kubuddy-service/pkg/obs"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/static"
+	"github.com/tuxbuddy/kubuddy-service/pkg/version"
 )
 
 var (
@@ -360,7 +360,7 @@ func main() {
 			"service", nacosCfg.ServiceName, "namespace", nacosCfg.NamespaceId, "port", cfg.Port)
 	}
 	// RPC 端点分名注册（issue #14）：NNS 的 Instance 是单端口模型 ⇒ HTTP 端点与
-	// RPC 端点各占一个服务名（ku-service / kubuddy-rpc），消费方按
+	// RPC 端点各占一个服务名（kubuddy-service / kubuddy-rpc），消费方按
 	// rpcx.DiscoveryName 发现即可（端口随实例元数据下发，无须写死）。
 	//
 	// ⚠ 与 HTTP 面的注册组件是**两个组件各建一个 NNS 客户端**：bootstrap/nacos 的

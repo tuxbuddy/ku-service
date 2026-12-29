@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestPlanRollbackStepErrorIsLocalized 钉住 #120：

@@ -18,8 +18,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/model/auth"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestPrebindEmailInvalidFormatEnvelope 钉住非法格式 email ⇒ 400 信封整串

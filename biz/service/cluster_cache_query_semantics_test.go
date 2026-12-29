@@ -25,9 +25,9 @@ import (
 	"net/http"
 	"testing"
 
-	model_cluster "github.com/tuxbuddy/ku-service/model/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/db"
-	"github.com/tuxbuddy/ku-service/pkg/sysconf"
+	model_cluster "github.com/tuxbuddy/kubuddy-service/model/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/sysconf"
 )
 
 // TestCacheStatusStaleThresholdMinutes 表驱动钉住 staleThresholdMinutes 的取值口径。

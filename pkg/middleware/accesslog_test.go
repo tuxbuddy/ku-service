@@ -12,7 +12,7 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // ---- 测试替身：记录 slog 事件的 Handler ----

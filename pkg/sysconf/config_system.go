@@ -24,7 +24,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // SystemConfigMeta 描述一条系统配置的「身份」（uid / 名称 / 生效目标）。
@@ -307,7 +307,7 @@ const (
 //     （apps/web-ele/src/store/branding.ts：favicon 为空 ⇒ 用 /logo.svg）。
 //  2. foot（页脚链接）指向 kubuddy 官网，而不是上游 kubuddy.cn。
 //  3. title / productName 保持 KuBuddy 口径；paletteId 是调色板标识（协议字段，不动）。
-const defaultConfigBrandingJSON = `{"title":"KuBuddy","paletteId":"kubuddy","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/ku/","favicon":"","terminalTheme":{"fontSize":14,"fontColor":"#eee","lineHeight":1.2,"themeType":"dark","themeName":"AtelierSulphurpool","terminalTailLines":500},"gaEnabled":true}`
+const defaultConfigBrandingJSON = `{"title":"KuBuddy","paletteId":"kubuddy","productName":"Kubernetes 多集群管理","foot":"https://tuxbuddy.github.io/kubuddy/","favicon":"","terminalTheme":{"fontSize":14,"fontColor":"#eee","lineHeight":1.2,"themeType":"dark","themeName":"AtelierSulphurpool","terminalTailLines":500},"gaEnabled":true}`
 
 // defaultConfigBranding 拼出完整的 ConfigBranding 值。
 func defaultConfigBrandingValue() string {

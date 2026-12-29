@@ -30,13 +30,13 @@ import (
 	kitexotel "github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel"
 	nnsclient "github.com/oekit/nns/client"
 
-	kubuddyrpcservice "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc/kubuddyrpcservice"
+	kubuddyrpcservice "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc/kubuddyrpcservice"
 )
 
 const (
 	// DiscoveryName 是 kubuddy RPC 端点在 NNS 的注册/发现名。
 	//
-	// 与 HTTP 短名 "ku-service" **分名注册** —— NNS 的 Instance 是单端口模型，
+	// 与 HTTP 短名 "kubuddy-service" **分名注册** —— NNS 的 Instance 是单端口模型，
 	// 一个进程双端点各占一个名字，避免 HTTP/RPC 实例混出（octopus 同款口径）。
 	DiscoveryName = "kubuddy-rpc"
 

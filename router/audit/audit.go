@@ -5,7 +5,7 @@ package audit
 import (
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	audit "github.com/tuxbuddy/ku-service/biz/handler/audit"
+	audit "github.com/tuxbuddy/kubuddy-service/biz/handler/audit"
 )
 
 /*

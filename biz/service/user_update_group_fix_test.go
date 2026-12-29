@@ -29,8 +29,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/model/auth"
-	pkauth "github.com/tuxbuddy/ku-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/model/auth"
+	pkauth "github.com/tuxbuddy/kubuddy-service/pkg/auth"
 )
 
 // TestUpdateUserDefaultGroupReachesMethodBody 钉住「Default 组不校验 spec 字段」：

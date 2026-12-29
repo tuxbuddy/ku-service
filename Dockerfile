@@ -15,9 +15,9 @@ ARG BUILD_TIME=unknown
 
 RUN CGO_ENABLED=0 go build -trimpath -tags timetzdata \
       -ldflags "-s -w \
-        -X github.com/tuxbuddy/ku-service/pkg/version.version=${VERSION} \
-        -X github.com/tuxbuddy/ku-service/pkg/version.commit=${GIT_COMMIT} \
-        -X github.com/tuxbuddy/ku-service/pkg/version.buildTime=${BUILD_TIME} \
+        -X github.com/tuxbuddy/kubuddy-service/pkg/version.version=${VERSION} \
+        -X github.com/tuxbuddy/kubuddy-service/pkg/version.commit=${GIT_COMMIT} \
+        -X github.com/tuxbuddy/kubuddy-service/pkg/version.buildTime=${BUILD_TIME} \
         -X github.com/oekit/core/version.Version=${VERSION} \
         -X github.com/oekit/core/version.BuildCommit=${GIT_COMMIT} \
         -X github.com/oekit/core/version.BuildBranch=${GIT_BRANCH} \
@@ -32,6 +32,7 @@ RUN apk add --no-cache ca-certificates tzdata \
 ENV TZ=Asia/Shanghai
 
 COPY --from=builder /out/kubuddy /usr/local/bin/kubuddy
+RUN ln -s kubuddy /usr/local/bin/ku
 
 COPY --from=builder /src/etc /app/etc
 COPY --from=builder /src/public /app/public

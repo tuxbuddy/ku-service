@@ -41,8 +41,8 @@ import (
 
 	"github.com/oekit/logx"
 
-	"github.com/tuxbuddy/ku-service/pkg/cluster"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/cluster"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 const healthCheckInterval = 30 * time.Second

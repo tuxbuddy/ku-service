@@ -14,9 +14,9 @@ import (
 
 	strictjson "sigs.k8s.io/json"
 
-	"github.com/tuxbuddy/ku-service/biz/service"
-	rpc "github.com/tuxbuddy/ku-service/kitex_gen/kubuddyrpc"
-	"github.com/tuxbuddy/ku-service/rpcx"
+	"github.com/tuxbuddy/kubuddy-service/biz/service"
+	rpc "github.com/tuxbuddy/kubuddy-service/kitex_gen/kubuddyrpc"
+	"github.com/tuxbuddy/kubuddy-service/rpcx"
 )
 
 // A reserved AK namespace keeps a deployment observer separate from a user's

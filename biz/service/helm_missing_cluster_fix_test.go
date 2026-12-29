@@ -39,8 +39,8 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/app"
 
-	"github.com/tuxbuddy/ku-service/model/helm"
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // helmMissingClusterExpected 是原版对「集群不存在」的三读实测文案（逐字）。

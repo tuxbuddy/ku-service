@@ -16,7 +16,7 @@ package service
 import (
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/db"
+	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
 // TestSpaIndexPrefixFamilies 钉住上游 VueController 的五个前缀族 ＋ 根级单段规则。

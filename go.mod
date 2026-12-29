@@ -1,4 +1,4 @@
-module github.com/tuxbuddy/ku-service
+module github.com/tuxbuddy/kubuddy-service
 
 go 1.27.4
 

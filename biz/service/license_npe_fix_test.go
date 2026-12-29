@@ -21,7 +21,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/tuxbuddy/ku-service/pkg/response"
+	"github.com/tuxbuddy/kubuddy-service/pkg/response"
 )
 
 func TestImportLicenseNullContentNPEText(t *testing.T) {

@@ -19,7 +19,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/tuxbuddy/ku-service/model/helm"
+	"github.com/tuxbuddy/kubuddy-service/model/helm"
 )
 
 func runtimeTestRedis(t *testing.T) *redis.Client {

@@ -25,6 +25,9 @@ import (
 
 func TestMCPDiscoverCacheableResourcesParallelPreservesOrder(t *testing.T) {
 	var inFlight, maxInFlight int32
+	// 等到两个实际请求重叠。短暂 sleep 会把慢机器的调度延迟误判为串行。
+	overlap := make(chan struct{})
+	var release sync.Once
 	groupNames := make([]string, 0, 10)
 	for i := 1; i <= 10; i++ {
 		groupNames = append(groupNames, fmt.Sprintf("g%02d.example.io", i))
@@ -50,8 +53,18 @@ func TestMCPDiscoverCacheableResourcesParallelPreservesOrder(t *testing.T) {
 				break
 			}
 		}
-		time.Sleep(15 * time.Millisecond)
-		atomic.AddInt32(&inFlight, -1)
+		defer atomic.AddInt32(&inFlight, -1)
+		if cur >= 2 {
+			release.Do(func() { close(overlap) })
+		}
+		select {
+		case <-overlap:
+		case <-r.Context().Done():
+			return
+		case <-time.After(5 * time.Second):
+			t.Error("等待并发发现请求超时")
+			release.Do(func() { close(overlap) })
+		}
 
 		if r.URL.Path == "/api/v1" {
 			_ = json.NewEncoder(w).Encode(map[string]any{

@@ -18,14 +18,10 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 	hzconfig "github.com/cloudwego/hertz/pkg/common/config"
-	kitexutils "github.com/cloudwego/kitex/pkg/utils"
-	kitexserver "github.com/cloudwego/kitex/server"
 
 	"github.com/oekit/bootstrap"
 	nacos "github.com/oekit/bootstrap/nacos"
-	"github.com/oekit/hertz"
 	"github.com/oekit/hertz/hertzotel"
-	ekitkitex "github.com/oekit/kitex"
 	"github.com/oekit/logx"
 	"github.com/oekit/tracing"
 
@@ -313,17 +309,9 @@ func main() {
 		"commit", version.Commit(),
 		"buildTime", version.BuildTime())
 
-	// ---- 生命周期（oekit bootstrap + hertz RunServer）----
-	// bootstrap.Run 阻塞到 SIGINT/SIGTERM 后执行优雅关闭序列；
-	// h.Shutdown 经 RunServer 注册为生命周期资源。
-	// ⚠️ RunServer 之后必须阻塞到 app.Context().Done()——直接 return
-	// 等于主动关机，服务会启动即退出。
-	// 生命周期选项：服务治理（NNS 注册）与本服务的关停钩子按注册顺序入列。
-	//
-	// ⚠ NNS 组件的反注册 closer 由组件自己在 Init 阶段挂载（**晚于** userFn
-	// 注册的 server 资源）⇒ 关停按**注册逆序**释放 ⇒ 关停序为
-	// **nns-deregister → server.Shutdown**（bootstrap/nacos 的既有纪律），
-	// 满足 issue #15 判据「反注册先于 server 关闭」。
+	// ---- 生命周期 ----
+	// bootstrap 接收终止信号。先停后台任务并交还租约，再注销服务、
+	// 等待客户端缓存过期，最后由 RunListeners 注册的资源关闭监听。
 	opts := []bootstrap.BootstrapperOption{
 		bootstrap.WithServiceName("kubuddy"),
 		// 原 Shutdown 用 context.Background()（无超时上限）；这里保守取 30s 兜底，
@@ -339,36 +327,34 @@ func main() {
 		bootstrap.WithShutdownHook("leader-lease", func(ctx context.Context) error {
 			return svc.ReleaseLeaderLease()
 		}),
-		// OTel provider 关闭（issue #17）：排**最后** ⇒ 先停 worker、再关链路
-		// ⇒ 在途 span 能被 flush 出去（关链路后再停 worker 会丢在途 span）。
-		bootstrap.WithShutdownHook("otel-shutdown", func(ctx context.Context) error {
-			if otelProvider == nil {
-				return nil
-			}
-			return otelProvider.Shutdown(ctx)
+		// 服务发现等待期仍能处理请求。监听和后台任务均退出后再提交追踪。
+		bootstrap.WithComponent(&bootstrap.ShutdownHookComponent{
+			ComponentName: "otel-shutdown", Late: true, Hook: func(ctx context.Context) error {
+				if otelProvider == nil {
+					return nil
+				}
+				return otelProvider.Shutdown(ctx)
+			},
 		}),
 	}
-	// 服务注册与发现（issue #15）：平台按服务名发现实例（滚动更新摘除、换址不改配置）。
-	//
-	// ⚠ **未配置 NACOS_ADDR ⇒ 不挂 NNS 组件** ⇒ 本地开发 / 无 Nacos 环境零副作用
-	// （不连 Nacos、不注册、不反注册）。
-	// 注册与反注册的时序由 bootstrap/nacos 组件负责：注册等就绪门（app.Ready，
-	// 由 hertz.WithOnReady 触发），反注册在 server 关闭之前。
-	if nacosCfg, ok := cfg.NacosBootstrap(); ok {
-		opts = append(opts, nacos.WithNNS(nacosCfg, cfg.Port, nil))
-		logx.Info("Nacos 服务注册已启用",
-			"service", nacosCfg.ServiceName, "namespace", nacosCfg.NamespaceId, "port", cfg.Port)
-	}
-	// RPC 端点分名注册（issue #14）：NNS 的 Instance 是单端口模型 ⇒ HTTP 端点与
-	// RPC 端点各占一个服务名（kubuddy-service / kubuddy-rpc），消费方按
-	// rpcx.DiscoveryName 发现即可（端口随实例元数据下发，无须写死）。
-	//
-	// ⚠ 与 HTTP 面的注册组件是**两个组件各建一个 NNS 客户端**：bootstrap/nacos 的
-	// 组件只管一个服务名 ⇒ 两个端点各挂一个组件（同一 Nacos / namespace / group）。
-	if rpcNacosCfg, ok := cfg.NacosRPCBootstrap(); ok {
-		opts = append(opts, nacos.WithNNS(rpcNacosCfg, cfg.RPCPort, nil))
-		logx.Info("Nacos RPC 端点注册已启用",
-			"service", rpcNacosCfg.ServiceName, "namespace", rpcNacosCfg.NamespaceId, "port", cfg.RPCPort)
+
+	// HTTP 与 RPC 各用独立的注册名。保留组件可检查本次进程是否实际注册。
+	var registered func() bool
+	if httpCfg, enabled := cfg.NacosBootstrap(); enabled {
+		rpcCfg, _ := cfg.NacosRPCBootstrap()
+		httpNNS := &nacos.NNSComponent{NacosCfg: httpCfg, Port: cfg.Port}
+		rpcNNS := &nacos.NNSComponent{NacosCfg: rpcCfg, Port: cfg.RPCPort}
+		opts = append(opts, bootstrap.WithComponent(httpNNS), bootstrap.WithComponent(rpcNNS))
+		registered = func() bool {
+			for _, component := range []*nacos.NNSComponent{httpNNS, rpcNNS} {
+				if state := component.RegistrationState(); state != nil && state.Phase == nacos.PhaseRegistered {
+					return true
+				}
+			}
+			return false
+		}
+		logx.Info("Nacos 服务注册已启用", "http", httpCfg.ServiceName, "rpc", rpcCfg.ServiceName,
+			"namespace", httpCfg.NamespaceId, "drain", cfg.NacosDrain)
 	}
 	b, err := bootstrap.New(opts...)
 	if err != nil {
@@ -376,21 +362,7 @@ func main() {
 		os.Exit(1)
 	}
 	if err := b.Run(func(app *bootstrap.App) error {
-		hertz.RunServer(app, "hertz", h, hertz.WithOnReady(func(context.Context) { app.Ready() }))
-		// ---- Kitex RPC 服务（issue #14）----
-		//
-		// 独立端口（默认 9091）：HTTP 主端口 9090 是黄金对拍契约面（819 例矩阵锚在
-		// 9090，部署清单与探针口径同）⇒ 主端口既不能新增路由，也不能换端口。
-		//
-		// 契约：idl/rpc/kubuddy.thrift（只读面：集群列表/详情、资源查询、变更计划
-		// 状态）；生成产物 kitex_gen/kubuddyrpc；客户端包 rpcx/（平台侧消费方引它）。
-		// 服务身份：机器凭据（AK.SK）经 RPC metadata 传递，与 REST 面同一套凭据表。
-		ekitkitex.RunServer(app, "kubuddy-rpc", rpcrepo.NewServer(svc, kitexserver.WithServiceAddr(kitexutils.NewNetAddr("tcp", ":"+strconv.Itoa(cfg.RPCPort)))),
-			ekitkitex.WithOnReady(func(context.Context) {
-				logx.Info("Kitex RPC 服务已就绪",
-					"addr", ":"+strconv.Itoa(cfg.RPCPort), "service", rpcrepo.DiscoveryName)
-			}))
-		<-app.Context().Done()
+		rpcrepo.RunListeners(app, h, svc, cfg.RPCPort, cfg.NacosDrain, registered)
 		return nil
 	}); err != nil {
 		logx.Error("服务异常退出", "err", err)

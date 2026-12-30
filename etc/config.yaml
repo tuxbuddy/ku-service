@@ -89,6 +89,8 @@ nacos:
   group: DEFAULT_GROUP
   service_name: kubuddy-service
   rpc_service_name: kubuddy-rpc
+  # 注销后继续接收旧地址请求的时间。启用时同步增加 Pod 终止宽限期。
+  drain: 0s
   data_id: ""
   grpc_port: 0
   username: ""

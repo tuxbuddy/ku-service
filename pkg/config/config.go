@@ -14,6 +14,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/url"
@@ -209,6 +210,8 @@ type Config struct {
 	// Instance 是单端口模型，一个进程的 HTTP 端点与 RPC 端点各占一个名字 ⇒
 	// 平台按名发现时不会把两个端点混出（octopus 同款口径）。
 	NacosRPCServiceName string `default:"kubuddy-rpc" env:"NACOS_RPC_SERVICE_NAME"`
+	// NacosDrain 是注销后继续服务的时间。默认关闭，避免超出旧部署的终止宽限期。
+	NacosDrain time.Duration `env:"KUBUDDY_NACOS_DRAIN"`
 
 	// MaxHTTPRequestHeaderSize 对应上游 application.yaml:90 的
 	// server.max-http-request-header-size（默认 32KB）——
@@ -302,6 +305,9 @@ func Load(configFile string) (*Config, error) {
 	if err := coreconfig.ApplyEnvOverlay(c, coreconfig.WithLenientEnv()); err != nil {
 		return nil, fmt.Errorf("应用环境变量: %w", err)
 	}
+	if c.NacosDrain < 0 || c.NacosDrain > 2*time.Minute {
+		return nil, errors.New("nacos.drain must be between 0s and 2m")
+	}
 	c.normalize()
 	return c, nil
 }
@@ -389,16 +395,17 @@ type fileMCP struct {
 }
 
 type fileNacos struct {
-	Addr           *string `yaml:"addr"`
-	ContextPath    *string `yaml:"context_path"`
-	NamespaceID    *string `yaml:"namespace_id"`
-	Group          *string `yaml:"group"`
-	ServiceName    *string `yaml:"service_name"`
-	RPCServiceName *string `yaml:"rpc_service_name"`
-	DataID         *string `yaml:"data_id"`
-	GrpcPort       *uint64 `yaml:"grpc_port"`
-	Username       *string `yaml:"username"`
-	Password       *string `yaml:"password"`
+	Addr           *string        `yaml:"addr"`
+	ContextPath    *string        `yaml:"context_path"`
+	NamespaceID    *string        `yaml:"namespace_id"`
+	Group          *string        `yaml:"group"`
+	ServiceName    *string        `yaml:"service_name"`
+	RPCServiceName *string        `yaml:"rpc_service_name"`
+	Drain          *time.Duration `yaml:"drain"`
+	DataID         *string        `yaml:"data_id"`
+	GrpcPort       *uint64        `yaml:"grpc_port"`
+	Username       *string        `yaml:"username"`
+	Password       *string        `yaml:"password"`
 }
 
 type fileKubuddy struct {
@@ -570,6 +577,9 @@ func (fc *fileConfig) applyTo(c *Config) {
 		}
 		if n.RPCServiceName != nil {
 			c.NacosRPCServiceName = *n.RPCServiceName
+		}
+		if n.Drain != nil {
+			c.NacosDrain = *n.Drain
 		}
 		if n.DataID != nil {
 			c.NacosDataId = *n.DataID

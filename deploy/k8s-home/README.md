@@ -1,6 +1,6 @@
 # KuBuddy 单实例部署
 
-该模板适用于 KuBuddy v0.6.7，包含控制台、服务端和独立的 RPC 服务。先选择测试集群并建立 `kubuddy` 命名空间，准备一个新数据库和专属数据库用户。请勿把环境变量文件加入仓库。
+该模板适用于 KuBuddy v0.6.8，包含控制台、服务端和独立的 RPC 服务。先选择测试集群并建立 `kubuddy` 命名空间，准备一个新数据库和专属数据库用户。请勿把环境变量文件加入仓库。
 
 | `kubuddy-install` Secret 中的键 | 说明 |
 | --- | --- |
@@ -14,7 +14,7 @@
 ```sh
 kubectl -n kubuddy create secret generic kubuddy-install --from-env-file=install.env
 # 在 kubuddy-service 仓库根目录运行。DIGEST 使用已校验的多架构镜像摘要。
-./scripts/render-deploy-manifest.sh v0.6.7 "$DIGEST" kubuddy.yaml
+./scripts/render-deploy-manifest.sh v0.6.8 "$DIGEST" kubuddy.yaml
 kubectl apply -f kubuddy.yaml
 kubectl -n kubuddy rollout status deployment/kubuddy-service
 kubectl -n kubuddy port-forward service/kubuddy 9090:80 19095:19095
@@ -35,7 +35,7 @@ Fuxi 等服务通过 `kubuddy-rpc.kubuddy.svc:9091` 访问。观察授权默认�
 对于使用原标准模板的实例，可渲染兼容清单并先检查差异。存在额外挂载、环境变量或策略时，请在自己的清单上仅更新镜像及必要的注册名。不要在同一库旁再创建一个 Deployment，也不要用新安装的监控模板覆盖旧选择器。
 
 ```sh
-KUBUDDY_LEGACY_NAMES=1 ./scripts/render-deploy-manifest.sh v0.6.7 "$DIGEST" upgrade.yaml
+KUBUDDY_LEGACY_NAMES=1 ./scripts/render-deploy-manifest.sh v0.6.8 "$DIGEST" upgrade.yaml
 kubectl diff -f upgrade.yaml
 ```
 

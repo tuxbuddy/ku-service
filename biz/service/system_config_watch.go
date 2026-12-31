@@ -31,27 +31,10 @@ func (s *Services) StartSystemConfigWatchWorker() {
 		return
 	}
 	s.goWorker(func(ctx context.Context) {
-		last, err := s.systemConfigFingerprint()
-		had := err == nil
-		ticker := time.NewTicker(systemConfigWatchInterval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-			fp, err := s.systemConfigFingerprint()
-			if err != nil {
-				// 数据库暂不可用：保持上次指纹，下一拍重试。
-				continue
-			}
-			if had && fp != last {
-				s.invalidateSystemConfigCaches()
-				logx.Debug("检测到系统配置跨实例变更，已失效本实例缓存")
-			}
-			last, had = fp, true
-		}
+		watchFingerprint(ctx, systemConfigWatchInterval, s.systemConfigFingerprint, func() {
+			s.invalidateSystemConfigCaches()
+			logx.Debug("检测到系统配置跨实例变更，已失效本实例缓存")
+		})
 	})
 }
 

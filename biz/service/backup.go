@@ -831,8 +831,10 @@ func (s *Services) exportSnapshotLicenses(spec *snapshotSpecOut) error {
 //
 // 读库失败必须上抛（#119）。
 func (s *Services) exportSnapshotKeySecrets(spec *snapshotSpecOut, userByID map[string]db.TableUser) error {
+	// kb_u_key_secret 没有 deleted 列（删除为物理删除，见 user_key_secret.go），
+	// 不能按 deleted=0 过滤；否则 MySQL 报 Error 1054，默认导出整包 500。
 	var rows []db.TableUserKeySecret
-	if err := s.DB.Where("deleted = ?", 0).Find(&rows).Error; err != nil {
+	if err := s.DB.Find(&rows).Error; err != nil {
 		return err
 	}
 	for _, row := range rows {

@@ -214,6 +214,18 @@ func (s *Store) Invalidate(name string) {
 	s.evictObject(ctx, name)
 }
 
+// InvalidateAll 清空全部系统配置读缓存（原文缓存 + 对象缓存 + OIDC 字段密钥缓存）。
+//
+// 用于多副本部署：其它实例写库后本进程收不到本地 Invalidate，由配置变更
+// 监听 worker（service.StartSystemConfigWatchWorker）检测到库内变化后调用，
+// 重建一代缓存实例（等价 Caffeine registerCustomCache 换新实例，旧条目全丢）。
+func (s *Store) InvalidateAll() {
+	ttl, max := s.ReadCacheParams()
+	s.raw.Store(newRawCache(s, ttl, max))
+	s.newObjectCaches(ttl)
+	s.InvalidateOidcCipherKeys()
+}
+
 // Set 写入（存在则更新，不存在则插入）配置项。
 func (s *Store) Set(name, targetType, targetService string, in any) error {
 	buf, err := json.Marshal(in)

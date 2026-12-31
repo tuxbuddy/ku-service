@@ -799,7 +799,34 @@ func (s *Services) auditInsert(e *db.TableAuditEvent) error {
 	if e.EventID == nil || *e.EventID == "" {
 		e.EventID = strPtr(uidgen.UUIDWithHyphen())
 	}
-	return s.DB.Table(table).Create(e).Error
+	if e.ID == "" {
+		e.ID = authNextUid()
+	}
+	// #171：多副本下短 uid 仍有极低概率撞主键（worker id 随机碰撞）。审计是旁路
+	// 记录，不能因一次主键碰撞静默丢失事件 ⇒ 重生成主键有限次重试。
+	const maxAttempts = 3
+	var err error
+	for attempt := range maxAttempts {
+		if attempt > 0 {
+			e.ID = authNextUid()
+		}
+		err = s.DB.Table(table).Create(e).Error
+		if err == nil || !auditDuplicateKeyError(err) {
+			return err
+		}
+	}
+	return err
+}
+
+// auditDuplicateKeyError 判断是否为唯一键冲突（覆盖 MySQL / PostgreSQL / SQLite 文案）。
+func auditDuplicateKeyError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "duplicate entry") ||
+		strings.Contains(msg, "duplicate key value") ||
+		strings.Contains(msg, "unique constraint failed")
 }
 
 // auditAdditiveColumnDefs 是本仓历次给审计月表**新增**过的列（存量月表可能缺）。

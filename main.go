@@ -203,6 +203,8 @@ func main() {
 	svc.StartLeaderLease()
 	// 系统配置跨实例缓存失效监听（#166：多副本下任一实例更新配置，其它实例尽快失效本地缓存）
 	svc.StartSystemConfigWatchWorker()
+	// 权限缓存跨实例失效监听（#168：多副本下授权/撤权/禁用/删除在其它实例尽快生效）
+	svc.StartAuthorityWatchWorker()
 	// 集群健康检查后台 worker（原版 ClusterHealthChecker @Scheduled(fixedRate=30s)）
 	svc.StartHealthWorker()
 	svc.StartClusterSyncWorker()

@@ -16,23 +16,23 @@ require (
 	github.com/glebarez/go-sqlite v1.23.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
-	github.com/oekit/authx v0.24.0
-	github.com/oekit/bootstrap v0.9.4
+	github.com/oekit/authx v0.26.3
+	github.com/oekit/bootstrap v0.9.6
 	github.com/oekit/bootstrap/nacos v0.3.29
-	github.com/oekit/concurrency v0.55.2
-	github.com/oekit/core v0.25.2
-	github.com/oekit/gormx v0.22.0
-	github.com/oekit/hertz v0.22.3
-	github.com/oekit/hertz/hertzotel v0.1.3
-	github.com/oekit/kitex v0.14.1
+	github.com/oekit/concurrency v0.55.8
+	github.com/oekit/core v0.25.6
+	github.com/oekit/gormx v0.23.3
+	github.com/oekit/hertz v0.22.9
+	github.com/oekit/hertz/hertzotel v0.1.4
+	github.com/oekit/kitex v0.15.3
 	github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel v0.7.20
-	github.com/oekit/logx v0.19.1
-	github.com/oekit/metrics v0.8.0
-	github.com/oekit/nns v0.18.0
-	github.com/oekit/pkg v0.92.0
+	github.com/oekit/logx v0.20.2
+	github.com/oekit/metrics v0.8.4
+	github.com/oekit/nns v0.19.2
+	github.com/oekit/pkg v0.94.4
 	github.com/oekit/registry/nacos v0.4.2
-	github.com/oekit/timertask v0.6.6
-	github.com/oekit/tracing v0.11.0
+	github.com/oekit/timertask v0.6.11
+	github.com/oekit/tracing v0.11.2
 	github.com/oekit/tracing/gormotel v0.1.1
 	github.com/oekit/tracing/redisotel v0.1.1
 	github.com/prometheus/client_golang v1.25.0
@@ -174,8 +174,8 @@ require (
 	github.com/nacos-group/nacos-sdk-go/v2 v2.3.6 // indirect
 	github.com/ncruces/go-strftime v1.2.2 // indirect
 	github.com/oekit/nns/nacos v0.3.0 // indirect
-	github.com/oekit/registry v0.12.1 // indirect
-	github.com/oekit/registry/nacosimpl v0.3.5 // indirect
+	github.com/oekit/registry v0.12.4 // indirect
+	github.com/oekit/registry/nacosimpl v0.3.8 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/opentracing/opentracing-go v1.2.1-0.20220228012449-10b1cf09e00b // indirect

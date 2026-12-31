@@ -1,37 +1,73 @@
 # ============================================================
-# kubuddy 基础设施配置（dev）—— Nacos 配置中心 dataId=kubuddy.yaml
+# kubuddy 非敏感配置（dev）—— Nacos 配置中心 dataId=kubuddy.yaml
 # 粘贴到 Nacos 控制台：namespace=dev / group=DEFAULT_GROUP / dataId=kubuddy.yaml
 #
-# ⚠ 键名必须与 pkg/config/nacos_config.go 的 InfraOverrides yaml tag 一致
-#   （改了先对结构体）。未知键会被**静默忽略**。
+# 结构同 etc/config.yaml（server / log / database / cache / outbound /
+# otel / kubuddy / helm / auth）。旧版扁平键（port / log_level /
+# logstream_port / request_idle / redis）仍兼容；同一字段同时出现时
+# 新分节优先。
 #
-# ⚠ **不要在本文件写口令**（判据 5）：托管面是**类型白名单**
-#   （InfraOverrides），db_password / redis_password / jwt 密钥等键
-#   **不会被解析** ⇒ 写了也白写。口令只走 env / 本地 etc/config.yaml。
-#   ⇒ DSN 用 jdbc 形态且**不含** user/password（本仓口令是独立字段）。
+# ⚠ 敏感字段（database.user/password、cache.redis.password、nacos.*、
+#   kubuddy.admin_default_password）不在 NacosConfig 类型里，写入也会被忽略；
+#   口令只走 env / 本地 etc/config.yaml / K8s Secret。Nacos 自身地址与凭据
+#   只能通过本地配置或 env 提供。
 # ============================================================
 
-# HTTP 主端口（启动期生效：端口已 bind，改了要重启）
-port: 9090
+server:
+  port: 9090
+  rpc_port: 9091
+  log_stream_port: 19095
+  static_dir: ./public
+  max_http_request_header_size: 32KB
+  request_idle: 30m
+  timezone: Asia/Shanghai
 
-# 日志级别（可热更）：debug / info / warn / error
-log_level: info
-
-# 独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）
-logstream_port: 19095
-
-# 请求空闲/读写超时（启动期生效）
-request_idle: 30m
+log:
+  level: info
+  access_log: true
 
 database:
-  # jdbc 形态，**不含** user/password
+  driver: mysql
+  # jdbc 形态，且不要内嵌 user/password（口令走 env / Secret）
   url: "jdbc:mysql://mysql.databases.svc.cluster.local:3306/kubuddy?serverTimezone=GMT%2B8&characterEncoding=UTF-8"
   max_open_conns: 50
   max_idle_conns: 10
   max_lifetime: 1h
 
-redis:
-  nodes:
-    - redis.databases.svc.cluster.local:6379
-  db: 0
-  master: master
+cache:
+  provider: caffeine
+  redis:
+    mode: standalone
+    nodes:
+      - redis.databases.svc.cluster.local:6379
+    master: master
+    db: 0
+
+outbound:
+  max_idle_conns_per_host: 10
+  max_conns_per_host: 0
+  idle_conn_timeout: 90s
+  connect_timeout: 10s
+  response_header_timeout: 60s
+  retry_max: 1
+  retry_backoff: 200ms
+
+otel:
+  endpoint: ""
+  insecure: true
+  sample_rate: 1
+  service_name: kubuddy
+
+kubuddy:
+  docs:
+    enable_swagger: false
+  sync:
+    deleted_data_ttl_days: 30
+  # 可选：按集群 UID 指定缓存资源（JSON 字符串，仅启动期生效）
+  # cluster_sync_scopes: '{"cluster-uid":["pods","deployments"]}'
+
+helm:
+  state_dir: ""
+
+auth:
+  accept_access_key: false

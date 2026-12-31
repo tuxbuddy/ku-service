@@ -1,6 +1,8 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -263,5 +265,203 @@ func TestNacosConfigBootstrapDisabled(t *testing.T) {
 	}
 	if b.DataId != "kubuddy.yaml" {
 		t.Fatalf("dataId 应为 kubuddy.yaml，实际 %q", b.DataId)
+	}
+}
+
+// TestNacosConfigFullSchemaMapsSafeFields 覆盖 etc/config.yaml 同名分节的全量
+// 非敏感配置（server / log / database / cache / outbound / otel / kubuddy /
+// helm / auth）；敏感字段不在 NacosConfig 类型里 ⇒ 远端写了也不能生效。
+func TestNacosConfigFullSchemaMapsSafeFields(t *testing.T) {
+	c := &Config{
+		DBUser:               "local-user",
+		DBPassword:           "local-db-secret",
+		RedisPassword:        "local-redis-secret",
+		NacosAddr:            "local-nacos:8848",
+		NacosUsername:        "local-nacos-user",
+		NacosPassword:        "local-nacos-secret",
+		AdminDefaultPassword: "local-admin-secret",
+	}
+	raw := `
+server:
+  port: 18080
+  rpc_port: 18091
+  log_stream_port: 18095
+  static_dir: /srv/public
+  max_http_request_header_size: 64KB
+  request_idle: 45m
+  timezone: UTC
+log:
+  level: debug
+  access_log: false
+database:
+  driver: postgres
+  url: jdbc:postgresql://db:5432/kubuddy
+  user: leaked-db-user
+  password: leaked-db-password
+  max_open_conns: 20
+  max_idle_conns: 5
+  max_lifetime: 2h
+cache:
+  provider: redis
+  redis:
+    mode: sentinel
+    nodes: [sentinel-1:26379, sentinel-2:26379]
+    master: mymaster
+    password: leaked-redis-password
+    db: 3
+outbound:
+  max_idle_conns_per_host: 7
+  max_conns_per_host: 3
+  idle_conn_timeout: 40s
+  connect_timeout: 5s
+  response_header_timeout: 30s
+  retry_max: 4
+  retry_backoff: 500ms
+otel:
+  endpoint: collector:4317
+  insecure: false
+  sample_rate: 0.25
+  service_name: kb-test
+kubuddy:
+  docs:
+    enable_swagger: true
+  sync:
+    deleted_data_ttl_days: 7
+  cluster_sync_scopes: '{"cluster-1":["pods","deployments"]}'
+  admin_default_password: leaked-admin-password
+helm:
+  state_dir: /var/lib/kubuddy/helm
+auth:
+  accept_access_key: true
+nacos:
+  addr: leaked-nacos:8848
+  username: leaked-nacos-user
+  password: leaked-nacos-password
+`
+	var ov NacosConfig
+	if err := yaml.Unmarshal([]byte(raw), &ov); err != nil {
+		t.Fatalf("解析 Nacos 全量配置失败: %v", err)
+	}
+	c.ApplyNacosConfig(&ov)
+
+	if c.Port != 18080 || c.RPCPort != 18091 || c.LogStreamPort != 18095 ||
+		c.StaticDir != "/srv/public" || c.MaxHTTPRequestHeaderSize != "64KB" ||
+		c.RequestIdle != 45*time.Minute || c.Timezone != "UTC" {
+		t.Fatalf("server 段未映射: %+v", c)
+	}
+	if c.LogLevel != "debug" || c.AccessLogEnabled() {
+		t.Fatalf("log 段未映射: level=%q accessLog=%v", c.LogLevel, c.AccessLogEnabled())
+	}
+	if c.DBDriver != "postgres" || c.DBURL != "jdbc:postgresql://db:5432/kubuddy" ||
+		c.DBMaxOpen != 20 || c.DBMaxIdle != 5 || c.DBMaxLife != 2*time.Hour ||
+		c.SQLMode != SQLModePostgre {
+		t.Fatalf("database 非敏感字段未映射: %+v", c)
+	}
+	if c.CacheProvider != "redis" || c.RedisMode != "sentinel" || len(c.RedisNodes) != 2 ||
+		c.RedisMaster != "mymaster" || c.RedisDB != 3 {
+		t.Fatalf("cache 非敏感字段未映射: %+v", c)
+	}
+	if c.OutboundMaxIdleConnsPerHost != 7 || c.OutboundMaxConnsPerHost != 3 ||
+		c.OutboundIdleConnTimeout != 40*time.Second || c.OutboundConnectTimeout != 5*time.Second ||
+		c.OutboundResponseHeaderTimeout != 30*time.Second || c.OutboundRetryMax != 4 ||
+		c.OutboundRetryBackoff != 500*time.Millisecond {
+		t.Fatalf("outbound 段未映射: %+v", c)
+	}
+	if c.OtelEndpoint != "collector:4317" || c.OtelInsecure || c.OtelSampleRate != 0.25 ||
+		c.OtelServiceName != "kb-test" {
+		t.Fatalf("otel 段未映射: %+v", c)
+	}
+	if !c.SwaggerOn || c.SyncDeletedDataTTLDays != 7 ||
+		c.ClusterSyncScopes != `{"cluster-1":["pods","deployments"]}` ||
+		c.HelmStateDir != "/var/lib/kubuddy/helm" || !c.AuthAcceptAccessKeyEnabled() {
+		t.Fatalf("kubuddy/helm/auth 段未映射: %+v", c)
+	}
+
+	// 远端出现的敏感键必须全部被忽略（类型白名单）。
+	if c.DBUser != "local-user" || c.DBPassword != "local-db-secret" ||
+		c.RedisPassword != "local-redis-secret" || c.NacosAddr != "local-nacos:8848" ||
+		c.NacosUsername != "local-nacos-user" || c.NacosPassword != "local-nacos-secret" ||
+		c.AdminDefaultPassword != "local-admin-secret" {
+		t.Fatalf("Nacos 远端改写了敏感字段: user=%q dbp=%q redisp=%q nacos=%q/%q/%q admin=%q",
+			c.DBUser, c.DBPassword, c.RedisPassword, c.NacosAddr, c.NacosUsername,
+			c.NacosPassword, c.AdminDefaultPassword)
+	}
+}
+
+// TestNacosConfigNestedOverridesLegacy 新分节与旧扁平键同时出现时，新分节优先。
+func TestNacosConfigNestedOverridesLegacy(t *testing.T) {
+	legacyPort := 8080
+	legacyLevel := "info"
+	legacyIdle := "15m"
+	nestedPort := 8081
+	nestedLevel := "debug"
+	nestedIdle := 20 * time.Minute
+	c := &Config{Port: 9090, LogLevel: "warn", RequestIdle: 30 * time.Minute}
+	c.ApplyNacosConfig(&NacosConfig{
+		Port:        &legacyPort,
+		LogLevel:    &legacyLevel,
+		RequestIdle: &legacyIdle,
+		Server:      &fileServer{Port: &nestedPort, RequestIdle: &nestedIdle},
+		Log:         &fileLog{Level: &nestedLevel},
+	})
+	if c.Port != 8081 || c.LogLevel != "debug" || c.RequestIdle != 20*time.Minute {
+		t.Fatalf("新分节应覆盖旧扁平键: port=%d level=%q idle=%s", c.Port, c.LogLevel, c.RequestIdle)
+	}
+}
+
+// TestApplyHotNacosConfigAppliesSafeSubset 热更只应用安全字段，不动需重启字段。
+func TestApplyHotNacosConfigAppliesSafeSubset(t *testing.T) {
+	c := &Config{
+		Port: 9090, StaticDir: "./public", LogLevel: "info", AccessLog: "on",
+		AuthAcceptAccessKey: "", HelmStateDir: "/old-helm", DBMaxOpen: 50, DBMaxIdle: 10,
+		DBURL: "jdbc:mysql://old:3306/kubuddy", CacheProvider: "caffeine",
+	}
+	level := "debug"
+	accessLog := false
+	acceptAccessKey := true
+	stateDir := "/new-helm"
+	maxOpen := 120
+	maxIdle := 20
+	port := 8080
+	dbURL := "jdbc:mysql://new:3306/kubuddy"
+	cacheProvider := "redis"
+	c.ApplyHotNacosConfig(&NacosConfig{
+		Server:   &fileServer{Port: &port},
+		Log:      &fileLog{Level: &level, AccessLog: &accessLog},
+		Auth:     &fileAuth{AcceptAccessKey: &acceptAccessKey},
+		Helm:     &fileHelm{StateDir: &stateDir},
+		Database: &InfraDatabase{URL: &dbURL, MaxOpenConns: &maxOpen, MaxIdleConns: &maxIdle},
+		Cache:    &NacosCache{Provider: &cacheProvider},
+	})
+	if c.LogLevel != "debug" || c.AccessLogEnabled() || !c.AuthAcceptAccessKeyEnabled() ||
+		c.HelmStateDir != "/new-helm" || c.DBMaxOpen != 120 || c.DBMaxIdle != 20 {
+		t.Fatalf("热更安全子集未生效: %+v", c)
+	}
+	if c.Port != 9090 || c.DBURL != "jdbc:mysql://old:3306/kubuddy" || c.CacheProvider != "caffeine" {
+		t.Fatalf("需重启字段不应被热更改写: port=%d url=%q cache=%q", c.Port, c.DBURL, c.CacheProvider)
+	}
+}
+
+// TestShippedNacosTemplatesParse 仓内模板必须能被 NacosConfig 解析并应用，
+// 防止模板键名与类型白名单漂移（模板里写了 host 口径却永远不生效）。
+func TestShippedNacosTemplatesParse(t *testing.T) {
+	for _, name := range []string{"kubuddy.yaml", "kubuddy-prod.yaml"} {
+		raw, err := os.ReadFile(filepath.Join("..", "..", "deploy", "nacos", name))
+		if err != nil {
+			t.Fatalf("读取 %s 失败: %v", name, err)
+		}
+		var ov NacosConfig
+		if err := yaml.Unmarshal(raw, &ov); err != nil {
+			t.Fatalf("解析 %s 失败: %v", name, err)
+		}
+		c := &Config{}
+		c.ApplyNacosConfig(&ov)
+		if c.Port != 9090 || c.RPCPort != 9091 || c.LogStreamPort != 19095 ||
+			c.LogLevel != "info" || c.DBDriver != "mysql" || c.CacheProvider != "caffeine" ||
+			c.OtelServiceName != "kubuddy" || c.SyncDeletedDataTTLDays != 30 {
+			t.Fatalf("%s 映射结果异常: port=%d rpc=%d logstream=%d level=%q driver=%q cache=%q otel=%q ttl=%d",
+				name, c.Port, c.RPCPort, c.LogStreamPort, c.LogLevel, c.DBDriver,
+				c.CacheProvider, c.OtelServiceName, c.SyncDeletedDataTTLDays)
+		}
 	}
 }

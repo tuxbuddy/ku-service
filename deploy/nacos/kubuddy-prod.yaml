@@ -1,36 +1,70 @@
 # ============================================================
-# kubuddy 基础设施配置（prod）—— Nacos 配置中心 dataId=kubuddy-prod.yaml
+# kubuddy 非敏感配置（prod）—— Nacos 配置中心 dataId=kubuddy-prod.yaml
 # 粘贴到 Nacos 控制台：namespace=prod / group=DEFAULT_GROUP / dataId=kubuddy-prod.yaml
 #
-# ⚠ **prod 强校验**（issue #16 判据 2）：prod namespace 下 dataId 必须带
-#   -prod 后缀 ⇒ 用 kubuddy.yaml 起 prod 实例会**启动 fail-fast**（不静默起）。
+# ⚠ prod 强校验：prod namespace 下 dataId 必须带 -prod 后缀 ⇒ 用
+#   kubuddy.yaml 起 prod 实例会启动 fail-fast。
 #
-# ⚠ **不要在本文件写口令**（判据 5）：托管面是**类型白名单**
-#   （InfraOverrides），db_password / redis_password / jwt 密钥等键
-#   **不会被解析** ⇒ 写了也白写。口令只走 env / Secret 注入。
+# 结构同 etc/config.yaml；敏感字段（database.user/password、
+# cache.redis.password、nacos.*、kubuddy.admin_default_password）不在
+# NacosConfig 类型里，写入也会被忽略；口令只走 env / Secret，Nacos 自身
+# 地址与凭据只能走本地配置或 env。
 # ============================================================
 
-# HTTP 主端口（启动期生效：端口已 bind，改了要重启）
-port: 9090
+server:
+  port: 9090
+  rpc_port: 9091
+  log_stream_port: 19095
+  static_dir: ./public
+  max_http_request_header_size: 32KB
+  request_idle: 30m
+  timezone: Asia/Shanghai
 
-# 日志级别（可热更）：debug / info / warn / error
-log_level: info
-
-# 独立端口（日志流 / exec 终端 / plan SSE / 探针 / metrics）
-logstream_port: 19095
-
-# 请求空闲/读写超时（启动期生效）
-request_idle: 30m
+log:
+  level: info
+  access_log: true
 
 database:
-  # jdbc 形态，**不含** user/password
+  driver: mysql
   url: "jdbc:mysql://mysql.databases.svc.cluster.local:3306/kubuddy?serverTimezone=GMT%2B8&characterEncoding=UTF-8"
   max_open_conns: 50
   max_idle_conns: 10
   max_lifetime: 1h
 
-redis:
-  nodes:
-    - redis.databases.svc.cluster.local:6379
-  db: 0
-  master: master
+cache:
+  provider: caffeine
+  redis:
+    mode: standalone
+    nodes:
+      - redis.databases.svc.cluster.local:6379
+    master: master
+    db: 0
+
+outbound:
+  max_idle_conns_per_host: 10
+  max_conns_per_host: 0
+  idle_conn_timeout: 90s
+  connect_timeout: 10s
+  response_header_timeout: 60s
+  retry_max: 1
+  retry_backoff: 200ms
+
+otel:
+  endpoint: ""
+  insecure: true
+  sample_rate: 1
+  service_name: kubuddy
+
+kubuddy:
+  docs:
+    enable_swagger: false
+  sync:
+    deleted_data_ttl_days: 30
+  # 可选：按集群 UID 指定缓存资源（JSON 字符串，仅启动期生效）
+  # cluster_sync_scopes: '{"cluster-uid":["pods","deployments"]}'
+
+helm:
+  state_dir: ""
+
+auth:
+  accept_access_key: false

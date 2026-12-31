@@ -411,6 +411,7 @@ type fileNacos struct {
 type fileKubuddy struct {
 	Docs                 *fileDocs `yaml:"docs"`
 	Sync                 *fileSync `yaml:"sync"`
+	ClusterSyncScopes    *string   `yaml:"cluster_sync_scopes"`
 	AdminDefaultPassword *string   `yaml:"admin_default_password"`
 }
 
@@ -600,6 +601,9 @@ func (fc *fileConfig) applyTo(c *Config) {
 		}
 		if k.Sync != nil && k.Sync.DeletedDataTTLDays != nil {
 			c.SyncDeletedDataTTLDays = *k.Sync.DeletedDataTTLDays
+		}
+		if k.ClusterSyncScopes != nil {
+			c.ClusterSyncScopes = *k.ClusterSyncScopes
 		}
 		if k.AdminDefaultPassword != nil {
 			c.AdminDefaultPassword = *k.AdminDefaultPassword

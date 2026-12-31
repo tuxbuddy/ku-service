@@ -201,6 +201,8 @@ func main() {
 	// 单实例部署 ⇒ 恒为 leader（与原版 SingleInstanceSchedulerLeader 恒真一致）；
 	// 多实例部署 ⇒ 只有租约持有者执行调度类 worker。
 	svc.StartLeaderLease()
+	// 系统配置跨实例缓存失效监听（#166：多副本下任一实例更新配置，其它实例尽快失效本地缓存）
+	svc.StartSystemConfigWatchWorker()
 	// 集群健康检查后台 worker（原版 ClusterHealthChecker @Scheduled(fixedRate=30s)）
 	svc.StartHealthWorker()
 	svc.StartClusterSyncWorker()

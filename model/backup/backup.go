@@ -4,6 +4,7 @@ package backup
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/tuxbuddy/kubuddy-service/model/auth"
@@ -762,10 +763,10 @@ func (p *KubuddyConfigSnapshotSpec) String() string {
 
 // cn.kubuddy.backup.model.KubuddyConfigSnapshotSystemConfig
 type KubuddyConfigSnapshotSystemConfig struct {
-	UID        string            `thrift:"uid,1" form:"uid" json:"uid" query:"uid"`
-	Name       string            `thrift:"name,2" form:"name" json:"name" query:"name"`
-	TargetType string            `thrift:"targetType,3" form:"targetType" json:"targetType" query:"targetType"`
-	Data       map[string]string `thrift:"data,4" form:"data" json:"data" query:"data"`
+	UID        string          `thrift:"uid,1" form:"uid" json:"uid" query:"uid"`
+	Name       string          `thrift:"name,2" form:"name" json:"name" query:"name"`
+	TargetType string          `thrift:"targetType,3" form:"targetType" json:"targetType" query:"targetType"`
+	Data       json.RawMessage `thrift:"data,4" form:"data" json:"data" query:"data"`
 }
 
 func NewKubuddyConfigSnapshotSystemConfig() *KubuddyConfigSnapshotSystemConfig {
@@ -787,8 +788,8 @@ func (p *KubuddyConfigSnapshotSystemConfig) GetTargetType() (v string) {
 	return p.TargetType
 }
 
-func (p *KubuddyConfigSnapshotSystemConfig) GetData() (v map[string]string) {
-	return p.Data
+func (p *KubuddyConfigSnapshotSystemConfig) GetData() (v string) {
+	return string(p.Data)
 }
 
 func (p *KubuddyConfigSnapshotSystemConfig) String() string {

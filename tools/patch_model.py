@@ -39,6 +39,10 @@ def model_files() -> list[Path]:
 # (结构体名, 字段名, 期望 Go 类型)
 JSON_RAW_FIELDS = [
     ("KubuddySystemConfigSpec", "Data", "json.RawMessage"),
+    # #169：快照 systemConfigs[].data 与导出侧 snapshotSystemConfigOut.Data 同形
+    # （任意 JSON 对象，值含 number/bool/array）⇒ 生成模型的 map<string,string>
+    # 会让 handler 的 BindLoose 在入站绑定阶段就 400 Failed to read request。
+    ("KubuddyConfigSnapshotSystemConfig", "Data", "json.RawMessage"),
 ]
 
 
@@ -64,16 +68,26 @@ def patch_struct(text: str, struct: str, field: str, gotype: str) -> tuple[str, 
 
 
 def patch_getter(text: str, struct: str, field: str) -> tuple[str, bool]:
-    """访问器随字段类型联动：json.RawMessage 字段的 Get 返回 string(p.Field)。"""
+    """访问器随字段类型联动：json.RawMessage 字段的 Get 统一返回 string(p.Field)。
+
+    生成器会按 IDL 原类型产出不同签名的访问器（如 string / map<string,string>），
+    这里按整个 getter 函数匹配并改写为目标形态；已是目标形态则不动（幂等）。
+    """
+    target = "func (p *%s) Get%s() (v string) {\n\treturn string(p.%s)\n}" % (
+        struct,
+        field,
+        field,
+    )
+    if target in text:
+        return text, False
     pat = re.compile(
-        r"(func \(p \*%s\) Get%s\(\) \(v string\) \{\n)(\s*)return p\.%s(\n\})"
-        % (re.escape(struct), re.escape(field), re.escape(field))
+        r"func \(p \*%s\) Get%s\(\) [^\n]*\{\n(?:\s*return [^\n]*\n)?\}"
+        % (re.escape(struct), re.escape(field))
     )
     m = pat.search(text)
     if not m:
         return text, False
-    new = m.group(1) + m.group(2) + "return string(p.%s)" % field + m.group(3)
-    return text[: m.start()] + new + text[m.end():], True
+    return text[: m.start()] + target + text[m.end():], True
 
 
 def ensure_json_import(text: str) -> tuple[str, bool]:

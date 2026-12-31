@@ -1100,13 +1100,51 @@ func authParsePaging(c *app.RequestContext, method string) (int, int, bool) {
 const (
 	authUidEpoch    = 1480166465631
 	authUidCharList = "0123456789abcdefghijklmnopqrstuvwxyz"
+	// Snowflake 低 22 位：10-bit 实例 worker + 12-bit 序号（布局保持与原版一致）。
+	authUidWorkerBits = 10
+	authUidSeqBits    = 12
+	authUidWorkerMask = (1 << authUidWorkerBits) - 1
+	authUidSeqMask    = (1 << authUidSeqBits) - 1
 )
 
 var (
-	authUidMu   sync.Mutex
-	authUidLast int64 = -1
-	authUidSeq  int64
+	authUidMu       sync.Mutex
+	authUidLast     int64 = -1
+	authUidSeq            = initAuthUidSeq()
+	authUidWorkerID       = initAuthUidWorkerID()
 )
+
+// initAuthUidWorkerID 为每个进程分配随机 10-bit worker id。
+//
+// ⚠ 原实现把 worker 位写死为 33（(1<<17)|(1<<12)）：单副本下进程内序号递增
+// 不会撞，但多副本在同一毫秒、同一序号会生成完全相同的 12 位短 uid ⇒ 主键冲突
+// （审计事件丢写、实体创建 409）。随机化 worker id 后两个副本同毫秒同序号
+// 的碰撞概率约 2^-10，再叠加各自随机的初始序号使风险可忽略。
+func initAuthUidWorkerID() int64 { return authUidRandomBits(authUidWorkerMask) }
+
+// initAuthUidSeq 初始化 12-bit 序号起点（随机，避免多副本序号同步推进）。
+func initAuthUidSeq() int64 { return authUidRandomBits(authUidSeqMask) }
+
+// authUidRandomBits 生成 [0, mask] 内的随机整数（优先 crypto/rand）。
+func authUidRandomBits(mask int64) int64 {
+	var b [8]byte
+	if _, err := rand.Read(b[:]); err == nil {
+		var u uint64
+		for _, x := range b {
+			u = u<<8 | uint64(x)
+		}
+		return int64(u & uint64(mask))
+	}
+	return time.Now().UnixNano() & mask
+}
+
+// authUidBits 把（毫秒时间、worker id、序号）组装成 Snowflake 整数。
+// 拆成纯函数便于单测钉住「不同 worker 位 / 不同序号 / 不同毫秒必不撞」。
+func authUidBits(nowMs, workerID, seq int64) int64 {
+	return ((nowMs - authUidEpoch) << 22) |
+		((workerID & authUidWorkerMask) << authUidSeqBits) |
+		(seq & authUidSeqMask)
+}
 
 // authNextUid 生成一个新的短 uid。
 func authNextUid() string {
@@ -1114,20 +1152,15 @@ func authNextUid() string {
 	defer authUidMu.Unlock()
 
 	now := max(time.Now().UnixMilli(), authUidLast)
-	if now == authUidLast {
-		authUidSeq = (authUidSeq + 1) & 0xFFF
-		if authUidSeq == 0 {
-			for now <= authUidLast {
-				now = time.Now().UnixMilli()
-			}
+	authUidSeq = (authUidSeq + 1) & authUidSeqMask
+	if now == authUidLast && authUidSeq == 0 {
+		for now <= authUidLast {
+			now = time.Now().UnixMilli()
 		}
-	} else {
-		authUidSeq = 0
 	}
 	authUidLast = now
 
-	id := ((now - authUidEpoch) << 22) | (1 << 17) | (1 << 12) | authUidSeq
-	return authEncodeBase36(id)
+	return authEncodeBase36(authUidBits(now, authUidWorkerID, authUidSeq))
 }
 
 // authEncodeBase36 把正整数编码成 base36 字符串。

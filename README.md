@@ -8,7 +8,7 @@ KuBuddy 使用 Go、Hertz 和 Kitex 提供 Kubernetes 管理控制台、受控�
 
 > v0.6.6 已恢复 `kubuddy-service` 仓名、镜像名和默认 HTTP 注册名。已部署 `ku-service` 的用户请先阅读[兼容与回切](deploy/k8s-home/README.md#旧实例原位升级)。
 
-> 自 0.6.5 起支持[按连接设置缓存范围](docs/cluster-sync-scopes.md)。仅需实时操作的连接可以关闭缓存，其他连接可以指定需要同步的资源。[升级说明](docs/releases/v0.7.0.md) · [此前版本的安装与回切记录](docs/installation-check.md)
+> 自 0.6.5 起支持[按连接设置缓存范围](docs/cluster-sync-scopes.md)。仅需实时操作的连接可以关闭缓存，其他连接可以指定需要同步的资源。[升级说明](docs/releases/v0.8.0.md) · [此前版本的安装与回切记录](docs/installation-check.md)
 
 **首次安装需要独立的空 MySQL 或 PostgreSQL 数据库。** 从 v0.6.6 原位升级请保留现有库。首次从其他产品迁入时请保留原库并另建环境。首次启动会在数据库锁内建表并创建 `admin` 用户。此后启动只校验数据库版本和表结构，遇到不受支持或不完整的数据库会停止。`-skip-ddl` 同样要求结构校验通过。请重新登记集群、回调地址、用户组、权限和机器凭据。
 

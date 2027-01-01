@@ -12,8 +12,8 @@
 # ============================================================
 
 server:
-  port: 9090
-  rpc_port: 9091
+  port: 8080
+  rpc_port: 9090
   log_stream_port: 19095
   static_dir: ./public
   max_http_request_header_size: 32KB

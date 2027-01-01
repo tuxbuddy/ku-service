@@ -50,7 +50,7 @@
 
 ## 调用方
 
-只向对应后端挂载自己的 `client.json`，文件示例如下。调用方通过既有 NNS 实例访问 `kubuddy-rpc`，默认端口 9091。无需打开 REST 机器凭据开关。凭据不得出现在前端、URL 或日志中。
+只向对应后端挂载自己的 `client.json`，文件示例如下。调用方通过既有 NNS 实例访问 `kubuddy-rpc`，默认端口 9090。无需打开 REST 机器凭据开关。凭据不得出现在前端、URL 或日志中。
 
 ```json
 {"clusterId":"cluster-1","clusterName":"example","token":"<service-a 的完整令牌>"}

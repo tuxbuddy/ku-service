@@ -8,13 +8,17 @@ import (
 	"github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/app/server"
 
-	handler "github.com/tuxbuddy/kubuddy-service/biz/handler"
 	"github.com/tuxbuddy/kubuddy-service/biz/service"
 )
 
 // customizeRegister registers customize routers.
 func customizedRegister(r *server.Hertz) {
-	r.GET("/ping", handler.Ping)
+	// 平台统一运维接口（HTTP 8080，免鉴权）。
+	r.GET("/healthz", func(ctx context.Context, c *app.RequestContext) { service.Current().OpsHealthz(c) })
+	r.GET("/readyz", func(ctx context.Context, c *app.RequestContext) { service.Current().OpsReadyz(c) })
+	r.GET("/version", func(ctx context.Context, c *app.RequestContext) { service.Current().OpsVersion(c) })
+	r.GET("/status", func(ctx context.Context, c *app.RequestContext) { service.Current().OpsStatus(c) })
+	r.GET("/metrics", func(ctx context.Context, c *app.RequestContext) { service.Current().OpsMetrics(c) })
 
 	// MCP 端点（/mcp）**不在** thrift IDL 里 —— 原版是 Spring AI 单独注册的，
 	// 因此这里手工挂上。行为对齐原 McpAuthenticationFilter：

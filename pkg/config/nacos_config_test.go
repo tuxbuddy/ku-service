@@ -456,7 +456,7 @@ func TestShippedNacosTemplatesParse(t *testing.T) {
 		}
 		c := &Config{}
 		c.ApplyNacosConfig(&ov)
-		if c.Port != 9090 || c.RPCPort != 9091 || c.LogStreamPort != 19095 ||
+		if c.Port != 8080 || c.RPCPort != 9090 || c.LogStreamPort != 19095 ||
 			c.LogLevel != "info" || c.DBDriver != "mysql" || c.CacheProvider != "caffeine" ||
 			c.OtelServiceName != "kubuddy" || c.SyncDeletedDataTTLDays != 30 {
 			t.Fatalf("%s 映射结果异常: port=%d rpc=%d logstream=%d level=%q driver=%q cache=%q otel=%q ttl=%d",

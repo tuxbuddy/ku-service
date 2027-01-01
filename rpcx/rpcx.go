@@ -43,7 +43,7 @@ const (
 	// DefaultFallbackAddr 是**不经服务发现**时的直连兜底地址。
 	//
 	// 仅供本地开发 / port-forward / 联调冒烟使用；服务间调用一律走 NNS。
-	DefaultFallbackAddr = "127.0.0.1:9091"
+	DefaultFallbackAddr = "127.0.0.1:9090"
 
 	// AccessKeyMetaKey 是承载服务身份（机器 API Key）的 RPC metadata 键。
 	//

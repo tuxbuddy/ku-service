@@ -15,9 +15,9 @@
 
 server:
   # HTTP 主端口（SERVER_PORT）
-  port: 9090
+  port: 8080
   # Kitex RPC 端点监听端口（SERVER_RPC_PORT）
-  rpc_port: 9091
+  rpc_port: 9090
   # 独立端口：日志流 / exec 终端 / plan SSE / 探针 / metrics（LOGSTREAM_PORT）
   log_stream_port: 19095
   # 前端静态资源目录（STATIC_LOCATIONS）

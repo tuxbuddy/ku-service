@@ -92,7 +92,7 @@ type Config struct {
 	ClusterSyncScopes string `env:"KUBUDDY_CLUSTER_SYNC_SCOPES"`
 
 	// Server
-	Port        int           `default:"9090" env:"SERVER_PORT"`
+	Port        int           `default:"8080" env:"SERVER_PORT"`
 	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
 	SwaggerOn   bool          `env:"KUBUDDY_SWAGGER_ENABLED"`
 	RequestIdle time.Duration `default:"30m" env:"KUBUDDY_REQUEST_IDLE"`
@@ -113,15 +113,10 @@ type Config struct {
 	// 只是把读取点收敛到配置层（Nacos 托管面需要它）。
 	LogStreamPort int `default:"19095" env:"LOGSTREAM_PORT"`
 	// RPCPort 是 Kitex RPC 端点的监听端口（issue #14）。
-	//
-	// ⚠ **为什么不是 9090**（issue 原文写「Kitex server 落 9090」）：本仓的 HTTP
-	// 主端口**就是 9090** —— SERVER_PORT 默认值、部署清单（deploy/k8s-home/10-kubuddy.yaml
-	// 的 containerPort/Service targetPort）、探针口径与 819 例黄金对拍矩阵全部锚在
-	// 9090 ⇒ 同进程不能在 9090 再起第二个 listener（端口独占）。
-	// ⇒ RPC 落**独立端口**（默认 9091，可用 SERVER_RPC_PORT 覆盖）：主端口路由与
-	// 对拍契约零变化（issue 判据 5），且 RPC 端口经 NNS 注册名「kubuddy-rpc」下发
-	// ⇒ 消费方按 rpcx.DiscoveryName 发现即可，无须写死端口。
-	RPCPort int `default:"9091" env:"SERVER_RPC_PORT"`
+	// 平台统一口径：HTTP 8080 / RPC 9090 / 探针与日志流 19095（独立端口）。
+	// RPC 端口经 NNS 注册名「kubuddy-rpc」下发；消费方按 rpcx.DiscoveryName
+	// 发现即可，无须写死端口。
+	RPCPort int `default:"9090" env:"SERVER_RPC_PORT"`
 
 	// Database
 	SQLMode    SQLMode

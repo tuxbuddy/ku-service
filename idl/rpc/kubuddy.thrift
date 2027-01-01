@@ -8,8 +8,8 @@
 // 产物：kitex_gen/kubuddyrpc/{kubuddyrpc.go,k-*.go} + kitex_gen/kubuddyrpc/kubuddyrpcservice/{client,server}.go
 //
 // 端点与发现：
-//   · HTTP 主端口 9090（不变，819 例黄金对拍契约面锚在这个端口上）；
-//   · RPC 端口 9091（默认，可用 SERVER_RPC_PORT 覆盖）——**独立端口**，
+//   · HTTP 主端口 8080（平台统一口径）；
+//   · RPC 端口 9090（默认，可用 SERVER_RPC_PORT 覆盖）——**独立端口**，
 //     理由见 pkg/config/config.go 的 RPCPort 注释；
 //   · NNS 注册名 "kubuddy-rpc"（与 HTTP 服务名 "kubuddy-service" 分名注册，
 //     NNS 的 Instance 是单端口模型，两个端点各占一个名字）。

@@ -49,6 +49,12 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 			c.Abort()
 			return
 		}
+		// 平台统一运维接口（/healthz、/readyz、/version、/status）免鉴权，
+		// 不进入原版业务契约的认证/授权/SPA 链路。
+		if (method == "GET" || method == "HEAD") && isOpsPath(path) {
+			c.Next(ctx)
+			return
+		}
 
 		// Keep unknown API groups out of authentication, authorization and the
 		// SPA catch-all. Kubernetes requests use /k8s-api and /k8s-proxy.
@@ -881,6 +887,15 @@ func kubuddyMsg(status int, msg string) []byte {
 
 func isMcp(path string) bool {
 	return path == "/mcp" || strings.HasPrefix(path, "/mcp-subscriptions/")
+}
+
+// isOpsPath 是平台统一运维接口路径集合。
+func isOpsPath(path string) bool {
+	switch path {
+	case "/healthz", "/readyz", "/version", "/status", "/metrics":
+		return true
+	}
+	return false
 }
 
 // mcpHasCredential 判断请求是否带了 MCP 凭证（Authorization / Kb-Access-Key）。

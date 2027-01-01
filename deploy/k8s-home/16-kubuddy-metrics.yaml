@@ -10,6 +10,6 @@ spec:
   selector:
     app: kubuddy-service
   ports:
-    - name: metrics
-      port: 19095
-      targetPort: 19095
+    - name: http
+      port: 8080
+      targetPort: http

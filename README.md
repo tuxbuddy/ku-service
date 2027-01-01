@@ -29,11 +29,11 @@ make build
 
 | 端口 | 用途 |
 | --- | --- |
-| 9090 | 控制台与 HTTP API，例如 `/api/anonymous.kubuddy.cn/v4/login-config` |
-| 9091 | 内部 Kitex 服务 `kubuddy-rpc` |
-| 19095 | `/readyz`、指标、日志流、终端与事件流 |
+| 8080 | 控制台、HTTP API 与统一运维接口 `/healthz`、`/readyz`、`/version`、`/status`、`/metrics` |
+| 9090 | 内部 Kitex 服务 `kubuddy-rpc` |
+| 19095 | 日志流、终端与事件流 |
 
-仅将必要的端点通过受信 TLS 入口提供给对应客户端。启动后检查 `curl -fsS http://127.0.0.1:19095/readyz`，再访问 `http://127.0.0.1:9090/`。管理员重置账号密码时必须输入新密码，个人改密和管理重置均只通过 JSON 请求体传递。
+仅将必要的端点通过受信 TLS 入口提供给对应客户端。启动后检查 `curl -fsS http://127.0.0.1:8080/readyz`，再访问 `http://127.0.0.1:8080/`。管理员重置账号密码时必须输入新密码，个人改密和管理重置均只通过 JSON 请求体传递。
 
 ## 接入服务
 

@@ -123,12 +123,11 @@ HTTP 面外，另开一个**只读**的 Kitex RPC 面，并随仓提供 `rpcx/` 
 
   | env | 默认 | 含义 |
   |---|---|---|
-  | `SERVER_RPC_PORT` | `9091` | Kitex RPC 端点监听端口（**不是** 9090） |
+  | `SERVER_RPC_PORT` | `9090` | Kitex RPC 端点监听端口（与平台 RPC 口径一致） |
   | `NACOS_RPC_SERVICE_NAME` | `kubuddy-rpc` | RPC 端点的 NNS 服务名 |
 
-- ⚠️ **为什么 RPC 不是 9090**：本仓的 HTTP 主端口**就是 9090**（SERVER_PORT 默认值、
-  部署清单、探针口径与 **819 例黄金对拍矩阵**全部锚在 9090）⇒ 同进程不能在 9090
-  再起第二个 listener ⇒ RPC 落独立端口 9091，主端口路由与对拍契约**零变化**。
+- **端口口径**：平台统一 HTTP 8080（含 `/healthz`、`/readyz`、`/version`、`/status`、`/metrics`）、RPC 9090，日志流在独立端口 19095。
+  三个端口分属不同 listener，互不占用。
 - **客户端包** `rpcx/`：`DiscoveryName` + `DefaultFallbackAddr` +
   `WithNNS` / `WithFallbackAddr` / `WithRPCTimeout` / `WithAccessKey` +
   `NewClient`。服务发现经 oekit NNS；直连仅限本地 / port-forward / 联调冒烟。
@@ -198,7 +197,7 @@ cache / outbound / otel / kubuddy / helm / auth），并兼容旧版 `deploy/nac
   |---|---|---|
   | `NACOS_DATA_ID` | 按 namespace 推导 | 配置中心 dataId |
   | `LOG_LEVEL` | （空） | 日志级别（也可由 Nacos 托管） |
-  | `LOGSTREAM_PORT` | `19095` | 独立端口（日志流 / exec / SSE / 探针 / metrics） |
+  | `LOGSTREAM_PORT` | `19095` | 独立端口（日志流 / exec / SSE） |
 
 ## 指标与链路面接入平台可观测口径
 
@@ -223,7 +222,7 @@ cache / outbound / otel / kubuddy / helm / auth），并兼容旧版 `deploy/nac
   | `kubuddy_cluster_sync_last_success_timestamp_seconds` | gauge | 集群同步最近成功时间 |
   | `kubuddy_apiserver_requests_total` | counter | 出站 apiserver 调用（cluster/result） |
 
-- ⚠ **抓取面只在 19095 独立端口**（主端口不能新增路径 ⇒ 对拍契约零影响）。
+- **抓取面**：与业务接口同端口 HTTP 8080（`GET /metrics`）；19095 只承载日志流等数据面流量。
 - 抓取配置示例：
 
   ```yaml
@@ -238,7 +237,7 @@ cache / outbound / otel / kubuddy / helm / auth），并兼容旧版 `deploy/nac
       matchLabels:
         app: kubuddy
     endpoints:
-      - port: metrics        # ⚠ 19095 独立端口（不是主端口 9090）
+      - port: http           # HTTP 8080
         interval: 30s
         path: /metrics
   ```
@@ -249,7 +248,7 @@ cache / outbound / otel / kubuddy / helm / auth），并兼容旧版 `deploy/nac
     - job_name: kubuddy
       scrape_interval: 30s
       static_configs:
-        - targets: ['kubuddy.kubuddy.svc.cluster.local:19095']
+        - targets: ['kubuddy.kubuddy.svc.cluster.local:8080']
   ```
 
 ### 链路面

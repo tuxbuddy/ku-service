@@ -15,7 +15,7 @@ func TestShippedEtcConfigStrictLoads(t *testing.T) {
 	if err != nil {
 		t.Fatalf("etc/config.yaml 严格装载失败: %v", err)
 	}
-	if c.Port != 9090 || c.RPCPort != 9091 || c.LogStreamPort != 19095 {
+	if c.Port != 8080 || c.RPCPort != 9090 || c.LogStreamPort != 19095 {
 		t.Fatalf("端口默认值漂移: port=%d rpc=%d logstream=%d", c.Port, c.RPCPort, c.LogStreamPort)
 	}
 	if c.Timezone != "Asia/Shanghai" {

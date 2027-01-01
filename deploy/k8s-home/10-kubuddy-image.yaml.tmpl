@@ -40,35 +40,35 @@ spec:
             - name: STATIC_LOCATIONS
               value: /app/public
             - name: SERVER_PORT
-              value: "9090"
+              value: "8080"
             - name: SERVER_RPC_PORT
-              value: "9091"
+              value: "9090"
             - name: LOGSTREAM_PORT
               value: "19095"
             - name: HOME
               value: /tmp
           ports:
             - name: http
-              containerPort: 9090
+              containerPort: 8080
             - name: rpc
-              containerPort: 9091
+              containerPort: 9090
             - name: logstream
               containerPort: 19095
           startupProbe:
             httpGet:
               path: /healthz
-              port: logstream
+              port: http
             failureThreshold: 60
             periodSeconds: 5
           readinessProbe:
             httpGet:
               path: /readyz
-              port: logstream
+              port: http
             periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /healthz
-              port: logstream
+              port: http
             periodSeconds: 10
           resources:
             requests:
@@ -102,7 +102,7 @@ spec:
     app: kubuddy-service
   ports:
     - name: http
-      port: 80
+      port: 8080
       targetPort: http
     - name: logstream
       port: 19095
@@ -118,5 +118,5 @@ spec:
     app: kubuddy-service
   ports:
     - name: rpc
-      port: 9091
+      port: 9090
       targetPort: rpc

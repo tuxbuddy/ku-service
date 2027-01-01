@@ -38,7 +38,7 @@ func TestDiscoveryName(t *testing.T) {
 	if DiscoveryName != "kubuddy-rpc" {
 		t.Fatalf("发现名 = %q，期望 kubuddy-rpc", DiscoveryName)
 	}
-	if DefaultFallbackAddr != "127.0.0.1:9091" {
-		t.Fatalf("兜底地址 = %q，期望 127.0.0.1:9091", DefaultFallbackAddr)
+	if DefaultFallbackAddr != "127.0.0.1:9090" {
+		t.Fatalf("兜底地址 = %q，期望 127.0.0.1:9090", DefaultFallbackAddr)
 	}
 }

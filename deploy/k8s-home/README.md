@@ -17,12 +17,12 @@ kubectl -n kubuddy create secret generic kubuddy-install --from-env-file=install
 ./scripts/render-deploy-manifest.sh v0.7.0 "$DIGEST" kubuddy.yaml
 kubectl apply -f kubuddy.yaml
 kubectl -n kubuddy rollout status deployment/kubuddy-service
-kubectl -n kubuddy port-forward service/kubuddy 9090:80 19095:19095
+kubectl -n kubuddy port-forward service/kubuddy 8080:8080 19095:19095
 ```
 
-打开 `http://127.0.0.1:9090/`，检查 `http://127.0.0.1:19095/readyz`。如需对外提供服务，在受信入口终止 TLS，并限制日志流与 RPC 端口到明确的客户端。使用持久化 Helm 缓存时请为 `HELM_STATE_DIR` 单独挂载可写目录。
+打开 `http://127.0.0.1:8080/`，检查 `http://127.0.0.1:8080/readyz`。如需对外提供服务，在受信入口终止 TLS，并限制日志流与 RPC 端口到明确的客户端。使用持久化 Helm 缓存时请为 `HELM_STATE_DIR` 单独挂载可写目录。
 
-Fuxi 等服务通过 `kubuddy-rpc.kubuddy.svc:9091` 访问。观察授权默认关闭。服务端读取可选 Secret `kubuddy-deployment-observer` 的 `policy.json`，客户端分别挂载独立的 `client.json`。详见 [观察授权](https://github.com/tuxbuddy/kubuddy-service/blob/main/docs/deployment-observer.md)。请勿给服务端 Pod 配置集群管理员权限。新实例通过控制台登记所需集群。
+Fuxi 等服务通过 `kubuddy-rpc.kubuddy.svc:9090` 访问。观察授权默认关闭。服务端读取可选 Secret `kubuddy-deployment-observer` 的 `policy.json`，客户端分别挂载独立的 `client.json`。详见 [观察授权](https://github.com/tuxbuddy/kubuddy-service/blob/main/docs/deployment-observer.md)。请勿给服务端 Pod 配置集群管理员权限。新实例通过控制台登记所需集群。
 
 ## 工作负载名称
 

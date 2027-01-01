@@ -40,7 +40,7 @@ COPY --from=builder /src/public /app/public
 USER kubuddy
 WORKDIR /app
 
-EXPOSE 9090 9091 19095
+EXPOSE 8080 9090 19095
 
 ENTRYPOINT ["/usr/local/bin/kubuddy"]
 CMD ["-config", "/app/etc/config.yaml"]

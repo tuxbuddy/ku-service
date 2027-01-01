@@ -23,7 +23,7 @@ func TestLoadDefaultsWithoutFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	if c.Port != 9090 || c.DBMaxOpen != 50 || c.DBMaxIdle != 10 || !c.MCPEnabled {
+	if c.Port != 8080 || c.DBMaxOpen != 50 || c.DBMaxIdle != 10 || !c.MCPEnabled {
 		t.Fatalf("defaults wrong: %+v", c)
 	}
 	if c.RequestIdle != 30*time.Minute {
@@ -80,7 +80,7 @@ func TestUnparseableEnvFallsBackSilently(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() must not fail on unparseable env, got %v", err)
 	}
-	if c.Port != 9090 {
+	if c.Port != 8080 {
 		t.Fatalf("unparseable env must fall back to default, port = %d", c.Port)
 	}
 }

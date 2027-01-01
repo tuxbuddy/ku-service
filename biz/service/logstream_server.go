@@ -76,30 +76,6 @@ func (s *Services) newLogStreamServer(addr string) *http.Server {
 	// 不需要知道物理分表 ⇒ 落 19095（主端口是对拍契约面，不能加路由）。
 	s.registerAuditQueryRoute(mux)
 
-	// 健康探针：部署清单此前**完全没有** liveness/readinessProbe。
-	// ⚠️ 不能挂主端口：/actuator/health 必须保持 404、/healthz 必须返回
-	// index.html（都是已验证的对拍契约，见 biz/service/routes.go 注释）。
-	// 19095 不在对拍矩阵内，原版无对应物 ⇒ 这里是唯一安全的落点。
-	// 无需认证、不含任何敏感信息。
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			w.WriteHeader(http.StatusMethodNotAllowed)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
-	})
-
-	// 就绪探针：带依赖判定（DB 必查；Redis 仅在启用 Redis 通道时查）。
-	// 与 /healthz 的分工：/healthz 是**静态存活**探针（依赖故障不该引发重启风暴），
-	// /readyz 是**就绪**探针（依赖不可用 ⇒ 503，不进流量但进程留着）。
-	mux.HandleFunc("/readyz", s.handleReadyz)
-
-	// 指标端点：Prometheus text 格式，**只暴露进程内既有计数**，不引入新依赖。
-	// ⚠️ 同样不能挂主端口（任何新路径都会落进契约闸的 precheck/spaKind 判定，
-	// 单段无点路径会被判成 spaAny 返回 index.html ⇒ 新增一个与原版不一致的 URL）。
-	mux.HandleFunc("/metrics", s.handleMetrics)
-
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           mux,

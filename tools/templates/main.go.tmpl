@@ -59,7 +59,7 @@ func main() {
 
 	// ---- Nacos 配置中心（issue #16）----
 	//
-	// 基础设施配置的托管面：启动期拉 dataId 合并 + 运行期 Listen 热更。
+	// 非敏感配置的托管面：启动期拉 dataId 合并 + 运行期 Listen 热更。
 	// ⚠ 未配置 NACOS_ADDR ⇒ 零副作用（不连 Nacos、不拉配置、不监听）。
 	// ⚠ prod 的 dataId 口径不合规 ⇒ fail-fast（平台强校验：不用 dev dataId 起 prod）。
 	// ⚠ 其它失败（连不上 / 拉取失败 / 解析失败）⇒ 回落本地配置 + WARN，不阻断启动。
@@ -68,8 +68,12 @@ func main() {
 	// 里建 ⇒ 直接捕获变量会构成数据竞争。
 	var dbHandle atomic.Pointer[gorm.DB]
 	remoteApplied, err := config.StartNacosConfig(context.Background(), cfg, func(c *config.Config) {
-		// 热更回调：日志级别立即生效；DB 连接池上限落到已建的连接池。
+		// 热更回调：日志级别 / 访问日志 / 机器凭据开关 / Helm 状态目录立即生效；
+		// DB 连接池上限落到已建的连接池。
 		applyLogLevel(c.LogLevel)
+		middleware.SetAccessLogEnabled(c.AccessLogEnabled())
+		middleware.SetAccessKeyRESTEnabled(c.AuthAcceptAccessKeyEnabled())
+		service.SetHelmStateDir(c.HelmStateDir)
 		if d := dbHandle.Load(); d != nil {
 			// gorm v1.31 的 DB 是**方法**（返回底层 *sql.DB）⇒ 连接池上限
 			// 要落到 *sql.DB 上（SetMaxOpenConns / SetMaxIdleConns）。
@@ -84,7 +88,7 @@ func main() {
 		os.Exit(1)
 	}
 	if remoteApplied {
-		logx.Info("Nacos 配置中心已应用远端基础设施配置", "dataId", cfg.ConfigDataID())
+		logx.Info("Nacos 配置中心已应用远端非敏感配置", "dataId", cfg.ConfigDataID())
 	}
 	applyLogLevel(cfg.LogLevel)
 	logx.Info("配置就绪", "port", cfg.Port, "db", cfg.Redact(), "sqlMode", cfg.SQLMode)

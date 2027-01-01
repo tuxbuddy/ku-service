@@ -107,6 +107,13 @@ kubuddy:
     deleted_data_ttl_days: 30
   # 首次启动新库时必须通过 KUBUDDY_ADMIN_DEFAULT_PASSWORD 设置管理员口令。
   admin_default_password: ""
+  # 可选：按集群连接 UID 控制缓存同步范围（原生 YAML，不再使用 JSON 字符串）。
+  # 值为 live 表示仅实时访问；或写资源列表。未列出的连接沿用自动发现。
+  # cluster_sync_scopes:
+  #   observer-uid:
+  #     - core/namespaces
+  #     - core/nodes
+  #   publisher-uid: live
 
 helm:
   # Helm 仓库清单与索引缓存根目录（留空 = os.TempDir()；部署时指到 PVC 持久化）

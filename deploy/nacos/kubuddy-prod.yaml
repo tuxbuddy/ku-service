@@ -60,8 +60,13 @@ kubuddy:
     enable_swagger: false
   sync:
     deleted_data_ttl_days: 30
-  # 可选：按集群 UID 指定缓存资源（JSON 字符串，仅启动期生效）
-  # cluster_sync_scopes: '{"cluster-uid":["pods","deployments"]}'
+  # 可选：按集群连接 UID 控制缓存同步范围（原生 YAML，仅启动期生效）
+  # 值为 live 表示仅实时访问；或写资源列表（group/resource）。未列出的连接沿用自动发现。
+  # cluster_sync_scopes:
+  #   cluster-uid:
+  #     - core/pods
+  #     - apps/deployments
+  #   another-uid: live
 
 helm:
   state_dir: ""

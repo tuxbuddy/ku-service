@@ -128,9 +128,11 @@ type NacosCache struct {
 
 // NacosKubuddy 是 Kubuddy 自有非敏感配置（不含首次管理员口令）。
 type NacosKubuddy struct {
-	Docs              *fileDocs `yaml:"docs"`
-	Sync              *fileSync `yaml:"sync"`
-	ClusterSyncScopes *string   `yaml:"cluster_sync_scopes"`
+	Docs *fileDocs `yaml:"docs"`
+	Sync *fileSync `yaml:"sync"`
+	// ClusterSyncScopes 是原生 YAML 映射（集群 UID → live 或资源列表），
+	// 不再接受内嵌 JSON 字符串。
+	ClusterSyncScopes *ClusterSyncScopes `yaml:"cluster_sync_scopes"`
 }
 
 // ConfigDataID 返回配置中心 dataId（显式配置优先，否则按 namespace 推导）。

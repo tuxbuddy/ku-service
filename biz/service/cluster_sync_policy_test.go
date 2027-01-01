@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -19,12 +21,25 @@ import (
 )
 
 func TestClusterSyncScopeParse(t *testing.T) {
-	for _, raw := range []string{" ", "null", "[1]", "{", `{"":"live"}`, `{"a":"LIVE"}`, `{"a":"live","a":[] }`, `{"a":[] }`, `{"a":null}`, `{"a":["/pods"]}`, `{"a":["core/pods","core/pods"]}`, `{"a":[5]}`, `{"a":["core/pods/status"]}`, `{"a":["apps/no-such-kind"]}`, `{"a":"live"}{}`, `{"a":{} }`, `{"a":"live"`} {
+	for name, raw := range map[string]config.ClusterSyncScopes{
+		"empty uid":           {"": {Live: true}},
+		"untrimmed uid":       {" a": {Live: true}},
+		"live with resources": {"a": {Live: true, Resources: []string{"core/pods"}}},
+		"empty resources":     {"a": {}},
+		"leading slash":       {"a": {Resources: []string{"/pods"}}},
+		"duplicate resource":  {"a": {Resources: []string{"core/pods", "core/pods"}}},
+		"empty resource":      {"a": {Resources: []string{""}}},
+		"subresource":         {"a": {Resources: []string{"core/pods/status"}}},
+		"unsupported kind":    {"a": {Resources: []string{"apps/no-such-kind"}}},
+	} {
 		if _, err := parseClusterSyncScopes(raw); err == nil {
-			t.Errorf("accepted invalid scopes %s", raw)
+			t.Errorf("accepted invalid scopes %q: %v", name, raw)
 		}
 	}
-	scopes, err := parseClusterSyncScopes(`{"a":["core/pods","apps/replicasets","core/nodes"],"b":"live"}`)
+	scopes, err := parseClusterSyncScopes(config.ClusterSyncScopes{
+		"a": {Resources: []string{"core/pods", "apps/replicasets", "core/nodes"}},
+		"b": {Live: true},
+	})
 	if err != nil || len(scopes) != 2 || scopes["a"]["/pods"] != "watch" || scopes["a"]["/nodes"] != "polling" || len(scopes["b"]) != 0 || !slices.Equal(scopes["a"].resources(), []string{"apps/replicasets", "core/nodes", "core/pods"}) {
 		t.Fatalf("parsed %v: %v", scopes, err)
 	}
@@ -95,7 +110,7 @@ func TestClusterSyncScopeLiveOnly(t *testing.T) {
 	if err := s.DB.Create(&db.TableClusterSyncTask{ID: "denied", ClusterID: id, K8sAPIVersion: "v1", K8sResourceName: "pods", FullSyncStatus: "failed"}).Error; err != nil {
 		t.Fatal(err)
 	}
-	raw := fmt.Sprintf(`{"%s":"live"}`, id)
+	raw := config.ClusterSyncScopes{id: {Live: true}}
 	for range 2 {
 		if err := s.ConfigureClusterSyncScopes(raw); err != nil {
 			t.Fatal(err)
@@ -126,7 +141,7 @@ func TestClusterSyncScopeLiveOnly(t *testing.T) {
 	if calls.Load() != 0 {
 		t.Fatalf("live-only made %d cache requests", calls.Load())
 	}
-	if err := s.ConfigureClusterSyncScopes(""); err != nil {
+	if err := s.ConfigureClusterSyncScopes(nil); err != nil {
 		t.Fatal(err)
 	}
 	assertScopeStatus(t, s, id, "importing", "", 0)
@@ -138,7 +153,11 @@ func TestClusterSyncScopeLiveOnly(t *testing.T) {
 func TestClusterSyncScopeAtomic(t *testing.T) {
 	s := newScopeTestService(t, "https://unused.invalid", "early", "late")
 	fixInsertNamespaceCache(t, s.DB, "ns", "late", "", "namespaces", "demo")
-	for _, raw := range []string{`{"early":"live","unknown":"live"}`, `{"early":"live","late":["core/pods"]}`, `{"late":"live"}`} {
+	for _, raw := range []config.ClusterSyncScopes{
+		{"early": {Live: true}, "unknown": {Live: true}},
+		{"early": {Live: true}, "late": {Resources: []string{"core/pods"}}},
+		{"late": {Live: true}},
+	} {
 		if err := s.ConfigureClusterSyncScopes(raw); err == nil {
 			t.Fatal("expected unknown UID or incompatible cache to reject startup")
 		}
@@ -183,7 +202,7 @@ func TestClusterSyncScopeSelected(t *testing.T) {
 	if err := s.DB.Create(&db.TableClusterSyncTask{ID: "obsolete", ClusterID: id, K8sAPIVersion: "v1", K8sResourceName: "secrets", FullSyncStatus: "failed"}).Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := s.ConfigureClusterSyncScopes(fmt.Sprintf(`{"%s":["core/nodes","apps/replicasets"]}`, id)); err != nil {
+	if err := s.ConfigureClusterSyncScopes(config.ClusterSyncScopes{id: {Resources: []string{"core/nodes", "apps/replicasets"}}}); err != nil {
 		t.Fatal(err)
 	}
 	row := assertScopeStatus(t, s, id, "importing", "selected", 0)
@@ -232,11 +251,14 @@ func TestClusterSyncScopeDiagnostics(t *testing.T) {
 		}
 	})
 	s := newScopeTestService(t, srv.URL, id, other)
-	raw := fmt.Sprintf(`{"%s":["core/pods"],"%s":"live"}`, id, other)
-	t.Setenv("KUBUDDY_CLUSTER_SYNC_SCOPES", raw)
-	cfg, err := config.Load("")
-	if err != nil || cfg.ClusterSyncScopes != raw {
-		t.Fatalf("environment overlay failed: %v", err)
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	content := fmt.Sprintf("kubuddy:\n  cluster_sync_scopes:\n    %q:\n      - core/pods\n    %q: live\n", id, other)
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(path)
+	if err != nil || len(cfg.ClusterSyncScopes) != 2 || !slices.Equal(cfg.ClusterSyncScopes[id].Resources, []string{"core/pods"}) || !cfg.ClusterSyncScopes[other].Live {
+		t.Fatalf("yaml cluster_sync_scopes load failed: %v %+v", err, cfg)
 	}
 	if err := s.ConfigureClusterSyncScopes(cfg.ClusterSyncScopes); err != nil {
 		t.Fatal(err)
@@ -246,8 +268,8 @@ func TestClusterSyncScopeDiagnostics(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.recordClusterSync(id, errors.New("before retry"))
-	const path = "/api/health.kubuddy.cn/v4/diagnostics/actions"
-	c := newFixCtx(http.MethodPost, path)
+	const diagPath = "/api/health.kubuddy.cn/v4/diagnostics/actions"
+	c := newFixCtx(http.MethodPost, diagPath)
 	diagOnly := mcpTestAuthority()
 	diagOnly.Kubuddy["health.kubuddy.cn->diagnostics/actions"] = map[string]bool{"create": true, "update": true}
 	s.diagnosticSyncRetry(c, id, diagOnly)
@@ -312,7 +334,7 @@ func TestClusterSyncScopePing(t *testing.T) {
 	})
 	id := helmShortUID()
 	s := newScopeTestService(t, srv.URL, id)
-	if err := s.ConfigureClusterSyncScopes(fmt.Sprintf(`{"%s":"live"}`, id)); err != nil {
+	if err := s.ConfigureClusterSyncScopes(config.ClusterSyncScopes{id: {Live: true}}); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []bool{true, false} {

@@ -43,7 +43,7 @@ func TestClusterScopeStartup(t *testing.T) {
 					}
 				}
 			}
-			raw := fmt.Sprintf(`{"%s":["core/nodes"],"%sb":"live"}`, key, key)
+			raw := config.ClusterSyncScopes{key: {Resources: []string{"core/nodes"}}, key + "b": {Live: true}}
 			for range 2 {
 				if err := svc.ConfigureClusterSyncScopes(raw); err != nil {
 					t.Fatal(err)
@@ -64,7 +64,7 @@ func TestClusterScopeStartup(t *testing.T) {
 				}
 			}
 			check("live")
-			if err := svc.ConfigureClusterSyncScopes(""); err != nil {
+			if err := svc.ConfigureClusterSyncScopes(nil); err != nil {
 				t.Fatal(err)
 			}
 			check("importing")

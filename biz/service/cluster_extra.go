@@ -571,7 +571,7 @@ func (s *Services) deleteClusterById(ctx context.Context, c *app.RequestContext,
 			return
 		}
 		if _, ok := s.syncScopes[canonical]; ok {
-			response.Fail(c, http.StatusConflict, "请先从 KUBUDDY_CLUSTER_SYNC_SCOPES 移除该连接并重启服务")
+			response.Fail(c, http.StatusConflict, "请先从 kubuddy.cluster_sync_scopes 移除该连接并重启服务")
 			return
 		}
 	}

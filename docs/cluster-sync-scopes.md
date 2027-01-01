@@ -4,24 +4,35 @@
 
 ## 配置
 
-在集群列表展开详情，复制连接的**编号**。使用持久化的连接 UID，区分大小写。先登记连接，再把范围配置为服务端环境变量。下例中的两个编号需要替换。
+在集群列表展开详情，复制连接的**编号**。使用持久化的连接 UID，区分大小写。先登记连接，再把范围写入服务端配置（配置文件或 Nacos）。下例中的两个编号需要替换。
 
-```sh
-export KUBUDDY_CLUSTER_SYNC_SCOPES='{"observer-uid":["core/namespaces","core/nodes","core/events","core/pods","apps/deployments","apps/replicasets"],"publisher-uid":"live"}'
+配置写在配置文件（`-config` 指定的 YAML）或 Nacos dataId 的 `kubuddy.cluster_sync_scopes` 下，使用原生 YAML 映射，不再使用环境变量或 JSON 字符串：
+
+```yaml
+kubuddy:
+  cluster_sync_scopes:
+    observer-uid:
+      - core/namespaces
+      - core/nodes
+      - core/events
+      - core/pods
+      - apps/deployments
+      - apps/replicasets
+    publisher-uid: live
 ```
 
 | 配置 | 服务端行为 | 预期状态 |
 | --- | --- | --- |
 | 非空数组 | 只为指定类型执行资源同步。使用 `group/resource`，核心组写 `core`，无需 API 版本号 | `status.syncMode=selected`，`status.syncResources` 列出所选类型 |
 | 字符串 `"live"` | 不发现缓存类型、不列举或增量同步资源，不提供基于缓存的统计，保留连接健康检查 | `status.syncMode=live`，`status.importStatus=live` |
-| 省略某个 UID、空环境变量或 `{}` | 对相应连接使用默认发现和同步行为 | 不附加范围字段 |
+| 省略某个 UID、未配置 `cluster_sync_scopes` 或空映射 `{}` | 对相应连接使用默认发现和同步行为 | 不附加范围字段 |
 
-清单只能引用当前版本支持的缓存资源。未知 UID、空数组、重复的 UID 或资源、错误的 JSON 和不支持的资源会阻止启动。若现存缓存中有超出指定范围的对象，服务也会停止启动，保留原数据。可以使用独立的连接，或先按数据保留要求处理原缓存。对于只能使用实时接口的身份，即使配置了 `live`，也仍需满足相应操作自身的授权和前置检查。
+清单只能引用当前版本支持的缓存资源。未知 UID、空数组、重复的 UID 或资源、未按 YAML 映射书写（如旧的 JSON 字符串）或不支持的资源会阻止启动。若现存缓存中有超出指定范围的对象，服务也会停止启动，保留原数据。可以使用独立的连接，或先按数据保留要求处理原缓存。对于只能使用实时接口的身份，即使配置了 `live`，也仍需满足相应操作自身的授权和前置检查。
 
 ## 切换和回退
 
 1. 留存原镜像摘要、服务配置和可恢复的数据库副本。记录连接 UID 和现存资源任务。对于资源数组，逐项核对 Kubernetes 列举权限及对应的增量读取权限。
-2. 停止旧的同步进程。所有服务实例都使用相同的环境变量，再启动新版本。配置只在启动时读取。不要混用不同策略的进程。
+2. 停止旧的同步进程。所有服务实例都使用相同的配置（同一份配置文件或同一个 Nacos dataId），再启动新版本。配置只在启动时读取。不要混用不同策略的进程。
 3. 启动事务移除已排除且没有缓存数据的资源任务。仅实时连接也会移除管理任务。对象、历史归档、审计日志和 Kubernetes 资源不会被此操作删除。已有的选中资源任务保留。
 4. 检查控制台或 `GET /api/cluster.kubuddy.cn/v4/cluster/{uid}`。按清单同步时，核对所选资源的 full sync 状态、对象计数、watch 进度和管理任务。指定类型未发现或列举失败时，检查服务端日志及资源任务，不要用其他资源的成功推断同步完整。仅实时连接应无缓存任务，重试同步会返回 HTTP 409。
 5. 诊断页“重试异常任务”要求诊断操作权限及对应的集群重启同步权限。已重新排队的条目等待调度器处理。没有可重试任务时返回 `nothingToDo=true`，这不证明所有资源已发现或连接健康。

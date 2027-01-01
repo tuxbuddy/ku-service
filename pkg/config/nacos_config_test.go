@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -327,7 +328,10 @@ kubuddy:
     enable_swagger: true
   sync:
     deleted_data_ttl_days: 7
-  cluster_sync_scopes: '{"cluster-1":["pods","deployments"]}'
+  cluster_sync_scopes:
+    cluster-1:
+      - core/pods
+      - apps/deployments
   admin_default_password: leaked-admin-password
 helm:
   state_dir: /var/lib/kubuddy/helm
@@ -372,7 +376,8 @@ nacos:
 		t.Fatalf("otel 段未映射: %+v", c)
 	}
 	if !c.SwaggerOn || c.SyncDeletedDataTTLDays != 7 ||
-		c.ClusterSyncScopes != `{"cluster-1":["pods","deployments"]}` ||
+		len(c.ClusterSyncScopes) != 1 ||
+		!slices.Equal(c.ClusterSyncScopes["cluster-1"].Resources, []string{"core/pods", "apps/deployments"}) ||
 		c.HelmStateDir != "/var/lib/kubuddy/helm" || !c.AuthAcceptAccessKeyEnabled() {
 		t.Fatalf("kubuddy/helm/auth 段未映射: %+v", c)
 	}

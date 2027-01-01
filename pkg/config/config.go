@@ -88,8 +88,9 @@ const (
 // 默认值 = default tag（原字面量默认值），环境变量名 = env tag（沿用原
 // application.yaml 的命名）。装载顺序见 Load。
 type Config struct {
-	// ClusterSyncScopes is startup-only JSON keyed by cluster UID.
-	ClusterSyncScopes string `env:"KUBUDDY_CLUSTER_SYNC_SCOPES"`
+	// ClusterSyncScopes 是启动期只读的集群缓存同步范围（键为集群连接 UID）。
+	// 只在配置文件 / Nacos 中配置（原生 YAML 映射，见 ClusterSyncScopes 类型）。
+	ClusterSyncScopes ClusterSyncScopes `yaml:"cluster_sync_scopes"`
 
 	// Server
 	Port        int           `default:"8080" env:"SERVER_PORT"`
@@ -404,10 +405,10 @@ type fileNacos struct {
 }
 
 type fileKubuddy struct {
-	Docs                 *fileDocs `yaml:"docs"`
-	Sync                 *fileSync `yaml:"sync"`
-	ClusterSyncScopes    *string   `yaml:"cluster_sync_scopes"`
-	AdminDefaultPassword *string   `yaml:"admin_default_password"`
+	Docs                 *fileDocs          `yaml:"docs"`
+	Sync                 *fileSync          `yaml:"sync"`
+	ClusterSyncScopes    *ClusterSyncScopes `yaml:"cluster_sync_scopes"`
+	AdminDefaultPassword *string            `yaml:"admin_default_password"`
 }
 
 type fileDocs struct {

@@ -1,15 +1,14 @@
 package service
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"sort"
 	"strings"
 
 	"gorm.io/gorm"
 
+	"github.com/tuxbuddy/kubuddy-service/pkg/config"
 	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )
 
@@ -20,40 +19,36 @@ type clusterSyncScope map[string]string
 
 const liveImportStatus = "live"
 
-func parseClusterSyncScopes(raw string) (map[string]clusterSyncScope, error) {
-	if raw == "" {
+// parseClusterSyncScopes 校验并展开 config.ClusterSyncScopes（YAML 配置映射）。
+// 键为集群连接 UID，值为 live（仅实时访问）或非空资源列表。
+func parseClusterSyncScopes(input config.ClusterSyncScopes) (map[string]clusterSyncScope, error) {
+	if len(input) == 0 {
 		return nil, nil
 	}
-	dec := json.NewDecoder(strings.NewReader(raw))
-	if t, err := dec.Token(); err != nil || t != json.Delim('{') {
-		return nil, errors.New("expected a JSON object keyed by cluster UID")
+	ids := make([]string, 0, len(input))
+	for id := range input {
+		ids = append(ids, id)
 	}
-	result := make(map[string]clusterSyncScope)
-	for dec.More() {
-		key, err := dec.Token()
-		id, ok := key.(string)
-		if err != nil || !ok || id == "" || id != strings.TrimSpace(id) {
+	sort.Strings(ids)
+	result := make(map[string]clusterSyncScope, len(input))
+	for _, id := range ids {
+		if id == "" || id != strings.TrimSpace(id) {
 			return nil, errors.New("invalid cluster UID")
 		}
-		if _, exists := result[id]; exists {
-			return nil, fmt.Errorf("duplicate cluster UID %q", id)
-		}
-		var value any
-		if err := dec.Decode(&value); err != nil {
-			return nil, fmt.Errorf("invalid scope for cluster %q", id)
-		}
+		spec := input[id]
 		scope := make(clusterSyncScope)
 		result[id] = scope
-		if value == liveImportStatus {
+		if spec.Live {
+			if len(spec.Resources) > 0 {
+				return nil, fmt.Errorf("cluster %q cannot set both live and resources", id)
+			}
 			continue
 		}
-		resources, ok := value.([]any)
-		if !ok || len(resources) == 0 {
-			return nil, fmt.Errorf("cluster %q needs a nonempty resource array or \"live\"", id)
+		if len(spec.Resources) == 0 {
+			return nil, fmt.Errorf("cluster %q needs a nonempty resource list or live", id)
 		}
-		for _, entry := range resources {
-			resource, ok := entry.(string)
-			if !ok || strings.HasPrefix(resource, "/") {
+		for _, resource := range spec.Resources {
+			if resource == "" || strings.HasPrefix(resource, "/") {
 				return nil, fmt.Errorf("expected group/resource for cluster %q (use core for the core API)", id)
 			}
 			k := resource
@@ -69,12 +64,6 @@ func parseClusterSyncScopes(raw string) (map[string]clusterSyncScope, error) {
 			}
 			scope[k] = mode
 		}
-	}
-	if t, err := dec.Token(); err != nil || t != json.Delim('}') {
-		return nil, errors.New("incomplete cluster scopes")
-	}
-	if _, err := dec.Token(); err != io.EOF {
-		return nil, errors.New("unexpected data after cluster scopes")
 	}
 	return result, nil
 }
@@ -108,8 +97,8 @@ func (s *Services) syncAllowed(id, group, resource string) bool {
 // ConfigureClusterSyncScopes is called once, before the worker/HTTP goroutines.
 // All replicas must share the same scopes. Stop old workers before changing them.
 // Refuse to strand cached objects. Never delete object history or audit logs.
-func (s *Services) ConfigureClusterSyncScopes(raw string) error {
-	scopes, err := parseClusterSyncScopes(raw)
+func (s *Services) ConfigureClusterSyncScopes(input config.ClusterSyncScopes) error {
+	scopes, err := parseClusterSyncScopes(input)
 	if err != nil {
 		return err
 	}

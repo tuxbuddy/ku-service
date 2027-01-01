@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.9.0] - 2027-01-01
+
+### 配置规范化
+
+- `kubuddy.cluster_sync_scopes` 改为原生 YAML 映射（集群 UID → `live` 或资源列表），不再接受环境变量 `KUBUDDY_CLUSTER_SYNC_SCOPES` 或内嵌 JSON 字符串。JSON 字符串、标量非 `live`、null、重复 UID、非字符串资源等非法写法启动即拒载。
+- 配置文件（`-config` 指定的 YAML）与 Nacos dataId 均支持该映射；Nacos 托管面同步改为原生 YAML 结构。
+- 从 v0.8.0 升级需要把已有的 `cluster_sync_scopes` / `KUBUDDY_CLUSTER_SYNC_SCOPES` 改写为 YAML 映射并移除旧环境变量。
+
 ## [v0.8.0] - 2027-01-01
 
 ### 接口与部署规范化

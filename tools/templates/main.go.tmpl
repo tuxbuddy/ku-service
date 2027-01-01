@@ -184,7 +184,7 @@ func main() {
 
 	svc := service.New(database, cfg)
 	if err := svc.ConfigureClusterSyncScopes(cfg.ClusterSyncScopes); err != nil {
-		logx.Error("KUBUDDY_CLUSTER_SYNC_SCOPES 配置失败，终止启动", "err", err)
+		logx.Error("kubuddy.cluster_sync_scopes 配置失败，终止启动", "err", err)
 		os.Exit(1)
 	}
 	service.SetGlobal(svc)

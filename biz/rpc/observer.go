@@ -89,12 +89,60 @@ func (s *Service) observeDeployments(ctx context.Context, req *rpc.ListK8sObject
 	case "workloadtrees", "workloadevents":
 		return s.observeWorkloadView(ctx, req, *scope)
 	case "deployments":
+		if req.GetName() != "" {
+			return s.observeLiveDeployment(ctx, req, *scope)
+		}
 		return s.observeDeploymentList(ctx, req, *scope)
+	case "configmaps":
+		return s.observeConfigMap(ctx, req, *scope)
 	case "replicasets", "pods", "events", "services":
 		return s.observeWorkloadResource(ctx, req, *scope)
 	default:
 		return nil, NewBizError(CodeForbidden, "outside deployment observer scope")
 	}
+}
+
+// observeLiveDeployment reads one target Deployment directly from the
+// apiserver (never the sync cache). The name must be one of the credential's
+// fixed targets and the request must be a single-item page.
+func (s *Service) observeLiveDeployment(ctx context.Context, req *rpc.ListK8sObjectsReq, scope service.DeploymentScope) (*rpc.ListK8sObjectsResp, error) {
+	deny := NewBizError(CodeForbidden, "outside deployment observer scope")
+	name := req.GetName()
+	if len(name) > 253 || req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != "apps" || scope.Targets[name] == "" ||
+		req.GetAliveType() != "" || req.GetOrderBy() != "" || req.GetSortOrder() != "" || req.GetPageNum() != 1 || req.GetPageSize() != 1 {
+		return nil, deny
+	}
+	obs, err := s.svc.ObserveLiveDeployment(ctx, scope, name)
+	if err != nil {
+		return nil, NewBizError(CodeInternal, "deployment observation unavailable")
+	}
+	raw, err := marshalPayload(obs)
+	if err != nil || len(raw) > 2<<20 {
+		return nil, NewBizError(CodeInternal, "invalid deployment observation")
+	}
+	item := &rpc.K8sCacheItem{Id: obs.Deployment.Metadata.UID, ClusterId: obs.ClusterID, ClusterName: obs.ClusterName, PayloadJson: raw}
+	return &rpc.ListK8sObjectsResp{PageNum: 1, PageSize: 1, Total: 1, List: []*rpc.K8sCacheItem{item}}, nil
+}
+
+// observeConfigMap reads one whitelisted ConfigMap directly from the
+// apiserver. Names not listed in scope.ConfigMaps are denied before any read.
+func (s *Service) observeConfigMap(ctx context.Context, req *rpc.ListK8sObjectsReq, scope service.DeploymentScope) (*rpc.ListK8sObjectsResp, error) {
+	deny := NewBizError(CodeForbidden, "outside deployment observer scope")
+	name := req.GetName()
+	if len(name) > 253 || req.GetClusterId() != scope.ClusterID || req.GetApiGroup() != "" || name == "" || !scope.AllowsConfigMap(name) ||
+		req.GetAliveType() != "" || req.GetOrderBy() != "" || req.GetSortOrder() != "" || req.GetPageNum() != 1 || req.GetPageSize() != 1 {
+		return nil, deny
+	}
+	obs, err := s.svc.ObserveConfigMap(ctx, scope, name)
+	if err != nil {
+		return nil, NewBizError(CodeInternal, "configmap observation unavailable")
+	}
+	raw, err := marshalPayload(obs)
+	if err != nil || len(raw) > 4<<20 {
+		return nil, NewBizError(CodeInternal, "invalid configmap observation")
+	}
+	item := &rpc.K8sCacheItem{Id: obs.ConfigMap.Metadata.UID, ClusterId: obs.ClusterID, ClusterName: obs.ClusterName, PayloadJson: raw}
+	return &rpc.ListK8sObjectsResp{PageNum: 1, PageSize: 1, Total: 1, List: []*rpc.K8sCacheItem{item}}, nil
 }
 
 func (s *Service) observeDeploymentList(ctx context.Context, req *rpc.ListK8sObjectsReq, scope service.DeploymentScope) (*rpc.ListK8sObjectsResp, error) {

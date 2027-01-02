@@ -22,18 +22,24 @@ type DeploymentScope struct {
 	APIServer string            `json:"apiServer"`
 	Namespace string            `json:"namespace"`
 	Targets   map[string]string `json:"targets"` // Deployment name -> container name
+	// ConfigMaps 是允许按名实时读取的 ConfigMap 白名单，必须与 resources 中的
+	// configmaps 同时声明；未列出的名字一律拒绝。
+	ConfigMaps []string `json:"configMaps,omitempty"`
 	// Resources 必须显式列出 deployments，以及允许读取的关联资源。
 	Resources []string `json:"resources"`
 }
 
 const MaxObserverTargets = 32
 
+// MaxObserverConfigMaps 是单个授权允许实时读取的 ConfigMap 名称上限。
+const MaxObserverConfigMaps = 32
+
 // MaxObserverPodsPerDeployment 与 Deployment 核对视图的容量一致：单个目标
 // 超过 100 个 Pod 即整次查询失败，不静默截断。
 const MaxObserverPodsPerDeployment = 100
 
 // observerRelatedResources lists the optional children of a deployment.
-var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true, "services": true}
+var observerRelatedResources = map[string]bool{"replicasets": true, "pods": true, "events": true, "services": true, "configmaps": true}
 
 func (scope DeploymentScope) Valid() bool {
 	u, err := url.Parse(scope.APIServer)
@@ -57,12 +63,30 @@ func (scope DeploymentScope) Valid() bool {
 		}
 		seen[resource] = true
 	}
-	return seen["deployments"]
+	if !seen["deployments"] {
+		return false
+	}
+	if seen["configmaps"] != (len(scope.ConfigMaps) > 0) || len(scope.ConfigMaps) > MaxObserverConfigMaps {
+		return false
+	}
+	seenConfigMaps := make(map[string]bool, len(scope.ConfigMaps))
+	for _, name := range scope.ConfigMaps {
+		if len(validation.IsDNS1123Subdomain(name)) != 0 || seenConfigMaps[name] {
+			return false
+		}
+		seenConfigMaps[name] = true
+	}
+	return true
 }
 
 // AllowsResource only grants explicitly listed resources.
 func (scope DeploymentScope) AllowsResource(resource string) bool {
 	return slices.Contains(scope.Resources, resource)
+}
+
+// AllowsConfigMap reports whether name is explicitly whitelisted for a live read.
+func (scope DeploymentScope) AllowsConfigMap(name string) bool {
+	return scope.Valid() && scope.AllowsResource("configmaps") && slices.Contains(scope.ConfigMaps, name)
 }
 
 // Only these fields can cross the RPC boundary. In particular, never forward

@@ -33,13 +33,25 @@
       "targets": {"worker": "worker"},
       "resources": ["deployments"]
     }
+  },
+  {
+    "tokenSHA256": "<service-c 的令牌摘要>",
+    "expires": 1800000000,
+    "scope": {
+      "clusterId": "cluster-1",
+      "apiServer": "https://cluster.example:6443",
+      "namespace": "fuxi",
+      "targets": {"nexus": "nexus"},
+      "configMaps": ["nexus-dev-preview"],
+      "resources": ["deployments", "configmaps"]
+    }
   }
 ]
 ```
 
 - 每个令牌采用 `obs-` 加 16 位小写十六进制随机标识、一个点和 64 位小写十六进制随机秘密。使用密码学安全的随机源。指纹为令牌原始字节的 SHA-256 十六进制值，计算时不含换行。过期时间是 Unix 秒。
 - `apiServer` 必须与平台记录完全一致，使用 HTTPS 且通过证书校验。只支持健康的 kubeconfig 导入集群。核对依赖已同步的 Deployment 缓存及服务端对目标命名空间下 ReplicaSet 和 Pod 的只读访问。
-- `resources` 必须包含 `deployments`，可额外声明 `replicasets`、`pods`、`events`、`services`。缺少明确授权、出现未知值或重复值时会拒绝整份策略。
+- `resources` 必须包含 `deployments`，可额外声明 `replicasets`、`pods`、`events`、`services`、`configmaps`。缺少明确授权、出现未知值或重复值时会拒绝整份策略。`configmaps` 必须与同一条授权的 `configMaps` 名称白名单同时出现：白名单是 1 到 32 个合法 ConfigMap 名，不得重复；未列出的名字不能读取。
 - ReplicaSet、Pod、Event 的归属只按 ownerReference / involvedObject 判定：ReplicaSet 必须由目标 Deployment 直接控制，Pod 必须由这些 ReplicaSet 控制，Event 的 involvedObject 必须是 Deployment、ReplicaSet 或 Pod。名字前缀、应用标签与跨命名空间对象一律不算。Event 查询暂不覆盖 Service 对象。
 - Service 没有指向 Deployment 的 ownerReference，因此按 Pod 选择器归属。选择器必须非空、命中至少一个属于目标资源树的 live Pod，并且不能命中同命名空间的任何非目标 Pod。空选择器、仅命中其它工作负载的 Service，以及与其它工作负载共享选择器的 Service 都不返回；一个 Service 命中多个已授权目标时在 `deploymentNames` 中列出。Pod 发生变化后，下一次查询会重新判定。
 - 扩展查询按 `pageNum` / `pageSize` 分页，`pageSize` 在 1 到 1000 之间，`Total` 是过滤后的总数。`name` 是精确过滤（Event 按 `involvedObject.name`），不是模糊匹配。过滤后总量超过 1000 条按 50001 失败，不返回截断的资源树。分页读取 live 数据，两次请求之间对象可能变化。
@@ -72,6 +84,19 @@
 资源树复用同一请求内的列表。仅取一页时，读取 Deployment、ReplicaSet、Pod 和 Service 各一次，历史视图直接使用返回的副本集。展开事件时独立读取 Deployment、ReplicaSet、Pod、Event 各一次。分页、重试都会增加请求数。副本集只能反映 Kubernetes 保留的修订，发布记录应从发布系统读取。
 
 Kubernetes 不保证跨资源类型的全局原子快照。服务端校验缓存和实时对象的 UID，以及每条归属关系。SDK 分别返回同步时间和实时采样时间，默认同步上限 90 秒、采样上限 15 秒、时钟偏差 3 秒。调用方展示事件前还应比对本次事件的 `DeploymentUID` 和树根 UID。事件消息可能包含业务信息，项目视图可只展示类型、原因、次数、时间和归属名称。
+
+## 按名实时读取 ConfigMap 与 Deployment
+
+需要与刚写入的快照做 `resourceVersion` 严格相等核验时，同步缓存的采样时间无法满足要求。观察凭据提供两项直接向 apiserver 发 GET 的只读能力，不读同步缓存，失败时也不回落到缓存。
+
+| Go 调用 | `apiGroup` / `resource` | 策略必须包含 | 返回内容 |
+| --- | --- | --- | --- |
+| `GetLiveDeployment` | `apps` / `deployments`（`name` 为 `targets` 中登记的 Deployment） | `deployments` | `metadata.uid`、`resourceVersion`、`generation`、`spec.replicas`、`spec.paused`、目标容器的镜像、`imagePullSecrets` 名称，以及 `status.observedGeneration`、`replicas`、`readyReplicas`、`availableReplicas`、`updatedReplicas`、`unavailableReplicas` |
+| `GetConfigMap` | ``（core） / `configmaps`（`name` 为 `configMaps` 白名单中的名字） | `deployments`、`configmaps` 和 `configMaps` 名单 | `metadata.name`、`namespace`、`uid`、`resourceVersion` 与 `data` 原样返回 |
+
+- 两项请求都只接受单条查询：`pageNum`、`pageSize` 均为 1，不得携带 `aliveType`、`orderBy`、`sortOrder`。名字不在授权范围、资源未授权或参数不符时，在访问 apiserver 前返回 Forbidden。
+- 实时读取会核对响应的名称、命名空间、UID 与 `resourceVersion`，并拒绝重定向、非 200 响应和超大响应。Deployment 只保留目标容器，sidecar、环境变量与 Secret 内容不外送；`imagePullSecrets` 仅返回名称。ConfigMap 的 `data` 原样返回，调用方只应展示自己预期且已授权的键。
+- 响应携带服务端 `observedAt`（Unix 秒）。缺少对象、响应不完整或读取失败时返回错误，调用方应停止比较，不要用缓存或上一次结果代替。
 
 ## 轮换和撤销
 

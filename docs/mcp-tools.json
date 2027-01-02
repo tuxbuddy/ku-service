@@ -922,10 +922,31 @@
       "name": "list_clusters",
       "description": "列出当前用户可访问的所有 K8s 集群",
       "inputSchema": {
-        "type": "object",
-        "properties": {},
+        "additionalProperties": false,
+        "properties": {
+          "continueToken": {
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
+            "type": "string"
+          }
+        },
         "required": [],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true
@@ -950,27 +971,47 @@
       "name": "list_custom_resources",
       "description": "列出指定 CRD 类型的自定义资源实例（依赖集群同步状态）",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
+          "apiGroup": {
+            "description": "自定义资源 API Group",
+            "type": "string"
+          },
           "clusterId": {
-            "type": "string",
-            "description": "K8s 集群 ID"
+            "description": "K8s 集群 ID",
+            "type": "string"
+          },
+          "continueToken": {
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
           },
           "namespace": {
-            "type": "string",
-            "description": "K8s 命名空间（可选，留空时跨命名空间查询）"
-          },
-          "apiGroup": {
-            "type": "string",
-            "description": "自定义资源 API Group"
-          },
-          "resource": {
-            "type": "string",
-            "description": "自定义资源名称（复数形式）"
+            "description": "K8s 命名空间（可选，留空时跨命名空间查询）",
+            "type": "string"
           },
           "namespaced": {
-            "type": "boolean",
-            "description": "是否命名空间级别"
+            "description": "是否命名空间级别",
+            "type": "boolean"
+          },
+          "resource": {
+            "description": "自定义资源名称（复数形式）",
+            "type": "string"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -980,7 +1021,7 @@
           "resource",
           "namespaced"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true
@@ -1005,21 +1046,41 @@
       "name": "list_endpoints",
       "description": "列出集群/命名空间的端点（Endpoints 或 EndpointSlice）。K8s >= 1.21 走 discovery.k8s.io/v1 EndpointSlice，< 1.21 降级到 v1/endpoints。危险度 LOW。示例：list_endpoints(clusterId=\"1493857aab1\", namespace=\"default\")",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
           "clusterId": {
-            "type": "string",
-            "description": "K8s 集群 ID"
+            "description": "K8s 集群 ID",
+            "type": "string"
+          },
+          "continueToken": {
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
           },
           "namespace": {
-            "type": "string",
-            "description": "K8s 命名空间（可选，省略则全集群）"
+            "description": "K8s 命名空间（可选，省略则全集群）",
+            "type": "string"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "clusterId"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true
@@ -1044,26 +1105,42 @@
       "name": "list_events",
       "description": "列出指定集群下事件（namespace 可选；不指定或为空时返回该集群所有命名空间的事件）",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
           "clusterId": {
-            "type": "string",
-            "description": "K8s 集群 ID"
+            "description": "K8s 集群 ID",
+            "type": "string"
           },
-          "namespace": {
-            "type": "string",
-            "description": "K8s 命名空间（可选；不指定或为空时返回该集群所有 ns 的事件）"
+          "continueToken": {
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
           },
           "limit": {
-            "type": "integer",
-            "description": "返回事件数量上限（默认 50）"
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "K8s 命名空间（可选；不指定或为空时返回该集群所有 ns 的事件）",
+            "type": "string"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "clusterId",
           "limit"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true
@@ -1088,39 +1165,51 @@
       "name": "list_k8s",
       "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kubuddy-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "clusterId": {
-            "type": "string",
-            "description": "K8s 集群 ID"
-          },
           "apiGroup": {
-            "type": "string",
-            "description": "K8s API Group，如 apps、\"\"（core 组）"
+            "description": "K8s API Group，如 apps、\"\"（core 组）",
+            "type": "string"
           },
-          "resource": {
-            "type": "string",
-            "description": "K8s 资源名称，如 deployments、pods、configmaps"
-          },
-          "namespace": {
-            "type": "string",
-            "description": "K8s 命名空间；不传或传 \"*\" = 当前用户被授权的全部命名空间（cluster-scoped 资源可不传）"
-          },
-          "fieldSelector": {
-            "type": "string",
-            "description": "K8s field selector（服务端过滤），如 status.podIP=10.244.3.5、spec.nodeName=node-1。多个条件用逗号分隔（AND）。pods 的 status.podIP / spec.nodeName / metadata.name 走缓存精确匹配，其它字段直查 apiserver。"
-          },
-          "labelSelector": {
-            "type": "string",
-            "description": "K8s label selector（服务端过滤），如 app=nginx。非空时直查 apiserver。"
-          },
-          "limit": {
-            "type": "integer",
-            "description": "返回条数上限（默认 50，最大 500）"
+          "clusterId": {
+            "description": "K8s 集群 ID",
+            "type": "string"
           },
           "continueToken": {
-            "type": "string",
-            "description": "直查分页游标：把上一次直查返回的 meta.continueToken 原样传回即可继续翻页。仅直查路径支持；缓存路径（meta.cacheable=true 且未带 labelSelector）传入会返回 invalid argument"
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
+          },
+          "fieldSelector": {
+            "description": "K8s field selector（服务端过滤），如 status.podIP=10.244.3.5、spec.nodeName=node-1。多个条件用逗号分隔（AND）。pods 的 status.podIP / spec.nodeName / metadata.name 走缓存精确匹配，其它字段直查 apiserver。",
+            "type": "string"
+          },
+          "labelSelector": {
+            "description": "K8s label selector（服务端过滤），如 app=nginx。非空时直查 apiserver。",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "K8s 命名空间；不传或传 \"*\" = 当前用户被授权的全部命名空间（cluster-scoped 资源可不传）",
+            "type": "string"
+          },
+          "resource": {
+            "description": "K8s 资源名称，如 deployments、pods、configmaps",
+            "type": "string"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -1128,7 +1217,7 @@
           "apiGroup",
           "resource"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true
@@ -1153,16 +1242,36 @@
       "name": "list_namespaces",
       "description": "列出指定集群的命名空间",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
           "clusterId": {
+            "type": "string"
+          },
+          "continueToken": {
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
             "type": "string"
           }
         },
         "required": [
           "clusterId"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true
@@ -1239,22 +1348,42 @@
       "name": "list_workloads",
       "description": "列出指定集群/命名空间的工作负载（Deployment/StatefulSet/DaemonSet）",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
           "clusterId": {
-            "type": "string",
-            "description": "K8s 集群 ID"
+            "description": "K8s 集群 ID",
+            "type": "string"
+          },
+          "continueToken": {
+            "description": "Pass meta.continueToken from the previous page without modification.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
           },
           "namespace": {
-            "type": "string",
-            "description": "K8s 命名空间"
+            "description": "K8s 命名空间",
+            "type": "string"
+          },
+          "view": {
+            "default": "summary",
+            "description": "Summary by default. Use table for columns and rows, full for original fields.",
+            "enum": [
+              "summary",
+              "table",
+              "full"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "clusterId",
           "namespace"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true

@@ -206,22 +206,10 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 		return
 	}
 
-	// ---- GET 分流（审计 M9）----
-	// 对齐原版 McpAuthenticationFilter:149 与 :281-285 的 isSseGet 分支：
-	// GET **不读 body、不查 session、不查 Accept**，认证成功后直接进 SSE。
-	// 此前 Go 对 GET 也做 json.Unmarshal(空体) ⇒ 解析失败即 401
-	// "Authentication failed" ⇒ 有效凭据的 GET /mcp 恒 401。
-	//
-	// ⚠️ 完成度：原版 GET 由 Spring AI 传输层持有 text/event-stream 长连接
-	//（该实现位于依赖 jar，本仓无源码 ⇒ 具体帧形态未证实）；本复刻的 /mcp 是
-	// 请求-响应形态（POST 的 SSE 帧也是整帧写出即关连接），这里回
-	// 200 + text/event-stream 头 + 空流，长连接保持未复刻。
+	// A GET may be opened before initialize. If a session is supplied, it
+	// must belong to the authenticated user, just like the POST transport.
 	if string(c.Method()) == consts.MethodGet {
-		c.Response.Header.Set("Vary", "origin,access-control-request-method,access-control-request-headers,accept-encoding")
-		response.SecHeaders(c)
-		c.Response.Header.Set("Content-Type", "text/event-stream")
-		c.Response.Header.Set("Cache-Control", "no-cache")
-		c.Data(consts.StatusOK, "text/event-stream", nil)
+		s.mcpOpenStream(c, user)
 		return
 	}
 
@@ -239,7 +227,7 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 			mcpWhiteLabel(c, 400, "Session ID missing", mcp.StackLineSessionIDMissed)
 			return
 		}
-		if !mcpSessionExists(sessionID) {
+		if !mcpSessionOwnedBy(sessionID, user.ID) {
 			mcpWhiteLabel(c, 404, "Session not found: "+sessionID, mcp.StackLineSessionNotFound)
 			return
 		}
@@ -260,6 +248,7 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 		// register + recordLastClientInfo）：plan.client_name 与审计的
 		// client_name/client_version/user_agent 都取它。
 		mcpRecordClientInfo(user.ID, req.Params)
+		mcpRecordClientInfo("session/"+sessionID, req.Params)
 		mcpStoreSession(&mcpSession{
 			ID: sessionID, UserID: user.ID, Username: user.Username, CreatedAt: time.Now(),
 		})
@@ -296,8 +285,11 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 			return
 		}
 		visible := mcpVisibleTools(s.Conf.LoadMcp(), authority, s)
-		listResult := orderedmap.New()
-		listResult.Put("tools", visible)
+		listResult, err := agentCatalog(visible, s.agentPolicy(), req.Params)
+		if err != nil {
+			writeSSE(c, sessionID, req.ID, jsonRPCError(req.ID, -32602, err.Error()))
+			return
+		}
 		writeSSE(c, sessionID, req.ID, jsonRPCResult(req.ID, listResult))
 
 	case "tools/call":
@@ -306,12 +298,19 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 		if args == nil {
 			args = map[string]any{}
 		}
+		if mcp.IsPagedTool(name) {
+			view := mcpArg(args, "view")
+			if (view != "" && view != "table" && view != "summary" && view != "full") || mcpArgInt(args, "limit", 50) < 1 {
+				writeSSE(c, sessionID, req.ID, jsonRPCError(req.ID, -32602, "Invalid view or limit"))
+				return
+			}
+		}
 		result, callErr := s.callMCPTool(c, user, name, args)
 		if callErr != nil {
 			writeSSE(c, sessionID, req.ID, mcpToolError(req.ID, name, callErr))
 			return
 		}
-		writeSSE(c, sessionID, req.ID, jsonRPCResult(req.ID, result))
+		writeSSE(c, sessionID, req.ID, jsonRPCResult(req.ID, agentResult(name, args, result, s.agentPolicy())))
 
 	case "resources/subscribe":
 		// ISSUE-010：MCP 资源订阅入口（对齐原 McpCustomHandlerRegistration
@@ -337,6 +336,7 @@ func (s *Services) handleMCP(c *app.RequestContext) {
 		}
 		result := orderedmap.New().
 			Put("subscriptionId", subID).
+			Put("mcpStreamEndpoint", "/mcp?subscriptionId="+subID).
 			Put("sseEndpoint", "/mcp-subscriptions/"+subID+"?sessionId="+sessionIDSub).
 			Put("expiresAt", time.Now().UTC().Add(mcpSseSubscriptionTTL).Format(time.RFC3339))
 		writeSSE(c, sessionID, req.ID, jsonRPCResult(req.ID, result))
@@ -512,6 +512,13 @@ func (s *Services) callMCPTool(c *app.RequestContext, user *auth.User, name stri
 		return mcpGateBlockedResult(name, tool, gateOn), nil
 	}
 
+	if !gateOn && planStepAllowedTools[name] && !mcpArgBool(args, "dryRun") {
+		d, err := s.agentDecide(user, mcpRequestClient(c, user.ID).name, []agentTarget{agentTargetFromArgs(name, args)}, false)
+		if err != nil || d.Decision == agentDeny {
+			s.mcpAuditGateBlocked(c, user, name, args)
+			return mcpPlanErrorText("审批策略禁止该操作"), nil
+		}
+	}
 	h, ok := mcpHandlers[name]
 	if !ok {
 		s.mcpAuditToolCall(c, user, name, args, "工具 "+name+" 尚未实现", consts.StatusInternalServerError)
@@ -656,7 +663,7 @@ func (s *Services) mcpAuditToolCall(c *app.RequestContext, user *auth.User, name
 			source = user.Source
 		}
 	}
-	client := mcpLastClient(userID)
+	client := mcpRequestClient(c, userID)
 	userAgent := "mcp/unknown"
 	if client.name != "unknown" {
 		userAgent = client.name + "/" + client.version
@@ -721,7 +728,7 @@ func (s *Services) mcpAuditGateBlocked(c *app.RequestContext, user *auth.User, n
 			source = user.Source
 		}
 	}
-	client := mcpLastClient(userID)
+	client := mcpRequestClient(c, userID)
 	clusterID, _ := args["clusterId"].(string)
 	reqID := strings.TrimSpace(string(c.GetHeader("X-Request-Id")))
 	if reqID == "" {
@@ -772,7 +779,7 @@ func (s *Services) mcpAuditGateHidden(c *app.RequestContext, user *auth.User, na
 			source = user.Source
 		}
 	}
-	client := mcpLastClient(userID)
+	client := mcpRequestClient(c, userID)
 	clusterID, _ := args["clusterId"].(string)
 	reqID := strings.TrimSpace(string(c.GetHeader("X-Request-Id")))
 	if reqID == "" {
@@ -855,6 +862,17 @@ var mcpLastClientInfo = cache.NewLocalCache[mcpClientInfo](cache.LocalConfig[mcp
 
 // mcpRecordClientInfo 记录 params.clientInfo（对齐原
 // McpAuthenticationFilter:190-208：有 clientInfo 才登记，缺字段落 unknown）。
+// A second client for this user must never change the identity of a plan
+// created on the first session. The name is self-reported, not an auth factor.
+func mcpRequestClient(c *app.RequestContext, userID string) mcpClientInfo {
+	if c != nil {
+		if id := strings.TrimSpace(string(c.GetHeader("Mcp-Session-Id"))); id != "" {
+			return mcpLastClient("session/" + id)
+		}
+	}
+	return mcpLastClient(userID)
+}
+
 func mcpRecordClientInfo(userID string, params map[string]any) {
 	ci, ok := params["clientInfo"].(map[string]any)
 	if !ok {

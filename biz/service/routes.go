@@ -25,6 +25,9 @@ import (
 //	· 平台自身健康信息仍可从原版就有的 /api/health.kubuddy.cn/v4/diagnostics 取得
 //	  （platform.version / uptimeSeconds / 数据库连接池）。
 func (s *Services) RegisterRoutes(h *server.Hertz) {
+	h.POST("/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/file-actions", s.podFileActions)
+	s.registerAgentGovernance(h)
+	h.POST(v3MigrationPath, s.migrateV3)
 	registerHeadForGet(h)
 
 }

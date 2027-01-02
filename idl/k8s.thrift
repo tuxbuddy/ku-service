@@ -209,7 +209,7 @@ struct KubuddyProxyController_get_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "protocol");
+  5: string path (api.path = "path");
   6: binary body (api.body = "body");
 }
 
@@ -219,7 +219,7 @@ struct KubuddyProxyController_post_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "protocol");
+  5: string path (api.path = "path");
   6: binary body (api.body = "body");
 }
 
@@ -229,7 +229,7 @@ struct KubuddyProxyController_patch_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "protocol");
+  5: string path (api.path = "path");
   6: binary body (api.body = "body");
 }
 
@@ -239,7 +239,7 @@ struct KubuddyProxyController_delete_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "protocol");
+  5: string path (api.path = "path");
   6: binary body (api.body = "body");
 }
 
@@ -249,7 +249,7 @@ struct KubuddyProxyController_put_req {
   2: string clusterIdOrName (api.path = "clusterIdOrName");
   3: string namespace (api.path = "namespace");
   4: string resource (api.path = "resource");
-  5: string path (api.path = "protocol");
+  5: string path (api.path = "path");
   6: binary body (api.body = "body");
 }
 

@@ -874,7 +874,7 @@ type KubuddyProxyControllerGetReq struct {
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
 	Resource         string `thrift:"resource,4" json:"resource" path:"resource"`
-	Path             string `thrift:"path,5" json:"path" path:"protocol"`
+	Path             string `thrift:"path,5" json:"path" path:"path"`
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
@@ -922,7 +922,7 @@ type KubuddyProxyControllerPostReq struct {
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
 	Resource         string `thrift:"resource,4" json:"resource" path:"resource"`
-	Path             string `thrift:"path,5" json:"path" path:"protocol"`
+	Path             string `thrift:"path,5" json:"path" path:"path"`
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
@@ -970,7 +970,7 @@ type KubuddyProxyControllerPatchReq struct {
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
 	Resource         string `thrift:"resource,4" json:"resource" path:"resource"`
-	Path             string `thrift:"path,5" json:"path" path:"protocol"`
+	Path             string `thrift:"path,5" json:"path" path:"path"`
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
@@ -1018,7 +1018,7 @@ type KubuddyProxyControllerDeleteReq struct {
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
 	Resource         string `thrift:"resource,4" json:"resource" path:"resource"`
-	Path             string `thrift:"path,5" json:"path" path:"protocol"`
+	Path             string `thrift:"path,5" json:"path" path:"path"`
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 
@@ -1066,7 +1066,7 @@ type KubuddyProxyControllerPutReq struct {
 	ClusterIdOrName  string `thrift:"clusterIdOrName,2" json:"clusterIdOrName" path:"clusterIdOrName"`
 	Namespace        string `thrift:"namespace,3" json:"namespace" path:"namespace"`
 	Resource         string `thrift:"resource,4" json:"resource" path:"resource"`
-	Path             string `thrift:"path,5" json:"path" path:"protocol"`
+	Path             string `thrift:"path,5" json:"path" path:"path"`
 	Body             []byte `thrift:"body,6" form:"body" json:"body"`
 }
 

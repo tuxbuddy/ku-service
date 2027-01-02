@@ -35,7 +35,7 @@ func newTaskSummaryServices(t *testing.T) *Services {
 	if err != nil {
 		t.Fatalf("打开内存库失败: %v", err)
 	}
-	models := []any{&db.TableMCPChangePlan{}, &db.TableMCPChangePlanStep{}, &db.TableSystemConfig{}}
+	models := []any{&db.TableMCPChangePlan{}, &db.TableMCPChangePlanStep{}, &db.TableMCPPlanEvent{}, &db.TableSystemConfig{}}
 	if err := d.AutoMigrate(models...); err != nil {
 		t.Fatalf("建表失败: %v", err)
 	}

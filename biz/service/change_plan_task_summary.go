@@ -66,18 +66,22 @@ const planTaskUngroupedKey = "__ungrouped__"
 
 // planSummaryRow 是摘要聚合用的 plan 投影。
 type planSummaryRow struct {
-	PlanID       string
-	ClientTaskID string
-	TaskTitle    string
-	ClientName   string
-	Description  string
-	Status       string
-	CreatedAt    time.Time
-	ExpiresAt    *time.Time
+	DeclaredID    string
+	DeclaredTitle string
+	PlanID        string
+	ClientTaskID  string
+	TaskTitle     string
+	ClientName    string
+	Description   string
+	Status        string
+	CreatedAt     time.Time
+	ExpiresAt     *time.Time
 }
 
 // planTaskGroup 是摘要分组（对齐上游 McpChangePlanService.TaskGroup）。
 type planTaskGroup struct {
+	declarations    map[string]bool
+	clients         map[string]bool
 	taskID          string
 	taskTitle       string
 	clientName      string
@@ -120,15 +124,25 @@ func (s *Services) taskSummary(ctx context.Context, c *app.RequestContext, req a
 		response.Fail(c, http.StatusInternalServerError, "查询变更计划失败")
 		return
 	}
-	conflictFlags, err := s.planConflictFlags(u.ID, rows)
-	if err != nil {
-		// 上游把冲突检测包在容错里（conflictsByPlan 内部 try/catch）⇒ 冲突数按 0 处理。
-		conflictFlags = map[string]bool{}
+	scope, err := s.planConflictScope(u.ID, rows)
+	review := c.Query("groupBy") == "changeSet"
+	if err != nil && review {
+		response.Fail(c, http.StatusInternalServerError, "未能核对计划步骤，请刷新后重试")
+		return
+	}
+	conflictFlags := planConflictFlags(rows, scope)
+	var details map[string]agentGroupDetail
+	if review {
+		details = agentBuildGroups(rows, scope)
 	}
 	groups := summarizePlanTaskGroups(rows, conflictFlags)
 	out := make([]*orderedmap.Map, 0, len(groups))
 	for _, g := range groups {
-		out = append(out, g.toView())
+		view := g.toView()
+		if d, ok := details[g.taskID]; ok {
+			view.Put("groupEvidence", d.Reasons).Put("members", d.Members)
+		}
+		out = append(out, view)
 	}
 	emitPlanJSON(c, http.StatusOK, out)
 }
@@ -147,6 +161,10 @@ func (s *Services) planSummaryRows(userID, status string) ([]planSummaryRow, err
 		return nil, err
 	}
 	tasks := s.planTaskColumns(plans)
+	review, err := s.agentReviewGroups(userID, plans)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]planSummaryRow, 0, len(plans))
 	for i := range plans {
 		p := &plans[i]
@@ -161,6 +179,11 @@ func (s *Services) planSummaryRows(userID, status string) ([]planSummaryRow, err
 		if t, ok := tasks[p.ID]; ok {
 			row.ClientTaskID = t.clientTaskID
 			row.TaskTitle = t.taskTitle
+		}
+		row.DeclaredID, row.DeclaredTitle = row.ClientTaskID, row.TaskTitle
+		if group, ok := review[p.ID]; ok {
+			row.ClientTaskID = group.ID
+			row.TaskTitle = group.Title
 		}
 		out = append(out, row)
 	}
@@ -258,6 +281,12 @@ func planTaskID(clientTaskID string) string {
 
 // add 累加一个 plan 到分组（对齐上游 TaskGroup.add）。
 func (g *planTaskGroup) add(row planSummaryRow, hasConflict bool) {
+	if g.declarations == nil {
+		g.declarations = map[string]bool{}
+		g.clients = map[string]bool{}
+	}
+	g.declarations[row.DeclaredID+"\x00"+row.DeclaredTitle] = true
+	g.clients[row.ClientName] = true
 	g.planIDs = append(g.planIDs, row.PlanID)
 	if g.taskTitle == "" && strings.TrimSpace(row.TaskTitle) != "" {
 		g.taskTitle = strings.TrimSpace(row.TaskTitle)
@@ -331,6 +360,12 @@ func (g *planTaskGroup) toView() *orderedmap.Map {
 		view.Put("oldestExpiresAt", mcpMillisISO(*g.oldestExpiresAt))
 	}
 	view.Put("planIds", g.planIDs)
+	if len(g.declarations) > 1 {
+		view.Put("declarationMismatch", true)
+	}
+	if len(g.clients) > 1 {
+		view.Put("mixedClients", true)
+	}
 	return view
 }
 
@@ -353,15 +388,8 @@ type planConflict struct {
 
 // planConflictFlags 判定每个摘要 plan 是否存在冲突
 // （对齐上游 conflictsByPlan：只保留「比它更新的 plan」带来的冲突）。
-func (s *Services) planConflictFlags(userID string, rows []planSummaryRow) (map[string]bool, error) {
+func planConflictFlags(rows []planSummaryRow, scope []planConflictScopePlan) map[string]bool {
 	flags := map[string]bool{}
-	if len(rows) == 0 {
-		return flags, nil
-	}
-	scope, err := s.planConflictScope(userID, rows)
-	if err != nil {
-		return nil, err
-	}
 	detected := detectPlanConflicts(scope)
 	byID := map[string]planConflictScopePlan{}
 	for _, p := range scope {
@@ -391,7 +419,7 @@ func (s *Services) planConflictFlags(userID string, rows []planSummaryRow) (map[
 			}
 		}
 	}
-	return flags, nil
+	return flags
 }
 
 // planConflictScope 构造冲突检测作用域（对齐上游 conflictsByPlan 的 scope 装配）。

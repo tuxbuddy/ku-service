@@ -154,6 +154,10 @@ func (s *Services) proxyMetricsDashboard(c *app.RequestContext, clusterID, path,
 		return
 	}
 	body, err := clusterGet(cli, path)
+	if e, ok := errors.AsType[*apiServerError](err); ok && e.status == http.StatusNotFound && strings.HasPrefix(path, "/api/v1/namespaces/kubuddy/services/http:metrics-scraper:8000/proxy/") {
+		path = strings.Replace(path, "/namespaces/kubuddy/", "/namespaces/kuboard/", 1)
+		body, err = clusterGet(cli, path)
+	}
 	if err != nil {
 		response.OK(c, metricsServerError(clusterID, cli.Host+path, err, "metrics-scraper not installed or dashboard not available"))
 		return

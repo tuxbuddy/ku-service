@@ -124,7 +124,7 @@ func (s *Services) fileTransferExec(clusterID, namespace, pod, container string,
 		return "", &fileTransferError{status: http.StatusInternalServerError, message: err.Error()}
 	}
 
-	var errb bytes.Buffer
+	errb := fileOutput{limit: 32 << 10}
 	if stdout == nil {
 		stdout = io.Discard
 	}
@@ -136,7 +136,7 @@ func (s *Services) fileTransferExec(clusterID, namespace, pod, container string,
 		Stderr: &errb,
 		Tty:    false,
 	})
-	stderr := errb.String()
+	stderr := errb.buffer.String()
 	if streamErr != nil {
 		msg := strings.TrimSpace(stderr)
 		if msg == "" {
@@ -387,6 +387,12 @@ func (s *Services) fileTransferStat(clusterID, namespace, pod, container, path s
 	stderr, runErr := s.fileTransferExec(clusterID, namespace, pod, container,
 		[]string{"ls", "-ldQ", "--color=never", path}, nil, &stdout, fileTransferStatTimeout)
 	out := strings.TrimSpace(stdout.String())
+	// BusyBox ls omits GNU -Q and --color support.
+	if out == "" && runErr != nil && strings.HasPrefix(path, "/") {
+		stdout.Reset()
+		stderr, runErr = s.fileTransferExec(clusterID, namespace, pod, container, []string{"ls", "-ld", path}, nil, &stdout, fileTransferStatTimeout)
+		out = strings.TrimSpace(stdout.String())
+	}
 	if out == "" {
 		msg := strings.TrimSpace(stderr)
 		if msg == "" && runErr != nil {

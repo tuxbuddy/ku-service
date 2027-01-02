@@ -56,6 +56,13 @@ func Contract(keys *auth.KeyManager, staticDir string, d *gorm.DB) app.HandlerFu
 			return
 		}
 
+		// A fixed, inert sandbox document. Never forward this request or its
+		// parameters to an upstream. Proxy RPCs still use the normal auth path.
+		if path == serviceViewPath && (method == "GET" || method == "HEAD") {
+			serveServiceView(c, method == "GET")
+			return
+		}
+
 		// Keep unknown API groups out of authentication, authorization and the
 		// SPA catch-all. Kubernetes requests use /k8s-api and /k8s-proxy.
 		if rest, ok := strings.CutPrefix(path, "/api/"); ok {

@@ -292,6 +292,15 @@ func mcpWriteApplyK8s(user *auth.User, args map[string]any) (*orderedmap.Map, er
 	body, _ := json.Marshal(obj)
 	_, status, _ := mcpDo(cl, http.MethodGet, objPath, nil)
 	exists := status == http.StatusOK
+	if guard, _ := args["__kuGuard"].(*agentBaseline); guard != nil {
+		if (guard.Missing && status != http.StatusNotFound) || (!guard.Missing && !exists) {
+			return mcpToolContent(mcpResultError("目标已变化，请重新创建计划", nil)), nil
+		}
+		if guard.version != "" {
+			meta["resourceVersion"] = guard.version
+			body, _ = json.Marshal(obj)
+		}
+	}
 
 	// 原版判据分两次授权：create 打头，对象已存在时再要 update。
 	method, path := http.MethodPost, base+"/"+resource
@@ -316,6 +325,11 @@ func mcpWriteApplyK8s(user *auth.User, args map[string]any) (*orderedmap.Map, er
 		return mcpToolContent(mcpResultError("apply failed: "+mcpHTTPErrorText(code, string(resp)), nil)), nil
 	}
 
+	// Capture the write response directly. A subsequent GET could already
+	// contain a third party's newer changes, making a rollback unsafe.
+	if g, _ := args["__kuGuard"].(*agentBaseline); g != nil && !dryRun && !g.Missing && resource != "secrets" && len(resp) <= 60000 {
+		g.applied = new(string(resp))
+	}
 	data := orderedmap.New()
 	data.Put("kind", kind)
 	data.Put("name", name)
@@ -885,6 +899,7 @@ func mcpScaleWorkload(c *app.RequestContext, user *auth.User, args map[string]an
 	// /scale 子资源 + merge-patch（原版 WorkloadExtTools.scale_workload 同款）。
 	// 直接 PATCH 工作负载本身会绕开 scale 子资源的并发写语义。
 	patch := orderedmap.New().Put("spec", orderedmap.New().Put("replicas", replicas))
+	agentGuardPatch(patch, args)
 	body, _ := json.Marshal(patch)
 	path := mcpK8sPath("apps", normalized+"s", namespace, name) + "/scale"
 	if dryRun {
@@ -987,6 +1002,7 @@ func mcpRollbackWorkload(c *app.RequestContext, user *auth.User, args map[string
 			"rollback failed: revision "+strconv.Itoa(revision)+" has no pod template", nil)), nil
 	}
 	patch := orderedmap.New().Put("spec", orderedmap.New().Put("template", template))
+	agentGuardPatch(patch, args)
 	body, _ := json.Marshal(patch)
 	path := mcpK8sPath("apps", "deployments", namespace, name)
 	if dryRun {
@@ -1068,6 +1084,7 @@ func mcpRestartWorkload(c *app.RequestContext, user *auth.User, args map[string]
 	patch := orderedmap.New().Put("spec", orderedmap.New().Put(
 		"template", orderedmap.New().Put("metadata", orderedmap.New().Put(
 			"annotations", orderedmap.New().Put("kubectl.kubernetes.io/restartedAt", now)))))
+	agentGuardPatch(patch, args)
 	body, _ := json.Marshal(patch)
 	path := mcpK8sPath("apps", normalized+"s", namespace, name)
 	if dryRun {

@@ -771,6 +771,7 @@ func planEventLogPurgeBefore(before time.Time, batchSize int) int {
 	}
 	var rows []db.TableMCPPlanEvent
 	if err := Current().DB.Where("create_time < ?", before).
+		Where("event NOT IN ? OR NOT EXISTS (SELECT 1 FROM kb_mcp_change_plan AS p WHERE p.id = kb_mcp_plan_event.plan_id AND p.status IN ?)", []string{agentExtensionEvent, agentGroupingEvent}, []string{"CREATED", "PENDING", "APPROVED", "APPLYING"}).
 		Order("id ASC").Limit(batchSize).Find(&rows).Error; err != nil {
 		return 0
 	}

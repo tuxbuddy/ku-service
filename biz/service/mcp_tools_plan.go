@@ -246,7 +246,7 @@ func mcpCreatePlan(c *app.RequestContext, user *auth.User, args map[string]any) 
 	now := time.Now()
 	// L3（原 createEmptyPlan :52-56 三件套）：sessionId + clientName 此前不写
 	// ⇒ 列表按 clientName 过滤永远筛不到、审计缺 client 维度。
-	clientName := mcpLastClient(user.ID).name
+	clientName := mcpRequestClient(c, user.ID).name
 	plan := db.TableMCPChangePlan{
 		ID:             mcpShortUID(),
 		UserID:         user.ID,
@@ -367,6 +367,10 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 	}
 
 	// dry-run 预检（写入用 dryRun=true 调用子工具）
+	target := agentTargetFromArgs(toolName, stepArgs)
+	if !Current().agentToolAvailable(toolName, target.Cluster) {
+		return mcpPlanErrorText("该写工具未启用"), nil
+	}
 	dryArgs := map[string]any{}
 	maps.Copy(dryArgs, stepArgs)
 	dryArgs["dryRun"] = true
@@ -379,7 +383,7 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 		return mcpPlanErrorText("append_step_to_plan failed: " + herr.Error()), nil
 	}
 	dryText := mcpContentText(dryContent)
-	dryOK := !strings.Contains(dryText, "\"success\":false")
+	dryOK := agentToolSucceeded(dryContent, dryText)
 
 	if !dryOK {
 		// 预检失败 ⇒ 不入库
@@ -393,6 +397,11 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 
 	// 入库 step（L3：step.danger_level 此前不写 ⇒ 审批 UI 的危险等级恒空；
 	// 对齐原 appendStepToPlan :84——缺省 MEDIUM）
+	baseline, err := agentReadBaseline(user, target)
+	if err != nil {
+		return mcpPlanErrorText("基线采集失败: " + err.Error()), nil
+	}
+	baselineData, _ := json.Marshal(baseline)
 	stepID := mcpShortUID()
 	argsJSON, _ := json.Marshal(stepArgs)
 	// 两个状态码建步即写 0：对齐原 toStepEntity（McpChangePlanRegistry.java:482/485）
@@ -406,20 +415,14 @@ func mcpAppendStepToPlan(c *app.RequestContext, user *auth.User, args map[string
 		Description:      description,
 		Approved:         true,
 		Status:           "PENDING",
-		DangerLevel:      new("MEDIUM"),
+		DangerLevel:      new(target.Danger),
 		ArgsJSON:         new(string(argsJSON)),
-		DryRunStatusCode: new(0),
-		ApplyStatusCode:  new(0),
+		DryRunStatusCode: new(200), DryRunAt: new(time.Now()), DryRunRespBody: new(string(baselineData)),
+		ApplyStatusCode: new(0),
 	}
-	if v, ok := stepArgs["clusterId"].(string); ok {
-		step.ClusterID = new(v)
-	}
-	if v, ok := stepArgs["namespace"].(string); ok {
-		step.Namespace = new(v)
-	}
-	if v, ok := stepArgs["resource"].(string); ok {
-		step.Resource = new(v)
-	}
+	step.ClusterID = new(target.Cluster)
+	step.Namespace = new(target.Namespace)
+	step.Resource = new(target.Resource)
 	if err := Current().appendPreflightedStep(user.ID, &step); err != nil {
 		return mcpPlanErrorText("append_step_to_plan failed: " + err.Error()), nil
 	}
@@ -500,19 +503,19 @@ func mcpFinalizePlan(c *app.RequestContext, user *auth.User, args map[string]any
 			"plan %s is not CREATED (current=%s)", planID, plan.Status)), nil
 	}
 
-	steps, _ := Current().mcpPlanStepsRows(planID)
+	steps, err := Current().mcpPlanStepsRows(planID)
+	if err != nil {
+		return mcpPlanErrorText("cannot load plan steps"), nil
+	}
 	if len(steps) == 0 {
 		return mcpPlanErrorText("plan " + planID + " has no steps; cannot finalize"), nil
 	}
-
-	res := Current().DB.Model(&db.TableMCPChangePlan{}).
-		Where("id = ? AND status = ?", planID, "CREATED").
-		Updates(map[string]any{"status": "PENDING"})
-	if res.Error != nil {
-		return mcpPlanErrorText("finalize failed: " + res.Error.Error()), nil
+	decision, err := Current().agentPlanDecision(user, plan, steps)
+	if err != nil {
+		return mcpPlanErrorText(err.Error()), nil
 	}
-	if res.RowsAffected == 0 {
-		return mcpPlanErrorText(fmt.Sprintf("plan %s is not CREATED", planID)), nil
+	if err := Current().agentFinalize(plan, steps, decision); err != nil {
+		return mcpPlanErrorText("finalize failed: " + err.Error()), nil
 	}
 	Current().mcpPlanAudit(&mcpPlanAuditSpec{
 		c:          c,
@@ -524,16 +527,22 @@ func mcpFinalizePlan(c *app.RequestContext, user *auth.User, args map[string]any
 		status:     http.StatusOK,
 		clusterID:  mcpPlanPrimaryCluster(steps),
 		reqBody:    orderedmap.New().Put("planId", planID).Put("stepCount", len(steps)),
-		respBody:   orderedmap.New().Put("planId", planID).Put("status", "PENDING"),
+		respBody:   orderedmap.New().Put("planId", planID).Put("status", plan.Status).Put("policy", decision),
 	})
 	// 原版 notifyPlanChanged(plan, "finalized")（McpChangePlanService:129）：
 	// 事件 status=PENDING —— 库已写、本地头状态随 CAS 同步。
-	plan.Status = "PENDING"
 	Current().notifyPlanSse(plan, "finalized", nil, nil)
+	if plan.Status == "APPROVED" {
+		Current().notifyPlanSse(plan, "approved", nil, nil)
+	}
+	if plan.Status == "REJECTED" {
+		Current().notifyPlanSse(plan, "rejected", nil, nil)
+	}
 
 	out := orderedmap.New()
 	out.Put("planId", planID)
-	out.Put("status", "PENDING")
+	out.Put("status", plan.Status)
+	out.Put("policy", decision)
 	out.Put("stepCount", len(steps))
 	return mcpPlanText(mcpPlanJSON(out)), nil
 }
@@ -636,6 +645,32 @@ func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (
 	// 入口 CAS：对齐原版 consumeApprovalToken → markApplyingByToken
 	// （McpChangePlanMapper.java：WHERE approval_token=? AND status='APPROVED'
 	// AND expires_at > NOW()）。affected==0 ⇒ 干净中止，绝不进 apply 循环。
+	steps, err := Current().mcpPlanStepsRows(planID)
+	if err != nil || len(steps) == 0 {
+		return mcpPlanErrorText("无法读取计划步骤"), nil
+	}
+	decision, err := Current().agentPlanDecision(user, plan, steps)
+	if err != nil {
+		return mcpPlanErrorText(err.Error()), nil
+	}
+	if decision.Decision == agentDeny || (derefStr(plan.ApproverUserID) == "policy" && decision.Decision != agentAllow) {
+		return mcpPlanErrorText("当前审批策略不允许执行，请重新创建计划"), nil
+	}
+	guards := map[string]*agentBaseline{}
+	for i := range steps {
+		st := &steps[i]
+		if !st.Approved || st.Status == "SKIPPED" || st.Status == "APPLIED" {
+			continue
+		}
+		if !Current().agentToolAvailable(st.ToolName, derefStr(st.ClusterID)) {
+			return mcpPlanErrorText("该写工具已停用"), nil
+		}
+		guard, err := agentCheckFreshness(user, st)
+		if err != nil {
+			return mcpPlanErrorText(err.Error()), nil
+		}
+		guards[st.ID] = guard
+	}
 	now := time.Now()
 	marked, casErr := Current().planMarkApplyingCAS(planID, approvalToken, now)
 	if casErr != nil {
@@ -646,7 +681,6 @@ func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (
 		return mcpPlanErrorText("invalid or already-consumed approval token"), nil
 	}
 
-	steps, _ := Current().mcpPlanStepsRows(planID)
 	applied, failed, skipped := 0, 0, 0
 	stopped := false
 	stepViews := make([]any, 0, len(steps))
@@ -762,13 +796,18 @@ func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (
 			_ = json.Unmarshal([]byte(*st.ArgsJSON), &stepArgs)
 		}
 		stepArgs["dryRun"] = false
+		stepArgs["__kuGuard"] = guards[st.ID]
 
 		// ISSUE-010：apply 前 GET 对象快照（orig captureObjectSnapshot——
 		// 仅 apply_k8s；yaml 解析 name/ns + apiGroup/apiVersion 组 URL；NotFound ⇒ null；
 		// 任何异常 ⇒ null 不阻塞 apply）
 		var beforeObj, afterObj *string
-		if st.ToolName == "apply_k8s" {
-			beforeObj = planCaptureObjectSnapshot(&st, stepArgs)
+		if g := guards[st.ID]; st.ToolName == "apply_k8s" && g != nil && !g.Missing && g.version != "" && derefStr(st.Resource) != "secrets" {
+			if snapshot := planCaptureObjectSnapshot(&st, stepArgs); snapshot != nil && len(*snapshot) <= 60000 {
+				if _, rv, err := agentFingerprint([]byte(*snapshot)); err == nil && rv == g.version {
+					beforeObj = snapshot
+				}
+			}
 		}
 
 		handler, ok := mcpHandlers[st.ToolName]
@@ -789,7 +828,7 @@ func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (
 		} else {
 			text = herr.Error()
 		}
-		okApply := herr == nil && !strings.Contains(text, "\"success\":false")
+		okApply := herr == nil && agentToolSucceeded(content, text)
 		status := "APPLIED"
 		errMsg := ""
 		if !okApply {
@@ -801,9 +840,10 @@ func mcpApplyPlan(c *app.RequestContext, user *auth.User, args map[string]any) (
 			applied++
 		}
 
-		if st.ToolName == "apply_k8s" && status == "APPLIED" {
-			afterObj = planCaptureObjectSnapshot(&st, stepArgs)
+		if g := guards[st.ID]; g != nil && st.ToolName == "apply_k8s" && status == "APPLIED" {
+			afterObj = g.applied
 		}
+		delete(stepArgs, "__kuGuard")
 
 		updates := map[string]any{"status": status, "applied_at": time.Now()}
 		updates["before_obj_json"] = beforeObj

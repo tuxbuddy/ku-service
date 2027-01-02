@@ -885,3 +885,15 @@ func TestHelmMarketRepoMutationAudits(t *testing.T) {
 		t.Fatalf("delete_repo 审计不符: %+v", del)
 	}
 }
+
+// Helm's release store and resource builder obtain the namespace separately.
+// A chart may omit metadata.namespace, in which case the loader must supply it.
+func TestHelmReleaseNamespaceLoader(t *testing.T) {
+	for _, ns := range []string{"default", "ku-test", "other-space"} {
+		getter := &helmRESTClientGetter{namespace: ns}
+		got, overridden, err := getter.ToRawKubeConfigLoader().Namespace()
+		if err != nil || !overridden || got != ns {
+			t.Errorf("namespace=%q, overridden=%t, err=%v, want %q", got, overridden, err, ns)
+		}
+	}
+}

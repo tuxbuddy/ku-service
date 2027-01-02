@@ -1116,7 +1116,7 @@ func TestHandleMCPAuthMessages(t *testing.T) {
 // 并回写 plan danger_level；审计行带 client_name/session_id 维度。
 func TestMCPCreatePlanClientSessionAndDangerLevel(t *testing.T) {
 	s := newPlanSecServices(t)
-	mcpRecordClientInfo("u1", map[string]any{
+	mcpRecordClientInfo("session/sess-abc", map[string]any{
 		"clientInfo": map[string]any{"name": "claude-code", "version": "9.9.9"},
 	})
 	user := secUser("u1")

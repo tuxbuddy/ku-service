@@ -115,3 +115,31 @@ func TestMcpCORS(t *testing.T) {
 		})
 	}
 }
+
+func TestMcpConsoleSelfCheck(t *testing.T) {
+	for _, tc := range []struct {
+		method, site, mode, token string
+		allow                     bool
+	}{
+		{"POST", "same-origin", "same-origin", "Bearer example", true},
+		{"POST", "cross-site", "same-origin", "Bearer example", false},
+		{"POST", "same-origin", "cors", "Bearer example", false},
+		{"POST", "same-site", "same-origin", "Bearer example", false},
+		{"POST", "same-origin", "same-origin", "", false},
+		{"OPTIONS", "same-origin", "same-origin", "Bearer example", false},
+	} {
+		c := app.NewContext(0)
+		c.Request.SetMethod(tc.method)
+		c.Request.SetRequestURI("/mcp")
+		c.Request.Header.Set("Origin", "https://console.example")
+		c.Request.Header.Set("Sec-Fetch-Site", tc.site)
+		c.Request.Header.Set("Sec-Fetch-Mode", tc.mode)
+		c.Request.Header.Set("Authorization", tc.token)
+		next := false
+		c.SetHandlers(app.HandlersChain{mcpCORS(func() []string { return nil }), func(context.Context, *app.RequestContext) { next = true }})
+		c.Handlers()[0](context.Background(), c)
+		if next != tc.allow || len(c.Response.Header.Peek("Access-Control-Allow-Origin")) > 0 {
+			t.Errorf("%+v: next=%t", tc, next)
+		}
+	}
+}

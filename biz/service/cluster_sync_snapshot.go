@@ -198,7 +198,7 @@ func (s *Services) archiveSyncRows(ctx context.Context, ids []string, clusterNam
 		err := s.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 			cols := "id"
 			if clusterName != "" {
-				cols += ", k8s_namespace, k8s_kind, k8s_name, k8s_object_content"
+				cols += ", cluster_id, k8s_namespace, k8s_kind, k8s_name, k8s_object_content"
 			}
 			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select(cols).Where("id IN ?", chunk).Find(&removed).Error; err != nil {
 				return err
@@ -241,7 +241,7 @@ func (s *Services) archiveSyncRows(ctx context.Context, ids []string, clusterNam
 			if r.K8sObjectContent != nil {
 				content = json.RawMessage(*r.K8sObjectContent)
 			}
-			McpBroadcastResourceChange("k8s://"+clusterName+"/"+ns+"/"+r.K8sKind+"/"+r.K8sName, "DELETED", content)
+			McpBroadcastResourceChange("k8s://"+clusterName+"/"+ns+"/"+r.K8sKind+"/"+r.K8sName, "DELETED", content, mcpEventScope{ClusterID: r.ClusterID, APIGroup: apiGroup, Resource: resource, Namespace: ns})
 		}
 	}
 	return nil

@@ -19,6 +19,7 @@ import (
 
 	"github.com/tuxbuddy/kubuddy-service/model/mcp"
 	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
+	"github.com/tuxbuddy/kubuddy-service/pkg/authz"
 	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 	"github.com/tuxbuddy/kubuddy-service/pkg/orderedmap"
 	"github.com/tuxbuddy/kubuddy-service/pkg/response"
@@ -231,6 +232,11 @@ func (s *Services) approvePlan(ctx context.Context, c *app.RequestContext, req a
 			emitPlanJSON(c, consts.StatusOK, planError("plan "+plan.ID+" has no steps"))
 			return
 		}
+		decision, err := s.agentPlanDecision(u, plan, steps)
+		if err != nil || decision.Decision == agentDeny {
+			emitPlanJSON(c, consts.StatusOK, planError("当前策略禁止批准此计划"))
+			return
+		}
 		if err := s.approvePlanStepsAndHeader(plan, steps, r.StepIds, u); err != nil {
 			response.Fail(c, http.StatusInternalServerError, "审批失败: "+err.Error())
 			return
@@ -299,6 +305,17 @@ func (s *Services) approvePlanStepsAndHeader(plan *db.TableMCPChangePlan, steps 
 		approvedSet[id] = true
 	}
 	partial := len(stepIDs) > 0
+	if partial {
+		for _, st := range steps {
+			delete(approvedSet, st.ID)
+		}
+		if len(approvedSet) > 0 {
+			return errors.New("所选步骤不属于此计划")
+		}
+		for _, id := range stepIDs {
+			approvedSet[id] = true
+		}
+	}
 
 	now := time.Now()
 	updates := map[string]any{
@@ -328,7 +345,14 @@ func (s *Services) approvePlanStepsAndHeader(plan *db.TableMCPChangePlan, steps 
 				return err
 			}
 		}
-		return tx.Model(&db.TableMCPChangePlan{}).Where("id = ?", plan.ID).Updates(updates).Error
+		q := tx.Model(&db.TableMCPChangePlan{}).Where("id = ? AND user_id = ? AND status = ? AND (expires_at IS NULL OR expires_at > ?)", plan.ID, u.ID, "PENDING", time.Now()).Updates(updates)
+		if q.Error != nil {
+			return q.Error
+		}
+		if q.RowsAffected != 1 {
+			return errors.New("计划已过期或状态已变化")
+		}
+		return nil
 	})
 }
 
@@ -555,8 +579,27 @@ func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req 
 		return
 	}
 
-	rolledBack, failed, skipped := 0, 0, 0
+	if _, machine := c.Get("kb-access-key-id"); machine || auth.CheckAuthority(s.DB, u) != nil {
+		response.Fail(c, 403, "回滚需要有效的控制台登录会话")
+		return
+	}
+	// Check every eligible step against the current permissions before writing.
 	for i := range steps {
+		st := &steps[i]
+		if st.Status != "APPLIED" || st.ToolName != "apply_k8s" || derefStr(st.BeforeObjJSON) == "" {
+			continue
+		}
+		t := agentStepTarget(st)
+		a, err := auth.GetAuthority(s.DB, u.Source, u.ID)
+		if err != nil || t.Cluster == "" || t.Cluster != derefStr(st.ClusterID) || t.Resource == "secrets" ||
+			!mcpCanK8sScoped(a, t.APIGroup, t.Resource, authz.VerbGet, t.Cluster, t.Namespace) ||
+			!mcpCanK8sScoped(a, t.APIGroup, t.Resource, authz.VerbUpdate, t.Cluster, t.Namespace) {
+			response.Fail(c, 403, "无法确认快照目标或缺少当前读取和修改权限")
+			return
+		}
+	}
+	rolledBack, failed, skipped := 0, 0, 0
+	for i := len(steps) - 1; i >= 0; i-- {
 		st := &steps[i]
 		if st.Status != "APPLIED" {
 			skipped++
@@ -625,6 +668,7 @@ func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req 
 	s.notifyPlanSse(plan, "rolled_back", nil, nil)
 	emitPlanJSON(c, consts.StatusOK, orderedmap.New().
 		Put("success", true).
+		Put("rolledBack", rolledBack).Put("failed", failed).Put("skipped", skipped).
 		Put("planId", plan.ID).
 		Put("status", plan.Status).
 		Put("plan", view))
@@ -640,7 +684,9 @@ func (s *Services) rollbackPlan(ctx context.Context, c *app.RequestContext, req 
 // 数据竞争，且可能把别人的失败原因写进当前 step 的 error_message。改为返回值局部化。
 func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRejected bool, errMsg string) {
 	var obj map[string]any
-	if err := json.Unmarshal([]byte(before), &obj); err != nil {
+	decoder := json.NewDecoder(strings.NewReader(before))
+	decoder.UseNumber()
+	if err := decoder.Decode(&obj); err != nil {
 		return false, false, "failed to parse beforeObj JSON: " + err.Error()
 	}
 
@@ -682,6 +728,11 @@ func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRej
 	if namespace != "" {
 		url += "/namespaces/" + namespace
 	}
+	target := agentStepTarget(st)
+	if target.Name != name || target.Namespace != namespace || target.Resource != resource || target.Cluster != clusterID || resource == "secrets" ||
+		(apiGroup != "" && !strings.HasPrefix(apiVersion, apiGroup+"/")) {
+		return false, false, "snapshot target does not match approved step"
+	}
 	url += "/" + resource + "/" + name
 
 	// 剥除服务端字段（orig 同款清单）
@@ -695,11 +746,20 @@ func planRollbackStep(st *db.TableMCPChangePlanStep, before string) (ok, httpRej
 	if err != nil {
 		return false, false, err.Error()
 	}
+	current, code, err := mcpDo(cl, http.MethodGet, url, nil)
+	if err != nil || code != http.StatusOK {
+		return false, false, "cannot read rollback target"
+	}
+	version, err := agentRollbackVersion([]byte(before), []byte(derefStr(st.AfterObjJSON)), current)
+	if err != nil {
+		return false, false, err.Error()
+	}
+	meta["resourceVersion"] = version
 	body, err := json.Marshal(obj)
 	if err != nil {
 		return false, false, "failed to serialize beforeObj for rollback: " + err.Error()
 	}
-	_, code, err := mcpDo(cl, http.MethodPut, url, body)
+	_, code, err = mcpDo(cl, http.MethodPut, url, body)
 	if err != nil {
 		return false, false, err.Error()
 	}
@@ -746,6 +806,12 @@ func (s *Services) mcpPlanAudit(a *mcpPlanAuditSpec) {
 	}
 	plan := a.plan
 	client := mcpLastClient(plan.UserID)
+	if id := derefStr(plan.AgentSessionID); id != "" && !strings.HasPrefix(id, "mcp-fb-") {
+		client = mcpLastClient("session/" + id)
+	}
+	if name := derefStr(plan.ClientName); name != "" {
+		client.name = name
+	}
 
 	userID, userName, source := plan.UserID, plan.UserID, "dao"
 	switch {

@@ -325,6 +325,27 @@ func TestSelectNamespaceFiltersByNamespaceAuthority(t *testing.T) {
 	}
 }
 
+func TestSelectNamespaceChecksGrantEvenWithPartialCache(t *testing.T) {
+	d := newFixTestDB(t)
+	fixMigrate(t, d, &db.TableClusterSyncData{}, &db.TableGroup{}, &db.TableRole{},
+		&db.TableGroupRole{}, &db.TableUserGroup{})
+	fixInsertNamespaceCache(t, d, "1", "c1", "", "namespaces", "old")
+	fixGrantScope(t, d, "u1", "namespace", "c1", "new",
+		`{"rules":[{"apiGroup":"apps","resource":"deployments","verbs":["get"]}]}`)
+	s := &Services{DB: d, Cfg: &config.Config{}}
+	ctx := auth.WithUser(context.Background(), &auth.User{ID: "u1", Username: "u1"})
+	for _, ns := range []string{"new", "old", "other"} {
+		c := newFixCtx(http.MethodGet, "/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace?fallbackToLive=true&checkNamespace="+ns)
+		s.selectNamespace(ctx, c, &cluster.ClusterCacheControllerSelectNamespaceReq{
+			ClusterId: "c1", AuthApiGroup: "apps", AuthResource: "deployments", AuthVerb: "get",
+		})
+		got := fixSelectNamespaceNames(t, c)
+		if (ns == "new" && (len(got) != 1 || got[0] != ns)) || (ns != "new" && len(got) != 0) {
+			t.Fatalf("grant %s: %v", ns, got)
+		}
+	}
+}
+
 // authApiGroup 在场但未登录 ⇒ 401（与 selectCluster 同一口径）。
 func TestSelectNamespaceWithAuthApiGroupRequiresLogin(t *testing.T) {
 	d := newFixTestDB(t)

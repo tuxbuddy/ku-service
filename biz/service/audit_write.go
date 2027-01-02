@@ -583,6 +583,19 @@ func (s *Services) auditWriteMfaEvent(ctx context.Context, apiGroup, resource, v
 
 // auditBodies 抓取请求/响应体（仅 text/json CT；含脱敏，对齐 AuditFilter 两段逻辑）。
 func (s *Services) auditBodies(c *app.RequestContext, path, scope, group, resource, verb string) (reqBody, respBody []byte) {
+	if path == v3MigrationPath {
+		// The source login, temporary kubeconfig and user directory are never audit payloads.
+		var operation struct {
+			Action string `json:"action"`
+		}
+		_ = json.Unmarshal(c.Request.Body(), &operation)
+		switch operation.Action {
+		case "inventory", "source", "inspect", "preview", "execute":
+			summary, _ := json.Marshal(operation)
+			return summary, nil
+		}
+		return nil, nil
+	}
 	reqCT := string(c.Request.Header.ContentType())
 	respCT := string(c.Response.Header.ContentType())
 	reqText := strings.Contains(reqCT, "text") || strings.Contains(reqCT, "json")

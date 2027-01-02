@@ -423,9 +423,43 @@ func mcpListWorkloads(c *app.RequestContext, user *auth.User, args map[string]an
 	clusterID := mcpArg(args, "clusterId")
 	namespace := mcpArg(args, "namespace")
 
-	deployments := mcpWorkloadNames(clusterID, namespace, "apps", "deployments")
-	statefulsets := mcpWorkloadNames(clusterID, namespace, "apps", "statefulsets")
-	daemonsets := mcpWorkloadNames(clusterID, namespace, "apps", "daemonsets")
+	authority, err := mcpAuthority(user)
+	if err != nil {
+		return mcpToolContent(mcpResultError("workload permission unavailable", nil)), nil
+	}
+	authorized := []string{}
+	if namespace == "*" {
+		namespace = ""
+	}
+	names := map[string][]string{"deployments": {}, "statefulsets": {}, "daemonsets": {}}
+	for resource := range names {
+		if mcpCanK8sScoped(authority, "apps", resource, authz.VerbList, clusterID, namespace) || (namespace == "" && mcpCanK8s(authority, authz.ScopeNamespace, "apps", resource, authz.VerbList, clusterID, "*")) {
+			authorized = append(authorized, resource)
+		}
+	}
+	if len(authorized) == 0 {
+		return mcpToolContent(mcpResultError("forbidden: cannot list workloads", nil)), nil
+	}
+	offset, limit := agentPageOffset(args), agentPageSize(args)
+	if offset < 0 {
+		return mcpToolContent(mcpResultError("invalid continueToken", nil)), nil
+	}
+	var rows []db.TableClusterSyncData
+	q := Current().DB.Select("k8s_resource_name,k8s_name,k8s_namespace,k8s_api_version,k8s_kind").Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name IN ?", clusterID, "apps", authorized)
+	if namespace != "" {
+		q = q.Where("k8s_namespace = ?", namespace)
+	}
+	if err := q.Order("k8s_resource_name,k8s_namespace,k8s_name,id").Offset(offset).Limit(limit + 1).Find(&rows).Error; err != nil {
+		return mcpToolContent(mcpResultError("cannot read workload cache", nil)), nil
+	}
+	// The same name can occur in multiple namespaces. Preserve the grouped
+	// names for full view, and provide unambiguous identities for each row.
+	items := make([]any, 0, min(limit, len(rows)))
+	for _, r := range rows[:min(limit, len(rows))] {
+		names[r.K8sResourceName] = append(names[r.K8sResourceName], r.K8sName)
+		items = append(items, map[string]any{"name": r.K8sName, "namespace": derefStr(r.K8sNamespace), "resource": r.K8sResourceName, "apiVersion": r.K8sAPIVersion, "kind": r.K8sKind})
+	}
+	deployments, statefulsets, daemonsets := names["deployments"], names["statefulsets"], names["daemonsets"]
 	total := len(deployments) + len(statefulsets) + len(daemonsets)
 
 	data := orderedmap.New()
@@ -434,28 +468,14 @@ func mcpListWorkloads(c *app.RequestContext, user *auth.User, args map[string]an
 	data.Put("deployments", deployments)
 	data.Put("statefulsets", statefulsets)
 	data.Put("daemonsets", daemonsets)
+	data.Put("items", items)
 
 	summary := fmt.Sprintf("Found %d workloads in %s/%s", total, clusterID, namespace)
-	return mcpToolContent(mcpResultOK(summary, data)), nil
-}
-
-// mcpWorkloadNames 列出缓存里的某类工作负载名字。
-func mcpWorkloadNames(clusterID, namespace, apiGroup, resource string) []string {
-	var rows []db.TableClusterSyncData
-	q := Current().DB.
-		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", clusterID, apiGroup, resource)
-	if namespace != "" {
-		q = q.Where("k8s_namespace = ?", namespace)
+	r := mcpResultOK(summary, data)
+	if len(rows) > limit {
+		r.meta.Put("continueToken", strconv.Itoa(offset+limit))
 	}
-	q = q.Order("k8s_name ASC").Limit(100)
-	if err := q.Find(&rows).Error; err != nil {
-		return []string{}
-	}
-	out := make([]string, 0, len(rows))
-	for i := range rows {
-		out = append(out, rows[i].K8sName)
-	}
-	return out
+	return mcpToolContent(r), nil
 }
 
 // mcpGetWorkload 实现 get_workload。

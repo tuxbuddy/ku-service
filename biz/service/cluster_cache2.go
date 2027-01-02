@@ -1818,10 +1818,10 @@ func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, re
 		return
 	}
 	type row struct {
-		NodeName          string `gorm:"column:nodeName"`
-		CPURequestMilli   int64  `gorm:"column:cpuRequestMilli"`
-		MemoryRequestByte int64  `gorm:"column:memoryRequestByte"`
-		PodCount          int64  `gorm:"column:podCount"`
+		NodeName          string `gorm:"column:node_name"`
+		CPURequestMilli   int64  `gorm:"column:cpu_request_milli"`
+		MemoryRequestByte int64  `gorm:"column:memory_request_byte"`
+		PodCount          int64  `gorm:"column:pod_count"`
 	}
 	q := s.DB.Model(&db.TableClusterSyncData{}).
 		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", r.ClusterId, "", "pods").
@@ -1830,9 +1830,12 @@ func (s *Services) requestOnNodes(ctx context.Context, c *app.RequestContext, re
 		q = q.Where("column_1 = ?", r.NodeName)
 	}
 	var rows []row
-	_ = q.Select("column_1 as nodeName, COALESCE(SUM(request_cpu_milli), 0) as cpuRequestMilli, " +
-		"COALESCE(SUM(request_memory_byte), 0) as memoryRequestByte, count(id) as podCount").
-		Group("column_1").Scan(&rows).Error
+	if err := q.Select("column_1 as node_name, COALESCE(SUM(request_cpu_milli), 0) as cpu_request_milli, " +
+		"COALESCE(SUM(request_memory_byte), 0) as memory_request_byte, count(id) as pod_count").
+		Group("column_1").Scan(&rows).Error; err != nil {
+		response.Fail(c, http.StatusInternalServerError, "查询节点资源请求失败")
+		return
+	}
 
 	out := make([]*cluster.NodeRequestOnNode, 0, len(rows))
 	for _, item := range rows {

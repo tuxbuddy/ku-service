@@ -7,14 +7,15 @@ import "context"
 // 字段顺序与上游保持一致（ConfigMcp.java:16-101）。
 // 默认 enabled=false ⇒ MCP 端点返回 404（对齐原 McpAuthenticationFilter）。
 type ConfigMcp struct {
-	Enabled                       bool     `json:"enabled"`
-	ToolsWhiteList                []string `json:"toolsWhiteList"`
-	CorsAllowedOrigins            []string `json:"corsAllowedOrigins"`
-	MaxRequestBodyBytes           int64    `json:"maxRequestBodyBytes" default:"10485760"`
-	RateLimitPerUser              int      `json:"rateLimitPerUser" default:"50"`
-	RateLimitWindowSeconds        int      `json:"rateLimitWindowSeconds" default:"60"`
-	MaxSubscriptionsPerUser       int      `json:"maxSubscriptionsPerUser" default:"100"`
-	RequireApprovalForAgentWrites bool     `json:"requireApprovalForAgentWrites" default:"true"`
+	ApprovalPolicy                *AgentPolicy `json:"approvalPolicy,omitempty"`
+	Enabled                       bool         `json:"enabled"`
+	ToolsWhiteList                []string     `json:"toolsWhiteList"`
+	CorsAllowedOrigins            []string     `json:"corsAllowedOrigins"`
+	MaxRequestBodyBytes           int64        `json:"maxRequestBodyBytes" default:"10485760"`
+	RateLimitPerUser              int          `json:"rateLimitPerUser" default:"50"`
+	RateLimitWindowSeconds        int          `json:"rateLimitWindowSeconds" default:"60"`
+	MaxSubscriptionsPerUser       int          `json:"maxSubscriptionsPerUser" default:"100"`
+	RequireApprovalForAgentWrites bool         `json:"requireApprovalForAgentWrites" default:"true"`
 
 	// AutoContinueAfterApproval 审批通过后是否向 Agent 回传 approvalToken
 	//（支持自动继续 apply；默认 true）——上游 ConfigMcp.java:53

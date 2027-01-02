@@ -311,7 +311,12 @@ func (g *helmRESTClientGetter) ToRESTMapper() (meta.RESTMapper, error) {
 }
 
 func (g *helmRESTClientGetter) ToRawKubeConfigLoader() clientcmd.ClientConfig {
-	return clientcmd.NewDefaultClientConfig(clientcmdapi.Config{}, &clientcmd.ConfigOverrides{})
+	// action.Configuration.Init uses namespace for the release store. For
+	// resources without metadata.namespace, kube.Client.Build independently
+	// asks this loader. An empty config would fall back to "default".
+	return clientcmd.NewDefaultClientConfig(clientcmdapi.Config{}, &clientcmd.ConfigOverrides{
+		Context: clientcmdapi.Context{Namespace: g.namespace},
+	})
 }
 
 // helmProxyURL 返回 Kubuddy 自己的 k8s-api 代理地址。

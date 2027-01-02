@@ -1204,7 +1204,7 @@ func (s *Services) syncIncrementalResource(ctx context.Context, clusterID, taskI
 			// spec/message/metadata.managedFields/metadata.labels），不再直接
 			// 发原始 List item（缺 kind/apiVersion 且携带大字段）。
 			McpBroadcastResourceChange("k8s://"+row.Name+"/"+meta.Metadata.Namespace+"/"+kind+"/"+meta.Metadata.Name,
-				event, syncBroadcastObject(obj, kind, apiVersion))
+				event, syncBroadcastObject(obj, kind, apiVersion), mcpEventScope{ClusterID: clusterID, APIGroup: cr.ApiGroup, Resource: cr.Resource, Namespace: meta.Metadata.Namespace})
 		}
 		return nil
 	})

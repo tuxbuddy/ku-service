@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"net/url"
 	"slices"
 	"sort"
 	"strings"
@@ -271,16 +273,63 @@ func (s *Services) selectNamespace(ctx context.Context, c *app.RequestContext, r
 	}
 
 	var rows []db.TableClusterSyncData
-	if err := s.DB.Model(&db.TableClusterSyncData{}).
-		Select("k8s_name").
-		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
-			clusterID, "", "namespaces").
-		Order("k8s_name asc").
-		Find(&rows).Error; err != nil {
-		response.Fail(c, http.StatusInternalServerError, err.Error())
-		return
-	}
+	live := filterAuth && c.Query("fallbackToLive") == "true"
+	if requested := c.Query("checkNamespace"); live && requested != "" {
+		// Checking one grant must not depend on cache freshness. This does
+		// not assert that the namespace or the requested resource exists.
+		rows = []db.TableClusterSyncData{{K8sName: requested}}
+	} else {
+		if err := s.DB.Model(&db.TableClusterSyncData{}).
+			Select("k8s_name").
+			Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?",
+				clusterID, "", "namespaces").
+			Order("k8s_name asc").
+			Find(&rows).Error; err != nil {
+			response.Fail(c, http.StatusInternalServerError, err.Error())
+			return
+		}
 
+	}
+	if live && len(rows) == 0 {
+		if authority.Evaluate(&authz.ApiResource{ScopeType: authz.ScopeCluster, Group: "", Resource: "namespaces", Verb: authz.VerbList, Cluster: clusterID, Acceptable: true}) {
+			cli, e := s.clusterClient(clusterID)
+			if e != nil {
+				writeKBError(c, e)
+				return
+			}
+			var next string
+			for {
+				path := "/api/v1/namespaces?limit=500"
+				if next != "" {
+					path += "&continue=" + url.QueryEscape(next)
+				}
+				body, e := clusterGetLimited(cli, path, 16<<20)
+				if e != nil {
+					response.Fail(c, http.StatusBadGateway, "实时读取命名空间失败")
+					return
+				}
+				var page struct {
+					Metadata struct{ Continue string }
+					Items    []struct{ Metadata struct{ Name string } }
+				}
+				if json.Unmarshal([]byte(body), &page) != nil {
+					response.Fail(c, http.StatusBadGateway, "命名空间列表格式错误")
+					return
+				}
+				for _, ns := range page.Items {
+					rows = append(rows, db.TableClusterSyncData{K8sName: ns.Metadata.Name})
+				}
+				if page.Metadata.Continue == "" {
+					break
+				}
+				if page.Metadata.Continue == next || len(rows) > 50000 {
+					response.Fail(c, http.StatusBadGateway, "命名空间分页超限")
+					return
+				}
+				next = page.Metadata.Continue
+			}
+		}
+	}
 	list := make([]*model_cluster.SelectNamespaceItem, 0, len(rows))
 	seen := make(map[string]bool, len(rows))
 	for i := range rows {

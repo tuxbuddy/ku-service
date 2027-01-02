@@ -215,6 +215,11 @@ func TestPlanSseWiringRollback(t *testing.T) {
 	future := time.Now().Add(10 * time.Minute)
 	// APPLIED + 零 step：rollback 全 skipped、不碰集群（探针级最小路径）。
 	seedSecPlan(t, s, "p_rb", "u1", "APPLIED", "", &future)
+	// Rollback checks the current console account independently of ownership.
+	t.Cleanup(auth.EvictAllAuthority)
+	if err := s.DB.Create(&db.TableUser{ID: "u1", Username: new("u1"), Source: "dao", Status: "enabled", UserExpiryDate: &future}).Error; err != nil {
+		t.Fatal(err)
+	}
 
 	ctx := auth.WithUser(context.Background(), secUser("u1"))
 	c := newFixCtx(http.MethodPost, "/api/mcp.kubuddy.cn/v4/change-plans/p_rb/rollback")

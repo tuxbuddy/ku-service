@@ -28,7 +28,7 @@ import (
 //
 //   - allowed 为空 ⇒ cfg.setAllowedOrigins(emptyList())，且 methods/headers/
 //     credentials/maxAge **都不设** ⇒ Spring 的 checkOrigin 恒返回 null
-//     ⇒ 任何带 Origin 的 MCP 请求一律 403 "Invalid CORS request"。
+//     ⇒ 任何跨域 MCP 请求一律 403 "Invalid CORS request"。
 //   - allowed 非空 ⇒ allowedOrigins=list、methods=GET,POST,OPTIONS,DELETE、
 //     headers=Authorization,Content-Type,Accept,Kb-Access-Key、
 //     expose=Mcp-Session-Id、allowCredentials=true、maxAge=3600。
@@ -54,7 +54,12 @@ func mcpCORS(origins func() []string) app.HandlerFunc {
 			return
 		}
 		origin := string(c.GetHeader("Origin"))
-		if origin == "" {
+		// The console self-test explicitly sets fetch mode "same-origin".
+		// Browsers control both Sec-Fetch headers and reject cross-origin
+		// destinations in this mode. Return no CORS grant on this path.
+		selfTest := string(c.Method()) == "POST" && string(c.GetHeader("Sec-Fetch-Site")) == "same-origin" &&
+			string(c.GetHeader("Sec-Fetch-Mode")) == "same-origin" && strings.HasPrefix(string(c.GetHeader("Authorization")), "Bearer ")
+		if origin == "" || selfTest {
 			// 非跨域请求 ⇒ 原版 CorsFilter 直接放行，不加任何 CORS 头。
 			c.Next(ctx)
 			return
@@ -76,7 +81,7 @@ func mcpCORS(origins func() []string) app.HandlerFunc {
 		}
 		if isCorsPreflight(c) {
 			h.Set("Access-Control-Allow-Methods", "GET,POST,OPTIONS,DELETE")
-			h.Set("Access-Control-Allow-Headers", "Authorization,Content-Type,Accept,Kb-Access-Key")
+			h.Set("Access-Control-Allow-Headers", "Authorization,Content-Type,Accept,Kb-Access-Key,Mcp-Session-Id,MCP-Protocol-Version")
 			h.Set("Access-Control-Max-Age", "3600")
 			// 原版 CorsFilter 对预检请求**不再往下走**（不调用 filterChain）。
 			c.Response.SetStatusCode(200)

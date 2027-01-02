@@ -106,6 +106,20 @@ func mcpListK8s(c *app.RequestContext, user *auth.User, args map[string]any) (*o
 	// meta = timestamp/cacheable/clusterId/scope/total/returned/truncated
 	//        /[continueToken]/[filters]；summary 带 returned 与 truncated。
 	items := mcpK8sItems(body)
+	// Kubernetes may omit the shared TypeMeta from individual list items.
+	if list, ok := body.(map[string]any); ok && mcpArg(args, "view") != "full" {
+		kind := strings.TrimSuffix(mcpArg(list, "kind"), "List")
+		for _, item := range items {
+			if o, ok := item.(map[string]any); ok {
+				if mcpArg(o, "kind") == "" && kind != "" {
+					o["kind"] = kind
+				}
+				if mcpArg(o, "apiVersion") == "" {
+					o["apiVersion"] = list["apiVersion"]
+				}
+			}
+		}
+	}
 	nextToken := ""
 	if m, ok := body.(map[string]any); ok {
 		if md, ok := m["metadata"].(map[string]any); ok {
@@ -344,7 +358,10 @@ func mcpListEvents(c *app.RequestContext, user *auth.User, args map[string]any) 
 	}
 	path := mcpK8sPath("", "events", namespace, "")
 	q := url.Values{}
-	q.Set("limit", strconv.Itoa(limit))
+	q.Set("limit", strconv.Itoa(min(500, limit)))
+	if token := mcpArg(args, "continueToken"); token != "" {
+		q.Set("continue", token)
+	}
 	path += "?" + q.Encode()
 	body, err := mcpApiserverGetJSON(cl, path)
 	if err != nil {
@@ -356,7 +373,13 @@ func mcpListEvents(c *app.RequestContext, user *auth.User, args map[string]any) 
 	rawItems := mcpK8sItems(body)
 	items := make([]any, 0, len(rawItems))
 	for _, it := range rawItems {
-		items = append(items, orderedmap.New().Put("name", mcpItemName(it)))
+		if mcpArg(args, "view") == "full" {
+			items = append(items, it)
+			continue
+		}
+		obj, _ := it.(map[string]any)
+		md, _ := obj["metadata"].(map[string]any)
+		items = append(items, orderedmap.New().Put("name", mcpItemName(it)).Put("kind", "Event").Put("namespace", md["namespace"]).Put("status", obj["reason"]).Put("type", obj["type"]))
 	}
 
 	data := orderedmap.New()
@@ -377,6 +400,7 @@ func mcpListEvents(c *app.RequestContext, user *auth.User, args map[string]any) 
 		r.meta.Put("namespace", namespace)
 	}
 	r.meta.Put("scope", metaScope)
+	agentNativePage(r, body)
 	return mcpToolContent(r), nil
 }
 
@@ -392,13 +416,43 @@ func mcpListCustomResources(c *app.RequestContext, user *auth.User, args map[str
 	apiGroup := mcpArg(args, "apiGroup")
 	resource := mcpArg(args, "resource")
 
+	// Scope affects both the permission check and the cache predicate.
+	// The request flag alone cannot authorize a row of the opposite scope.
+	namespaced := mcpArgBool(args, "namespaced")
+	if _, exists := args["namespaced"]; !exists {
+		namespaced = namespace != ""
+	}
+	if clusterID == "" || apiGroup == "" || resource == "" || (!namespaced && namespace != "" && namespace != "*") {
+		return mcpToolContent(mcpResultError("invalid custom resource scope", nil)), nil
+	}
+	if namespace == "*" {
+		namespace = ""
+	}
+	scope, checkNS := authz.ScopeCluster, namespace
+	if namespaced {
+		scope = authz.ScopeNamespace
+		if checkNS == "" {
+			checkNS = "*"
+		}
+	}
 	authority, err := mcpAuthority(user)
-	if err != nil || !mcpCanK8s(authority, authz.ScopeNamespace, apiGroup, resource, authz.VerbList, clusterID, namespace) {
+	if err != nil || !mcpCanK8s(authority, scope, apiGroup, resource, authz.VerbList, clusterID, checkNS) {
 		return mcpToolContent(mcpResultError(
 			"Forbidden: user has no list permission on "+apiGroup+"/"+resource, nil)), nil
 	}
 
-	items := mcpCachedCustomResources(clusterID, namespace, apiGroup, resource)
+	offset, limit := agentPageOffset(args), agentPageSize(args)
+	if offset < 0 {
+		return mcpToolContent(mcpResultError("invalid continueToken", nil)), nil
+	}
+	items, err := mcpCachedCustomResources(clusterID, namespace, apiGroup, resource, namespaced, offset, limit+1)
+	if err != nil {
+		return mcpToolContent(mcpResultError("cannot read custom resource cache", nil)), nil
+	}
+	more := len(items) > limit
+	if more {
+		items = items[:limit]
+	}
 
 	data := orderedmap.New()
 	data.Put("clusterId", clusterID)
@@ -409,30 +463,38 @@ func mcpListCustomResources(c *app.RequestContext, user *auth.User, args map[str
 	data.Put("items", items)
 
 	summary := fmt.Sprintf("Found %d custom resources in %s/%s", len(items), apiGroup, resource)
-	return mcpToolContent(mcpResultOK(summary, data)), nil
+	r := mcpResultOK(summary, data)
+	if more {
+		r.meta.Put("continueToken", strconv.Itoa(offset+limit))
+	}
+	return mcpToolContent(r), nil
 }
 
 // mcpCachedCustomResources 从集群缓存里取自定义资源实例。
-func mcpCachedCustomResources(clusterID, namespace, apiGroup, resource string) []any {
+func mcpCachedCustomResources(clusterID, namespace, apiGroup, resource string, namespaced bool, offset, limit int) ([]any, error) {
 	var rows []db.TableClusterSyncData
 	q := Current().DB.
 		Where("cluster_id = ? AND k8s_api_group = ? AND k8s_resource_name = ?", clusterID, apiGroup, resource)
-	if namespace != "" {
+	if !namespaced {
+		q = q.Where("k8s_namespace IS NULL OR k8s_namespace = ''")
+	} else if namespace != "" {
 		q = q.Where("k8s_namespace = ?", namespace)
+	} else {
+		q = q.Where("k8s_namespace <> ''")
 	}
-	q = q.Order("k8s_name ASC").Limit(200)
+	q = q.Select("k8s_name,k8s_namespace,k8s_kind,k8s_api_version").Order("k8s_namespace,k8s_name,id").Offset(offset).Limit(limit)
 	if err := q.Find(&rows).Error; err != nil {
-		return []any{}
+		return nil, err
 	}
 	out := make([]any, 0, len(rows))
 	for i := range rows {
 		item := orderedmap.New()
 		item.Put("name", rows[i].K8sName)
 		item.Put("namespace", rows[i].K8sNamespace)
-		item.Put("kind", rows[i].K8sKind)
+		item.Put("kind", rows[i].K8sKind).Put("apiVersion", rows[i].K8sAPIVersion)
 		out = append(out, item)
 	}
-	return out
+	return out, nil
 }
 
 // ---------- list_endpoints ----------
@@ -476,7 +538,19 @@ func mcpListEndpoints(c *app.RequestContext, user *auth.User, args map[string]an
 	} else {
 		path += "/endpoints"
 	}
-	body, err := mcpApiserverGetJSON(cl, path)
+	group, resource := "", "endpoints"
+	if useSlices {
+		group, resource = "discovery.k8s.io", "endpointslices"
+	}
+	a, err := mcpAuthority(user)
+	if err != nil || !mcpCanK8sScoped(a, group, resource, authz.VerbList, clusterID, namespace) {
+		return mcpToolContent(mcpResultError("forbidden: cannot list endpoints", nil)), nil
+	}
+	query := url.Values{"limit": {strconv.Itoa(agentPageSize(args))}}
+	if cursor := mcpArg(args, "continueToken"); cursor != "" {
+		query.Set("continue", cursor)
+	}
+	body, err := mcpApiserverGetJSON(cl, path+"?"+query.Encode())
 	if err != nil {
 		return mcpToolContent(mcpResultError("Error: "+err.Error(), nil)), nil
 	}
@@ -489,6 +563,10 @@ func mcpListEndpoints(c *app.RequestContext, user *auth.User, args map[string]an
 		defaultKind = "EndpointSlice"
 	}
 	for _, it := range rawItems {
+		if mcpArg(args, "view") == "full" {
+			summaries = append(summaries, it)
+			continue
+		}
 		m, _ := it.(map[string]any)
 		kind := defaultKind
 		if m != nil {
@@ -532,6 +610,7 @@ func mcpListEndpoints(c *app.RequestContext, user *auth.User, args map[string]an
 		suffix = " slices"
 	}
 	r := mcpResultOK(fmt.Sprintf("Found %d endpoints%s in cluster %s", len(summaries), suffix, clusterID), data)
+	agentNativePage(r, body)
 	return mcpToolContent(r), nil
 }
 

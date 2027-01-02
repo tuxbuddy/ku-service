@@ -26,7 +26,6 @@ import (
 	"compress/flate"
 	"compress/gzip"
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -126,6 +125,10 @@ func (s *Services) proxyClusterClient(clusterID string) (*cluster.Client, int, s
 //	scopeType=namespace、group=""（evaluate 里转成 "api"）、
 //	resource={resource}/proxy、containsUid=true、verb 由 HTTP 方法决定。
 func (s *Services) proxyHasAuthority(ctx context.Context, clusterID, namespace, resource string, verb authz.Verb) bool {
+	return s.proxyResourceGranted(ctx, clusterID, namespace, resource+"/proxy", verb)
+}
+
+func (s *Services) proxyResourceGranted(ctx context.Context, clusterID, namespace, resource string, verb authz.Verb) bool {
 	u := auth.FromContext(ctx)
 	if u == nil {
 		return false
@@ -137,7 +140,7 @@ func (s *Services) proxyHasAuthority(ctx context.Context, clusterID, namespace, 
 	return authority.Evaluate(&authz.ApiResource{
 		ScopeType:   authz.ScopeNamespace,
 		Group:       "",
-		Resource:    resource + "/proxy",
+		Resource:    resource,
 		Verb:        verb,
 		Cluster:     clusterID,
 		Namespace:   namespace,
@@ -184,6 +187,15 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 	}
 	if !s.proxyHasAuthority(ctx, r.ClusterId, r.Namespace, r.Resource, authz.VerbGet) {
 		response.Fail(c, http.StatusUnauthorized, "Unauthorized to access the proxy")
+		return
+	}
+	protocol := c.Query("protocol")
+	if protocol == "" {
+		protocol = "http"
+	}
+	dest := proxyDestination{r.ClusterId, r.Namespace, r.Resource, r.Name, r.Port, protocol}
+	if !dest.valid() {
+		response.Fail(c, http.StatusBadRequest, "代理目标无效")
 		return
 	}
 	cl, status, msg := s.proxyClusterClient(r.ClusterId)
@@ -248,13 +260,19 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 			}
 		}
 	}
-	userHeader := annotations["proxy.kubuddy.cn/auth-header-user-"+r.Port]
-	groupsHeader := annotations["proxy.kubuddy.cn/auth-header-groups-"+r.Port]
-	cookieTTLStr := annotations["proxy.kubuddy.cn/cookie-ttl-"+r.Port]
+	// Kuboard links may name a service port while annotations use its number.
+	// Keep the ticket bound to the exact spelling used by the request.
+	alias := ""
+	if r.Resource == "services" {
+		alias = proxyServicePortAlias(obj, r.Port)
+	}
+	userHeader := proxySetting(annotations, "auth-header-user", r.Port, alias)
+	groupsHeader := proxySetting(annotations, "auth-header-groups", r.Port, alias)
+	cookieTTLStr := proxySetting(annotations, "cookie-ttl", r.Port, alias)
 	if cookieTTLStr == "" {
 		cookieTTLStr = "3600"
 	}
-	disableRebase := annotations["proxy.kubuddy.cn/disable-rebase-"+r.Port]
+	disableRebase := proxySetting(annotations, "disable-rebase", r.Port, alias)
 	if disableRebase == "" {
 		disableRebase = "false"
 	}
@@ -274,29 +292,44 @@ func (s *Services) proxyDiscover(ctx context.Context, c *app.RequestContext, req
 			`For input string: "`+cookieTTLStr+`"`)
 		return
 	}
-	cookieTTL := time.Now().Add(time.Duration(ttlSeconds) * time.Second).Format(proxyTTLLayout)
+	if !proxyHeaderOK(userHeader) || !proxyHeaderOK(groupsHeader) || ttlSeconds <= 0 {
+		response.Fail(c, http.StatusBadRequest, "代理身份头或有效期无效")
+		return
+	}
+	now := time.Now()
+	expires := now.Add(time.Duration(min(ttlSeconds, 86400)) * time.Second)
+	cookieTTL := expires.Format(proxyTTLLayout)
 
 	salt, err := s.Keys.AuthTimeSalt()
 	if err != nil {
 		response.Fail(c, http.StatusInternalServerError, "KubuddyProxy signing key is not configured (authTimeSalt)")
 		return
 	}
-	encoded := base64.StdEncoding.EncodeToString([]byte(clusterIP))
-	data := userHeader + "." + groupsHeader + "." + cookieTTL + "." + encoded + "." + disableRebase
-	hash := auth.SignHex(data, salt)
-	sign := base64.StdEncoding.EncodeToString([]byte(data + "." + hash))
-
+	ticket := proxyTicket{Subject: proxySubject(auth.FromContext(ctx), salt), Destination: dest, UserHeader: userHeader, GroupsHeader: groupsHeader, DisableRebase: disableRebase == "true", Expires: expires.Unix()}
+	ticket.touch(now.Unix())
+	sign := ticket.sign(salt)
+	proxyCounters.issued.Add(1)
+	c.Response.Header.Set("Cache-Control", "no-store")
 	// 原版 KubuddyProxyDiscoveryResult 的字段顺序：
 	// service / sign / cookieTTL / clusterIP / userHeader / groupsHeader / disableRebase / clusterName
+	// A proxy grant can authorize a webpage without granting access to the
+	// raw Pod or Service (which may include environment values or annotations).
+	var service json.RawMessage
+	if s.proxyResourceGranted(ctx, r.ClusterId, r.Namespace, r.Resource, authz.VerbGet) {
+		service = json.RawMessage(raw)
+	} else {
+		clusterIP = ""
+	}
 	out := newOrderedMap().
-		Put("service", json.RawMessage(raw)).
+		Put("service", service).
 		Put("sign", sign).
 		Put("cookieTTL", cookieTTL).
 		Put("clusterIP", clusterIP).
 		Put("userHeader", userHeader).
 		Put("groupsHeader", groupsHeader).
 		Put("disableRebase", disableRebase).
-		Put("clusterName", proxyClusterName(s, r.ClusterId))
+		Put("clusterName", proxyClusterName(s, r.ClusterId)).
+		Put("ticketVersion", 2).Put("expiresAt", ticket.Expires).Put("idleUntil", ticket.IdleUntil).Put("metrics", proxyMetrics())
 	c.JSON(consts.StatusOK, out)
 }
 
@@ -360,20 +393,6 @@ func kubuddyProxyExtract(req any) (kubuddyProxyReq, bool) {
 	return out, true
 }
 
-// proxyHasCookieHeader 判定请求是否带 Cookie 头（哪怕值为空）。
-//
-// 区分「无 Cookie 头」（原版 getCookies() 返回 null ⇒ NPE ⇒ 500）与
-// 「有 Cookie 头但无 KubuddyProxy cookie」（400）。
-func proxyHasCookieHeader(c *app.RequestContext) bool {
-	found := false
-	c.Request.Header.VisitAll(func(k, v []byte) {
-		if bytes.EqualFold(k, []byte("Cookie")) {
-			found = true
-		}
-	})
-	return found
-}
-
 // proxyNoStaticResource 输出 Spring 的「无此静态资源」404 ProblemDetail。
 func proxyNoStaticResource(c *app.RequestContext) {
 	path := string(c.Request.URI().Path())
@@ -386,7 +405,7 @@ func proxyNoStaticResource(c *app.RequestContext) {
 // 流程（对齐原 KubuddyProxyController.proxy）：
 //  1. 名字 ⇒ 集群 id（ClusterNameCache）
 //  2. 命名空间级鉴权（resource/proxy + 方法对应 verb）
-//  3. 校验 KubuddyProxy Cookie（6 段 base64，内含 HMAC 签名与 TTL）
+//  3. 验证用户、登录会话、代理目标和有效期
 //  4. 转发到集群 apiserver，原样回写状态码/响应体
 func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req any, method string) {
 	pr, ok := kubuddyProxyExtract(req)
@@ -415,63 +434,53 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 	}
 
 	urlPrefix := "/api/v1/namespaces/" + pr.namespace + "/" + pr.resource + "/" + protocol + ":" + name + ":" + port + "/proxy"
+	// Use the raw wildcard. Hertz parameters are already decoded, so relying
+	// on them would change encoded path components and query separators.
+	if raw := string(c.Request.URI().PathOriginal()); strings.HasPrefix(raw, "/k8s-proxy/") {
+		parts := strings.SplitN(raw, "/", 11)
+		if len(parts) != 11 || parts[9] != "proxy" {
+			response.Fail(c, 400, "代理路径无效")
+			return
+		}
+		pr.path = "/" + parts[10]
+	}
 	url := urlPrefix + pr.path
 	if qs := string(c.Request.URI().QueryString()); qs != "" {
 		url = url + "?" + qs
 	}
 
-	// ---- KubuddyProxy Cookie 校验 ----
-	//
-	// 原版 request.getCookies() 在**完全没有 Cookie 头**时返回 null，
-	// for-each 抛 NPE ⇒ 500（KubuddyResponse，message 为 JVM 的 helpful NPE 文案）；
-	// 有 Cookie 头但没有 KubuddyProxy cookie ⇒ 400。
-	cookieValue := string(c.Request.Header.Cookie("KubuddyProxy"))
-	if cookieValue == "" {
-		if !proxyHasCookieHeader(c) {
-			emitErrorBody(c, http.StatusInternalServerError, http.StatusInternalServerError,
-				`Cannot read the array length because "<local18>" is null`)
-			return
-		}
-		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie is not found in the request")
+	if !proxySafePath(pr.path) {
+		response.Fail(c, http.StatusBadRequest, "代理路径无效")
 		return
 	}
-	cdBytes, err := proxyBase64Decode(cookieValue)
-	if err != nil {
-		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie is not valid in the request")
-		return
-	}
-	cd := string(cdBytes)
-	discover := strings.Split(cd, ".")
-	if len(discover) != 6 {
-		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie structure is not valid in the request")
-		return
-	}
-	if _, err := proxyBase64Decode(discover[3]); err != nil {
-		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie [ClusterIP] is not valid in the request")
-		return
-	}
-
 	salt, err := s.Keys.AuthTimeSalt()
 	if err != nil {
-		response.Fail(c, http.StatusInternalServerError, "KubuddyProxy signing key is not configured (authTimeSalt)")
+		response.Fail(c, http.StatusInternalServerError, "代理签名未配置")
 		return
 	}
-	signData := discover[0] + "." + discover[1] + "." + discover[2] + "." + discover[3] + "." + discover[4]
-	hash := auth.SignHex(signData, salt)
-	if !auth.ConstantTimeEqualsHex(hash, discover[5]) {
-		response.Fail(c, http.StatusBadRequest, "KubuddyProxy Cookie is tampered")
-		return
+	rawTicket := string(c.GetHeader(ticketHeader))
+	if rawTicket == "" {
+		rawTicket = string(c.Request.Header.Cookie("KubuddyProxy"))
 	}
-	ttl, err := time.Parse(proxyTTLLayout, discover[2])
+	dest := proxyDestination{clusterID, pr.namespace, pr.resource, name, port, protocol}
+	now := time.Now().Unix()
+	ticket, err := checkProxyTicket(rawTicket, salt, auth.FromContext(ctx), dest, now)
 	if err != nil {
-		response.Fail(c, http.StatusBadRequest, "Cookie TTL format error: "+discover[2])
+		if errors.Is(err, errExpiredProxy) {
+			proxyCounters.expired.Add(1)
+		} else {
+			proxyCounters.rejected.Add(1)
+		}
+		c.Response.Header.Set("X-Kubuddy-Proxy-Reauthorize", "1")
+		response.Fail(c, 419, err.Error())
 		return
 	}
-	if time.Now().After(ttl) {
-		response.Fail(c, http.StatusBadRequest, "Cookie is outdated. TTL: "+discover[2])
-		return
+	if ticket.IdleUntil < ticket.Expires && now+idleSeconds/2 >= ticket.IdleUntil {
+		ticket.touch(now)
+		c.Response.Header.Set(ticketHeader, ticket.sign(salt))
+		c.Response.Header.Set("X-Kubuddy-Proxy-Idle-Until", strconv.FormatInt(ticket.IdleUntil, 10))
+		proxyCounters.renewed.Add(1)
 	}
-
 	// ---- 取集群客户端 ----
 	cl, status, msg := s.proxyClusterClient(clusterID)
 	if status != 0 {
@@ -489,10 +498,10 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 		response.Fail(c, http.StatusBadGateway, "Failed to invoke upstream: "+err.Error())
 		return
 	}
-	// 原版：除 Authorization 外全部请求头都透传（Accept-Encoding 去掉 br）。
+	// Do not send console credentials, target identity, or impersonation headers upstream.
 	c.Request.Header.VisitAll(func(k, v []byte) {
 		key := string(k)
-		if strings.EqualFold(key, "Authorization") {
+		if strings.EqualFold(key, ticket.UserHeader) || strings.EqualFold(key, ticket.GroupsHeader) || (proxyReservedHeader(key) && !strings.EqualFold(key, "Accept-Encoding")) {
 			return
 		}
 		if strings.EqualFold(key, "Accept-Encoding") {
@@ -510,19 +519,22 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 	}
 	// 原版追加的转发头
 	if u := auth.FromContext(ctx); u != nil {
-		if discover[0] != "" {
-			req2.Header.Add(discover[0], u.Username)
+		if ticket.UserHeader != "" {
+			req2.Header.Set(ticket.UserHeader, u.Username)
 		}
-		if discover[1] != "" {
-			req2.Header.Add(discover[1], proxyUserGroups(s, u.ID))
+		if ticket.GroupsHeader != "" {
+			req2.Header.Set(ticket.GroupsHeader, proxyUserGroups(s, u.ID))
 		}
 	}
 	req2.Header.Add("X-Forwarded-Uri", string(c.Request.RequestURI()))
 	req2.Header.Add("X-Forwarded-Host", c.ClientIP())
 	req2.Header.Add("X-Forwarded-Proto", string(c.Request.Scheme()))
 
-	resp, err := cl.HTTP.Do(req2)
+	client := *cl.HTTP
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	resp, err := client.Do(req2)
 	if err != nil {
+		proxyCounters.failed.Add(1)
 		logx.Warn("Kubuddy 代理转发失败", "cluster", clusterID, "method", method, "subPath", url,
 			"status", 0, "err", err)
 		response.Fail(c, http.StatusBadGateway, "Failed to invoke upstream: "+err.Error())
@@ -531,9 +543,11 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 	defer resp.Body.Close()
 
 	// ---- 回写响应 ----
-	isHTML := proxyShouldRewriteHTML(resp.Header)
+	proxyCounters.forwarded.Add(1)
+	isHTML := !ticket.DisableRebase && proxyShouldRewriteHTML(resp.Header)
 	for key, values := range resp.Header {
-		if strings.EqualFold(key, "Connection") {
+		lower := strings.ToLower(key)
+		if strings.EqualFold(key, "Connection") || lower == "set-cookie" || lower == "clear-site-data" || lower == "service-worker-allowed" || lower == "refresh" || strings.HasPrefix(lower, "access-control-") || strings.HasPrefix(lower, "x-kubuddy-") || strings.HasPrefix(lower, "kb-") || strings.HasPrefix(lower, "kubuddy-") {
 			continue
 		}
 		if isHTML && (strings.EqualFold(key, "Content-Encoding") || strings.EqualFold(key, "Content-Length")) {
@@ -545,11 +559,19 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 		for _, v := range values {
 			out := v
 			if strings.EqualFold(key, "Location") {
-				out = strings.Replace(out, urlPrefix, "", 1)
+				// Report a redirect for the isolated viewer. An automatic HTTP
+				// redirect here would replay the console bearer on another API path.
+				if strings.HasPrefix(out, "/") && !strings.HasPrefix(out, "//") {
+					c.Response.Header.Set("X-Kubuddy-Proxy-Location", strings.TrimPrefix(out, urlPrefix))
+				}
+				continue
 			}
 			c.Response.Header.Add(key, out)
 		}
 	}
+	c.Response.Header.Set("Cache-Control", "private, no-store")
+	c.Response.Header.Set("X-Content-Type-Options", "nosniff")
+	c.Response.Header.Set("Content-Security-Policy", "sandbox; default-src 'none'")
 	c.Response.Header.Set("Kb-Cluster-Name", proxyClusterName(s, clusterID))
 	c.Response.Header.Set("Kubuddy-Proxy-Status", "Success")
 
@@ -567,20 +589,6 @@ func (s *Services) kubuddyProxy(ctx context.Context, c *app.RequestContext, req 
 		return
 	}
 	c.Data(resp.StatusCode, resp.Header.Get("Content-Type"), data)
-}
-
-// proxyBase64Decode 解 Base64（容忍标准 / URL 编码与缺失填充，对齐 Java 的宽松解码）。
-func proxyBase64Decode(s string) ([]byte, error) {
-	s = strings.TrimSpace(s)
-	for _, enc := range []*base64.Encoding{
-		base64.StdEncoding, base64.RawStdEncoding,
-		base64.URLEncoding, base64.RawURLEncoding,
-	} {
-		if b, err := enc.DecodeString(s); err == nil {
-			return b, nil
-		}
-	}
-	return nil, errors.New("illegal base64 data")
 }
 
 // proxySanitizeAcceptEncoding 对齐原 sanitizeAcceptEncodingForUpstream：去掉 br。

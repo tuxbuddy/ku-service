@@ -4,6 +4,8 @@ KuBuddy 使用 Go、Hertz 和 Kitex 提供 Kubernetes 管理控制台、受控�
 
 [安装指南](https://tuxbuddy.github.io/kubuddy/) · [控制台](https://github.com/tuxbuddy/kubuddy-frontend) · [Go SDK](https://github.com/tuxbuddy/kubuddy-sdk/tree/main/go) · [下载](https://github.com/tuxbuddy/kubuddy-service/releases/latest)
 
+[集群运维、Agent 审批与迁移配置](docs/cluster-operations.md) 适用于当前源码与配套控制台。
+
 ## 安装 v0.10.1
 
 > v0.6.6 已恢复 `kubuddy-service` 仓名、镜像名和默认 HTTP 注册名。已部署 `ku-service` 的用户请先阅读[兼容与回切](deploy/k8s-home/README.md#旧实例原位升级)。

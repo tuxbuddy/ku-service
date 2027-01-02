@@ -168,7 +168,10 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 			mcu = u
 		}
 	}
-	id := r.SubscriptionId
+	s.serveMCPSubscription(ctx, c, mcu, r.SubscriptionId, "", false)
+}
+
+func (s *Services) serveMCPSubscription(ctx context.Context, c *app.RequestContext, mcu *auth.User, id, sessionID string, jsonRPC bool) {
 	sub, err := mcpSubscription(id)
 	if err != nil {
 		response.Fail(c, http.StatusServiceUnavailable, "MCP 订阅暂时不可用")
@@ -225,7 +228,11 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 		}()
 		// 初始事件
 		initMsg := fmt.Sprintf(`{"type":"connected","subscriptionId":%s}`, mcpSseJSONString(id))
-		if _, err := fmt.Fprintf(pw, "id:%s\nevent:connected\ndata:%s\n\n", id, initMsg); err != nil {
+		if jsonRPC {
+			if _, err := io.WriteString(pw, ": connected\n\n"); err != nil {
+				return
+			}
+		} else if _, err := fmt.Fprintf(pw, "id:%s\nevent:connected\ndata:%s\n\n", id, initMsg); err != nil {
 			return
 		}
 		ticker := time.NewTicker(mcpSseHeartbeatPeriod)
@@ -243,7 +250,7 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 			case <-sub.done:
 				return
 			case <-ticker.C:
-				if remote != nil && !mcpSSEIsOwner(id, owner) {
+				if sessionID != "" && !mcpSessionOwnedBy(sessionID, owner) || remote != nil && !mcpSSEIsOwner(id, owner) || auth.CheckMCPAccountStatus(s.DB, mcu) != nil {
 					return
 				}
 				if _, err := fmt.Fprint(pw, ":heartbeat\n\n"); err != nil {
@@ -256,6 +263,26 @@ func (s *Services) mcpSubscribeSse(ctx context.Context, c *app.RequestContext, r
 				}
 				data = msg.Payload
 			case data = <-sub.push:
+			}
+			// Use the current ACL, not the ACL at subscription time. Prefix
+			// subscriptions can include objects from multiple namespaces.
+			authority, err := auth.GetAuthority(s.DB, mcu.Source, owner)
+			if err != nil {
+				return
+			}
+			data = mcpVisibleEvent(authority, data, sub.uri)
+			if data == "" {
+				continue
+			}
+			if jsonRPC {
+				msg := mcpResourceNotification(data, sub.uri)
+				if msg == "" {
+					continue
+				}
+				if _, err := io.WriteString(pw, msg); err != nil {
+					return
+				}
+				continue
 			}
 			if _, err := fmt.Fprintf(pw, "id:%s\nevent:resources/updated\ndata:%s\n\n", id, data); err != nil {
 				return
@@ -277,11 +304,15 @@ func mcpSseMatchesURI(pushURI, subURI string) bool {
 // Redis 模式由订阅连接接收广播，本地模式直接进入订阅队列。
 // 事件 JSON = {uri, type, object?}（LinkedHashMap 序 ⇒ 用 orderedmap 保序），
 // 只推给 matchesUri 命中的订阅；通道缓冲满 ⇒ 丢弃本次（突发合并，见 struct 注释）。
-func McpBroadcastResourceChange(uri, typ string, object json.RawMessage) {
+func McpBroadcastResourceChange(uri, typ string, object json.RawMessage, scopes ...mcpEventScope) {
 	if uri == "" {
 		return
 	}
 	ev := newOrderedMap().Put("uri", uri).Put("type", typ)
+	if len(scopes) == 1 {
+		ev.Put("scope", scopes[0])
+		object = mcpObjectIdentity(object)
+	}
 	if len(object) > 0 && json.Valid(object) {
 		ev = ev.Put("object", object)
 	}

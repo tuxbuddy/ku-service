@@ -375,6 +375,12 @@ func (s *Services) updateSystemConfigById(ctx context.Context, c *app.RequestCon
 		return
 	}
 
+	if r.UID == sysconf.UIDConfigMcp {
+		if err := validateAgentConfig(data); err != nil {
+			response.Fail(c, http.StatusBadRequest, "审批策略不合法: "+err.Error())
+			return
+		}
+	}
 	// ConfigLogin 的密码有效天数区间校验（对齐原
 	// SystemConfigService.updateSystemConfigById 的两条 KbAssert.True）：
 	// 越界 ⇒ 400，且**不落库**（校验在写历史行 / 写当前行之前）。

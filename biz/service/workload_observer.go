@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"sort"
@@ -389,6 +390,12 @@ type objectListPage[T any] struct {
 // walkObjects 是 live 只读列表的单一翻页内核：拒绝重定向、固定 200/页、
 // 跨页 resourceVersion 必须一致、UID 去重、最多 12 页。
 func walkObjects[T any](ctx context.Context, cli *cluster.Client, path, kind, accept string, uid func(*T) string, visit func(*T) error) error {
+	return walkObjectsWith(ctx, cli, path, kind, accept, nil, uid, visit)
+}
+
+// walkObjectsWith 与 walkObjects 相同，另带一组固定查询参数（例如按名限定的
+// fieldSelector）。参数由服务端代码提供，不接受调用方输入的任意查询串。
+func walkObjectsWith[T any](ctx context.Context, cli *cluster.Client, path, kind, accept string, extra url.Values, uid func(*T) string, visit func(*T) error) error {
 	client := *cli.HTTP
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	seen := map[string]bool{}
@@ -396,6 +403,7 @@ func walkObjects[T any](ctx context.Context, cli *cluster.Client, path, kind, ac
 	cursor, version := "", ""
 	for range 12 {
 		q := url.Values{"limit": {"200"}}
+		maps.Copy(q, extra)
 		if cursor != "" {
 			q.Set("continue", cursor)
 		}

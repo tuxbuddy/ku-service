@@ -32,8 +32,14 @@ func TestObserveLiveDeploymentAndConfigMap(t *testing.T) {
 			t.Errorf("unexpected method %s", r.Method)
 		}
 		switch r.URL.Path {
-		case "/apis/apps/v1/namespaces/work/deployments/web":
-			_, _ = fmt.Fprint(w, liveDeploymentJSON)
+		case "/apis/apps/v1/namespaces/work/deployments":
+			if got := r.URL.Query().Get("fieldSelector"); got != "metadata.name=web" {
+				t.Errorf("unexpected fieldSelector %q", got)
+			}
+			if got := r.URL.Query().Get("limit"); got != "200" {
+				t.Errorf("unexpected limit %q", got)
+			}
+			_, _ = fmt.Fprint(w, `{"kind":"DeploymentList","metadata":{"resourceVersion":"10"},"items":[`+liveDeploymentJSON+`]}`)
 		case "/api/v1/namespaces/work/configmaps/nexus-dev-preview":
 			if mode.Load() == "wrong-name" {
 				_, _ = fmt.Fprint(w, strings.Replace(liveConfigMapJSON, `"name":"nexus-dev-preview"`, `"name":"other"`, 1))

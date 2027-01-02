@@ -36,8 +36,11 @@ func TestObserverLiveConfigMapAndDeployment(t *testing.T) {
 			t.Errorf("unexpected method %s", r.Method)
 		}
 		switch r.URL.Path {
-		case "/apis/apps/v1/namespaces/work/deployments/web":
-			_, _ = fmt.Fprint(w, deployment)
+		case "/apis/apps/v1/namespaces/work/deployments":
+			if got := r.URL.Query().Get("fieldSelector"); got != "metadata.name=web" {
+				t.Errorf("unexpected fieldSelector %q", got)
+			}
+			_, _ = fmt.Fprint(w, `{"kind":"DeploymentList","metadata":{"resourceVersion":"10"},"items":[`+deployment+`]}`)
 		case "/api/v1/namespaces/work/configmaps/nexus-dev-preview":
 			_, _ = fmt.Fprint(w, configMap)
 		default:

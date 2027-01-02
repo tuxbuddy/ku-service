@@ -98,11 +98,11 @@ func (s *Services) ObserveLiveDeployment(ctx context.Context, scope DeploymentSc
 	if err != nil {
 		return nil, err
 	}
-	path := "/apis/apps/v1/namespaces/" + url.PathEscape(scope.Namespace) + "/deployments/" + url.PathEscape(name)
-	var item observedLiveDeployment
-	if err := readObservedObject(ctx, cli, path, &item); err != nil {
+	found, err := readObservedLiveDeployment(ctx, cli, scope.Namespace, name)
+	if err != nil {
 		return nil, err
 	}
+	item := *found
 	m := item.Metadata
 	if (item.Kind != "" && item.Kind != "Deployment") || (item.APIVersion != "" && item.APIVersion != "apps/v1") ||
 		m.Name != name || m.Namespace != scope.Namespace || m.UID == "" || m.ResourceVersion == "" || m.Generation <= 0 ||
@@ -134,6 +134,37 @@ func (s *Services) ObserveLiveDeployment(ctx context.Context, scope DeploymentSc
 		item.Spec.Template.Spec.ImagePullSecrets = secrets
 	}
 	return &LiveDeploymentObservation{Schema: 1, ClusterID: row.ID, ClusterName: row.Name, ObservedAt: time.Now().Unix(), Deployment: item}, nil
+}
+
+// readObservedLiveDeployment reads one Deployment directly from the apiserver
+// with a fieldSelector-limited list. A list is used instead of a single-object
+// GET so an imported cluster identity that only has list permission (the same
+// verb the observer cache sync needs) can perform the live check. Only the
+// scope-pinned name is accepted; any other listed item is ignored.
+func readObservedLiveDeployment(ctx context.Context, cli *cluster.Client, namespace, name string) (*observedLiveDeployment, error) {
+	path := "/apis/apps/v1/namespaces/" + url.PathEscape(namespace) + "/deployments"
+	selector := url.Values{"fieldSelector": {"metadata.name=" + name}}
+	var found *observedLiveDeployment
+	err := walkObjectsWith[observedLiveDeployment](ctx, cli, path, "DeploymentList", "application/json", selector,
+		func(item *observedLiveDeployment) string { return item.Metadata.UID },
+		func(item *observedLiveDeployment) error {
+			if item.Metadata.Namespace != namespace {
+				return errObservation
+			}
+			if item.Metadata.Name != name {
+				return nil
+			}
+			if found != nil {
+				return errObservation
+			}
+			copied := *item
+			found = &copied
+			return nil
+		})
+	if err != nil || found == nil {
+		return nil, errObservation
+	}
+	return found, nil
 }
 
 // ObserveConfigMap reads one whitelisted ConfigMap directly from the

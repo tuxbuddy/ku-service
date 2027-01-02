@@ -19,8 +19,8 @@ require (
 	github.com/oekit/authx v0.26.3
 	github.com/oekit/bootstrap v0.9.6
 	github.com/oekit/bootstrap/nacos v0.3.29
-	github.com/oekit/concurrency v0.55.8
-	github.com/oekit/core v0.25.6
+	github.com/oekit/concurrency v0.56.0
+	github.com/oekit/core v0.26.0
 	github.com/oekit/gormx v0.23.3
 	github.com/oekit/hertz v0.22.9
 	github.com/oekit/hertz/hertzotel v0.1.4
@@ -29,9 +29,8 @@ require (
 	github.com/oekit/logx v0.20.2
 	github.com/oekit/metrics v0.8.4
 	github.com/oekit/nns v0.19.2
-	github.com/oekit/pkg v0.94.4
+	github.com/oekit/pkg v0.95.2
 	github.com/oekit/registry/nacos v0.4.2
-	github.com/oekit/timertask v0.6.11
 	github.com/oekit/tracing v0.11.2
 	github.com/oekit/tracing/gormotel v0.1.1
 	github.com/oekit/tracing/redisotel v0.1.1

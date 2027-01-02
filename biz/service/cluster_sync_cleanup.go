@@ -7,7 +7,7 @@ import (
 	"github.com/oekit/logx"
 
 	"github.com/oekit/concurrency/async"
-	"github.com/oekit/timertask/local"
+	"github.com/oekit/concurrency/timertask/local"
 
 	"github.com/tuxbuddy/kubuddy-service/pkg/db"
 )

@@ -58,3 +58,7 @@ bash tools/gen.sh --check
 路由变更遵循[接口维护流程](docs/IMPLEMENTING_A_ROUTE.md)。维护数据库时同步更新两种方言，参考 [DDL 规范](pkg/ddl/AGENTS.md)。可运行 `./scripts/test-db-isolated.sh` 自动创建并清理两个仅绑定本机的临时数据库，或使用两个专用测试库验证 `make test-db`，显式提供 `KB_TEST_DB`、`KB_TEST_USER`、`KB_TEST_PASS` 和对应端口 `KB_TEST_MYSQL_PORT`、`KB_TEST_PG_PORT`。不要指向业务库。
 
 [镜像发布](docs/release-image.md) · [变更记录](CHANGELOG.md)
+
+## License
+
+本项目采用 [MIT](LICENSE) 许可证。

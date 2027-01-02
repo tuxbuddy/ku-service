@@ -101,8 +101,10 @@ has tools/templates/main.go.tmpl 'version\.Commit\(\)' "main.go 模板同步（�
 
 sec "4) 镜像与部署清单"
 hasnt "$WFF" 'ghcr[.]io/tuxbuddy/ku-service' "镜像发布流程不再引用旧仓库"
-has "$WFF" 'scripts/fetch-console.sh' "打包匹配的控制台"
-has Dockerfile 'COPY --from=builder /src/public /app/public' "控制台静态资源随镜像分发"
+hasnt "$WFF" 'fetch-console|kubuddy-frontend|ku-frontend' "服务端镜像发布不下载控制台"
+hasnt Dockerfile '/(app|src)/public|fetch-console|kubuddy-frontend' "服务端镜像不包含控制台"
+has .dockerignore '^public/?$' "构建上下文排除静态目录"
+hasnt deploy/k8s-home/10-kubuddy-image.yaml.tmpl 'STATIC_LOCATIONS|/app/public' "服务端模板不依赖静态目录"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 digest="sha256:$(printf '%064d' 0)"

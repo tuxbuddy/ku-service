@@ -104,12 +104,6 @@ jobs:
           ref: ${{ needs.resolve.outputs.commit }}
           persist-credentials: false
 
-      - name: Verify and install the matching KuBuddy console
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CONSOLE_TAG: ${{ needs.resolve.outputs.tag }}
-        run: ./scripts/fetch-console.sh "$CONSOLE_TAG"
-
       - name: Resolve build time
         id: buildtime
         run: echo "value=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"

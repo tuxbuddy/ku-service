@@ -29,6 +29,29 @@ func TestShippedEtcConfigStrictLoads(t *testing.T) {
 	}
 }
 
+func TestStaticLocationsOptIn(t *testing.T) {
+	t.Setenv("STATIC_LOCATIONS", "")
+	for _, file := range []string{"", filepath.Join("..", "..", "etc", "config.yaml")} {
+		cfg, err := Load(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.StaticDir != "" {
+			t.Fatalf("unexpected static directory for %q: %q", file, cfg.StaticDir)
+		}
+	}
+
+	dir := t.TempDir()
+	t.Setenv("STATIC_LOCATIONS", dir)
+	cfg, err := Load(filepath.Join("..", "..", "etc", "config.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.StaticDir != dir {
+		t.Fatalf("explicit static directory = %q, want %q", cfg.StaticDir, dir)
+	}
+}
+
 // TestFullYAMLSchemaMapsAllSections 覆盖 etc/config.yaml 的全部分节键 → Config 字段。
 func TestFullYAMLSchemaMapsAllSections(t *testing.T) {
 	// CI workflow 全局设了 TZ=Asia/Shanghai；按「env > 文件」语义它会覆盖 YAML 里的

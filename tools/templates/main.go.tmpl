@@ -296,8 +296,10 @@ func main() {
 	// 审计写入（对齐原 AuditFilter：/api/* + /k8s-api/*，认证后收集，同步落月表）
 	h.Use(svc.NewAudit())
 
-	// 静态资源 + SPA 兜底（forward:/index.html）
-	h.Use(static.New(cfg.StaticDir).Handler())
+	// Only serve externally mounted console assets when explicitly configured.
+	if cfg.StaticDir != "" {
+		h.Use(static.New(cfg.StaticDir).Handler())
+	}
 
 	register(h)
 	svc.RegisterRoutes(h)

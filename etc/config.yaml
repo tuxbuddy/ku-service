@@ -20,8 +20,8 @@ server:
   rpc_port: 9090
   # 独立端口：日志流 / exec 终端 / plan SSE / 探针 / metrics（LOGSTREAM_PORT）
   log_stream_port: 19095
-  # 前端静态资源目录（STATIC_LOCATIONS）
-  static_dir: ./public
+  # 独立部署控制台。仅旧版外部目录托管需指定静态目录。
+  static_dir: ""
   # 原 server.max-http-request-header-size（KUBUDDY_MAX_HTTP_REQUEST_HEADER_SIZE）
   max_http_request_header_size: 32KB
   # 请求读写超时（KUBUDDY_REQUEST_IDLE）

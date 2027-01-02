@@ -7,7 +7,7 @@ import (
 )
 
 // DefaultVersion is used by development builds.
-const DefaultVersion = "v0.10.1"
+const DefaultVersion = "v0.11.0"
 
 var (
 	// version 由 ldflags -X 注入。

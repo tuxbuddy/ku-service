@@ -15,7 +15,8 @@ server:
   port: 8080
   rpc_port: 9090
   log_stream_port: 19095
-  static_dir: ./public
+  # 独立部署控制台。仅旧版外部目录托管需指定静态目录。
+  static_dir: ""
   max_http_request_header_size: 32KB
   request_idle: 30m
   timezone: Asia/Shanghai

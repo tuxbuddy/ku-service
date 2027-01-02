@@ -94,7 +94,7 @@ type Config struct {
 
 	// Server
 	Port        int           `default:"8080" env:"SERVER_PORT"`
-	StaticDir   string        `default:"./public" env:"STATIC_LOCATIONS"`
+	StaticDir   string        `env:"STATIC_LOCATIONS"`
 	SwaggerOn   bool          `env:"KUBUDDY_SWAGGER_ENABLED"`
 	RequestIdle time.Duration `default:"30m" env:"KUBUDDY_REQUEST_IDLE"`
 	// Timezone 是响应时间戳时区（原 TZ 环境变量，默认 Asia/Shanghai 对齐原版

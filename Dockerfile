@@ -6,7 +6,6 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN mkdir -p /src/public
 
 ARG VERSION=dev
 ARG GIT_COMMIT=unknown
@@ -35,7 +34,6 @@ COPY --from=builder /out/kubuddy /usr/local/bin/kubuddy
 RUN ln -s kubuddy /usr/local/bin/ku
 
 COPY --from=builder /src/etc /app/etc
-COPY --from=builder /src/public /app/public
 
 USER kubuddy
 WORKDIR /app

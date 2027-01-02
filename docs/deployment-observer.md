@@ -87,7 +87,7 @@ Kubernetes 不保证跨资源类型的全局原子快照。服务端校验缓存
 
 ## 按名实时读取 ConfigMap 与 Deployment
 
-需要与刚写入的快照做 `resourceVersion` 严格相等核验时，同步缓存的采样时间无法满足要求。观察凭据提供两项直接向 apiserver 发 GET 的只读能力，不读同步缓存，失败时也不回落到缓存。
+需要与刚写入的快照做 `resourceVersion` 严格相等核验时，同步缓存的采样时间无法满足要求。观察凭据提供两项直接向 apiserver 查询的只读能力，不读同步缓存，失败时也不回落到缓存。Deployment 使用按名字限定的 list 查询（fieldSelector=metadata.name），只需要集群导入身份的 list 权限；ConfigMap 使用按名单对象的 GET。
 
 | Go 调用 | `apiGroup` / `resource` | 策略必须包含 | 返回内容 |
 | --- | --- | --- | --- |

@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.10.1] - 2027-01-02
+
+### 观察凭据修复
+
+- 观察凭据的按名实时 Deployment 读取改为带 `fieldSelector=metadata.name` 的 list 查询，仍直接查询 apiserver、不读同步缓存。修复集群导入身份只有 `list deployments` 权限时（如 Studio 的 studio-30）`GetLiveDeployment` 返回 50001 的问题。ConfigMap 仍为按名单对象的 GET。
+- 翻页、UID 去重、跨页 `resourceVersion` 一致性、名称/命名空间/UID/`resourceVersion` 校验与字段脱敏规则不变。
+
+从 v0.10.0 升级不涉及数据库结构、工作负载名、端口或客户端协议变更。
+
 ## [v0.10.0] - 2027-01-02
 
 ### 观察凭据：按名白名单实时读取

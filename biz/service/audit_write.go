@@ -32,7 +32,7 @@ import (
 
 	"github.com/oekit/authx/uidgen"
 	"github.com/oekit/concurrency/async"
-	"github.com/oekit/timertask/local"
+	"github.com/oekit/concurrency/timertask/local"
 
 	"github.com/tuxbuddy/kubuddy-service/pkg/auth"
 	"github.com/tuxbuddy/kubuddy-service/pkg/db"
